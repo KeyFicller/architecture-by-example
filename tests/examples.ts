@@ -1,3 +1,4 @@
+import { allowed, makeQuery } from "../patterns/module_boundaries/boundary.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
@@ -127,5 +128,17 @@ Deno.test("a page table preserves order across scattered and contiguous frames",
     if (!pool.release(8) || pool.release(8) || !pool.allocate(10, 3) || pool.allocate(11, 1)) {
       throw new Error("Incorrect reclamation");
     }
+  }
+});
+
+Deno.test("module references require both declaration and visibility", () => {
+  const api = { owner: "core", public: true };
+  const field = { owner: "core", public: false };
+  const deps = new Set(["core"]);
+  const decide = makeQuery((id: number) => ({ ready: id === 42 }), s => s.ready);
+  if (!decide(42) || decide(0)) throw Error("query");
+  if (!allowed("core", field, new Set()) || !allowed("client", api, deps) ||
+      allowed("client", field, deps) || allowed("client", api, new Set())) {
+    throw Error("unexpected dependency");
   }
 });

@@ -2,17 +2,17 @@
 
 **[Interactive guide →](https://keyficller.github.io/architecture-by-example/?lang=en)** · [简体中文](README.zh-CN.md)
 
-Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.
+Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### [01 · Bazel Skyframe](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
+### [01 · Module Boundaries](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-Rebuild only the steps whose inputs have changed.
+One policy change forces edits across a dozen modules.
 
-[![Compare four actions on a clean build with two after a comment edit and three after a constant change.](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
+[![After a single edit, duplicated decisions disagree while a shared query gives the same answer everywhere.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

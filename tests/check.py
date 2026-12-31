@@ -17,10 +17,11 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from book.build import CHAPTERS, chapter_html, chapter_path, localize
+from book.build import CHAPTERS, PAGES, chapter_html, chapter_path, localize
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
+from patterns.module_boundaries.boundary import Symbol, allowed, make_query
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -37,11 +38,11 @@ class Links(HTMLParser):
 
 class Guide(unittest.TestCase):
     def test_pages(self):
-        for name in ("index", *CHAPTERS):
+        for name in ("index", *PAGES):
             with self.subTest(page=name):
                 page = ROOT / "index.html" if name == "index" else chapter_path(name)
                 html = page.read_text(encoding="utf-8")
-                if name in CHAPTERS:
+                if name in PAGES:
                     expected = chapter_html(name)
                 else:
                     expected = localize(html, name)
@@ -179,6 +180,27 @@ class Guide(unittest.TestCase):
         loop.run_one()
         self.assertEqual(trace, ["B", "A"])
 
+    def test_decision_ownership(self):
+        states = {1: "queued", 2: "running", 3: "done"}
+        old = make_query(states.__getitem__, lambda state: state == "queued")
+        new = make_query(states.__getitem__, lambda state: state in {"queued", "running"})
+        for count in (3, 6, 12):
+            scattered = [new] + [old] * (count - 1)
+            shared = [new] * count
+            self.assertEqual(sum(query(2) for query in scattered), 1)
+            self.assertEqual(sum(query(2) for query in shared), count)
+            for query in scattered + shared:
+                self.assertTrue(query(1))
+                self.assertFalse(query(3))
+
+    def test_module_boundary(self):
+        api, state = Symbol("tasks", True), Symbol("tasks", False)
+        self.assertTrue(allowed("tasks", state, set()))
+        self.assertTrue(allowed("api", api, {"tasks"}))
+        self.assertFalse(allowed("api", api, {"other"}))
+        self.assertFalse(allowed("api", state, {"tasks"}))
+        self.assertFalse(allowed("api", state, set()))
+
     def test_change_pruning(self):
         merge = Mock(side_effect=max)
         finish = Mock(side_effect=lambda x: x * 2)
@@ -298,7 +320,7 @@ class Guide(unittest.TestCase):
         compiler = os.environ.get("CXX", "c++")
         flags = shlex.split(os.environ.get("CXXFLAGS", ""))
         with tempfile.TemporaryDirectory() as tmp:
-            for source in CHAPTERS.values():
+            for source in PAGES.values():
                 name = Path(source).name
                 with self.subTest(example=name):
                     exe = Path(tmp) / name

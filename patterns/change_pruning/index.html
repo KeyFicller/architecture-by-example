@@ -384,7 +384,7 @@ h1,h2{text-wrap:balance}
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>01 · Bazel Skyframe <i></i> Incremental evaluation</div>
+<div class="tag" data-i18n>Bazel Skyframe <i></i> Incremental evaluation</div>
 <h1 data-i18n>One file changed. What needs rebuilding?</h1>
 <p class="answer" data-i18n>Skyframe records what each step reads. <strong>It checks affected steps and reruns only those whose inputs changed.</strong></p>
 <figure id="pattern" aria-label="Build dependencies and action counts" data-i18n="aria-label">
@@ -459,7 +459,7 @@ h1,h2{text-wrap:balance}
 </div>
 </section>
 </main>
-<footer><a href="#design" data-i18n>↑ Back to diagram</a><a href="../work_stealing/index.html#design" data-i18n>02 · Work stealing →</a></footer>
+<footer><a href="#design" data-i18n>↑ Back to diagram</a><a href="../../index.html" data-i18n>All chapters →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -487,8 +487,7 @@ const translate = (() => {
     "Download": "下载",
     "Source code": "源代码",
     "↑ Back to diagram": "↑ 回到图解",
-    "02 · Work stealing →": "02 · 工作窃取 →",
-    "01 · Bazel Skyframe <i><\/i> Incremental evaluation": "01 · Bazel Skyframe <i><\/i> 增量求值架构",
+    "Bazel Skyframe <i><\/i> Incremental evaluation": "Bazel Skyframe <i><\/i> 增量求值架构",
     "One file changed. What needs rebuilding?": "只改了一个文件，哪些步骤要重跑？",
     "Skyframe records what each step reads. <strong>It checks affected steps and reruns only those whose inputs changed.<\/strong>": "Skyframe 记录每一步读了什么。<strong>沿依赖图找出受影响的步骤，只有直接输入变了才重跑。<\/strong>",
     "Build dependencies and action counts": "构建依赖与执行次数",
@@ -563,7 +562,8 @@ const translate = (() => {
     "Used by": "使用者",
     "Mark affected nodes dirty, then validate their direct inputs in read order. <strong>Change pruning keeps the output version stable when recomputation returns an equal value.<\/strong>": "输入改变后，沿反向边标记受影响的节点。再次求值时，按读取顺序验证直接依赖。<strong>重算结果相同就保留原版本，下游可以跳过重算。这就是变更剪枝。<\/strong>",
     "<strong>The graph trades memory for less work.<\/strong> Keep values and both edge directions. Follow dependencies to build, follow users to invalidate. An untracked read can leave a stale result.": "<strong>用内存换取更少的重算。<\/strong>图要保留结果和双向依赖。构建时顺着依赖找输入，输入变化时反向查找使用者。绕过 Environment 读取文件，图中就会漏掉依赖，可能误用旧结果。",
-    "The graph now has the header. The evaluator schedules A again. The same read now returns an immutable SkyValue.": "头文件的值写入图后，求值器重新调度 A。这次读取可以取得不可变的 SkyValue。"
+    "The graph now has the header. The evaluator schedules A again. The same read now returns an immutable SkyValue.": "头文件的值写入图后，求值器重新调度 A。这次读取可以取得不可变的 SkyValue。",
+    "All chapters →": "全部章节 →"
   }
 };
   const key = 'architecture-by-example.locale';

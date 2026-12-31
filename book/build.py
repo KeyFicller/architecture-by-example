@@ -18,7 +18,7 @@ def localize(html, page):
 
 
 CHAPTERS = {
-    "chapter-01": "patterns/change_pruning/evaluator",
+    "chapter-01": "patterns/module_boundaries/boundary",
     "chapter-02": "patterns/work_stealing/work_stealing",
     "chapter-03": "patterns/event_loop/loop",
     "chapter-04": "patterns/bounded_queue/bounded_queue",
@@ -26,9 +26,17 @@ CHAPTERS = {
 }
 
 
+# Keep standalone guides buildable when their chapter slot changes.
+PAGES = {**CHAPTERS, "skyframe": "patterns/change_pruning/evaluator"}
+
+
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
+        "input": ("std::invoke(policy", "return policy(load", "key => policy(load"),
+        "output": ("return target.is_public", "return target.public", "return target.public"),
+    },
+    "skyframe": {
         "input": ("graph.at(dep).version !=", "if self.graph[dep].version !=", "!.version !== version"),
         "output": ("!added && !equal", "            elif not self.equal", "      } else if (!this.equal"),
     },
@@ -59,11 +67,11 @@ def embed(html, marker, content):
 
 
 def chapter_path(name):
-    return (ROOT / CHAPTERS[name]).with_name("index.html")
+    return (ROOT / PAGES[name]).with_name("index.html")
 
 
 def chapter_html(name):
-    source = CHAPTERS[name]
+    source = PAGES[name]
     page = chapter_path(name)
     html = localize(page.read_text(encoding="utf-8"), name)
     files = []
@@ -90,7 +98,7 @@ def chapter_html(name):
 def build():
     home = ROOT / "index.html"
     home.write_text(localize(home.read_text(encoding="utf-8"), "index"), encoding="utf-8")
-    for name in CHAPTERS:
+    for name in PAGES:
         chapter_path(name).write_text(chapter_html(name), encoding="utf-8")
     print("Built the offline guide. Open index.html")
 

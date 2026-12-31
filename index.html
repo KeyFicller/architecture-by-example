@@ -57,9 +57,9 @@ a:hover .arrow{color:#bc491b}
 </div></header>
 <main>
 <h1 data-i18n>Architecture patterns</h1>
-<p data-i18n>Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.</p>
+<p data-i18n>Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.</p>
 <div class="chapters">
-<a class="chapter" href="patterns/change_pruning/index.html#design">
+<a class="chapter" href="patterns/module_boundaries/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
  <defs>
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
@@ -67,19 +67,20 @@ a:hover .arrow{color:#bc491b}
   </pattern>
   <path id="node" d="M-25 -18Q-31 -18 -31 -12L-32 13Q-32 19 -25 19L26 18Q32 18 32 12L31 -13Q32 -19 25 -19Z"/>
  </defs>
- <path stroke="#bd4a1a" d="M89 51C139 52 145 31 194 31l-9 -6m9 6-9 5 M89 65C139 65 146 85 194 85l-9 -6m9 6-9 5"/>
- <path stroke="#8ca09a" d="M89 139Q137 137 194 139l-9 -6m9 6-9 5 M264 139C340 139 311 100 371 98l-9 -5m9 5-9 6"/>
- <path stroke="#11664e" stroke-dasharray="4 6" d="M264 31C339 31 314 72 371 72 M264 85Q309 87 371 85"/>
- <path stroke="#11664e" d="M317 34l-9 17 10-14m-3 39 1 18-4-16"/>
- <g stroke="#bd4a1a" fill="#ffdfbe"><use href="#node" x="56" y="58"/><use href="#node" x="229" y="31"/><use href="#node" x="229" y="85"/></g>
- <g stroke="#126653" fill="#ccedde"><use href="#node" x="229" y="139"/><use href="#node" x="404" y="85"/></g>
- <g stroke="none" fill="url(#hatch)"><use href="#node" x="229" y="139"/><use href="#node" x="404" y="85"/></g>
- <use href="#node" x="56" y="139" fill="#fffefa" stroke="#92a19b"/>
+ <path d="M8 84 Q62 85 98 85 M78 85 Q85 31 120 31 M78 85 Q85 139 120 139" stroke="#819d95"/>
+ <path d="M230 11V159" stroke-dasharray="4 7" stroke="#d0dbd4"/>
+ <path d="M317 85 H382 M317 85 Q330 31 382 31 M317 85 Q330 139 382 139" stroke="#126653"/>
+ <g fill="#fffefa" stroke="#819d95"><use href="#node" x="45" y="85"/></g>
+ <g fill="#ffdfbe" stroke="#bd4a1a"><use href="#node" x="146" y="85"/><use href="#node" x="146" y="139"/></g>
+ <g fill="#ccedde" stroke="#126653"><use href="#node" x="146" y="31"/><use href="#node" x="286" y="85"/><use href="#node" x="403" y="31"/><use href="#node" x="403" y="85"/><use href="#node" x="403" y="139"/></g>
+ <path d="M133 31l8 8 16-19 M138 77l15 16m0-16-15 16 M138 131l15 16m0-16-15 16" stroke="#263835"/>
+ <g fill="url(#hatch)" stroke="none"><use href="#node" x="286" y="85"/></g>
+ <path d="M391 31l8 8 16-19 M391 85l8 8 16-19 M391 139l8 8 16-19" stroke="#126653"/>
 </svg>
 <div class="caption">
-<div class="tag" data-i18n>01 · Incremental computation</div>
-<h2 class="title"><span data-i18n>Bazel Skyframe</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>One file changed. What needs rebuilding?</p>
+<div class="tag" data-i18n>01 · Software design</div>
+<h2 class="title"><span data-i18n>Module boundaries</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>Why does one change touch a dozen modules?</p>
 </div></a>
 <a class="chapter" href="patterns/work_stealing/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
@@ -189,8 +190,8 @@ const translate = (() => {
     "Download": "下载",
     "Source code": "源代码",
     "Architecture patterns": "架构模式",
-    "Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.": "剖析 Bazel、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。",
-    "01 · Incremental computation": "01 · 增量计算",
+    "Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.": "剖析 Shopify、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。",
+    "01 · Software design": "01 · 软件设计",
     "02 · Task scheduling": "02 · 任务调度",
     "Work stealing": "工作窃取",
     "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
@@ -203,8 +204,8 @@ const translate = (() => {
     "05 · Memory management": "05 · 内存管理",
     "Paged allocation": "分页分配",
     "Why can allocation fail with enough free memory?": "内存明明够用，为什么还分配失败？",
-    "Bazel Skyframe": "Bazel Skyframe",
-    "One file changed. What needs rebuilding?": "只改了一个文件，哪些步骤要重跑？"
+    "Module boundaries": "模块边界",
+    "Why does one change touch a dozen modules?": "为什么改一个需求，要动十几个模块？"
   }
 };
   const key = 'architecture-by-example.locale';

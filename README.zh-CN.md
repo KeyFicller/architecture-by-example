@@ -2,17 +2,17 @@
 
 **[在线体验 →](https://keyficller.github.io/architecture-by-example/?lang=zh-CN)** · [English](README.md)
 
-剖析 Bazel、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。
+剖析 Shopify、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### [01 · Bazel Skyframe](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
+### [01 · 模块边界](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-只改了一个文件，怎样避免整个项目重新构建？
+为什么改一个需求，要动十几个模块？
 
-[![首次构建执行四个任务，只改注释执行两个，修改常量执行三个。](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
+[![同样只改一处，各入口独立判断时结果不一，调用同一公开接口时结果一致。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
