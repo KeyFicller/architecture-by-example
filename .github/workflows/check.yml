@@ -1,0 +1,23 @@
+name: Check examples
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check published pages and templates
+        run: python3 tests/check.py
+      - name: Rebuild the offline guide
+        run: |
+          python3 build.py
+          git diff --exit-code -- index.html chapter-01.html chapter-02.html

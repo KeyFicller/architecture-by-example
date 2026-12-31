@@ -1,0 +1,28 @@
+# Local research and early prototypes
+/research/
+/incremental/dag.*
+/incremental/lookup.*
+
+# Caches and build outputs
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.o
+*.obj
+*.exe
+a.out
+/build/
+/dist/
+*.zip
+.idea/
+.vscode/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12

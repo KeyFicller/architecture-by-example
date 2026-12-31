@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture by Example</title>
+<script>
+// Bookmarks made before the labs moved to their own page.
+if (['#mvcc', '#render-graph'].includes(location.hash)) {
+  location.replace('labs.html' + location.search + location.hash);
+}
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192c2a;background:#fbfbf7;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a,button{color:inherit;text-decoration:none}
+button{border:0;cursor:pointer;background:none}
+:focus-visible{outline:3px solid #db7a42;outline-offset:4px}
+header{border-bottom:1px solid #d4ded6}
+.top,.brand,#locale,.lab,.title{display:flex;align-items:center}
+.top{max-width:1160px;width:92%;margin:auto;justify-content:space-between;height:62px}
+.brand{font-weight:700;gap:10px;letter-spacing:-.5px;font-size:17px}
+#locale{gap:2px;padding:2px;border:1px solid #d4ded6;border-radius:7px}
+#locale button{border-radius:4px;min-width:35px;padding:5px 4px;color:#4c635d;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#locale button[aria-pressed=true]{color:#192c2a;background:#e6ede7;font-weight:650}
+main{width:min(1020px,92%);margin:clamp(26px,5.5vh,64px) auto 52px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;line-height:1.25}
+p{color:#425c55}
+main>p{margin:9px 0 28px;font-size:clamp(15px,1.5vw,18px)}
+.chapters{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.chapter{background:#fffefa;border:1px solid #cbdad0;border-radius:12px;overflow:hidden}
+.sketch{display:block;width:100%;padding:10px 3%;background:radial-gradient(#d7ded6 .9px,transparent 1px) 0 0/18px 18px;border-bottom:1px solid #d4ded6}
+.caption{padding:20px 24px 24px}
+.tag{font-size:14px;color:#146454;font-weight:620}
+.title{margin:4px 0;justify-content:space-between;font-size:clamp(23px,2.4vw,30px);line-height:1.35;letter-spacing:-.035em}
+.arrow{font-size:22px;font-weight:500;color:#146454}
+.chapter:hover{border-color:#146454}
+a:hover .title,.lab:hover strong{color:#0b6859}
+a:hover .arrow{color:#bc491b}
+h2{margin:36px 0 10px;font-size:22px}
+.lab{border-top:1px solid #d4ded6;padding:14px 0;gap:20px}
+.lab strong{flex:0 0 146px}
+.lab .arrow{margin-left:auto}
+:lang(zh-CN):is(.title,h1){letter-spacing:0}
+@media(max-width:730px){
+ main{max-width:510px}
+ .chapters{grid-template-columns:1fr;gap:16px}
+ .sketch{max-height:156px;padding:6px 0}
+ .caption{padding:14px 17px 17px}
+ .caption p,.lab p{font-size:15px}
+ .lab{display:grid;grid-template-columns:1fr auto;gap:4px 14px}
+ .lab .arrow{grid-column:2;grid-row:1 / span 2}
+ .top{height:54px}
+ .brand{font-size:15px;gap:6px}
+ .brand svg{width:23px}
+ #locale button{min-width:31px}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="brand" lang="en"><svg width="30" height="32" viewBox="0 0 32 33" aria-hidden="true"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</div>
+<div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
+</div></header>
+<main>
+<h1 data-i18n>Architecture patterns</h1>
+<p data-i18n>Step through a design, then follow the algorithm into C++, Python or TypeScript.</p>
+<div class="chapters">
+<a class="chapter" href="chapter-01.html#design">
+<svg class="sketch" viewBox="0 0 460 170" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+   <path stroke="#277966" opacity=".16" d="M1 0V7"/>
+  </pattern>
+  <path id="node" d="M-25 -18Q-31 -18 -31 -12L-32 13Q-32 19 -25 19L26 18Q32 18 32 12L31 -13Q32 -19 25 -19Z"/>
+ </defs>
+ <path stroke="#91a69e" stroke-dasharray="4 6" d="M163 40C210 40 216 78 250 78 M316 85H380"/>
+ <path stroke="#c15224" d="M83 78C112 77 110 40 134 40l-8 -5m8 5-7 6 M83 94C107 96 105 131 134 131l-7-6m7 6-8 5 M202 131C225 131 227 94 248 94l-8 -5m8 5-6 6"/>
+ <path stroke="#106750" d="M204 40q20 2 25 17m-10 5 19-12-16 11M319 85l28 1m1-12-1 23 3-19"/>
+ <g stroke="#c15224" fill="#ffdfbe"><use href="#node" x="51" y="85"/><use href="#node" x="168" y="131"/></g>
+ <g stroke="#126653" fill="#ccedde"><use href="#node" x="168" y="40"/><use href="#node" x="283" y="85"/></g>
+ <g stroke="none" fill="url(#hatch)"><use href="#node" x="168" y="40"/><use href="#node" x="283" y="85"/></g>
+ <use href="#node" x="411" y="85" fill="#fffefa" stroke="#92a19b"/>
+</svg>
+<div class="caption">
+<div class="tag" data-i18n>01 · Incremental computation</div>
+<h2 class="title"><span data-i18n>Change pruning</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>When can recomputation stop?</p>
+</div></a>
+<a class="chapter" href="chapter-02.html#design">
+<svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
+ <path stroke="#cbd8ce" stroke-dasharray="3 6" stroke-width="1.5" d="M26 15v141M108 15v141M190 15v141M272 15v141M354 15v141M436 15v141"/>
+ <path stroke="#366b5e" fill="#dbede5" d="M37 24Q32 24 32 30L31 58Q31 65 38 65L259 64Q266 64 266 58L265 29Q265 23 258 23Z"/>
+ <path fill="url(#hatch)" d="M33 25H264V63H33Z"/>
+ <path stroke="#c15224" fill="#ffdfbe" d="M283 24Q278 24 278 30L277 58Q277 65 284 65L343 64Q348 64 348 58L347 29Q347 23 340 23Z M366 24Q359 24 359 31L360 58Q360 64 367 64L424 65Q430 65 430 58L431 30Q431 23 424 23Z"/>
+ <path stroke="#8a9f94" fill="#f1f4ef" d="M37 106Q32 106 32 112L31 141Q31 148 38 148L97 147Q102 147 102 141L101 111Q101 105 94 105Z"/>
+ <rect x="113" y="106" width="317" height="41" rx="7" stroke="#91a69e" stroke-dasharray="5 7" stroke-width="1.7"/>
+ <path stroke="#c15224" d="M395 70C386 107 173 65 149 111l-3 -12m3 12 12 -5 M395 72C370 104 175 66 150 109"/>
+</svg>
+<div class="caption">
+<div class="tag" data-i18n>02 · Task scheduling</div>
+<h2 class="title"><span data-i18n>Work stealing</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>Why are workers idle while tasks wait?</p>
+</div></a>
+</div>
+<h2 data-i18n>Labs</h2>
+<a class="lab" href="labs.html#render-graph"><strong data-i18n>Render graph</strong><p data-i18n>How many buffers does a frame need?</p><span class="arrow" aria-hidden="true">→</span></a>
+<a class="lab" href="labs.html#mvcc"><strong>MVCC</strong><p data-i18n>When can two valid writes break a constraint?</p><span class="arrow" aria-hidden="true">→</span></a>
+</main>
+<script>
+/* LOCALE */
+// Embedded at build time so each page also works on its own under file://.
+const translate = (() => {
+  const messages = {
+  "zh-CN": {
+    "Reading language": "阅读语言",
+    "Chapter": "章节导航",
+    "Diagram": "图解",
+    "Design": "设计",
+    "Algorithm": "算法",
+    "Code": "代码",
+    "Playback": "播放控制",
+    "Previous step": "上一步",
+    "Next step": "下一步",
+    "Play": "播放",
+    "Pause": "暂停",
+    "Replay": "重播",
+    "Resume": "继续",
+    "Reference implementation": "参考实现",
+    "Programming language": "编程语言",
+    "Copy": "复制",
+    "Copied": "已复制",
+    "Use download": "请下载",
+    "Download": "下载",
+    "Source code": "源代码",
+    "Architecture patterns": "架构模式",
+    "Step through a design, then follow the algorithm into C++, Python or TypeScript.": "先看架构图如何运转，再从伪代码跳到 C++、Python 或 TypeScript 实现。",
+    "01 · Incremental computation": "01 · 增量计算",
+    "02 · Task scheduling": "02 · 任务调度",
+    "Change pruning": "变更剪枝",
+    "Work stealing": "工作窃取",
+    "When can recomputation stop?": "重算到哪里可以停？",
+    "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
+    "Labs": "实验",
+    "Render graph": "渲染图",
+    "How many buffers does a frame need?": "渲染一帧需要多少个缓冲区？",
+    "When can two valid writes break a constraint?": "两次写入各自都合法，为什么合在一起就违反了约束？"
+  }
+};
+  const key = 'architecture-by-example.locale';
+  const supported = ['en', ...Object.keys(messages)];
+  const picker = document.querySelector('#locale');
+  const query = new URLSearchParams(location.search);
+  function match(tag) {
+    if (!tag) return;
+    return supported.find(id => id === tag) ||
+      supported.find(id => id.split('-')[0] === tag.split('-')[0].toLowerCase());
+  }
+  let saved;
+  try { saved = localStorage.getItem(key); } catch {}
+  let locale = match(query.get('lang')) || match(saved) || match(navigator.language) || 'en';
+  function translate(english, ...values) {
+    const text = messages[locale]?.[english] ?? english;
+    return text.replace(/\{(\d+)\}/g, (_, i) => values[i]);
+  }
+
+  // Capture English once, before any translation. Mark only static, trusted
+  // markup here. The diagram and labs render their changing values via translate().
+  const items = Array.from(document.querySelectorAll('[data-i18n]'), element => {
+    const attrs = element.dataset.i18n;
+    const fields = attrs ? attrs.split(' ') : ['innerHTML'];
+    return fields.map(field => {
+      const source = field === 'innerHTML' ? element.innerHTML : element.getAttribute(field);
+      return () => {
+        if (field === 'innerHTML') element.innerHTML = translate(source);
+        else element.setAttribute(field, translate(source));
+      };
+    });
+  }).flat();
+  function update() {
+    document.documentElement.lang = locale;
+    picker.setAttribute('aria-label', translate('Reading language'));
+    for (const button of picker.children) {
+      button.setAttribute('aria-pressed', String(button.lang === locale));
+    }
+    items.forEach(apply => apply());
+    // Local files can have separate storage. Pass the language across chapters.
+    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="labs.html"],a[href^="index.html"]')) {
+      const url = new URL(link.href);
+      url.searchParams.set('lang', locale);
+      link.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+    }
+  }
+  picker.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.lang === locale) return;
+    const anchor = Array.from(document.querySelectorAll('main > section')).reverse()
+      .find(section => section.getBoundingClientRect().top <= 110);
+    const before = anchor?.getBoundingClientRect().top;
+    locale = button.lang;
+    try { localStorage.setItem(key, locale); } catch {}
+    // Some browsers disallow replacing a local file's query string.
+    const url = new URL(location.href);
+    url.searchParams.set('lang', locale);
+    try { history.replaceState(history.state, '', url); } catch {}
+    update();
+    document.dispatchEvent(new Event('localechange'));
+    if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
+  });
+  update();
+  return translate;
+})();
+/* END LOCALE */
+</script>
+</body>
+</html>
