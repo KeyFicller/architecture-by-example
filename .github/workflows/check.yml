@@ -20,4 +20,4 @@ jobs:
       - name: Rebuild the offline guide
         run: |
           python3 build.py
-          git diff --exit-code -- index.html chapter-01.html chapter-02.html
+          git diff --exit-code -- index.html chapter-*.html

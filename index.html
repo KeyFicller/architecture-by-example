@@ -22,10 +22,10 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;line-height:1.25}
 p{color:#425c55}
 main>p{margin:9px 0 28px;font-size:clamp(15px,1.5vw,18px)}
-.chapters{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .chapter{background:#fffefa;border:1px solid #cbdad0;border-radius:12px;overflow:hidden}
 .sketch{display:block;width:100%;padding:10px 3%;background:radial-gradient(#d7ded6 .9px,transparent 1px) 0 0/18px 18px;border-bottom:1px solid #d4ded6}
-.caption{padding:20px 24px 24px}
+.caption{padding:18px 19px 20px}
 .tag{font-size:14px;color:#146454;font-weight:620}
 .title{margin:4px 0;justify-content:space-between;font-size:clamp(23px,2.4vw,30px);line-height:1.35;letter-spacing:-.035em}
 .arrow{font-size:22px;font-weight:500;color:#146454}
@@ -33,7 +33,7 @@ main>p{margin:9px 0 28px;font-size:clamp(15px,1.5vw,18px)}
 a:hover .title{color:#0b6859}
 a:hover .arrow{color:#bc491b}
 :lang(zh-CN):is(.title,h1){letter-spacing:0}
-@media(max-width:730px){
+@media(max-width:875px){
  main{max-width:510px}
  .chapters{grid-template-columns:1fr;gap:16px}
  .sketch{max-height:156px;padding:6px 0}
@@ -91,6 +91,21 @@ a:hover .arrow{color:#bc491b}
 <h2 class="title"><span data-i18n>Work stealing</span><span class="arrow" aria-hidden="true">→</span></h2>
 <p data-i18n>Why are workers idle while tasks wait?</p>
 </div></a>
+<a class="chapter" href="chapter-03.html#design">
+<svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <path stroke="#cbd8ce" stroke-dasharray="3 6" stroke-width="1.5" d="M24 15v139M103 15v139M263 15v139M343 15v139M428 15v139"/>
+ <path stroke="#3d675d" fill="#e4efea" d="M34 31q-6 0 -6 7l1 31q0 7 6 7l57 -1q6 0 6 -7l-1 -31q0 -6 -6 -6Z M355 31q-6 0 -6 6l-1 33q0 6 6 6l64 -1q6 0 6 -6l-1 -32q0 -7 -6 -7Z"/>
+ <path stroke="#126653" fill="#c9f2df" d="M116 31q-7 0 -7 7l-1 31q0 6 7 6l136 1q7 0 7 -7l-1 -32q0 -6 -7 -6Z"/>
+ <path fill="url(#hatch)" d="M110 32H256V74H110Z"/>
+ <rect x="269" y="31" width="67" height="44" rx="7" stroke="#91a69e" stroke-dasharray="5 6" stroke-width="1.7"/>
+ <path stroke="#bb4d1c" d="M103 76q0 30 17 35l-3 -9m3 9-10 2 M330 112q14 -8 13 -34l-6 9m6 -9 6 9"/>
+ <path stroke="#c15224" fill="#ffdfbe" d="M125 116q-7 0 -7 7l-1 20q0 6 7 6l201 -1q7 0 7 -6l-1 -19q0 -7 -6 -7Z"/>
+</svg>
+<div class="caption">
+<div class="tag" data-i18n>03 · Asynchronous I/O</div>
+<h2 class="title"><span data-i18n>Event loop</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>Why does one slow request stall the rest?</p>
+</div></a>
 </div>
 </main>
 <script>
@@ -126,7 +141,10 @@ const translate = (() => {
     "Change pruning": "变更剪枝",
     "Work stealing": "工作窃取",
     "When can recomputation stop?": "重算到哪里可以停？",
-    "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？"
+    "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
+    "Event loop": "事件循环",
+    "03 · Asynchronous I/O": "03 · 异步 I/O",
+    "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？"
   }
 };
   const key = 'architecture-by-example.locale';

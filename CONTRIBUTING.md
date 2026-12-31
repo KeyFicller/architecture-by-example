@@ -6,11 +6,11 @@ Each chapter starts with one engineering question. Show the decision in a diagra
 
 | Change | Source |
 | --- | --- |
-| Directory and chapter content | `index.html`, `chapter-01.html`, `chapter-02.html` |
-| Reference implementations | `incremental/evaluator.*`, `scheduling/work_stealing.*` |
+| Directory and chapter content | `index.html`, `chapter-*.html` |
+| Reference implementations | `incremental/evaluator.*`, `scheduling/work_stealing.*`, `event_loop/loop.*` |
 | Language switching and Simplified Chinese | `book/locale.js`, `book/zh-CN.json` |
 
-The directory and chapters are editable HTML. The build refreshes the marked locale blocks and each chapter’s embedded file list. Edit the original source files for those sections.
+The directory and chapters are editable HTML. Keep [English](README.md) and [Simplified Chinese](README.zh-CN.md) chapter links in sync. The build refreshes the marked locale blocks and each chapter’s embedded file list. Edit the original source files for those sections.
 
 English text doubles as the translation key. Mark static text with `data-i18n` and wrap dynamic labels in `translate()`. Keep the matching keys and numbered placeholders in the Chinese catalog up to date. Only put trusted markup in the catalog.
 
@@ -23,7 +23,7 @@ python3 build.py
 python3 tests/check.py
 ```
 
-The checks exercise both patterns in all three languages and verify local links and embedded code. No web server is required.
+The checks exercise all patterns in all three languages and verify local links and embedded code. No web server is required.
 
 Open `index.html` on both a wide and a narrow screen. Switch reading languages during playback, step through the diagram and follow each highlighted line into the code. Check the copy and download actions. Include rebuilt pages with the changes that produced them.
 

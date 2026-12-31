@@ -320,6 +320,7 @@ h1,h2{text-wrap:balance}
  #locale button{min-width:32px}
 }
 :lang(zh-CN) h1 span{white-space:nowrap}
+@media(max-width:580px){footer{flex-wrap:wrap;gap:12px}footer a[href="#design"]{order:3;width:100%;text-align:center}}
 </style>
 </head>
 <body id="top">
@@ -390,7 +391,7 @@ h1,h2{text-wrap:balance}
 </div>
 </section>
 </main>
-<footer><a href="chapter-01.html#design" data-i18n>← 01 · Change pruning</a><a href="#design" data-i18n>Back to diagram ↑</a></footer>
+<footer><a href="chapter-01.html#design" data-i18n>← 01 · Change pruning</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="chapter-03.html#design" data-i18n>03 · Event loop →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -457,7 +458,8 @@ const translate = (() => {
     "Worker 1 runs a three-tick task with two one-tick tasks queued. Worker 2 is idle after tick one.": "线程 1 正在执行耗时 3 格的长任务，另有两个各耗时 1 格的短任务排队。线程 2 在时刻 1 空闲。",
     "Worker 2 takes the oldest task. One task remains queued on worker 1.": "线程 2 取走了最早入队的任务。线程 1 的队列里还剩一个任务。",
     "Worker 2 takes the last ready task at tick two. Both workers are busy.": "时刻 2，线程 2 取走了最后一个任务。两个线程都在执行任务。",
-    "Both workers finish at tick three instead of tick five.": "两个线程都在时刻 3 完成，原计划在时刻 5 完成。"
+    "Both workers finish at tick three instead of tick five.": "两个线程都在时刻 3 完成，原计划在时刻 5 完成。",
+    "03 · Event loop →": "03 · 事件循环 →"
   }
 };
   const key = 'architecture-by-example.locale';

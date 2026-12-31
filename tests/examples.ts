@@ -1,3 +1,4 @@
+import { Loop } from "../event_loop/loop.ts";
 import { Derived, Input } from "../incremental/evaluator.ts";
 import { ReadyQueues } from "../scheduling/work_stealing.ts";
 
@@ -47,4 +48,28 @@ Deno.test("owners and peers take opposite ends, including undefined tasks", () =
   expect(1, 1);
   expect(1, undefined);
   if (queues.take(0).found) throw new Error("Duplicate claim");
+});
+
+Deno.test("wakeup queues a continuation exactly once", () => {
+  const loop = new Loop();
+  const trace: string[] = [];
+  const events: (() => void)[] = [];
+  loop.post(() =>
+    loop.waitFor((notify) => events.push(notify), () => trace.push("A"))
+  );
+  loop.post(() => trace.push("B"));
+  loop.runOne();
+  loop.runOne();
+  if (loop.runOne() || trace.join("") !== "B") throw new Error("Expected idle");
+  const wake = events[0];
+  wake();
+  wake();
+  if (trace.join("") !== "B") throw new Error("Inline execution");
+  if (!loop.runOne() || trace.join("") !== "BA" || loop.runOne()) {
+    throw new Error("Expected one resumption");
+  }
+  loop.waitFor((notify) => notify(), () => trace.push("C"));
+  if (trace.join("") !== "BA" || !loop.runOne() || trace.join("") !== "BAC") {
+    throw new Error("Immediate event must still queue its callback");
+  }
 });

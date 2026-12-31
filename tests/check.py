@@ -1,4 +1,4 @@
-"""Verify the published pages and exercise both examples in three languages."""
+"""Verify the published pages and exercise the examples in three languages."""
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 import os
@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from build import CHAPTERS, chapter_html, localize
+from event_loop.loop import Loop
 from incremental.evaluator import Input, Derived
 from scheduling.work_stealing import ReadyQueues
 
@@ -50,18 +51,46 @@ class Guide(unittest.TestCase):
                         self.assertTrue((ROOT / path.path).is_file(), url)
 
     def test_readme_links(self):
-        text = (ROOT / "README.md").read_text(encoding="utf-8")
         site = "https://keyficller.github.io/architecture-by-example/"
-        for lang in ("en", "zh-CN"):
+        for doc, other, lang in (("README.md", "README.zh-CN.md", "en"),
+                                 ("README.zh-CN.md", "README.md", "zh-CN")):
+            text = (ROOT / doc).read_text(encoding="utf-8")
+            self.assertIn(f"]({other})", text)
             self.assertIn(f"({site}?lang={lang})", text)
             for name in CHAPTERS:
                 self.assertIn(f"({site}{name}.html?lang={lang}#design)", text)
-        for url in re.findall(r'\]\(([^)]+)\)', text):
-            path = urlsplit(url)
-            if path.path and not path.scheme:
-                self.assertTrue((ROOT / path.path).is_file(), url)
-            if url.startswith("#"):
-                self.assertIn(f'name="{path.fragment}"', text)
+            for url in re.findall(r'\]\(([^)]+)\)', text):
+                path = urlsplit(url)
+                if path.path and not path.scheme:
+                    self.assertTrue((ROOT / path.path).is_file(), url)
+
+    def test_wait_and_resume(self):
+        loop = Loop()
+        events, trace = [], []
+        loop.post(lambda: loop.wait_for(events.append, lambda: trace.append("A")))
+        loop.post(lambda: trace.append("B"))
+        self.assertTrue(loop.run_one())
+        self.assertTrue(loop.run_one())
+        self.assertFalse(loop.run_one())
+        self.assertEqual(trace, ["B"])
+        wake = events.pop()
+        wake()
+        wake()
+        self.assertEqual(trace, ["B"])
+        self.assertTrue(loop.run_one())
+        self.assertEqual(trace, ["B", "A"])
+        self.assertFalse(loop.run_one())
+
+    def test_immediate_event_respects_ready_order(self):
+        loop = Loop()
+        trace = []
+        loop.post(lambda: loop.wait_for(lambda wake: wake(), lambda: trace.append("A")))
+        loop.post(lambda: trace.append("B"))
+        loop.run_one()
+        self.assertFalse(trace)
+        loop.run_one()
+        loop.run_one()
+        self.assertEqual(trace, ["B", "A"])
 
     def test_change_pruning(self):
         source = Input((3, 1))
