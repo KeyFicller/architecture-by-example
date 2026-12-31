@@ -10,7 +10,7 @@
 
 ### [01 · 变更剪枝](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
 
-输入频繁变化。即使中间结果没变，下游仍在重复计算。
+中间结果没变，下游却仍在重复计算。
 
 [![汇合结果不变时下游复用缓存，增加一条直接依赖后下游重算。](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
 
@@ -19,7 +19,7 @@
 
 ### [02 · 工作窃取](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=zh-CN#design)
 
-有的线程已经空闲，其他线程的队列里还有能独立执行的任务。
+有的线程闲着，别的队列里却有独立任务在等。
 
 [![空闲线程从忙碌线程的队列中取走两个短任务。](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=zh-CN#design)
 
@@ -30,7 +30,7 @@
 
 ### [03 · 事件循环](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
-一个请求在等 I/O，同一线程上已经就绪的请求也被迫等待。
+一个请求等 I/O，整个线程都被占住。
 
 [![A 等待 I/O 时，线程先执行 B。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
@@ -39,7 +39,7 @@
 
 ### [04 · 有界队列](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=zh-CN#design)
 
-请求到达得比处理得快。系统需要限制积压，允许拒绝新请求。
+请求积压过多，需要在队满时拒绝新请求。
 
 [![同一波请求下，有界队列拒绝超出容量的新请求。](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=zh-CN#design)
 
