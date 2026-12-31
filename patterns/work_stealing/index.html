@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n>Bounded Queue · Architecture by Example</title>
+<title data-i18n>Work Stealing · Architecture by Example</title>
 <style>
 /* Fallback for systems without Comic Sans MS.
 Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
@@ -235,8 +235,8 @@ h1,h2{text-wrap:balance}
 .source{--gutter:4.4em}
 #sourceView .line{display:block;min-height:1.7em;position:relative;padding-left:calc(var(--gutter) + var(--indent));text-indent:calc(-1 * var(--indent));padding-right:1.2em}
 #sourceView .line::before{content:attr(data-number);position:absolute;left:0;text-indent:0;text-align:right;width:calc(var(--gutter) - 1.65em);color:#788881;font-size:.87em;line-height:1.95;user-select:none}
-#sourceView .line[data-check="take"]{background:#ecf4ef;box-shadow:inset 3px 0 #31816c}
-#sourceView .line[data-check="limit"]{background:#fdf0e6;box-shadow:inset 3px 0 #c75c24}
+#sourceView .line[data-check="local"]{background:#ecf4ef;box-shadow:inset 3px 0 #31816c}
+#sourceView .line[data-check="steal"]{background:#fdf0e6;box-shadow:inset 3px 0 #c75c24}
 #sourceView .line[data-check]::before{font-weight:650;color:#344f45}
 #sourceView .com{color:#526e62}
 #sourceView .fn{color:#065957}
@@ -279,20 +279,29 @@ h1,h2{text-wrap:balance}
  #figResult{padding:7px 8px 9px;gap:4px}
  #stepText{font-size:14px}
 }
-#patternGraph .lane{font-size:22px;font-weight:700}
-#patternGraph .task,#patternGraph .waiting{font-size:20px;font-weight:700}
-#patternGraph .reject{font-size:19px;font-weight:700}
-#patternGraph .total{font-size:17px}
-.algorithm li.condition a{padding-left:5.2em}
+#patternGraph .axis{font-size:16px;fill:#54665e}
+#patternGraph .worker{font-size:21px;font-weight:700;fill:#203d36}
+#patternGraph .task{font-size:20px;font-weight:700}
+#patternGraph .note{font-size:18px}
+#patternGraph .steal{font-size:19px;fill:#a33d17}
+#patternGraph .saved{font-size:20px;font-weight:700;fill:#116653}
+#patternGraph .status{font-size:15px}
+#patternGraph .now{font-size:17px;fill:#126653;font-weight:700}
+.algorithm li.output a{padding-left:5.2em}
+#full-code .templateNote{font-size:15px;margin-top:10px;color:#50645c}
 @media(max-width:760px){
- #patternGraph .lane{font-size:18px}
- #patternGraph .waiting,#patternGraph .reject{font-size:16px}
- #patternGraph .task,#patternGraph .total{font-size:14px}
- .algorithm li.condition a{padding-left:3.5em}
+ #patternGraph .worker{font-size:18px}
+ #patternGraph .axis,#patternGraph .now{font-size:15px}
+ #patternGraph .task{font-size:15px}
+ #patternGraph .note{font-size:16px}
+ #patternGraph .steal,#patternGraph .saved{font-size:17px}
+ .algorithm li.output a{padding-left:3.5em}
+ .algorithm li.nested{padding-right:.15em}
+ #full-code .templateNote{font-size:14px}
 }
 @media(max-width:365px){
- .algorithm li.condition a{padding-left:3em}
- #rule .algorithm{font-size:13px}
+ .algorithm li.output a{padding-left:3.3em}
+ #rule .algorithm{font-size:13.2px}
 }
 #locale{display:flex;align-items:center;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #locale button{border-radius:4px;min-width:35px;padding:5px 4px;color:var(--sub,#636861)}
@@ -311,6 +320,7 @@ h1,h2{text-wrap:balance}
  #locale button{min-width:32px}
 }
 :lang(zh-CN) h1 span{white-space:nowrap}
+@media(max-width:580px){footer{flex-wrap:wrap;gap:12px}footer a[href="#design"]{order:3;width:100%;text-align:center}}
 /* reader.css */
 #principle{margin-top:24px;padding-top:0;border:0}
 .choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
@@ -345,17 +355,17 @@ h1,h2{text-wrap:balance}
 
 <header>
 <div class="top">
-<a class="brand" lang="en" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
+<a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
 <nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Diagram</a><a href="#principle" data-i18n>Design</a><a href="#rule" data-i18n>Algorithm</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>04 · Load management <i></i> Bounded queue</div>
-<h1 data-i18n>How do you keep waits short when traffic doubles?</h1>
-<p class="answer" data-i18n>A queue grows when arrivals outpace completions. <strong>Cap the queue and refuse excess requests immediately.</strong></p>
-<figure id="pattern" aria-label="Two queues with equal processing capacity face the same burst" data-i18n="aria-label">
+<div class="tag" data-i18n>02 · Task scheduling <i></i> Work stealing</div>
+<h1 data-i18n>Why are workers idle while tasks wait?</h1>
+<p class="answer" data-i18n>Ready tasks can pile up behind a busy worker. <strong>Let idle workers steal from other queues.</strong></p>
+<figure id="pattern" aria-label="Two workers sharing a batch of independent tasks" data-i18n="aria-label">
 <div id="patternGraph"></div>
 <figcaption id="figResult">
 <span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -371,39 +381,37 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="principle">
 <div class="choice">
-<h2 id="choice-title" data-i18n>Queue capacity</h2>
+<h2 id="choice-title" data-i18n>Worker 1’s tasks</h2>
 <div class="options" role="group" aria-labelledby="choice-title">
-<button aria-pressed="true" data-i18n>4 slots</button>
-<button aria-pressed="false" data-i18n>2 slots</button>
+<button aria-pressed="true" data-i18n>3 + 1 + 1 ticks</button>
+<button aria-pressed="false" data-i18n>5 ticks</button>
 </div>
 </div>
-<p data-i18n><strong>Four slots absorb one extra round of work.</strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.</p>
-<p hidden data-i18n><strong>Two slots leave no backlog for the quiet round.</strong> Every accepted request finishes in its arrival round. The smaller queue refuses six and finishes six.</p>
+<p data-i18n><strong>Only unclaimed tasks can move.</strong> With negligible transfer cost, two steals cut the batch from five ticks to three. The running task sets the lower bound.</p>
+<p hidden data-i18n><strong>Same work, no parallelism.</strong> Once Worker 1 claims all five ticks as one task, its queue is empty. Worker 2 cannot split a running task.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>Check capacity before enqueueing</h2>
-<p data-i18n>Check and enqueue in one atomic operation. When the queue is full, return immediately so the caller can slow down or reject the request.</p>
+<h2 data-i18n>One queue, two ends</h2>
+<p data-i18n>The owner pushes and pops at the back. Idle peers steal from the front. Each pop must be atomic so that only one worker can claim the last task.</p>
 <figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 4</b> Bounded Queue</figcaption>
-<div class="signature"><div data-i18n><b>Input</b> Request <var>x</var></div><div data-i18n><b>State</b> FIFO queue <var>Q</var> with capacity <var>K</var> &gt; 0</div></div>
+<figcaption id="algorithm-title" data-i18n><b>Algorithm 2</b> Work Stealing</figcaption>
+<div class="signature"><div data-i18n><b>Input</b> Worker <var>w</var> and ready queues <var>Q</var></div><div data-i18n><b>Output</b> One task or <var>Empty</var></div></div>
 <ol lang="en">
-<li><b>atomic procedure</b> <span class="op">Offer</span>(<var>x</var>)</li>
-<li class="condition output"><a href="#cpp-limit" data-check="limit" title="Check the capacity limit" data-i18n="title"><span><b>if</b> |<var>Q</var>| ≥ <var>K</var> <b>then return false</b></span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><span class="op">Enqueue</span>(<var>Q</var>, <var>x</var>)</li>
-<li class="nested"><b>return true</b></li>
-<li><b>end procedure</b></li>
-<li><b>atomic procedure</b> <span class="op">Take</span>()</li>
-<li class="nested"><b>if</b> |<var>Q</var>| = 0 <b>then return</b> <var>Empty</var></li>
-<li class="condition input"><a href="#cpp-take" data-check="take" title="Take the oldest request" data-i18n="title"><span><b>return</b> <span class="op">Dequeue</span>(<var>Q</var>)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li><b>end procedure</b></li>
+<li class="condition input"><a href="#cpp-local" data-check="local" title="Take local work in code" data-i18n="title"><span><var>task</var> ← <span class="op">PopBack</span>(<var>Q[w]</var>)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>if</b> <var>task</var> ≠ <var>Empty</var> <b>then return</b> <var>task</var></li>
+<li><b>for each</b> <var>peer</var> <b>in</b> <span class="op">Peers</span>(<var>w</var>) <b>do</b></li>
+<li class="condition output"><a href="#cpp-steal" data-check="steal" title="Steal from a peer in code" data-i18n="title"><span><var>task</var> ← <span class="op">PopFront</span>(<var>Q[peer]</var>)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>if</b> <var>task</var> ≠ <var>Empty</var> <b>then return</b> <var>task</var></li>
+<li><b>end for</b></li>
+<li><b>return</b> <var>Empty</var></li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/queue" target="_blank" rel="noopener"><code>std::queue</code></a> provides FIFO order. A mutex protects the capacity check and insertion together. Process the item outside the lock.</p>
-<p data-for="python" hidden data-i18n>Use <code>Queue(maxsize=k)</code> and <a href="https://docs.python.org/3/library/queue.html#queue.Queue.put_nowait" target="_blank" rel="noopener"><code>put_nowait</code></a>. A full queue raises <code>Full</code>. A bounded <code>deque</code> would discard the oldest item on append.</p>
-<p data-for="typescript" hidden data-i18n>A stream’s <a href="https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/desiredSize" target="_blank" rel="noopener"><code>desiredSize</code></a> can go negative. This ring buffer enforces a hard limit on one event loop by checking capacity before writing.</p>
+<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/deque" target="_blank" rel="noopener"><code>std::deque</code></a> provides both ends. One mutex per queue protects the empty check and removal together. Run the task after releasing the lock.</p>
+<p data-for="python" hidden data-i18n><a href="https://docs.python.org/3/library/collections.html#collections.deque" target="_blank" rel="noopener"><code>collections.deque</code></a> provides thread-safe pops at both ends. Try the pop directly and handle <code>IndexError</code> if another worker won the race.</p>
+<p data-for="typescript" hidden data-i18n>A single coordinator owns the queues. It uses a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map" target="_blank" rel="noopener"><code>Map</code></a> with two indices to avoid shifting array elements. Workers request tasks by message.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -413,7 +421,7 @@ h1,h2{text-wrap:balance}
 </div>
 </section>
 </main>
-<footer><a href="chapter-03.html#design" data-i18n>← 03 · Event loop</a><a href="#design" data-i18n>Back to diagram ↑</a></footer>
+<footer><a href="../change_pruning/index.html#design" data-i18n>← 01 · Change pruning</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="../event_loop/index.html#design" data-i18n>03 · Event loop →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -440,45 +448,57 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
-    "Bounded Queue · Architecture by Example": "有界队列 · Architecture by Example",
-    "04 · Load management <i><\/i> Bounded queue": "04 · 过载保护 <i><\/i> 有界队列",
-    "How do you keep waits short when traffic doubles?": "流量突然翻倍，<span>怎样避免越忙越慢？<\/span>",
-    "A queue grows when arrivals outpace completions. <strong>Cap the queue and refuse excess requests immediately.<\/strong>": "请求来得比处理得快，队伍就会越排越长。<strong>给队列设上限，满了就立即拒绝新请求。<\/strong>",
-    "Two queues with equal processing capacity face the same burst": "同一波流量下，对比处理速度相同的无界队列和有界队列",
-    "Check capacity before enqueueing": "入队前先检查容量",
-    "<b>Algorithm 4<\/b> Bounded Queue": "<b>算法 4<\/b> 有界队列",
-    "<b>Input<\/b> Request <var>x<\/var>": "<b>输入<\/b> 请求 <var>x<\/var>",
-    "<b>State<\/b> FIFO queue <var>Q<\/var> with capacity <var>K<\/var> &gt; 0": "<b>状态<\/b> 先进先出队列 <var>Q<\/var>，容量 <var>K<\/var> &gt; 0",
-    "Check the capacity limit": "查看容量检查",
-    "Take the oldest request": "查看如何取出队首请求",
-    "← 03 · Event loop": "← 03 · 事件循环",
+    "Work Stealing · Architecture by Example": "工作窃取 · Architecture by Example",
+    "02 · Task scheduling <i><\/i> Work stealing": "02 · 任务调度 <i><\/i> 工作窃取",
+    "Why are workers idle while tasks wait?": "任务还在排队，<span>为什么有线程闲着？<\/span>",
+    "Ready tasks can pile up behind a busy worker. <strong>Let idle workers steal from other queues.<\/strong>": "每个线程都有自己的任务队列。<strong>空闲线程可以从其他队列取任务。<\/strong>",
+    "Two workers sharing a batch of independent tasks": "两个线程如何分担一批相互独立的任务",
+    "One queue, two ends": "一个队列，两端取任务",
+    "The owner pushes and pops at the back. Idle peers steal from the front. Each pop must be atomic so that only one worker can claim the last task.": "线程在自己的队尾存取任务，优先处理最新的任务。空闲线程从别人的队首取走最早的任务。出队操作必须是原子的，确保最后一个任务只被领取一次。",
+    "<b>Algorithm 2<\/b> Work Stealing": "<b>算法 2<\/b> 工作窃取",
+    "<b>Input<\/b> Worker <var>w<\/var> and ready queues <var>Q<\/var>": "<b>输入<\/b> 工作线程 <var>w<\/var> 和就绪队列集合 <var>Q<\/var>",
+    "<b>Output<\/b> One task or <var>Empty<\/var>": "<b>输出<\/b> 一个任务或 <var>Empty<\/var>",
+    "Take local work in code": "查看从队尾取任务的代码",
+    "Steal from a peer in code": "查看从其他队列取任务的代码",
+    "← 01 · Change pruning": "← 01 · 变更剪枝",
     "Back to diagram ↑": "回到图解 ↑",
-    "No limit": "不设上限",
-    "Limit of {0}": "上限 {0} 个",
-    "{0} in": "到达 {0}",
-    "{0} waiting": "排队 {0} 个",
-    "Empty": "已清空",
-    "{0} refused": "拒绝 {0} 个",
-    "{0} refused in all": "共拒绝 {0} 个",
-    "{0} done": "完成 {0}",
-    "Reject if full": "满时拒绝",
-    "Check and enqueue in one atomic operation. When the queue is full, return immediately so the caller can slow down or reject the request.": "把检查容量和入队合成一个原子操作。队列满时立即返回，由调用方决定减速还是拒绝请求。",
-    "Two slots are free. Two requests get in and two are refused.": "队列只剩两个空位。接收 2 个，另外 2 个立即拒绝。",
-    "After this round, the backlogs take 3 rounds and 1 round to clear.": "本轮结束后，要清空积压，上面还需 3 轮，下面只需 1 轮。",
-    "Queue capacity": "队列容量",
-    "4 slots": "4 个",
-    "2 slots": "2 个",
-    "<a href=\"https://eel.is/c++draft/queue\" target=\"_blank\" rel=\"noopener\"><code>std::queue<\/code><\/a> provides FIFO order. A mutex protects the capacity check and insertion together. Process the item outside the lock.": "<a href=\"https://eel.is/c++draft/queue\" target=\"_blank\" rel=\"noopener\"><code>std::queue<\/code><\/a> 保证先进先出。用同一把锁保护容量检查和入队，取出后在锁外处理请求。",
-    "Use <code>Queue(maxsize=k)<\/code> and <a href=\"https://docs.python.org/3/library/queue.html#queue.Queue.put_nowait\" target=\"_blank\" rel=\"noopener\"><code>put_nowait<\/code><\/a>. A full queue raises <code>Full<\/code>. A bounded <code>deque<\/code> would discard the oldest item on append.": "用 <code>Queue(maxsize=k)<\/code> 和 <a href=\"https://docs.python.org/3/library/queue.html#queue.Queue.put_nowait\" target=\"_blank\" rel=\"noopener\"><code>put_nowait<\/code><\/a>。队满时抛出 <code>Full<\/code>。换成设了长度上限的 <code>deque<\/code>，从队尾追加会丢掉队首的旧请求。",
-    "A stream’s <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/desiredSize\" target=\"_blank\" rel=\"noopener\"><code>desiredSize<\/code><\/a> can go negative. This ring buffer enforces a hard limit on one event loop by checking capacity before writing.": "流的 <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/desiredSize\" target=\"_blank\" rel=\"noopener\"><code>desiredSize<\/code><\/a> 可以为负。这里在同一个事件循环上使用环形缓冲区，写入前检查容量，严格限制队列长度。",
-    "Only two fit. Both finish in the same round.": "只能接收 2 个，当轮全部完成。",
-    "Two more are refused. The worker still finishes two.": "又拒绝了 2 个。本轮仍然完成 2 个。",
-    "Six done, six refused. The smaller queue has no backlog.": "累计完成 6 个，拒绝 6 个。小队列没有积压。",
-    "Both served 8 in total. Four still wait above, four were refused below.": "两边都完成了 8 个。上面还积压 4 个，下面拒绝了 4 个。",
-    "<strong>Two slots leave no backlog for the quiet round.<\/strong> Every accepted request finishes in its arrival round. The smaller queue refuses six and finishes six.": "<strong>容量降到 2，接收的请求都能当轮完成。<\/strong>代价是第四轮没有积压可处理，最终只完成了 6 个，拒绝了 6 个。",
-    "After four rounds, 8 finished above. Below, 6 finished and 6 were refused.": "四轮后，上面完成 8 个，下面完成 6 个、拒绝 6 个。",
-    "Traffic doubles from 2 to 4. Each queue can still serve only 2.": "流量从每轮 2 个翻倍到 4 个，两边每轮仍只能处理 2 个。",
-    "<strong>Four slots absorb one extra round of work.<\/strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.": "<strong>4 个位置能缓冲一轮的工作量。<\/strong>每轮先入队，再处理至多 2 个。按这个速度，接收的请求最迟在下一轮结束前完成。"
+    "Worker 2 sits idle while two tasks wait behind a long task.": "线程 2 已空闲，线程 1 还有两个短任务排队。",
+    "Worker 2 takes the oldest task from the other queue.": "线程 2 取走了排队最久的任务。",
+    "One tick later, Worker 2 steals the last queued task.": "到时刻 2，线程 2 取走了最后一个短任务。",
+    "The long task now sets the finish time. No more work can move.": "队列已经清空。长任务一结束，整批任务就完成了。",
+    "Ticks": "时间",
+    "Worker 1": "线程 1",
+    "Worker 2": "线程 2",
+    "Done": "完成",
+    "Running": "执行中",
+    "Stolen": "接手",
+    "Ready": "就绪",
+    "steal": "窃取",
+    "Batch complete": "全部完成",
+    "Free": "空闲",
+    "Idle": "空闲",
+    "−1 tick": "省 1 格",
+    "1 tick saved": "提前 1 格",
+    "{0} ticks saved": "提前 {0} 格",
+    "Work stealing: {0} ticks   /   Fixed queues: {1} ticks": "工作窃取用时 {0} 格   /   固定队列用时 {1} 格",
+    "Fixed queues would finish at tick {0}": "固定分配时，整批任务在时刻 {0} 完成",
+    "Worker 1 runs a three-tick task with two one-tick tasks queued. Worker 2 is idle after tick one.": "线程 1 正在执行耗时 3 格的长任务，另有两个各耗时 1 格的短任务排队。线程 2 在时刻 1 空闲。",
+    "Worker 2 takes the oldest task. One task remains queued on worker 1.": "线程 2 取走了最早入队的任务。线程 1 的队列里还剩一个任务。",
+    "Worker 2 takes the last ready task at tick two. Both workers are busy.": "时刻 2，线程 2 取走了最后一个任务。两个线程都在执行任务。",
+    "Both workers finish at tick three instead of tick five.": "两个线程都在时刻 3 完成，原计划在时刻 5 完成。",
+    "03 · Event loop →": "03 · 事件循环 →",
+    "Worker 1’s tasks": "线程 1 的任务",
+    "3 + 1 + 1 ticks": "3 + 1 + 1 格",
+    "5 ticks": "5 格",
+    "<strong>Only unclaimed tasks can move.<\/strong> With negligible transfer cost, two steals cut the batch from five ticks to three. The running task sets the lower bound.": "<strong>只能取走尚未领取的任务。<\/strong>忽略转移开销，接手两个短任务就能把总耗时从 5 格降到 3 格。正在执行的长任务决定了下限。",
+    "<strong>Same work, no parallelism.<\/strong> Once Worker 1 claims all five ticks as one task, its queue is empty. Worker 2 cannot split a running task.": "<strong>工作量没变，可并行的部分却消失了。<\/strong>线程 1 一次领走了全部 5 格工作。队列已经空了，线程 2 无法拆走正在运行的任务。",
+    "<a href=\"https://eel.is/c++draft/deque\" target=\"_blank\" rel=\"noopener\"><code>std::deque<\/code><\/a> provides both ends. One mutex per queue protects the empty check and removal together. Run the task after releasing the lock.": "<a href=\"https://eel.is/c++draft/deque\" target=\"_blank\" rel=\"noopener\"><code>std::deque<\/code><\/a> 支持两端存取。每个队列用一把锁保护判空和取出，释放锁后再执行任务。",
+    "<a href=\"https://docs.python.org/3/library/collections.html#collections.deque\" target=\"_blank\" rel=\"noopener\"><code>collections.deque<\/code><\/a> provides thread-safe pops at both ends. Try the pop directly and handle <code>IndexError<\/code> if another worker won the race.": "<a href=\"https://docs.python.org/3/library/collections.html#collections.deque\" target=\"_blank\" rel=\"noopener\"><code>collections.deque<\/code><\/a> 的两端弹出操作都是线程安全的。直接取任务，若已被其他线程取完，处理 <code>IndexError<\/code> 即可。",
+    "A single coordinator owns the queues. It uses a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map\" target=\"_blank\" rel=\"noopener\"><code>Map<\/code><\/a> with two indices to avoid shifting array elements. Workers request tasks by message.": "所有队列由同一个协调线程持有。用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map\" target=\"_blank\" rel=\"noopener\"><code>Map<\/code><\/a> 和首尾下标避免移动数组元素，工作线程通过消息领取任务。",
+    "Worker 1 has already claimed the entire five-tick task.": "线程 1 已领走整个任务，耗时 5 格。",
+    "Worker 2 checks the other queue. It is empty.": "线程 2 检查另一个队列，里面没有任务。",
+    "Two ticks of work remain inside the running task.": "剩下的 2 格工作仍在执行中的任务里。",
+    "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -519,10 +539,11 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+      const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
-      link.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+      link.setAttribute('href', path + url.search + url.hash);
     }
   }
   picker.addEventListener('click', event => {
@@ -678,143 +699,145 @@ function playDiagram(times, draw) {
 /* END playback.js */
 
 ;(()=>{
- // Admit each batch first. The worker then takes up to two items in FIFO order.
- const service=2, arrivals=[4,4,4,0];
- function simulate(limit){
-   let queue=[],refused=0,id=0;
-   return arrivals.map(count=>{
-     const before=queue;
-     const incoming=Array.from({length:count},()=>id++);
-     const room=limit-before.length;
-     const admitted=before.concat(incoming.slice(0,room));
-     const rejected=incoming.slice(room);
-     const completed=admitted.slice(0,service);
-     queue=admitted.slice(service);
-     refused+=rejected.length;
-     return {before,admitted,rejected,completed,refused};
-   });
+ // Two queues, newest at the back. Time is discrete and claims cost zero ticks.
+ const queues=[[1,1,3],[1]];
+ const baseline=Math.max(...queues.map(q=>q.reduce((a,b)=>a+b,0)));
+ const jobs=queues.map(q=>q.slice());
+ const initial=jobs.map(q=>q.pop());
+ const transfers=[];
+ let finish=initial[1];
+ while (jobs[0].length && finish<initial[0]){
+   const duration=jobs[0].shift();
+   const start=initial[0]+jobs[0].reduce((a,b)=>a+b,0);
+   transfers.push({start,finish,duration});
+   finish+=duration;
  }
- const unlimited=simulate(Infinity);
- const standard=[
-   'Traffic doubles from 2 to 4. Each queue can still serve only 2.',
-   'Two slots are free. Two requests get in and two are refused.',
-   'After this round, the backlogs take 3 rounds and 1 round to clear.',
-   'Both served 8 in total. Four still wait above, four were refused below.'
+ const end=Math.max(initial[0],finish);
+ const captions=[
+   'Worker 2 sits idle while two tasks wait behind a long task.',
+   'Worker 2 takes the oldest task from the other queue.',
+   'One tick later, Worker 2 steals the last queued task.',
+   'The long task now sets the finish time. No more work can move.'
  ];
- const times=[3000,3400,3300,2800];
+ const single=[
+   'Worker 1 has already claimed the entire five-tick task.',
+   'Worker 2 checks the other queue. It is empty.',
+   'Two ticks of work remain inside the running task.',
+   'Both schedules finish at tick 5. Nothing was available to steal.'
+ ];
+ const times=[3000,3100,2400];
  playDiagram(times,(step,alternate,mobile,fresh)=>{
-   const capacity=alternate?2:4, lanes=[unlimited,simulate(capacity)];
-   const captions=alternate?[
-     'Only two fit. Both finish in the same round.',
-     'Two more are refused. The worker still finishes two.',
-     'Six done, six refused. The smaller queue has no backlog.',
-     'After four rounds, 8 finished above. Below, 6 finished and 6 were refused.'
-   ]:standard;
-   const W=mobile?370:1020,H=mobile?372:318;
-   const unit=mobile?24:65, edge=mobile?280:774;
-   const size=mobile?21:48, height=mobile?49:70;
-   const source=mobile?39:103,sink=mobile?330:913;
-   const width=mobile?61:156;
-   const ys=mobile?[97,246]:[88,220];
-   const gate=edge-capacity*unit;
-   const center=i=>edge-(i+.5)*unit;
-   const ink='#234e43',amber='#ac471c',green='#106653',muted='#57726a';
-   const label=(x,y,s,cls='label',fill=ink,anchor='middle')=>
-     `<text x="${x}" y="${y}" class="${cls}" fill="${fill}" style="text-anchor:${anchor}">${s}</text>`;
-   const stroke=(d,c,w=2,dash='')=>
-     `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-dasharray="${dash||'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
-   function arrow(x1,x2,y){
-     const tip=mobile?4:8;
-     return stroke(`M${x1} ${y}Q${(x1+x2)/2} ${y-2} ${x2} ${y}l-${tip} -${tip*.7}m${tip} ${tip*.7}l-${tip} ${tip*.7}`,muted,mobile?1.5:2);
-   }
-   const count=arrivals[step],final=step===arrivals.length-1;
-   const rowHeight=mobile?39:60;
-   const motions=[];
-   let refusalLabel;
+   const W=mobile?370:1020, H=mobile?382:318;
+   const left=mobile?17:152, right=W-(mobile?17:42);
+   const tick=(right-left)/baseline;
+   const top=mobile?104:107, bottom=mobile?266:236, height=mobile?58:68;
+   const x=t=>left+t*tick;
+   const ink='#334f48', green='#116653',orange='#bc491b';
+   const now=alternate?[1,2,3,5][step]:step===3?end:transfers[Math.max(0,step-1)].finish;
+   const text=(a,b,s,cls,fill=ink)=>`<text class="${cls}" x="${a}" y="${b}" fill="${fill}">${s}</text>`;
+   const pen=(d,c,width=1.9,dash='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash||'none'}"/>`;
    let html='';
-   for(const [lane,trace] of lanes.entries()){
-     const y=ys[lane],row=trace[step];
-     const titleY=y-height/2-(mobile?20:16);
-     const laneName=lane?translate('Limit of {0}',capacity):translate('No limit');
-     html+=label(source-width/2+1,titleY,laneName,'lane',ink,'start');
-     html+=`<g id="waiting${lane}"></g>`;
-     const entry=source+width/2,exit=sink-width/2;
-     const queueStart=lane?gate:edge-8*unit;
-     html+=stroke(`M${queueStart} ${y-height/2}Q${(queueStart+edge)/2} ${y-height/2-2} ${edge} ${y-height/2}M${queueStart} ${y+height/2}Q${(queueStart+edge)/2} ${y+height/2+1.5} ${edge} ${y+height/2}`, '#92a99f',1.7);
-     if(lane){
-       for(let i=0;i<capacity;i++){
-         html+=`<rect x="${center(i)-size/2}" y="${y-size/2}" width="${size}" height="${size}" rx="5" fill="#f6f8f3" stroke="#a5b7ae" stroke-dasharray="4 4" stroke-width="1.5"/>`;
-       }
-       html+=stroke(`M${gate} ${y-height/2-6}l1 ${height+12}m-3 -3l1 -${height+6}`,amber,2.3);
-     }
-     const gap=mobile?3:10;
-     html+=arrow(entry+gap,queueStart-gap,y);
-     html+=arrow(edge+gap,exit-gap,y);
-     html+=sketchBox(lane,source,y,width,rowHeight,'#64887c','#f2f6f1',false,false);
-     html+=label(source,y+(mobile?5:7),translate('{0} in',count),'task');
-     html+=sketchBox(2+lane,sink,y,width,rowHeight,green,'#d8f2e5',true,false);
-     html+=`<g id="done${lane}"></g>`;
-     if(lane){
-       const downX=gate-(mobile?23:43),downY=y+(mobile?69:59);
-       html+=`<g id="refusal">`+stroke(`M${downX} ${y+5}Q${downX+1} ${downY} ${downX-24} ${downY}h-7l7 -6m-7 6 7 6`,amber,2);
-       refusalLabel=n=>label(downX-39,downY+6,final?translate('{0} refused in all',row.refused):n?translate('{0} refused',n):translate('Reject if full'),'reject',amber,'end');
-       html+='<g id="refused"></g></g>';
-     }
-     for(const [i,id] of [...row.admitted,...row.rejected].entries()){
-       const rejected=i>=row.admitted.length;
-       const existing=i<row.before.length;
-       const key='item'+lane+'-'+id;
-       const dest=existing?center(i):rejected?gate-(mobile?23:43):center(i);
-       html+=`<g id="${key}">`+sketchBox(10+20*lane+id,0,0,size,size,'#be561e','#ffdfbc',true,false)+'</g>';
-       motions.push({key,y,i,existing,rejected,dest,entry,rank:i-row.before.length});
-     }
+   const axisY=mobile?37:40;
+   if(!mobile)html+=text(75,axisY-11,translate('Ticks'),'axis');
+   for(let t=0;t<=baseline;t++){
+     const at=x(t);
+     html+=pen(`M${at} ${axisY} q1 100 0 ${bottom+height/2-axisY+11}`,'#cfdbd2',1.2,'3 6');
+     html+=text(at,axisY-11,String(t),t===now?'now':'axis');
    }
-   const divider=(ys[0]+ys[1])/2;
-   html+=stroke(`M13 ${divider}H${W-13}`,'#ccdad2',1.2,'3 7');
-   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${translate(captions[step])}" viewBox="0 0 ${W} ${H}">${html}</svg>`;
-   for(const m of motions)m.node=$('#'+m.key);
-   const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-   let previous='';
-   const animate=f=>{
-     const end=final ? .12 : .56;
-     const advance=ease((f-end)/.25);
-
-     const entered=count===0?0:Math.max(0,Math.min(count,Math.floor((f-.30)/.07)+1));
-     for(const m of motions){
-       const enter=m.existing?1:ease((f-.06-.07*m.rank)/.24);
-       let x=m.entry+(m.dest-m.entry)*enter,y=m.y,opacity=Math.min(1,enter*4);
-       if(m.rejected){
-         const turn=ease((f-.27-.07*m.rank)/.12);
-         x-=turn*19;y+=turn*(mobile?67:58);opacity*=1-turn;
-       }else if(m.i<service){
-         x+=unit*service*advance;
-         opacity*=Math.max(0,Math.min(1,(edge+unit*.37-x)/unit));
-       }else x+=unit*service*advance;
-       m.node.setAttribute('transform',`translate(${x} ${y})`);
-       m.node.setAttribute('opacity',opacity);
-     }
-     const released=Math.min(service,Math.floor(advance*service+.5));
-     const state=entered+'-'+released;
-     if(state===previous)return;
-     previous=state;
-     lanes.forEach((trace,lane)=>{
-       const row=trace[step];
-       const done=Math.min(released,row.completed.length);
-       const waiting=Math.min(row.admitted.length,row.before.length+entered)-done;
-       const titleY=ys[lane]-height/2-(mobile?20:16);
-       $('#waiting'+lane).innerHTML=label(edge,titleY,waiting?translate('{0} waiting',waiting):translate('Empty'),'waiting',waiting?amber:green,'end');
-       $('#done'+lane).innerHTML=label(sink,ys[lane]+(mobile?5:7),translate('{0} done',done),'task',green);
-     });
-     const refused=Math.max(0,lanes[1][step].before.length+entered-capacity);
-     $('#refused').innerHTML=refusalLabel(refused);
-     $('#refusal').setAttribute('opacity',final||refused?1:.75);
+   html+=pen(`M${left} ${axisY} Q${x(2.3)} ${axisY-2} ${right} ${axisY}`,'#9bada4',1.3);
+   html+='<g id="currentTick">'+pen(`M${x(now)-11} ${axisY-5} q11 -2 22 0 l-17 2`,green,2.2)+'</g>';
+   const worker=(y,name)=>text(mobile?58:76,mobile?y-height/2-10:y+7,translate(name),'worker');
+   html+=worker(top,'Worker 1')+worker(bottom,'Worker 2');
+   const colors={
+     run:['#38635c','#e4efe9','#234940'],
+     ready:['#c25525','#ffe2c5','#97360f'],
+     done:['#899c93','#f3f6f0','#526962'],
+     stolen:[green,'#c8efdc','#075542']
    };
-   $('#stepText').textContent=translate(captions[step]);
-   return animate;
+   function task(id,t,y,length,title,type,focused=false){
+     const [stroke,fill,label]=colors[type];
+     const w=tick*length-(mobile?7:11),cx=x(t+length/2);
+     return sketchBox(id,cx,y,w,height,stroke,fill,type!=='done',focused)+
+        text(cx,y+(mobile?5:7),translate(title),'task',label);
+   }
+   function vacant(t,y,length,label){
+     const w=tick*length-10;
+     const line=`M${x(t)+12} ${y-height/2} h${w-14} q7 0 7 8 v${height-16} q0 8 -7 8 h-${w-14} q-7 0 -7 -8 v-${height-16} q0 -8 7 -8Z`;
+     return pen(line,'#a2b2ab',1.5,'5 6')+(label?text(x(t+length/2),y+6,translate(label),'note','#62776d'):'');
+   }
+   html+=task(0,0,top,alternate?baseline:initial[0],step===3?'Done':'Running','run');
+   html+=task(1,0,bottom,initial[1],'Done','done');
+   const count=alternate?0:Math.min(step,transfers.length);
+   const next=alternate?null:transfers[count];
+   const available=count?transfers[count-1].finish+transfers[count-1].duration:initial[1];
+   if(alternate||step<3)html+=vacant(available,bottom,baseline-available,alternate||!step?'Idle':'');
+   for(let i=0;i<count;i++){
+     const job=transfers[i];
+     html+=task(2+i,job.finish,bottom,job.duration,step===i+1?'Stolen':'Done','stolen',step===i+1);
+   }
+   let curve;
+   if(next){
+     const from=x(next.start+.5), to=x(next.finish+.5);
+     const a=top+height/2+5,b=bottom-height/2-5;
+     const mid=(a+b)/2;
+     const path=`M${from} ${a} C${from} ${mid+15} ${to} ${mid-15} ${to} ${b}`;
+     html+=`<g id="transferArrow">`+pen(path,orange,2.3)+
+       pen(`M${to-6} ${b-11}l6 11 7 -12`,orange,2.4)+
+       text((from+to)/2,mid-11,translate('steal'),'steal')+'</g>';
+     for(let i=count+1;i<transfers.length;i++){
+       html+=task(i+2,transfers[i].start,top,1,'Ready','ready');
+     }
+     html+='<g id="movingTask">'+task(2+count,next.start,top,1,'Ready','ready',true)+'</g>';
+     curve={from,to,top,bottom};
+   }
+   if(count>0){
+     const gap=step===3?end:transfers[count-1].start;
+     const x1=x(gap)+6,x2=right-5, y=top;
+     html+=pen(`M${x1} ${y-10}v20m0 -10Q${(x1+x2)/2} ${y+2} ${x2} ${y}m0 -10v20`,green,1.9);
+     const saved=baseline-gap;
+     html+=text((x1+x2)/2,y-15,saved===1?translate(mobile?'−1 tick':'1 tick saved'):translate('{0} ticks saved',saved),'saved');
+   }
+   if(step===3){
+     const at=x(alternate?baseline:end);
+     html+=pen(`M${at} ${axisY+3} q1 100 0 ${bottom+height/2-axisY+9}`,green,2.3,'6 5');
+     if(!alternate)html+=text(x((end+baseline)/2),bottom+6,translate('Free'),'note',green);
+     html+=text(x((alternate?baseline:end)/2),(top+bottom)/2+7,translate('Batch complete'),'saved');
+   }
+   const summary=alternate?single:[
+     'Worker 1 runs a three-tick task with two one-tick tasks queued. Worker 2 is idle after tick one.',
+     'Worker 2 takes the oldest task. One task remains queued on worker 1.',
+     'Worker 2 takes the last ready task at tick two. Both workers are busy.',
+     'Both workers finish at tick three instead of tick five.'
+   ];
+   html+=text((W+(mobile?0:left))/2,H-(mobile?22:13),step===3?translate('Work stealing: {0} ticks   /   Fixed queues: {1} ticks',alternate?baseline:end,baseline):translate('Fixed queues would finish at tick {0}',baseline),'status','#536960');
+   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${translate(summary[step])}" viewBox="0 0 ${W} ${H}">${html}</svg>`;
+   const slide=$('#movingTask'),marker=$('#transferArrow');
+   $('#stepText').textContent=translate(alternate?single[step]:captions[step]);
+   return (fraction,still)=>{
+     if(alternate){
+       const pin=$('#currentTick');
+       const next=[2,3,5,5][step];
+       pin.setAttribute('transform',`translate(${still?0:tick*(next-now)*fraction} 0)`);
+       return;
+     }
+     if(still||!slide)return;
+     const ease=value=>{
+       const t=Math.max(0,Math.min(1,value));
+       return t*t*(3-2*t);
+     };
+     // Clear the running jobs before moving across the gap between workers.
+     const f=(fraction-.50)/.48;
+     const {from,to,top,bottom}=curve;
+     const x=from+(to-from)*ease((f-.22)/.56);
+     const y=top+(bottom-top)*(ease(f/.31)+ease((f-.69)/.31))/2;
+     const scale=1-.21*(ease(f/.25)-ease((f-.75)/.25));
+     slide.setAttribute('transform',`translate(${x} ${y}) scale(${scale}) translate(${-from} ${-top})`);
+     marker.setAttribute('opacity',1-ease(f/.23));
+   };
  });
 })();
 
- const files=[{"name": "bounded_queue.hpp", "code": "#pragma once\n#include <cstddef>\n#include <queue>\n#include <mutex>\n#include <optional>\n#include <stdexcept>\n#include <type_traits>\n#include <utility>\n\nnamespace admission {\n\ntemplate<class T>\nclass BoundedQueue {\n    static_assert(std::is_nothrow_move_constructible_v<T>);\n    const std::size_t limit;\n    std::queue<T> items;\n    std::mutex mutex;\n\npublic:\n    explicit BoundedQueue(std::ptrdiff_t capacity)\n        : limit(static_cast<std::size_t>(capacity)) {\n        if (capacity < 1) throw std::invalid_argument(\"Expected positive capacity\");\n    }\n\n    // On refusal, the caller still owns the item.\n    template<class U>\n    bool offer(U&& item) {\n        std::lock_guard lock(mutex);\n        if (items.size() >= limit) return false;\n        items.emplace(std::forward<U>(item));\n        return true;\n    }\n\n    std::optional<T> take() {\n        std::lock_guard lock(mutex);\n        if (items.empty()) return std::nullopt;\n        T item = std::move(items.front());\n        items.pop();\n        return item;\n    }\n};\n\n} // namespace admission\n\n// TODO: Choose a task handle, capacity and overload policy.\n// admission::BoundedQueue<Task> queue(capacity);\n// Producer: if (!queue.offer(std::move(task))) reject(task);\n// Worker: if (auto next = queue.take()) process(std::move(*next));\n", "checks": {"28": "limit", "36": "take"}}, {"name": "bounded_queue.py", "code": "from queue import Full, Queue\nfrom typing import Generic, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass BoundedQueue(Generic[T]):\n    def __init__(self, capacity: int) -> None:\n        # Queue treats a nonpositive maxsize as unbounded.\n        if type(capacity) is not int or capacity < 1:\n            raise ValueError(\"Expected positive integer capacity\")\n        self._items: Queue[T] = Queue(maxsize=capacity)\n\n    def offer(self, item: T) -> bool:\n        try:\n            self._items.put_nowait(item)\n        except Full:\n            return False\n        return True\n\n    def take(self) -> T:\n        return self._items.get_nowait()  # Raises queue.Empty.\n\n\n# TODO: Choose a task type, capacity and overload policy.\n# queue = BoundedQueue[Task](capacity)\n# Producer: if not queue.offer(task): reject(task)\n# Worker: handle Empty or process the result of queue.take().\n", "checks": {"15": "limit", "21": "take"}}, {"name": "bounded_queue.ts", "code": "type Result<T> = { found: true; item: T } | { found: false };\n\n// All producers and consumers call this queue on one event loop.\nexport class BoundedQueue<T> {\n  private readonly slots: (T | undefined)[] = [];\n  private head = 0;\n  private count = 0;\n\n  constructor(private readonly limit: number) {\n    if (!Number.isSafeInteger(limit) || limit < 1) {\n      throw new RangeError(\"Expected positive integer capacity\");\n    }\n  }\n\n  offer(item: T): boolean {\n    if (this.count >= this.limit) return false;\n    const tail = (this.head + this.count) % this.limit;\n    this.slots[tail] = item;\n    this.count++;\n    return true;\n  }\n\n  take(): Result<T> {\n    if (!this.count) return { found: false };\n    const item = this.slots[this.head] as T;\n    this.slots[this.head] = undefined;\n    this.head = (this.head + 1) % this.limit;\n    this.count--;\n    return { found: true, item };\n  }\n}\n\n// TODO: Choose a task type, capacity and overload policy.\n// const queue = new BoundedQueue<Task>(capacity);\n// Producer: if (!queue.offer(task)) reject(task);\n// Worker: const next = queue.take();\n// if (next.found) process(next.item);\n", "checks": {"15": "limit", "24": "take"}}];
+ const files=[{"name": "work_stealing.hpp", "code": "#pragma once\n#include <cstddef>\n#include <deque>\n#include <mutex>\n#include <optional>\n#include <stdexcept>\n#include <type_traits>\n#include <utility>\n#include <vector>\n\nnamespace scheduling {\n\ntemplate<class Task>\nclass ReadyQueues {\n    static_assert(std::is_nothrow_move_constructible_v<Task>);\n\n    enum class End { Front, Back };\n    struct Queue {\n        std::mutex mutex;\n        std::deque<Task> ready;\n    };\n\n    std::vector<Queue> queues;\n\n    static std::optional<Task> claim(Queue& queue, End end) {\n        std::lock_guard lock(queue.mutex);\n        auto& ready = queue.ready;\n        if (ready.empty()) return std::nullopt;\n\n        const bool local = end == End::Back;\n        Task task = std::move(local ? ready.back() : ready.front());\n        if (local) ready.pop_back();\n        else ready.pop_front();\n        return task;\n    }\n\npublic:\n    explicit ReadyQueues(std::size_t workers) : queues(workers) {\n        if (!workers) throw std::invalid_argument(\"No workers\");\n    }\n\n    void push(std::size_t owner, Task task) {\n        auto& q = queues.at(owner);\n        std::lock_guard lock(q.mutex);\n        q.ready.push_back(std::move(task));\n    }\n\n    std::optional<Task> take(std::size_t worker) {\n        auto local = claim(queues.at(worker), End::Back);\n        if (local) return local;\n\n        for (std::size_t i = 1; i < queues.size(); ++i) {\n            auto& peer = queues[(worker + i) % queues.size()];\n            auto stolen = claim(peer, End::Front);\n            if (stolen) return stolen;\n        }\n        return std::nullopt;\n    }\n};\n\n} // namespace scheduling\n\n// TODO: Choose a movable task handle and a worker count.\n// scheduling::ReadyQueues<Task> queues(workerCount);\n// queues.push(owner, readyTask());\n// if (auto task = queues.take(worker)) run(std::move(*task));\n// else waitOrRetry(worker);\n", "checks": {"48": "local", "53": "steal"}}, {"name": "work_stealing.py", "code": "from collections import deque\nfrom queue import Empty\nfrom typing import Generic, TypeVar\n\nTask = TypeVar(\"Task\")\n\n\nclass ReadyQueues(Generic[Task]):\n    def __init__(self, workers: int):\n        if workers < 1:\n            raise ValueError(\"No workers\")\n        self._queues: list[deque[Task]] = [deque() for _ in range(workers)]\n\n    def _check(self, index: int) -> None:\n        if not 0 <= index < len(self._queues):\n            raise IndexError(index)\n\n    def push(self, owner: int, task: Task) -> None:\n        self._check(owner)\n        self._queues[owner].append(task)\n\n    def take(self, worker: int) -> Task:\n        self._check(worker)\n        # Each deque pop claims a task in one thread-safe operation.\n        try:\n            return self._queues[worker].pop()\n        except IndexError:\n            pass\n\n        for offset in range(1, len(self._queues)):\n            peer = (worker + offset) % len(self._queues)\n            try:\n                return self._queues[peer].popleft()\n            except IndexError:\n                continue\n        raise Empty\n\n\n# TODO: Supply a task type, the worker IDs and an idle policy.\n# queues = ReadyQueues[Job](worker_count)\n# queues.push(owner, ready_task())\n# try:\n#     task = queues.take(worker)\n# except Empty:\n#     wait_or_retry(worker)\n# else:\n#     run(task)\n", "checks": {"25": "local", "32": "steal"}}, {"name": "work_stealing.ts", "code": "type Claim<T> = { found: true; task: T } | { found: false };\n\nclass Deque<T> {\n  private entries = new Map<number, T>();\n  private front = 0;\n  private back = 0;\n\n  push(task: T): void {\n    this.entries.set(this.back++, task);\n  }\n\n  claim(end: \"front\" | \"back\"): Claim<T> {\n    if (this.front === this.back) return { found: false };\n    const key = end === \"back\" ? --this.back : this.front++;\n    const task = this.entries.get(key)!;\n    this.entries.delete(key);\n    if (this.entries.size === 0) this.front = this.back = 0;\n    return { found: true, task };\n  }\n}\n\n// Keep all queues on one coordinator. Workers request tasks by message.\nexport class ReadyQueues<T> {\n  private readonly queues: Deque<T>[];\n\n  constructor(workers: number) {\n    if (!Number.isInteger(workers) || workers < 1) {\n      throw new RangeError(\"Invalid worker count\");\n    }\n    this.queues = Array.from({ length: workers }, () => new Deque<T>());\n  }\n\n  private queue(id: number): Deque<T> {\n    if (!Number.isInteger(id) || id < 0 || id >= this.queues.length) {\n      throw new RangeError(\"Invalid worker ID\");\n    }\n    return this.queues[id];\n  }\n\n  push(owner: number, task: T): void {\n    this.queue(owner).push(task);\n  }\n\n  take(worker: number): Claim<T> {\n    const local = this.queue(worker).claim(\"back\");\n    if (local.found) return local;\n\n    const count = this.queues.length;\n    for (let offset = 1; offset < count; offset++) {\n      const peer = this.queues[(worker + offset) % count];\n      const stolen = peer.claim(\"front\");\n      if (stolen.found) return stolen;\n    }\n    return { found: false };\n  }\n}\n\n// TODO: Supply the task type and worker messaging policy.\n// const queues = new ReadyQueues<Job>(workerCount);\n// queues.push(owner, readyTask());\n// const claim = queues.take(worker);\n// if (claim.found) dispatch(worker, claim.task);\n// else waitOrRetry(worker);\n", "checks": {"44": "local", "50": "steal"}}];
 /* source.js */
 ;(()=>{
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

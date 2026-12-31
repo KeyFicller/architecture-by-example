@@ -1,7 +1,7 @@
-import { BoundedQueue } from "../admission/bounded_queue.ts";
-import { Loop } from "../event_loop/loop.ts";
-import { Derived, Input } from "../incremental/evaluator.ts";
-import { ReadyQueues } from "../scheduling/work_stealing.ts";
+import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
+import { Loop } from "../patterns/event_loop/loop.ts";
+import { Derived, Input } from "../patterns/change_pruning/evaluator.ts";
+import { ReadyQueues } from "../patterns/work_stealing/work_stealing.ts";
 
 Deno.test("an unchanged merge result stops recomputation", () => {
   type Pair = readonly [number, number];

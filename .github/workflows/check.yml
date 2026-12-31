@@ -19,5 +19,5 @@ jobs:
         run: python3 tests/check.py
       - name: Rebuild the offline guide
         run: |
-          python3 build.py
-          git diff --exit-code -- index.html chapter-*.html
+          python3 book/build.py
+          git diff --exit-code -- index.html patterns/

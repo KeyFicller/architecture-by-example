@@ -1,18 +1,52 @@
 # Architecture by Example
 
-[简体中文](README.zh-CN.md) · **[Try it online →](https://keyficller.github.io/architecture-by-example/?lang=en)**
+**[Interactive guide →](https://keyficller.github.io/architecture-by-example/?lang=en)** · [简体中文](README.zh-CN.md)
 
-Change one condition in the diagram and compare the outcomes. Follow a highlighted line of pseudocode into C++, Python or TypeScript.
+Select a pattern to step through its diagram, pseudocode and **C++**, **Python** or **TypeScript** implementation.
 
-| Interactive chapter | Engineering question | Design decision |
-| --- | --- | --- |
-| [01 · Change pruning](https://keyficller.github.io/architecture-by-example/chapter-01.html?lang=en#design) | When can recomputation stop? | Stop along a path when a node’s output stays the same. |
-| [02 · Work stealing](https://keyficller.github.io/architecture-by-example/chapter-02.html?lang=en#design) | Why are workers idle while tasks wait? | Let idle workers take unclaimed tasks from busy peers. |
-| [03 · Event loop](https://keyficller.github.io/architecture-by-example/chapter-03.html?lang=en#design) | Why does one slow request stall the rest? | Suspend the request and queue its next step when I/O completes. |
-| [04 · Bounded queue](https://keyficller.github.io/architecture-by-example/chapter-04.html?lang=en#design) | How do you keep waits short when traffic doubles? | Limit the backlog and refuse new requests when the queue is full. |
+<table>
+<tr>
+<td width="50%" valign="top">
 
-[![An unchanged merge result stops recomputation.](https://keyficller.github.io/architecture-by-example/incremental/propagation.gif)](https://keyficller.github.io/architecture-by-example/chapter-01.html?lang=en#design)
+### [01 · Change Pruning](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
 
-**Offline** · [Download the ZIP](https://github.com/KeyFicller/architecture-by-example/archive/refs/heads/main.zip), extract it and open `index.html` in a browser.
+Inputs change often, yet downstream tasks keep recomputing the same results.
 
-[Build and test](CONTRIBUTING.md) · [MIT License](LICENSE) · [Font license](THIRD_PARTY_NOTICES.md)
+[![An unchanged merge result stops recomputation until a direct dependency bypasses it.](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
+
+</td>
+<td width="50%" valign="top">
+
+### [02 · Work Stealing](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=en#design)
+
+One worker is idle while independent tasks wait in another worker’s queue.
+
+[![An idle worker takes two ready tasks from a busy worker.](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=en#design)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### [03 · Event Loop](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
+
+One request waiting for I/O stalls other requests on the same thread.
+
+[![Request B runs while A waits for I/O on a single thread.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
+
+</td>
+<td width="50%" valign="top">
+
+### [04 · Bounded Queue](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=en#design)
+
+Requests outpace workers, and rejecting excess work is acceptable.
+
+[![Two queues face the same burst. One limits the backlog by refusing excess requests.](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=en#design)
+
+</td>
+</tr>
+</table>
+
+**Offline** · [Download the ZIP](https://github.com/KeyFicller/architecture-by-example/archive/refs/heads/main.zip), extract it and open `index.html`.
+
+[Build and test](.github/CONTRIBUTING.md) · [MIT License](LICENSE) · [Font license](book/THIRD_PARTY_NOTICES.md)

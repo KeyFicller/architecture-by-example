@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def localize(html, page):
@@ -18,10 +18,10 @@ def localize(html, page):
 
 
 CHAPTERS = {
-    "chapter-01": "incremental/evaluator",
-    "chapter-02": "scheduling/work_stealing",
-    "chapter-03": "event_loop/loop",
-    "chapter-04": "admission/bounded_queue",
+    "chapter-01": "patterns/change_pruning/evaluator",
+    "chapter-02": "patterns/work_stealing/work_stealing",
+    "chapter-03": "patterns/event_loop/loop",
+    "chapter-04": "patterns/bounded_queue/bounded_queue",
 }
 
 
@@ -53,8 +53,13 @@ def embed(html, marker, content):
     return before + start + "\n" + content + end + after
 
 
-def chapter_html(name, source):
-    page = ROOT / (name + ".html")
+def chapter_path(name):
+    return (ROOT / CHAPTERS[name]).with_name("index.html")
+
+
+def chapter_html(name):
+    source = CHAPTERS[name]
+    page = chapter_path(name)
     html = localize(page.read_text(encoding="utf-8"), name)
     files = []
     for asset in ("reader.css", "playback.js", "source.js"):
@@ -80,8 +85,8 @@ def chapter_html(name, source):
 def build():
     home = ROOT / "index.html"
     home.write_text(localize(home.read_text(encoding="utf-8"), "index"), encoding="utf-8")
-    for name, source in CHAPTERS.items():
-        (ROOT / (name + ".html")).write_text(chapter_html(name, source), encoding="utf-8")
+    for name in CHAPTERS:
+        chapter_path(name).write_text(chapter_html(name), encoding="utf-8")
     print("Built the offline guide. Open index.html")
 
 

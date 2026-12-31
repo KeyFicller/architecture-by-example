@@ -17,11 +17,11 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from admission.bounded_queue import BoundedQueue
-from build import CHAPTERS, chapter_html, localize
-from event_loop.loop import Loop
-from incremental.evaluator import Input, Derived
-from scheduling.work_stealing import ReadyQueues
+from book.build import CHAPTERS, chapter_html, chapter_path, localize
+from patterns.bounded_queue.bounded_queue import BoundedQueue
+from patterns.event_loop.loop import Loop
+from patterns.change_pruning.evaluator import Input, Derived
+from patterns.work_stealing.work_stealing import ReadyQueues
 
 
 class Links(HTMLParser):
@@ -38,19 +38,26 @@ class Guide(unittest.TestCase):
     def test_pages(self):
         for name in ("index", *CHAPTERS):
             with self.subTest(page=name):
-                html = (ROOT / (name + ".html")).read_text(encoding="utf-8")
+                page = ROOT / "index.html" if name == "index" else chapter_path(name)
+                html = page.read_text(encoding="utf-8")
                 if name in CHAPTERS:
-                    expected = chapter_html(name, CHAPTERS[name])
+                    expected = chapter_html(name)
                 else:
                     expected = localize(html, name)
                 if expected != html:
-                    self.fail(f"Stale {name}.html. Run python3 build.py")
+                    self.fail(f"Stale {page}. Run python3 book/build.py")
                 links = Links()
                 links.feed(html)
                 for url in links.targets:
                     path = urlsplit(url)
                     if path.path and not path.scheme:
-                        self.assertTrue((ROOT / path.path).is_file(), url)
+                        self.assertTrue((page.parent / path.path).is_file(), url)
+
+    def test_legacy_bookmarks(self):
+        redirects = (ROOT / "404.html").read_text(encoding="utf-8")
+        for name in CHAPTERS:
+            slug = chapter_path(name).parent.name
+            self.assertIn(f"'{name}.html': '{slug}'", redirects)
 
     def test_readme_links(self):
         site = "https://keyficller.github.io/architecture-by-example/"
@@ -60,7 +67,12 @@ class Guide(unittest.TestCase):
             self.assertIn(f"]({other})", text)
             self.assertIn(f"({site}?lang={lang})", text)
             for name in CHAPTERS:
-                self.assertIn(f"({site}{name}.html?lang={lang}#design)", text)
+                page = chapter_path(name).relative_to(ROOT)
+                target = f"({site}{page}?lang={lang}#design)"
+                preview = page.with_name(f"preview.{lang}.gif")
+                self.assertEqual(text.count(target), 2, name)
+                self.assertIn(f"({site}{preview})]{target}", text)
+                self.assertTrue((ROOT / preview).is_file())
             for url in re.findall(r'\]\(([^)]+)\)', text):
                 path = urlsplit(url)
                 if path.path and not path.scheme:

@@ -1,4 +1,4 @@
-#include "admission/bounded_queue.hpp"
+#include "patterns/bounded_queue/bounded_queue.hpp"
 #include <atomic>
 #include <cassert>
 #include <memory>

@@ -1,4 +1,4 @@
-#include "scheduling/work_stealing.hpp"
+#include "patterns/work_stealing/work_stealing.hpp"
 #include <atomic>
 #include <cassert>
 #include <memory>

@@ -1,7 +1,5 @@
 # Local research and early prototypes
 /research/
-/incremental/dag.*
-/incremental/lookup.*
 
 # Caches and build outputs
 .DS_Store

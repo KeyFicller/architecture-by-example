@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n>Change Pruning · Architecture by Example</title>
+<title data-i18n>Event Loop · Architecture by Example</title>
 <style>
 /* Fallback for systems without Comic Sans MS.
 Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
@@ -235,8 +235,8 @@ h1,h2{text-wrap:balance}
 .source{--gutter:4.4em}
 #sourceView .line{display:block;min-height:1.7em;position:relative;padding-left:calc(var(--gutter) + var(--indent));text-indent:calc(-1 * var(--indent));padding-right:1.2em}
 #sourceView .line::before{content:attr(data-number);position:absolute;left:0;text-indent:0;text-align:right;width:calc(var(--gutter) - 1.65em);color:#788881;font-size:.87em;line-height:1.95;user-select:none}
-#sourceView .line[data-check="input"]{background:#ecf4ef;box-shadow:inset 3px 0 #31816c}
-#sourceView .line[data-check="output"]{background:#fdf0e6;box-shadow:inset 3px 0 #c75c24}
+#sourceView .line[data-check="wake"]{background:#ecf4ef;box-shadow:inset 3px 0 #31816c}
+#sourceView .line[data-check="run"]{background:#fdf0e6;box-shadow:inset 3px 0 #c75c24}
 #sourceView .line[data-check]::before{font-weight:650;color:#344f45}
 #sourceView .com{color:#526e62}
 #sourceView .fn{color:#065957}
@@ -279,6 +279,22 @@ h1,h2{text-wrap:balance}
  #figResult{padding:7px 8px 9px;gap:4px}
  #stepText{font-size:14px}
 }
+#patternGraph .axis{font-size:16px;fill:#54665e}
+#patternGraph .lane{font-size:21px;font-weight:700}
+#patternGraph .task{font-size:20px;font-weight:700}
+#patternGraph .small{font-size:17px}
+#patternGraph .end{font-size:18px;text-anchor:start}
+.algorithm li.condition a{padding-left:5.2em}
+@media(max-width:760px){
+ #patternGraph .lane{font-size:17px;text-anchor:start;paint-order:stroke;stroke:#fffef9;stroke-width:5px}
+ #patternGraph .axis,#patternGraph .task,#patternGraph .end{font-size:15px}
+ #patternGraph .small{font-size:14px}
+ .algorithm li.condition a{padding-left:3.5em}
+}
+@media(max-width:365px){
+ .algorithm li.condition a{padding-left:3em}
+ #rule .algorithm{font-size:13px}
+}
 #locale{display:flex;align-items:center;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #locale button{border-radius:4px;min-width:35px;padding:5px 4px;color:var(--sub,#636861)}
 #locale button[aria-pressed=true]{color:var(--ink);background:#e6ede7;font-weight:650}
@@ -295,6 +311,8 @@ h1,h2{text-wrap:balance}
  .brand{font-size:14px;gap:5px}
  #locale button{min-width:32px}
 }
+:lang(zh-CN) h1 span{white-space:nowrap}
+@media(max-width:580px){footer{flex-wrap:wrap;gap:12px}footer a[href="#design"]{order:3;width:100%;text-align:center}}
 /* reader.css */
 #principle{margin-top:24px;padding-top:0;border:0}
 .choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
@@ -329,17 +347,17 @@ h1,h2{text-wrap:balance}
 
 <header>
 <div class="top">
-<a class="brand" lang="en" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
+<a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
 <nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Diagram</a><a href="#principle" data-i18n>Design</a><a href="#rule" data-i18n>Algorithm</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>01 · Incremental computation <i></i> Change pruning</div>
-<h1 data-i18n>When can recomputation stop?</h1>
-<p class="answer" data-i18n>If an input changes, recompute. <strong>If the output stays the same, stop on that path.</strong></p>
-<figure id="pattern" aria-label="Change propagation through a dependency graph" data-i18n="aria-label">
+<div class="tag" data-i18n>03 · Asynchronous I/O <i></i> Event loop</div>
+<h1 data-i18n>Why does one slow request stall the rest?</h1>
+<p class="answer" data-i18n>A blocking call ties up the only thread. <strong>Suspend the request and let the thread run other work.</strong></p>
+<figure id="pattern" aria-label="Two requests on one thread, with and without an event loop" data-i18n="aria-label">
 <div id="patternGraph"></div>
 <figcaption id="figResult">
 <span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -355,42 +373,40 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="principle">
 <div class="choice">
-<h2 id="choice-title" data-i18n>Downstream reads</h2>
+<h2 id="choice-title" data-i18n>B’s callback</h2>
 <div class="options" role="group" aria-labelledby="choice-title">
-<button aria-pressed="true" data-i18n>Merge only</button>
-<button aria-pressed="false" data-i18n>Merge + input</button>
+<button aria-pressed="true" data-i18n>2 ticks</button>
+<button aria-pressed="false" data-i18n>4 ticks</button>
 </div>
 </div>
-<p data-i18n><strong>The merge runs, but its output stays the same.</strong> The last node can reuse its result because it reads only that output.</p>
-<p hidden data-i18n><strong>One extra edge forces another computation.</strong> The merge still stops propagation on its path. The original input reaches the last node directly.</p>
+<p data-i18n><strong>A still finishes at tick 5.</strong> B uses two of the three ticks A spends waiting for I/O. The thread is idle for one tick.</p>
+<p hidden data-i18n><strong>I/O completes at tick 4, but A finishes at tick 6.</strong> B holds the thread until tick 5. The loop cannot interrupt a running callback.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>Incremental evaluation</h2>
-<p data-i18n>Compare input versions before computing. Always record the versions you used. <strong>Only a new output advances the output version.</strong></p>
+<h2 data-i18n>A wakeup queues the next step</h2>
+<p data-i18n>The wake callback puts the continuation at the back of the ready queue exactly once. Each turn runs one callback to completion.</p>
 <figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 1</b> Change Pruning</figcaption>
-<div class="signature"><div data-i18n><b>Input</b> Node <var>v</var> with up-to-date inputs</div><div data-i18n><b>Output</b> Current value of <var>v</var></div></div>
+<figcaption id="algorithm-title" data-i18n><b>Algorithm 3</b> Event Loop</figcaption>
+<div class="signature"><div data-i18n><b>Input</b> Nonblocking operation <var>start</var> and continuation <var>resume</var></div><div data-i18n><b>State</b> FIFO ready queue <var>Q</var></div></div>
 <ol lang="en">
-<li><var>versions</var> ← <span class="op">InputVersions</span>(<var>v</var>)</li>
-<li class="condition input"><a href="#cpp-input" data-check="input" title="Compare input versions in code" data-i18n="title"><span><b>if</b> <span class="op">Cached</span>(<var>v</var>) <b>and</b> <var>versions</var> = <var>v.seen</var> <b>then</b></span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><b>return</b> <var>v.value</var></li>
-<li><b>end if</b></li>
-<li><var>result</var> ← <span class="op">Compute</span>(<var>v</var>)</li>
-<li class="condition output"><a href="#cpp-output" data-check="output" title="Compare output values in code" data-i18n="title"><span><b>if not</b> <span class="op">Cached</span>(<var>v</var>) <b>or</b> <var>result</var> ≠ <var>v.value</var> <b>then</b></span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><var>v.value</var> ← <var>result</var></li>
-<li class="nested"><var>v.version</var> ← <var>v.version</var> + 1</li>
-<li><b>end if</b></li>
-<li><var>v.seen</var> ← <var>versions</var></li>
-<li><b>return</b> <var>v.value</var></li>
+<li><b>procedure</b> <span class="op">Suspend</span>(<var>start</var>, <var>resume</var>)</li>
+<li class="condition input"><a href="#cpp-wake" data-check="wake" title="Enqueue the continuation" data-i18n="title"><span><var>wake</var> ← <span class="op">Once</span>(λ → <span class="op">Enqueue</span>(<var>Q</var>, <var>resume</var>))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><var>start</var>(<var>wake</var>)</li>
+<li><b>end procedure</b></li>
+<li><b>procedure</b> <span class="op">RunOne</span>()</li>
+<li class="nested"><b>if</b> <var>Q</var> = ∅ <b>then return</b> <b>false</b></li>
+<li class="nested"><var>task</var> ← <span class="op">Dequeue</span>(<var>Q</var>)</li>
+<li class="condition output"><a href="#cpp-run" data-check="run" title="Run one ready callback" data-i18n="title"><span><var>task</var>()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>return</b> <b>true</b></li>
+<li><b>end procedure</b></li>
 </ol>
 </figure>
-
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/optional" target="_blank" rel="noopener"><code>std::optional</code></a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.</p>
-<p data-for="python" hidden data-i18n><a href="https://docs.python.org/3/library/functools.html#functools.cache" target="_blank" rel="noopener"><code>functools.cache</code></a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.</p>
-<p data-for="typescript" hidden data-i18n>By default, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is" target="_blank" rel="noopener"><code>Object.is</code></a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.</p>
+<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/support.coroutine" target="_blank" rel="noopener"><code>std::coroutine_handle</code></a> can resume a coroutine. The host still needs to deliver I/O events. Keep this loop alive until all callbacks finish on its thread.</p>
+<p data-for="python" hidden data-i18n>In an <a href="https://docs.python.org/3/library/asyncio-task.html" target="_blank" rel="noopener"><code>asyncio</code></a> application, use <code>await</code> for nonblocking I/O. The model below exposes the ready queue and runs one callback at a time.</p>
+<p data-for="typescript" hidden data-i18n>Use <code>await</code> or <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then" target="_blank" rel="noopener"><code>Promise.then</code></a> for asynchronous work. The runtime schedules the continuation as a microtask. This model shows only the ready queue.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -400,7 +416,7 @@ h1,h2{text-wrap:balance}
 </div>
 </section>
 </main>
-<footer><a href="#design" data-i18n>↑ Back to diagram</a><a href="chapter-02.html#design" data-i18n>02 · Work stealing →</a></footer>
+<footer><a href="../work_stealing/index.html#design" data-i18n>← 02 · Work stealing</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="../bounded_queue/index.html#design" data-i18n>04 · Bounded queue →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -427,43 +443,49 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
-    "Change Pruning · Architecture by Example": "变更剪枝 · Architecture by Example",
-    "01 · Incremental computation <i><\/i> Change pruning": "01 · 增量计算 <i><\/i> 变更剪枝",
-    "When can recomputation stop?": "重算到哪里可以停？",
-    "If an input changes, recompute. <strong>If the output stays the same, stop on that path.<\/strong>": "输入变了就重算。<strong>输出没变，重算就在这条路径上停止。<\/strong>",
-    "Change propagation through a dependency graph": "输入变化如何沿依赖图传播",
-    "Incremental evaluation": "增量求值",
-    "<b>Algorithm 1<\/b> Change Pruning": "<b>算法 1<\/b> 变更剪枝",
-    "<b>Input<\/b> Node <var>v<\/var> with up-to-date inputs": "<b>输入<\/b> 节点 <var>v<\/var>，其输入均已更新",
-    "<b>Output<\/b> Current value of <var>v<\/var>": "<b>输出<\/b> 节点 <var>v<\/var> 的当前值",
-    "Compare input versions in code": "查看比较输入版本的代码",
-    "Compare output values in code": "查看比较输出值的代码",
-    "↑ Back to diagram": "↑ 回到图解",
-    "02 · Work stealing →": "02 · 工作窃取 →",
-    "One input changed. Both branches read it.": "一个输入变了。两个分支都依赖它。",
-    "Both branches run. Only one returns a new value.": "两个分支都重算，只有一个分支的输出变了。",
-    "One input changed, so the merge runs again.": "有一个输入变了，汇合节点需要重算。",
-    "The last node reuses its result. Its input is unchanged.": "汇合节点的输出没变，末端节点直接复用上次的结果。",
-    "Input changed": "输入变化",
-    "Branch": "分支",
-    "Merge": "汇合",
-    "Downstream": "下游",
-    "Same output": "输出不变",
-    "New output": "输出变化",
-    "Reuse result": "复用结果",
-    "stop": "截断",
-    "Downstream reads": "下游读取",
-    "Merge only": "仅汇合结果",
-    "Merge + input": "汇合结果和原始输入",
-    "<strong>The merge runs, but its output stays the same.<\/strong> The last node can reuse its result because it reads only that output.": "<strong>汇合节点重算了，输出却没变。<\/strong>下游只读取这个输出，因此可以复用上次的结果。",
-    "<strong>One extra edge forces another computation.<\/strong> The merge still stops propagation on its path. The original input reaches the last node directly.": "<strong>多一条依赖，下游就得重算。<\/strong>汇合节点仍然截断了这条路径，但原始输入的变化可以沿另一条路径直达下游。",
-    "Compare input versions before computing. Always record the versions you used. <strong>Only a new output advances the output version.<\/strong>": "先比较输入版本。重算后，记下本次使用的输入版本。<strong>只有输出变了，才递增输出版本。<\/strong>",
-    "Recompute": "重新计算",
-    "The last node also reads the original input.": "下游也直接读取原始输入。",
-    "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.": "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> 区分“未计算”和“结果为零”。每个节点还记录输入版本。依赖图须固定、无环，计算函数须为纯函数。",
-    "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.": "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> 按参数组合缓存多个结果。这里每个节点只保留最近一次的结果和输入版本。请使用不可变输入和纯函数。",
-    "By default, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.": "默认用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> 比较对象引用。更新时请创建新对象。如果不同对象也可能表示相同的结果，可传入自定义比较函数。",
-    "The last node reads the changed input directly. It runs again.": "下游直接读取了变化的原始输入，因此也要重算。"
+    "Event Loop · Architecture by Example": "事件循环 · Architecture by Example",
+    "03 · Asynchronous I/O <i><\/i> Event loop": "03 · 异步 I/O <i><\/i> 事件循环",
+    "Why does one slow request stall the rest?": "一个请求在等待，<span>为什么整个程序都停了？<\/span>",
+    "A blocking call ties up the only thread. <strong>Suspend the request and let the thread run other work.<\/strong>": "阻塞调用占住了唯一的线程。<strong>挂起等待中的请求，让线程先处理其他请求。<\/strong>",
+    "Two requests on one thread, with and without an event loop": "同一条线程处理两个请求，对比阻塞调用和事件循环",
+    "A wakeup queues the next step": "唤醒时入队，轮到时执行",
+    "<b>Algorithm 3<\/b> Event Loop": "<b>算法 3<\/b> 事件循环",
+    "<b>Input<\/b> Nonblocking operation <var>start<\/var> and continuation <var>resume<\/var>": "<b>输入<\/b> 非阻塞操作 <var>start<\/var> 和后续步骤 <var>resume<\/var>",
+    "<b>State<\/b> FIFO ready queue <var>Q<\/var>": "<b>状态<\/b> 先进先出的就绪队列 <var>Q<\/var>",
+    "Enqueue the continuation": "将后续步骤放回就绪队列",
+    "Run one ready callback": "执行一个就绪回调",
+    "← 02 · Work stealing": "← 02 · 工作窃取",
+    "Back to diagram ↑": "回到图解 ↑",
+    "Ticks": "时间",
+    "Blocking": "阻塞调用",
+    "Event loop": "事件循环",
+    "Thread blocked": "线程阻塞",
+    "B has to wait": "B 只能等",
+    "B finishes {0} ticks earlier": "B 提前 {0} 格完成",
+    "Idle": "空闲",
+    "Done": "完成",
+    "Wake at 4": "时刻 4 唤醒",
+    "Resume A": "恢复 A",
+    "A waits for I/O": "A 等待 I/O",
+    "B is ready at tick 1. A blocking call makes it wait until tick 5.": "B 在时刻 1 就能运行，但阻塞调用让它等到了时刻 5。",
+    "A yields the thread. B runs while A waits for I/O.": "A 让出线程。趁 A 等待 I/O，线程先执行 B。",
+    "B finishes at tick 3. The loop can sleep until the I/O completes.": "时刻 3，B 已完成。没有就绪任务，事件循环可以休眠。",
+    "At tick 4, the event queues A again. A still finishes at tick 5.": "时刻 4，I/O 完成，A 重新入队。它仍在时刻 5 完成。",
+    "The wake callback puts the continuation at the back of the ready queue exactly once. Each turn runs one callback to completion.": "唤醒回调只负责把后续步骤放到就绪队列末尾，重复通知也只入队一次。事件循环每轮取出一个回调，执行到它返回。",
+    "04 · Bounded queue →": "04 · 有界队列 →",
+    "B’s callback": "B 的回调耗时",
+    "2 ticks": "2 格",
+    "4 ticks": "4 格",
+    "<strong>A still finishes at tick 5.<\/strong> B uses two of the three ticks A spends waiting for I/O. The thread is idle for one tick.": "<strong>A 仍在时刻 5 完成。<\/strong>A 等待 I/O 的 3 格时间里，B 用掉 2 格，线程还空闲 1 格。",
+    "<strong>I/O completes at tick 4, but A finishes at tick 6.<\/strong> B holds the thread until tick 5. The loop cannot interrupt a running callback.": "<strong>I/O 在时刻 4 完成，A 却要到时刻 6 才完成。<\/strong>B 占用线程直到时刻 5，事件循环无法抢占正在执行的回调。",
+    "<a href=\"https://eel.is/c++draft/support.coroutine\" target=\"_blank\" rel=\"noopener\"><code>std::coroutine_handle<\/code><\/a> can resume a coroutine. The host still needs to deliver I/O events. Keep this loop alive until all callbacks finish on its thread.": "<a href=\"https://eel.is/c++draft/support.coroutine\" target=\"_blank\" rel=\"noopener\"><code>std::coroutine_handle<\/code><\/a> 可以恢复协程。I/O 事件仍由宿主投递。所有回调都在循环线程上执行，循环的生命周期要覆盖这些回调。",
+    "In an <a href=\"https://docs.python.org/3/library/asyncio-task.html\" target=\"_blank\" rel=\"noopener\"><code>asyncio<\/code><\/a> application, use <code>await<\/code> for nonblocking I/O. The model below exposes the ready queue and runs one callback at a time.": "在 <a href=\"https://docs.python.org/3/library/asyncio-task.html\" target=\"_blank\" rel=\"noopener\"><code>asyncio<\/code><\/a> 中，直接用 <code>await<\/code> 等待异步 I/O。下面把就绪队列展开，每次取出一个回调执行。",
+    "Use <code>await<\/code> or <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then\" target=\"_blank\" rel=\"noopener\"><code>Promise.then<\/code><\/a> for asynchronous work. The runtime schedules the continuation as a microtask. This model shows only the ready queue.": "异步操作用 <code>await<\/code> 或 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then\" target=\"_blank\" rel=\"noopener\"><code>Promise.then<\/code><\/a>，运行时会把后续步骤排入微任务队列。下面只模拟就绪队列。",
+    "B runs for four ticks without yielding the thread.": "B 连续执行 4 格，中途不让出线程。",
+    "I/O finishes at tick 4. B still has one tick left.": "I/O 在时刻 4 完成。B 还要再运行 1 格。",
+    "B returns at tick 5. Only then can A resume.": "时刻 5，B 返回，A 才能恢复执行。",
+    "Blocked": "阻塞",
+    "Ready at 4": "时刻 4 就绪"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -504,10 +526,11 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+      const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
-      link.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+      link.setAttribute('href', path + url.search + url.hash);
     }
   }
   picker.addEventListener('click', event => {
@@ -663,98 +686,111 @@ function playDiagram(times, draw) {
 /* END playback.js */
 
 ;(()=>{
- const captions=[
-   'One input changed. Both branches read it.',
-   'Both branches run. Only one returns a new value.',
-   'One input changed, so the merge runs again.',
-   'The last node reuses its result. Its input is unchanged.'
+ const standard=[
+   'B is ready at tick 1. A blocking call makes it wait until tick 5.',
+   'A yields the thread. B runs while A waits for I/O.',
+   'B finishes at tick 3. The loop can sleep until the I/O completes.',
+   'At tick 4, the event queues A again. A still finishes at tick 5.'
  ];
- const green='#126653',orange='#be481d';
- const times=[2100,2800,2600];
+ const times=[3000,3200,2700];
  playDiagram(times,(step,alternate,mobile,fresh)=>{
-   const boxes=mobile?[
-     [185,38,253,54],[89,146,148,78],[281,146,148,78],
-     [185,262,260,68],[185,376,248,61]
-   ]:[
-     [104,159,172,76],[376,82,176,88],[376,236,176,88],
-     [661,159,176,88],[915,159,172,82]
-   ];
-   const labels=['Input changed','Branch','Branch','Merge','Downstream'].map(key=>translate(key));
-   const results=['Input changed','Same output','New output','Same output',alternate?'Recompute':'Reuse result'].map(key=>translate(key));
-   const phase=[0,1,1,2,3],changed=[true,false,true,false,alternate];
-   const edges=[[0,1],[0,2],[1,3],[2,3],[3,4]];
-   const text=(x,y,s,c,cls='')=>`<text x="${x}" y="${y}" class="${cls}" fill="${c}">${s}</text>`;
-   let html='<g fill="none" stroke-linejoin="round" stroke-linecap="round">';
-   if(alternate){
-     // The direct edge bypasses the merge without crossing the two branches.
-     const bypass=mobile?'M311 37 Q359 34 359 69 L359 342 Q359 377 316 376':
-       'M104 118 Q104 14 199 14 L825 14 Q915 14 915 113';
-     const tip=mobile?'M327 369l-12 7 12 7':'M908 101l7 13 7 -13';
-     html+=`<path id="direct" d="${bypass}" stroke="${orange}" stroke-width="2.7"/>
-       <path d="${tip}" stroke="${orange}" stroke-width="2.7"/>`;
-     if(!step&&!reduce)html+='<circle data-path="direct" r="6" fill="'+orange+'" stroke="white" stroke-width="1.5"/>';
+   const captions=alternate?[
+     standard[0],
+     'B runs for four ticks without yielding the thread.',
+     'I/O finishes at tick 4. B still has one tick left.',
+     'B returns at tick 5. Only then can A resume.'
+   ]:standard;
+   const W=mobile?370:1020,H=mobile?380:318;
+   const left=mobile?14:155,right=W-(mobile?14:29);
+   // The same single thread, I/O latency and work in both schedules.
+   const wait=1, wake=4, finish=wake+1, duration=alternate?4:2;
+   const early=wait+duration, late=finish+duration;
+   const resume=Math.max(early,wake),done=resume+1;
+   const unit=(right-left)/late,x=t=>left+unit*t;
+   const axis=mobile?33:37,top=mobile?99:87,bottom=mobile?231:203;
+   const low=mobile?321:283, height=mobile?46:56;
+   const green='#0b7058',orange='#b64816',ink='#254c43';
+   const text=(cx,cy,s,cls='note',c=ink)=>`<text x="${cx}" y="${cy}" class="${cls}" fill="${c}">${s}</text>`;
+   const pen=(d,c,w=2,dash='')=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash||'none'}"/>`;
+   const block=(id,start,end,y,label,kind,focus=false,h=height)=>{
+     const [stroke,fill,fg]={
+       a:['#3d675d','#e4efea',ink], b:[green,'#c9f2df','#075541'],
+       io:['#c25525','#ffe3c7','#97360f'], future:['#9aafa6','#fcfcf8','#6a8178']
+     }[kind];
+     const mid=x((start+end)/2);
+     return sketchBox(id,mid,y,(end-start)*unit-(mobile?6:10),h,stroke,fill,kind!=='future',focus)
+       +text(mid,y+(mobile?5:7),label,'task',fg);
+   };
+   const lane=(y,s)=>text(mobile?left:74,mobile?y-height/2-11:y+7,translate(s),'lane');
+   let html=pen(`M${left} ${axis}Q${W/2} ${axis-2} ${right} ${axis}`,'#93aca0',1.4);
+   if(!mobile)html+=text(74,axis-9,translate('Ticks'),'axis');
+   for(let t=0;t<=late;t++){
+     html+=pen(`M${x(t)} ${axis}v${bottom+height/2-axis+10}`,'#d4ded7',1.3,'3 6');
+     html+=text(x(t),axis-10,t,'axis');
    }
-   for(const [a,b] of edges){
-     const [x,y,w,h]=boxes[a],[u,v,r,s]=boxes[b];
-     const p=mobile?(a===0?u:x):x+w/2+4;
-     const q=mobile?y+h/2+4:y+(a===0?Math.sign(v-y)*15:0);
-     const j=mobile?(b===3?x:u):u-r/2-5;
-     const k=mobile?v-s/2-5:v+(b===3?Math.sign(y-v)*17:0);
-     const active=phase[a]<=step,hot=active&&changed[a],stop=active&&!changed[a];
-     const shade=hot?orange:'#889892', weight=hot?2.7:1.9;
-     const bend=(j-p)*.52, mid=(p+j)/2, half=(q+k)/2;
-     const key='arc'+a+b,sign=(a+b)%2?1:-1;
-     const path=mobile?`M${p} ${q} Q${p+sign*2} ${half} ${j} ${k}`:
-         q===k?`M${p} ${q} Q${mid} ${q+sign*3} ${j} ${k}`:
-         `M${p} ${q} C${p+bend} ${q+sign*3} ${j-bend} ${k+sign*3} ${j} ${k}`;
-     if(stop){
-       const tail=mobile?`M${p} ${half}L${j} ${k}`:`M${mid} ${q} C${mid+21} ${q+2} ${j-24} ${k} ${j} ${k}`;
-       const bar=mobile?`M${p} ${q}Q${p+1} ${half-7} ${p} ${half} m-12 1q8 -2 24 -1l-20 2`:
-         `M${p} ${q}Q${mid-10} ${q+1.8} ${mid} ${q} m-1 -12q2 10 1 24l-2 -19`;
-       html+=`<path d="${tail}" stroke="#a1b4ac" stroke-width="1.7" stroke-dasharray="4 6"/>
-        <path d="${bar}" class="${phase[a]===step&&fresh?'drawStop':''}" pathLength="1" stroke="${green}" stroke-width="2.8"/>`;
-       html+=text(mobile?p+37:mid,mobile?half+5:q-19,translate('stop'),green,'stop');
-     }else{
-       const tip=mobile?`M${j-6} ${k-11}q3 7 6 11q2 -5 7 -12`:`M${j-13} ${k-7}q7 4 13 7q-6 2 -12 7`;
-       html+=`<path id="${key}" d="${path}" stroke="${shade}" stroke-width="${weight}"/>
-         <path d="${path}" transform="translate(${sign} 1.3)" stroke="${shade}" stroke-width=".9" opacity=".68"/>
-         <path d="${tip}" stroke="${shade}" stroke-width="${weight}"/>`;
-     }
-     if(hot&&phase[a]===step&&!reduce)
-       html+=`<circle data-path="${key}" r="6" fill="${orange}" stroke="white" stroke-width="1.5"/>`;
+   html+=lane(top,'Blocking')+lane(bottom,'Event loop');
+   html+=block(0,0,wait,top,'A','a')+
+     block(1,wait,wake,top,translate(mobile&&alternate?'Blocked':'Thread blocked'),'io',step===0)+
+     block(2,wake,finish,top,'A','a')+block(3,finish,late,top,'B','b');
+   if(step===0){
+     const y=top+height/2+(mobile?28:25);
+     html+=pen(`M${x(wait)} ${y-5}v10m0 -5H${x(finish)-4}l-8 -5m8 5-8 5`,orange);
+     html+=text(x((wait+finish)/2),y-7,translate('B has to wait'),'small',orange);
+   }else{
+     const y=top+height/2+(mobile?28:25);
+     html+=pen(`M${x(early)} ${y-5}v10m0 -5H${right}m0 -5v10`,green);
+     html+=text(x((early+late)/2),y-8,translate('B finishes {0} ticks earlier',late-early),'small',green);
+   }
+   html+=block(4,0,wait,bottom,'A','a');
+   html+='<g id="available">'+block(5,wait,early,bottom,'B','b',step===1);
+   const idleY=bottom-height/2;
+   if(early<wake){
+     html+=`<rect x="${x(early)+4}" y="${idleY}" width="${(wake-early)*unit-8}" height="${height}" rx="7" stroke="#96aaa2" fill="#fcfcf8" stroke-dasharray="5 5" stroke-width="1.6"/>`;
+     html+=text(x((early+wake)/2),bottom+5,translate('Idle'),'small','#647e75');
    }
    html+='</g>';
-   const summary=alternate?[translate('The last node also reads the original input.')]:[];
-   boxes.forEach(([x,y,w,h],i)=>{
-     const active=step>=phase[i],focus=step===phase[i];
-     const title=active?results[i]:labels[i], tagged=active&&i>0;
-     const tint=changed[i]?orange:green;
-     const fill=!active?'#fffefa':changed[i]?(focus?'#ffdfbe':'#fff1e6'):(focus?'#c1efda':'#e8f7ef');
-     const color=!active?'#53635f':changed[i]?'#8f310e':'#0c5644';
-     summary.push((tagged?labels[i]+', ':'')+title);
-     html+='<g class="'+(focus&&fresh?'arrival':'')+'" data-phase="'+phase[i]+'">'+sketchBox(i,x,y,w,h,active?tint:'#87948f',fill,active,focus);
-     if(tagged)html+=text(x,y-(mobile?6:9),labels[i],color,'label');
-     html+=text(x,y+(tagged?(mobile?17:19):7),title,color,active?'result':'')+'</g>';
-   });
-   $('#patternGraph').innerHTML='<svg role="img" aria-label="'+summary.join('. ')+'" viewBox="0 0 '+(mobile?'370 416':'1020 318')+'">'+html+'</svg>';
-   const dots=$$('#patternGraph circle').map(dot=>{
-     const path=$('#'+dot.dataset.path);
-     return {dot,path,length:path.getTotalLength()};
-   });
-   $('#stepText').textContent=translate(alternate&&step===3?'The last node reads the changed input directly. It runs again.':captions[step]);
-   return (fraction,still)=>{
-     const t=Math.max(0,Math.min(1,(fraction-.18)/.76));
-     for(const {dot,path,length} of dots){
-       const point=path.getPointAtLength(length*(.05+.89*t));
-       dot.setAttribute('cx',point.x);
-       dot.setAttribute('cy',point.y);
-       dot.setAttribute('opacity',still?0:1);
-     }
+   html+=block(6,resume,done,bottom,'A',step===3?'a':'future',step===3);
+   if(step===3){
+     const y=bottom;
+     html+=pen(`M${x(done)+5} ${y}l6 6 10 -14`,green,2.6);
+     html+=text(x(done)+29,y+5,translate('Done'),'end',green);
+   }
+   const w=mobile?38:43;
+   const down=x(wait),up=x(wake),edge=bottom+height/2+4;
+   html+='<g id="route">'+pen(`M${down} ${edge}v${low-edge-w/2-3}m-5 -8l5 8 5 -8`,orange,2);
+   const run=x(resume);
+   if(alternate)html+=pen(`M${up} ${low-w/2} H${run}`,orange,2,'4 4');
+   const path=`M${run} ${low-w/2}Q${run+1} ${(low+edge)/2} ${run} ${edge}`;
+   html+=pen(path,orange,2,step<3?'4 4':'')+pen(`M${run-5} ${edge+8}l5 -8 5 8`,orange);
+   html+=text(up+10,low+5,translate(alternate?'Ready at 4':step<3?'Wake at 4':'Resume A'),'end',orange)+'</g>';
+   html+='<g id="waiting">'+block(7,wait,wake,low,translate(alternate&&mobile?'I/O':'A waits for I/O'),'io',step===0,w)+'</g>';
+   html+=`<circle id="signal" r="6" fill="${orange}" stroke="#fff" stroke-width="2"/>`;
+   html+=`<g id="cursor"><path d="M0 ${idleY-5}v12 M0 ${idleY+height-7}v12" stroke="${green}" stroke-width="2.4" stroke-linecap="round"/><circle cy="${idleY-5}" r="4" fill="${green}"/></g>`;
+   html+=`<path id="time" d="M-10 ${axis-4}q12 -2 20 0l-17 2" stroke="${green}" stroke-width="2" fill="none"/>`;
+   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${translate(captions[step])}" viewBox="0 0 ${W} ${H}">${html}</svg>`;
+   const waiting=$('#waiting'),available=$('#available'),route=$('#route');
+   const cursor=$('#cursor'),time=$('#time'),signal=$('#signal');
+   const animate=f=>{
+     const ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t)};
+     const lift=step===0?ease((f-.26)/.64):1;
+     waiting.setAttribute('transform',`translate(0 ${(bottom-low)*(1-lift)})`);
+     route.setAttribute('opacity',ease((lift-.72)/.28));
+     available.setAttribute('opacity',ease((lift-.33)/.6));
+     const tick=step===0?wait:step===1?wait+(Math.min(early,wake)-wait)*f:step===2?Math.min(early,wake)+Math.abs(wake-early)*Math.min(1,f/.7):done;
+     cursor.setAttribute('transform',`translate(${x(tick)} 0)`);
+     cursor.setAttribute('opacity',step===0||step===3?0:1);
+     time.setAttribute('transform',`translate(${x(tick)} 0)`);
+     const arrival=ease((f-.7)/.28);
+     signal.setAttribute('opacity',step===2&&(alternate||f>.69)?1:0);
+     signal.setAttribute('cx',up+(run-up)*Math.min(1,f/.7));
+     signal.setAttribute('cy',low-w/2+(edge-low+w/2)*arrival);
    };
+   $('#stepText').textContent=translate(captions[step]);
+   return (fraction,still)=>animate(still?(step===0?1:0):fraction);
  });
 })();
 
- const files=[{"name": "evaluator.hpp", "code": "#pragma once\n#include <array>\n#include <cstddef>\n#include <functional>\n#include <memory>\n#include <optional>\n#include <tuple>\n#include <type_traits>\n#include <unordered_set>\n#include <utility>\n\nnamespace incremental {\nusing Visited = std::unordered_set<const void*>;\n\ntemplate<class T>\nusing Equal = std::function<bool(const T&, const T&)>;\n\ntemplate<class T>\nclass Node {\n    Equal<T> equal;\n    std::optional<T> value;\n    std::size_t revision = 0;\n\nprotected:\n    explicit Node(Equal<T> eq) : equal(std::move(eq)) {}\n    virtual void refresh(Visited&) {}\n\n    void commit(T result) {\n        if (!value || !equal(*value, result)) {\n            value = std::move(result);\n            ++revision;\n        }\n    }\n\npublic:\n    using Output = T;\n    virtual ~Node() = default;\n    std::size_t version() const { return revision; }\n\n    const T& resolve(Visited& visited) {\n        if (!visited.count(this)) {\n            refresh(visited);\n            visited.insert(this);\n        }\n        return value.value();\n    }\n\n    T read() {\n        Visited visited;\n        return resolve(visited);\n    }\n};\n\ntemplate<class T>\nstruct Input final : Node<T> {\n    explicit Input(T value, Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)) { set(std::move(value)); }\n\n    void set(T value) { this->commit(std::move(value)); }\n};\n\ntemplate<class F, class... N>\nusing Result = std::decay_t<\n    std::invoke_result_t<F, const typename N::Output&...>>;\n\ntemplate<class F, class... N>\nclass Derived final : public Node<Result<F, N...>> {\n    using T = Result<F, N...>;\n    using Versions = std::array<std::size_t, sizeof...(N)>;\n    F compute;\n    std::tuple<std::shared_ptr<N>...> inputs;\n    std::optional<Versions> seen;\n\n    void refresh(Visited& visited) override {\n        std::apply([&](auto&... input) {\n            auto values = std::tie(input->resolve(visited)...);\n            Versions versions{input->version()...};\n            if (seen && *seen == versions) return;\n\n            this->commit(std::apply(compute, values));\n            seen = versions;\n        }, inputs);\n    }\n\npublic:\n    Derived(F fn, std::shared_ptr<N>... nodes,\n            Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)), compute(std::move(fn)),\n          inputs(std::move(nodes)...) {}\n};\n\ntemplate<class F, class... N>\nauto derive(F fn, std::shared_ptr<N>... nodes) {\n    return std::make_shared<Derived<F, N...>>(std::move(fn), nodes...);\n}\n} // namespace incremental\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// using namespace incremental;\n// auto source = std::make_shared<Input<Value>>(initial);\n// auto left = derive(computeLeft, source);\n// auto right = derive(computeRight, source);\n// auto merged = derive(merge, left, right);\n// auto output = derive(finish, merged);\n// output->read();\n// source->set(updated);\n// output->read();\n", "checks": {"77": "input", "28": "output"}}, {"name": "evaluator.py", "code": "from __future__ import annotations\n\nfrom collections.abc import Callable\nfrom operator import eq\nfrom typing import Any, Generic, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass Node(Generic[T]):\n    def __init__(self, equal: Callable[[T, T], bool] = eq):\n        self._equal = equal\n        self._version = 0\n        self._value: T\n\n    def _commit(self, result: T) -> None:\n        if not self._version or not self._equal(self._value, result):\n            self._value = result\n            self._version += 1\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        pass  # Inputs already hold their current value.\n\n    def read(self) -> T:\n        self._resolve(set())\n        return self._value\n\n\nclass Input(Node[T]):\n    def __init__(self, value: T, equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self.set(value)\n\n    def set(self, value: T) -> None:\n        self._commit(value)\n\n\nclass Derived(Node[T]):\n    def __init__(self, compute: Callable[..., T], *inputs: Node[Any],\n                 equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self._inputs = inputs\n        self._compute = compute\n        self._seen: tuple[int, ...] | None = None\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        if self in visited:\n            return\n        for node in self._inputs:\n            node._resolve(visited)\n\n        visited.add(self)\n        versions = tuple(node._version for node in self._inputs)\n        if versions == self._seen:\n            return\n\n        self._commit(self._compute(*(n._value for n in self._inputs)))\n        self._seen = versions\n\n\n# TODO: Supply immutable inputs and pure functions for your graph.\n# source = Input(initial)\n# left = Derived(compute_left, source)\n# right = Derived(compute_right, source)\n# merged = Derived(merge, left, right)\n# output = Derived(finish, merged)\n# output.read()\n# source.set(updated)\n# output.read()\n", "checks": {"53": "input", "16": "output"}}, {"name": "evaluator.ts", "code": "type Equal<T> = (previous: T, next: T) => boolean;\n\nabstract class Node<T> {\n  private value!: T;\n  private revision = 0;\n\n  constructor(private readonly equal: Equal<T> = Object.is) {}\n\n  get version(): number {\n    return this.revision;\n  }\n\n  protected commit(result: T): void {\n    if (!this.version || !this.equal(this.value, result)) {\n      this.value = result;\n      this.revision++;\n    }\n  }\n\n  protected refresh(_visited: Set<object>): void {}\n\n  resolve(visited: Set<object>): T {\n    if (!visited.has(this)) {\n      this.refresh(visited);\n      visited.add(this);\n    }\n    return this.value;\n  }\n\n  read(): T {\n    return this.resolve(new Set());\n  }\n}\n\nexport class Input<T> extends Node<T> {\n  constructor(initial: T, equal?: Equal<T>) {\n    super(equal);\n    this.set(initial);\n  }\n\n  set(value: T): void {\n    this.commit(value);\n  }\n}\n\ntype Inputs<A extends unknown[]> = { [K in keyof A]: Node<A[K]> };\n\nexport class Derived<A extends unknown[], T> extends Node<T> {\n  private readonly inputs: Inputs<A>;\n  private seen?: number[];\n\n  constructor(\n    private readonly compute: (...args: A) => T,\n    inputs: Inputs<A>,\n    equal?: Equal<T>,\n  ) {\n    super(equal);\n    this.inputs = [...inputs];\n  }\n\n  protected override refresh(visited: Set<object>): void {\n    const values = this.inputs.map(node => node.resolve(visited)) as A;\n    const versions = this.inputs.map(node => node.version);\n    const seen = this.seen;\n    if (seen && versions.every((v, i) => v === seen[i])) return;\n\n    this.commit(this.compute(...values));\n    this.seen = versions;\n  }\n}\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// const source = new Input(initial);\n// const left = new Derived(computeLeft, [source]);\n// const right = new Derived(computeRight, [source]);\n// const merged = new Derived(merge, [left, right]);\n// const output = new Derived(finish, [merged]);\n// output.read();\n// source.set(updated);\n// output.read();\n", "checks": {"64": "input", "13": "output"}}];
+ const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n\n// All callbacks run on the loop thread. The loop must outlive them.\nclass Loop {\npublic:\n    using Task = std::function<void()>;\n    using Start = std::function<void(Task)>;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    void wait_for(Start start, Task resume) {\n        // Copies of the same wake callback share one continuation.\n        auto pending = std::make_shared<Task>(std::move(resume));\n        start([this, pending] {\n            if (!*pending) return;\n            post(std::exchange(*pending, Task{}));\n        });\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n\n} // namespace event_loop\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// event_loop::Loop loop;\n// loop.post([&] { loop.wait_for(start, resume); });\n// loop.post(other);\n// On each host turn, deliver events and call loop.run_one().\n// If it returns false, wait for an event before trying again.\n", "checks": {"23": "wake", "31": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\nTask = Callable[[], None]\nStart = Callable[[Task], None]\n\n\nclass Loop:\n    \"\"\"Deliver all callbacks on the loop thread.\"\"\"\n\n    def __init__(self) -> None:\n        self._ready: deque[Task] = deque()\n\n    def post(self, task: Task) -> None:\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> None:\n        pending: Task | None = resume\n\n        def wake() -> None:\n            nonlocal pending\n            if pending is None:\n                return\n            task, pending = pending, None\n            self.post(task)\n\n        start(wake)\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n\n\n# TODO: Supply a nonblocking start(wake) and the remaining work.\n# loop = Loop()\n# loop.post(lambda: loop.wait_for(start, resume))\n# loop.post(other)\n# On each host turn, deliver events and call loop.run_one().\n# If it returns False, wait for an event before trying again.\n", "checks": {"24": "wake", "32": "run"}}, {"name": "loop.ts", "code": "type Task = () => void;\ntype Start = (wake: Task) => void;\n\n// Deliver all callbacks on the loop thread.\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task): void {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task): void {\n    let pending: Task | undefined = resume;\n\n    const wake = () => {\n      if (!pending) return;\n      const task = pending;\n      pending = undefined;\n      this.post(task);\n    };\n\n    start(wake);\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// const loop = new Loop();\n// loop.post(() => loop.waitFor(start, resume));\n// loop.post(other);\n// On each host turn, deliver events and call loop.runOne().\n// If it returns false, wait for an event before trying again.\n", "checks": {"18": "wake", "27": "run"}}];
 /* source.js */
 ;(()=>{
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

@@ -39,10 +39,11 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+      const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
-      link.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+      link.setAttribute('href', path + url.search + url.hash);
     }
   }
   picker.addEventListener('click', event => {

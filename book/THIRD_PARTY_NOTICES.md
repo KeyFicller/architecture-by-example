@@ -1,6 +1,6 @@
 # Comic Neue
 
-Both chapters embed Latin font subsets of [Comic Neue](https://github.com/crozynski/comicneue) as a fallback for Comic Sans MS. The embedded fonts retain their own license.
+The chapters embed Latin font subsets of [Comic Neue](https://github.com/crozynski/comicneue) as a fallback for Comic Sans MS. The embedded fonts retain their own license.
 
 ```text
 Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)

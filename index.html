@@ -55,7 +55,7 @@ a:hover .arrow{color:#bc491b}
 <h1 data-i18n>Architecture patterns</h1>
 <p data-i18n>Step through a design, then follow the algorithm into C++, Python or TypeScript.</p>
 <div class="chapters">
-<a class="chapter" href="chapter-01.html#design">
+<a class="chapter" href="patterns/change_pruning/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
  <defs>
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
@@ -76,7 +76,7 @@ a:hover .arrow{color:#bc491b}
 <h2 class="title"><span data-i18n>Change pruning</span><span class="arrow" aria-hidden="true">→</span></h2>
 <p data-i18n>When can recomputation stop?</p>
 </div></a>
-<a class="chapter" href="chapter-02.html#design">
+<a class="chapter" href="patterns/work_stealing/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
  <path stroke="#cbd8ce" stroke-dasharray="3 6" stroke-width="1.5" d="M26 15v141M108 15v141M190 15v141M272 15v141M354 15v141M436 15v141"/>
  <path stroke="#366b5e" fill="#dbede5" d="M37 24Q32 24 32 30L31 58Q31 65 38 65L259 64Q266 64 266 58L265 29Q265 23 258 23Z"/>
@@ -91,7 +91,7 @@ a:hover .arrow{color:#bc491b}
 <h2 class="title"><span data-i18n>Work stealing</span><span class="arrow" aria-hidden="true">→</span></h2>
 <p data-i18n>Why are workers idle while tasks wait?</p>
 </div></a>
-<a class="chapter" href="chapter-03.html#design">
+<a class="chapter" href="patterns/event_loop/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <path stroke="#cbd8ce" stroke-dasharray="3 6" stroke-width="1.5" d="M24 15v139M103 15v139M263 15v139M343 15v139M428 15v139"/>
  <path stroke="#3d675d" fill="#e4efea" d="M34 31q-6 0 -6 7l1 31q0 7 6 7l57 -1q6 0 6 -7l-1 -31q0 -6 -6 -6Z M355 31q-6 0 -6 6l-1 33q0 6 6 6l64 -1q6 0 6 -6l-1 -32q0 -7 -6 -7Z"/>
@@ -106,7 +106,7 @@ a:hover .arrow{color:#bc491b}
 <h2 class="title"><span data-i18n>Event loop</span><span class="arrow" aria-hidden="true">→</span></h2>
 <p data-i18n>Why does one slow request stall the rest?</p>
 </div></a>
-<a class="chapter" href="chapter-04.html#design">
+<a class="chapter" href="patterns/bounded_queue/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <defs>
   <path id="request" d="M0 4Q0 0 4 0L31 1Q36 1 36 5L35 32Q35 36 31 36H4Q0 36 0 32Z"/>
@@ -214,10 +214,11 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+      const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
-      link.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+      link.setAttribute('href', path + url.search + url.hash);
     }
   }
   picker.addEventListener('click', event => {
