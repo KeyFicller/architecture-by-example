@@ -65,20 +65,24 @@ a:hover .arrow{color:#bc491b}
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
    <path stroke="#277966" opacity=".16" d="M1 0V7"/>
   </pattern>
-  <path id="module" d="M-48 -27Q-49 -33 -40 -33L40 -32Q48 -33 48 -26L49 26Q49 33 42 33L-41 32Q-49 32 -48 24Z"/>
-  <path id="entry" d="M-34 -19L35 -20 34 0 -35 1Z"/>
+  <path id="part" d="M-21 -10L22 -10 21 10 -21 10Z"/>
+  <g id="group">
+   <use href="#part" x="52" y="48"/><use href="#part" x="112" y="48"/><use href="#part" x="172" y="48"/>
+   <use href="#part" x="52" y="117"/><use href="#part" x="112" y="117"/><use href="#part" x="172" y="117"/>
+   <path d="M52 60v43 M112 60v43 M172 60v43 M102 61L62 103l2-10m-2 10 9-2 M122 61L162 103l-2-10m2 10-9-2" fill="none"/>
+  </g>
  </defs>
- <rect x="11" y="9" width="438" height="127" rx="13" stroke="#82a39a" stroke-dasharray="5 7"/>
- <g stroke="#126653">
-  <g fill="#fffefa"><use href="#module" x="85" y="55"/><use href="#module" x="230" y="55"/><use href="#module" x="375" y="55"/></g>
-  <g fill="#cceede"><use href="#entry" x="85" y="55"/><use href="#entry" x="230" y="55"/></g>
-  <path d="M191 45h-63l8 6m-8-6 8-6 M269 45h63l-8 6m8-6-8-6 M85 89v15l-5-6m5 6 5-6 M230 89v15l-5-6m5 6 5-6 M375 89v15l-5-6m5 6 5-6"/>
-  <path d="M43 109Q209 107 418 109L419 126 42 125Z" fill="#e4f2e9"/>
-  <path d="M65 70h40m105 0h40" stroke="#99b3ab"/>
+ <g stroke="#8ca69e" fill="#f5f7f1">
+  <rect x="18" y="23" rx="7" width="188" height="50"/><rect x="18" y="92" rx="7" width="188" height="50"/>
+  <rect x="258" y="23" rx="7" width="54" height="119"/><rect x="318" y="23" rx="7" width="54" height="119"/><rect x="378" y="23" rx="7" width="54" height="119"/>
  </g>
- <use href="#entry" x="375" y="55" fill="#cceede" stroke="#126653"/>
- <path d="M354 69l43 1" stroke="#bd4a1a" stroke-width="4"/>
- <path d="M37 145H423V161H37Z M166 146v14 M293 146v14" fill="#f7f3e9" stroke="#8da69c"/>
+ <use href="#group" stroke="#627c73" fill="#fffefa"/>
+ <use href="#group" x="233" stroke="#126653" fill="#cceede"/>
+ <path d="M216 82h29l-9-7m9 7-9 7" stroke="#40564f"/>
+ <g stroke="#b24b1d" fill="#ffdfbe">
+  <use href="#part" x="112" y="48"/><use href="#part" x="172" y="117"/>
+  <path d="M122 61L162 103l-2-10m2 10-9-2 M150 117h-15l5 4m-5-4 5-4" fill="none"/>
+ </g>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>01 · Shopify</div>

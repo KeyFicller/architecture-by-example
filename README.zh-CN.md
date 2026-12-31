@@ -12,7 +12,7 @@
 
 换掉计税引擎，为什么不用改结账？
 
-[![追踪结账、配送和税费组件之间的调用，更换计税引擎，再修复一处绕过公开接口的引用。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![从传统单体到功能包，逐步消除跨组件读表、循环引用和隐式启动依赖。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

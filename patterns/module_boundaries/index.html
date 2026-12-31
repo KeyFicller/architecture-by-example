@@ -318,90 +318,89 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
-.bar,.modes,#lab:not([hidden]),#checks{display:flex;align-items:center}
-.bar,#lab{justify-content:space-between;gap:7px 12px;flex-wrap:wrap;padding:10px 18px}
+.bar,.modes,.audit,#checks,.files,#units{display:flex;align-items:center}
+.bar,.audit,.files{justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:10px 18px}
 .bar{border-bottom:1px solid var(--line)}
-.bar b{font-size:16px;font-weight:600}
 .modes{background:#eaf0eb;gap:2px;padding:3px;border-radius:8px;font-size:14px;color:var(--sub);font-weight:550}
-.modes button,#fix{padding:5px 12px;border-radius:6px}
-.modes [aria-pressed=true],#fix{background:#19443d;color:white}
-.modes button:hover,#fix:hover{box-shadow:inset 0 0 0 1px #629887}
-#patternGraph{padding:6px 7px 2px}
-#patternGraph svg{max-height:388px}
-#patternGraph .name{font:700 23px var(--hand)}
-#patternGraph .topline,#patternGraph .package{font:700 21px var(--hand)}
+.modes button,#isolate,#units button{padding:5px 12px;border-radius:6px}
+.modes [aria-pressed=true],#units [aria-pressed=true]{background:#19443d;color:white}
+.modes button:hover,#units button:hover{box-shadow:inset 0 0 0 1px #629887}
+#isolate{color:#124d43;font-size:14px;border:1px solid #6a9489}
+#isolate:hover,#isolate[aria-pressed=true]{background:#dbf2e9}
+#patternGraph{padding:5px 6px 0}
+#patternGraph svg{max-height:357px}
+#patternGraph .name{font:600 21px var(--hand)}
+#patternGraph .topline,#patternGraph .domain{font:700 22px var(--hand)}
 #patternGraph .minor{font:400 18px var(--hand)}
-#patternGraph .trail{stroke-width:6}
+.audit{border-top:1px solid var(--line);font-size:16px;padding-block:9px}
+#question{color:#184d41}
+#checks{padding:0;list-style:none;margin:0;gap:17px;font-size:14px}
+#checks li{display:flex;align-items:center;gap:6px;color:var(--sub)}
+#checks b{font-size:19px;line-height:1}
+#checks .ok b{color:#0c634e}
+#checks .fail b{color:#b43f16}
 #principle,.second{border-top:1px solid var(--line);padding-top:25px;margin-top:30px}
 #principle p,#full-code>p,#rule>p,.model{max-width:none}
 #principle p+p,#principle p.trade{margin-top:12px}
 .decisions{margin:18px 0 12px;border-block:1px solid var(--line)}
-.decisions div{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:14px 0}
+.decisions div{display:grid;grid-template-columns:215px 1fr;gap:20px;padding:14px 0}
 .decisions div+div{border-top:1px solid var(--line)}
 .decisions dt{font:700 21px var(--hand);color:var(--teal)}
 .decisions dd{margin:0;line-height:1.7}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;margin:22px 0}
-.split div{border-left:3px solid #87b4a5;padding-left:16px}
-.split div+div{border-color:#d9844f}
-.split h3{font-size:19px;margin:0 0 6px;color:#174e42}
-.split div+div h3{color:#973e16}
 #principle .refs,.model{font-size:14px;color:var(--sub);line-height:1.65;margin-top:12px}
 #principle code{font-size:.92em;overflow-wrap:anywhere}
 .refs a,.model a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
-#lab{border-top:1px solid var(--line)}
-#checks{padding:0;margin:0;gap:12px;font-size:14px}
-#checks li{display:flex;gap:6px;color:var(--sub)}
-#checks .ok b{color:#0c634e}
-#checks .fail b{color:#a43d15}
-#checks .skip b{font-weight:400}
-#fix{font-size:14px}
+
+.decisions a:hover{ text-decoration:underline;text-underline-offset:4px }
+.files{padding:0;margin:16px 0 9px}
+#units{gap:2px;flex-wrap:wrap;font:13px/1.6 var(--mono)}
+#units button{padding:5px 8px}
+#bundle{font-size:14px;color:var(--teal);font-weight:600}
 .algorithm li.condition a{padding-left:5.2em}
 .algorithm li.deep:not(.condition),.algorithm li.deep a{padding-left:6.8em}
 @media(min-width:761px){
  #stepText{min-height:3em;display:grid;align-items:center}
  #figResult{padding-block:12px}
- .answer{margin-bottom:18px}
+ .answer{margin-bottom:15px}
+ #design{padding-top:22px}
+ h1{margin-block:9px;font-size:clamp(36px,3.7vw,44px)}
 }
-@media(max-width:950px){
- #lab{justify-content:center}
+@media(max-width:940px){
+ .bar,.audit{padding-inline:10px}
+ .modes button,#isolate{padding:5px 8px;font-size:13px}
+ #checks{gap:10px;font-size:13px}
 }
 @media(max-width:760px){
- #patternGraph svg{max-height:530px}
+ #patternGraph svg{max-height:440px}
  #patternGraph{padding:4px 0 0}
- .bar,#lab{padding:8px;justify-content:center}
- .bar b{font-size:15px}
- .modes,#fix{font-size:13px}
- .modes button,#fix{padding:5px 9px}
+ .bar,.audit{padding:8px;justify-content:center;font-size:15px}
+ .modes button,#isolate{padding:5px 7px;font-size:12px}
+ #patternGraph .name{font-size:21px}
+ #patternGraph .minor{font-size:19px}
+ #patternGraph .domain{font-size:22px}
  #principle,.second{margin-top:24px;padding-top:20px}
  .decisions div{grid-template-columns:1fr;gap:5px}
  .decisions dt{font-size:18px}
- .split{grid-template-columns:1fr;margin:18px 0}
- .split h3{font-size:17px}
- .split div{padding-left:12px}
- #checks{order:1;width:100%;justify-content:space-evenly;gap:5px;font-size:13px}
- #checks li{gap:4px}
+ #checks{font-size:13px;gap:12px}
  .algorithm li.condition a{padding-left:3.1em}
  .algorithm li.deep:not(.condition),.algorithm li.deep a{padding-left:4.2em}
+ #units{font-size:12px}
 }
 @media(max-width:440px){
- .modes,#fix{font-size:12px}
- .modes button,#fix{padding:5px 6px}
- #lab{gap:8px 4px}
- #checks{font-size:12px}
+ .modes{width:100%;align-items:stretch}
+ .modes button{flex:1;padding:4px 0;line-height:1.4}
+ #checks{gap:8px;font-size:12px}
+ #checks li{gap:3px}
+ .bar{gap:5px}
 }
 
-@media(min-width:761px) and (max-height:870px){
- #design{padding-top:22px}h1{margin-block:9px;font-size:clamp(36px,3.7vw,44px)}
- .answer{margin-bottom:15px}
+#patternGraph .edge{font:500 17px var(--hand);paint-order:stroke;stroke:#fffefa;stroke-width:6;stroke-linejoin:round}
+@media(min-width:471px){.modes button:before{content:attr(data-num) " · "}}
+@media(max-width:470px){
+ .modes button{display:grid;justify-items:center;font-size:12px;gap:3px}
+ .modes button::before{content:attr(data-num);font-size:11px;opacity:.8}
 }
-@media(max-width:760px){
- #checks li{flex-direction:column;align-items:center;gap:0}
- #lab .modes button{padding-inline:6px}
- #lab{padding-inline:4px}
-}
-@media(max-width:360px){
- #lab .modes,#fix{font-size:11px}
-}
+#units{scroll-margin-top:96px}#sourceView .line[data-check=wire]{background:#ecf4ef}#sourceView .line[data-check=quote]{background:#fdf0e6}
 </style>
 </head>
 <body id="top">
@@ -424,23 +423,22 @@ h1,h2{text-wrap:balance}
 <section id="design">
 <div class="tag" data-i18n>01 · Shopify <i></i> Modular monolith</div>
 <h1 data-i18n>Why does one change touch a dozen modules?</h1>
-<p class="answer" data-i18n><strong>Deploy together. Let each component own its data.</strong> Checkout asks for a tax amount, so Taxes can replace its engine independently.</p>
-<figure id="pattern" aria-label="Inside a modular monolith, from checkout to a tax engine replacement" data-i18n="aria-label">
+<p class="answer" data-i18n><strong>Replace the tax engine without editing checkout.</strong> Keep one deployment, change what each package can see, then test what it can run without.</p>
+<figure id="pattern" aria-label="Five design decisions inside one application" data-i18n="aria-label">
 <div class="bar">
-<b id="question"></b>
-<div class="modes" role="group" aria-label="Explore the architecture" data-i18n="aria-label">
-<button data-i18n>Overview</button><button data-i18n>Trace checkout</button><button data-i18n>Swap engine</button><button data-i18n>Test boundaries</button>
-</div></div>
+<div class="modes" role="group" aria-label="Architecture stage" data-i18n="aria-label">
+<button data-num="1" data-i18n>MVC</button>
+<button data-num="2" data-i18n>Domains</button>
+<button data-num="3" data-i18n>APIs</button>
+<button data-num="4" data-i18n>Layers</button>
+<button data-num="5" data-i18n>Packages</button>
+</div>
+<button id="isolate" aria-pressed="false"></button>
+</div>
 <div id="patternGraph"></div>
-<div id="lab" hidden>
-<div class="modes" role="group" aria-label="Try a code change" data-i18n="aria-label">
-<button data-i18n>Private model</button><button data-i18n>Reverse edge</button><button data-i18n>Initializer</button>
-</div>
-<ol id="checks" aria-live="polite"></ol>
-<button id="fix"></button>
-</div>
+<div class="audit"><b id="question"></b><ol id="checks"></ol></div>
 <figcaption id="figResult">
-<span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+<span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 <span id="stepText" aria-live="polite"></span>
 <div class="dagControls" role="group" aria-label="Playback" data-i18n="aria-label">
 <span id="stepNo" aria-hidden="true"></span>
@@ -450,36 +448,40 @@ h1,h2{text-wrap:balance}
 </div>
 </figcaption>
 </figure>
-<p class="model" data-i18n>Shopify <a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity" target="_blank" rel="noopener">replaced its tax engine</a> after isolating dependencies. This diagram models that design. Calls, data and boundary checks here are simulated.</p>
+<p class="model" data-i18n>A teaching model based on <a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity" target="_blank" rel="noopener">Shopify’s tax engine replacement</a> and <a href="https://shopify.engineering/a-packwerk-retrospective" target="_blank" rel="noopener">its isolation experiment</a>. The five stages, calls and test results are illustrative.</p>
 </section>
 <section id="principle">
-<h2 data-i18n>One deployment, three kinds of boundary</h2>
-<p data-i18n>Shopify wanted developers to change one business area without understanding the whole application. Splitting every domain into a service would add network calls and deployment pipelines. The team kept local calls and separated three decisions inside the core application.</p>
+<h2 data-i18n>Which dependency actually disappeared?</h2>
+<p data-i18n>Shopify wanted teams to change a business area independently while keeping local calls and one deployment for the core. Follow the arrows in the diagram. Each arrow points to code that the caller must understand or load.</p>
 <dl class="decisions">
-<div><dt data-i18n>Component</dt><dd data-i18n><strong>Who maintains this code?</strong> Shopify regrouped roughly 6,000 classes by business domain. The buyer flow and the merchant settings editor both belong to Checkouts.</dd></div>
-<div><dt data-i18n>Package</dt><dd data-i18n><strong>What must load together?</strong> A buyer needs the stored settings, but can check out without the editor. Separating those packages lets the team test the buyer flow with just its declared dependencies.</dd></div>
-<div><dt data-i18n>Layer</dt><dd data-i18n><strong>Which direction is allowed?</strong> Business packages use the controller and record base classes in Platform Essentials. A reference back to checkout would make even the foundation depend on a business feature.</dd></div>
+<div><dt><a href="#design" data-stage="1" data-i18n>01 → 02　Ownership</a></dt><dd data-i18n>Shopify regrouped roughly 6,000 classes by business domain. Ownership became clearer. Moving files left every call intact. In the example, Checkout still reads the rate field. Splitting the table breaks that read.</dd></div>
+<div><dt><a href="#design" data-stage="2" data-i18n>02 → 03　Contract</a></dt><dd data-i18n><strong>Return a tax amount.</strong> The tax component owns the rate table even in a shared database. Its storage can now change privately. But it still asks Checkout for the region. Two public APIs can form a cycle.</dd></div>
+<div><dt><a href="#design" data-stage="3" data-i18n>03 → 04　Direction</a></dt><dd data-i18n><strong>Pass the region with the amount.</strong> The callback disappears. The caller now has to supply both values. If a future API requires a new tax ID, every caller that lacks it will have to change.</dd></div>
+<div><dt><a href="#design" data-stage="4" data-i18n>04 → 05　Isolation</a></dt><dd data-i18n>Move feature setup out of the base layer. Separate the preview UI from the tax calculator. A team can own both, while a test of the calculator loads only its code and the foundation.</dd></div>
 </dl>
-<p class="refs" data-i18n><a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity" target="_blank" rel="noopener">2019 · Componentization</a>　<a href="https://shopify.engineering/a-packwerk-retrospective" target="_blank" rel="noopener">2024 · Components and packages</a></p>
-<h2 class="second" data-i18n>Where does a tax change stop?</h2>
-<p data-i18n>A shared database makes it easy for Checkout to read a tax rate and do the math itself. Now a change to regional rules forces Checkout to learn the new schema. Let Taxes own its records and return the amount instead.</p>
-<div class="split">
-<div><h3 data-i18n>Internal change · Local</h3><p data-i18n>Replace the rate table with regional rules. The caller still receives a tax amount in the same currency and unit.</p></div>
-<div><h3 data-i18n>Contract change · Spreads</h3><p data-i18n>Require a new tax ID that callers never collected. The checkout form and all clients of that API must now supply it.</p></div>
-</div>
-<p data-i18n>An API alone cannot break a cycle. Shopify found components that referenced more than half their peers. In the diagram, Taxes receives the taxable amount as input. Calling back into Checkout for it would close a cycle, even through a public API.</p>
-<p class="refs" data-i18n><a href="https://shopify.engineering/shopify-monolith" target="_blank" rel="noopener">2020 · Encapsulation and dependency direction</a></p>
-<h2 class="second" data-i18n>Why did a package with zero violations fail to boot?</h2>
-<p data-i18n>Shopify extracted <strong>Platform Essentials</strong> with no dependencies on business packages. Packwerk reported no violations, but an isolated boot failed. Initializers and environment files still loaded application code. The team moved that setup back to the relevant engines, then ran the package’s tests in isolation in CI.</p>
-<p class="trade" data-i18n><strong>Static checks cover the references they can resolve.</strong> A raw SQL query can bypass a model check. Isolation exercises startup and dynamic loading. Business tests still need to verify the amount. The team spent months isolating this one package.</p>
-<p class="trade" data-i18n><strong>For existing systems</strong>, record known violations in <code>package_todo.yml</code> and reject new ones. A growing list can signal a misplaced boundary. Reconsider what belongs together before adding another interface.</p>
-<p class="refs" data-i18n><a href="https://shopify.engineering/a-packwerk-retrospective" target="_blank" rel="noopener">2024 · Platform Essentials</a>　<a href="https://github.com/Shopify/packwerk" target="_blank" rel="noopener">Packwerk</a> checks statically resolved constants. Since 3.0, privacy checks require a <a href="https://github.com/rubyatscale/packwerk-extensions" target="_blank" rel="noopener">separate extension</a>.</p>
+<p class="refs" data-i18n><a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity" target="_blank" rel="noopener">2019 · Componentization</a>　<a href="https://shopify.engineering/shopify-monolith" target="_blank" rel="noopener">2020 · How interfaces can hide cycles</a></p>
+<h2 class="second" data-i18n>Shopify’s test case was the foundation</h2>
+<p data-i18n>Shopify started with <strong>Platform Essentials</strong>, which should have no dependencies on business code. Packwerk reported zero violations. The package still failed to boot because initializers and configuration loaded application code. Moving setup back into the relevant engines got it booting. Running tests in isolation exposed further dependencies. The team spent months on this one package.</p>
+<p class="trade" data-i18n>This led to a distinction between <strong>components</strong> for ownership and <strong>packages</strong> for executable dependencies. A merchant settings editor and a buyer checkout flow can belong to the same domain without needing to load together.</p>
+<p class="refs" data-i18n><a href="https://shopify.engineering/a-packwerk-retrospective" target="_blank" rel="noopener">2024 · A Packwerk Retrospective</a>　<a href="https://github.com/Shopify/packwerk" target="_blank" rel="noopener">Packwerk</a> checks resolvable constant references. Visibility checks are available as an <a href="https://github.com/rubyatscale/packwerk-extensions" target="_blank" rel="noopener">extension</a>.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>What belongs in the test environment?</h2>
+<h2 data-i18n>Assemble once, then verify in isolation</h2>
+<figure class="algorithm" aria-labelledby="wire-title">
+<figcaption id="wire-title" data-i18n><b>Algorithm 1</b> Bind the tax engine at startup</figcaption>
+<ol lang="en">
+<li><b>function</b> Assemble(delivery, rules)</li>
+<li class="condition input"><a href="#cpp-wire" data-check="wire"><span>tax ← MakeQuote(rules)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>return</b> λq. Total(q, delivery, tax)</li>
+<li><b>function</b> Total(q, delivery, tax)</li>
+<li class="nested">shipping ← delivery(q)</li>
+<li class="condition output"><a href="#cpp-quote" data-check="quote"><span>taxes ← tax(q)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>return</b> q.amount + shipping + taxes</li>
+</ol>
+</figure>
 <p data-i18n>Load every transitive dependency so the package can run. Each source may reference only its <strong>direct</strong> dependencies. If A depends on B and B on C, loading C does not give A permission to import it.</p>
 <figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 1</b> Verify a package boundary</figcaption>
+<figcaption id="algorithm-title" data-i18n><b>Algorithm 2</b> Verify a package boundary</figcaption>
 <div class="signature"><div data-i18n><b>Input</b> Root package p, declared DAG D, resolved references R</div><div data-i18n><b>Output</b> First failure or success</div></div>
 <ol lang="en">
 <li><b>function</b> Verify(p, D, R)</li>
@@ -495,7 +497,9 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>This template assumes a validated dependency graph. Supply resolved symbol references and a runner that boots a fresh process with access only to the selected packages and external libraries.</p>
+<p data-i18n>Start with <code>app</code> to see how the parts connect. <code>pricing</code> keeps the rule lookup private. Supply your delivery adapter and regional rules. The separate boundary checker takes a validated graph, resolved references and an isolated runner.</p>
+<div class="files"><div id="units" role="group" aria-label="Project files" data-i18n="aria-label"><button></button><button></button><button></button><button></button><button></button><button></button></div>
+<a id="bundle" download data-i18n>Download project ↓</a></div>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -537,99 +541,97 @@ const translate = (() => {
     "Shopify · Modular Monolith · Architecture by Example": "Shopify · 模块化单体 · Architecture by Example",
     "01 · Shopify <i><\/i> Modular monolith": "01 · Shopify <i><\/i> 模块化单体",
     "Why does one change touch a dozen modules?": "为什么改一个需求，要动十几个模块？",
-    "<strong>Deploy together. Let each component own its data.<\/strong> Checkout asks for a tax amount, so Taxes can replace its engine independently.": "<strong>整个应用一起部署，各组件各自管理数据。<\/strong>结账只向税费组件要一个金额。只要接口约定不变，换引擎就不用改结账。",
-    "Inside a modular monolith, from checkout to a tax engine replacement": "从结账请求到更换计税引擎，观察模块化单体内部的协作",
-    "Explore the architecture": "查看架构",
-    "Overview": "全局架构",
-    "Trace checkout": "追踪结账",
-    "Swap engine": "更换引擎",
-    "Test boundaries": "验证边界",
-    "Try a code change": "尝试修改代码",
-    "Private model": "直读模型",
-    "Reverse edge": "反向引用",
-    "Initializer": "启动脚本",
-    "Shopify <a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">replaced its tax engine<\/a> after isolating dependencies. This diagram models that design. Calls, data and boundary checks here are simulated.": "Shopify 在隔离依赖后<a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">替换了原有的计税引擎<\/a>。图中的包、调用、数据和边界检查均为教学模拟。",
-    "One deployment, three kinds of boundary": "一起部署的代码，边界画在哪里？",
-    "Shopify wanted developers to change one business area without understanding the whole application. Splitting every domain into a service would add network calls and deployment pipelines. The team kept local calls and separated three decisions inside the core application.": "Shopify 希望开发者修改一个业务领域时，不必先弄懂整个应用。把每个领域拆成服务，会增加网络调用和部署流水线。团队保留进程内调用，在核心应用内部把三个问题分开处理。",
-    "Component": "业务组件",
-    "<strong>Who maintains this code?<\/strong> Shopify regrouped roughly 6,000 classes by business domain. The buyer flow and the merchant settings editor both belong to Checkouts.": "<strong>谁负责维护？<\/strong>Shopify 把原先按模型、视图、控制器存放的约 6,000 个类按业务领域重新归组。买家结账和商家设置都属于结账组件。",
-    "Package": "功能包",
-    "<strong>What must load together?<\/strong> A buyer needs the stored settings, but can check out without the editor. Separating those packages lets the team test the buyer flow with just its declared dependencies.": "<strong>运行时离不开谁？<\/strong>买家结账需要读取配置值，却用不到商家的配置编辑器。把两者分成不同的包，就可以只加载买家流程和它声明的依赖来测试。",
-    "Layer": "依赖层次",
-    "<strong>Which direction is allowed?<\/strong> Business packages use the controller and record base classes in Platform Essentials. A reference back to checkout would make even the foundation depend on a business feature.": "<strong>允许依赖谁？<\/strong>业务包可以使用 Platform Essentials 里的控制器基类和数据模型基类。基础包一旦反向引用结账，连启动基础包都可能要加载业务代码。",
-    "<a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">2019 · Componentization<\/a>　<a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">2024 · Components and packages<\/a>": "<a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">2019 · 按领域重组代码<\/a>　<a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">2024 · 组件与包的区别<\/a>",
-    "Where does a tax change stop?": "计税逻辑变了，改动在哪里停下？",
-    "A shared database makes it easy for Checkout to read a tax rate and do the math itself. Now a change to regional rules forces Checkout to learn the new schema. Let Taxes own its records and return the amount instead.": "共用数据库时，结账可以直接读税率表，自己算税。一旦税率改为按地区分档，结账也得理解新表结构。图中只有税费组件读写税率数据，结账传入计税所需的信息，取回税额。",
-    "Internal change · Local": "内部实现变化 · 改动留在组件内",
-    "Replace the rate table with regional rules. The caller still receives a tax amount in the same currency and unit.": "把单一税率表换成分区规则。接口返回的仍是同一币种、同一单位的税额，调用方无需改动。",
-    "Contract change · Spreads": "接口约定变化 · 改动传到调用方",
-    "Require a new tax ID that callers never collected. The checkout form and all clients of that API must now supply it.": "如果新增必填的纳税人识别号，而调用方从未收集过它，结账表单和其他调用方就得一起调整。",
-    "An API alone cannot break a cycle. Shopify found components that referenced more than half their peers. In the diagram, Taxes receives the taxable amount as input. Calling back into Checkout for it would close a cycle, even through a public API.": "公开接口也可能把两个包绑在一起。Shopify 曾发现每个组件都依赖超过半数的其他组件。图中由结账传入计税金额。若税费包再回头向结账查询金额，即使双方都调用公开接口，也会形成依赖环。",
-    "<a href=\"https://shopify.engineering/shopify-monolith\" target=\"_blank\" rel=\"noopener\">2020 · Encapsulation and dependency direction<\/a>": "<a href=\"https://shopify.engineering/shopify-monolith\" target=\"_blank\" rel=\"noopener\">2020 · 封装与依赖方向<\/a>",
-    "Why did a package with zero violations fail to boot?": "违规数清零，基础包为什么还启动不了？",
-    "Shopify extracted <strong>Platform Essentials<\/strong> with no dependencies on business packages. Packwerk reported no violations, but an isolated boot failed. Initializers and environment files still loaded application code. The team moved that setup back to the relevant engines, then ran the package’s tests in isolation in CI.": "Shopify 抽出了不依赖任何业务包的 <strong>Platform Essentials<\/strong>。Packwerk 报告零违规，单独启动却失败了。初始化脚本和环境配置还在加载业务代码。团队把初始化逻辑移回对应的业务引擎，并在持续集成中单独运行基础包的测试。",
-    "<strong>Static checks cover the references they can resolve.<\/strong> A raw SQL query can bypass a model check. Isolation exercises startup and dynamic loading. Business tests still need to verify the amount. The team spent months isolating this one package.": "<strong>静态检查只能覆盖它能解析的引用。<\/strong>直接写 SQL 就可能绕过模型检查。隔离运行可以发现启动和动态加载时的依赖。返回的税额是否正确，还得靠业务测试验证。仅隔离这一个基础包，团队就花了数月。",
-    "<strong>For existing systems<\/strong>, record known violations in <code>package_todo.yml<\/code> and reject new ones. A growing list can signal a misplaced boundary. Reconsider what belongs together before adding another interface.": "<strong>迁移旧系统时<\/strong>，可用 <code>package_todo.yml<\/code> 记录已知违规，先拦住新增引用。如果清单持续变长，先检查包的归属是否合理，再考虑增加接口。",
-    "<a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">2024 · Platform Essentials<\/a>　<a href=\"https://github.com/Shopify/packwerk\" target=\"_blank\" rel=\"noopener\">Packwerk<\/a> checks statically resolved constants. Since 3.0, privacy checks require a <a href=\"https://github.com/rubyatscale/packwerk-extensions\" target=\"_blank\" rel=\"noopener\">separate extension<\/a>.": "<a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">2024 · Platform Essentials 复盘<\/a>　<a href=\"https://github.com/Shopify/packwerk\" target=\"_blank\" rel=\"noopener\">Packwerk<\/a> 检查静态可解析的常量引用。自 3.0 起，可见性检查由<a href=\"https://github.com/rubyatscale/packwerk-extensions\" target=\"_blank\" rel=\"noopener\">独立扩展<\/a>提供。",
-    "What belongs in the test environment?": "隔离测试应该装入哪些包？",
+    "<strong>Replace the tax engine without editing checkout.<\/strong> Keep one deployment, change what each package can see, then test what it can run without.": "<strong>换掉计税引擎，能不能一行结账代码都不改？<\/strong>保留单体部署，逐步收紧依赖，最后拿掉结账包验证。",
+    "Five design decisions inside one application": "同一个应用里的五步架构演进",
+    "Architecture stage": "架构阶段",
+    "MVC": "传统单体",
+    "Domains": "领域组件",
+    "APIs": "接口封装",
+    "Layers": "依赖分层",
+    "Packages": "功能包",
+    "A teaching model based on <a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">Shopify’s tax engine replacement<\/a> and <a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">its isolation experiment<\/a>. The five stages, calls and test results are illustrative.": "取材于 Shopify 的<a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">计税引擎替换<\/a>和<a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">基础包隔离实验<\/a>。五步顺序、调用关系和测试结果均为教学推演。",
+    "Which dependency actually disappeared?": "哪一步真正切断了依赖？",
+    "Shopify wanted teams to change a business area independently while keeping local calls and one deployment for the core. Follow the arrows in the diagram. Each arrow points to code that the caller must understand or load.": "Shopify 希望团队能独立修改各自的业务，又保留核心应用的进程内调用和统一部署。图中每条箭头都指向调用方需要了解或加载的代码。",
+    "01 → 02　Ownership": "01 → 02　归属",
+    "Shopify regrouped roughly 6,000 classes by business domain. Ownership became clearer. Moving files left every call intact. In the example, Checkout still reads the rate field. Splitting the table breaks that read.": "Shopify 将约 6,000 个类按业务领域重新归组。团队更容易找到自己负责的代码，原有调用却一条没少。图中结账仍在读税率字段，税率表一拆，结账就得跟着改。",
+    "02 → 03　Contract": "02 → 03　契约",
+    "<strong>Return a tax amount.<\/strong> The tax component owns the rate table even in a shared database. Its storage can now change privately. But it still asks Checkout for the region. Two public APIs can form a cycle.": "<strong>只返回税额。<\/strong>即使共用数据库，税率表也只由税费组件读写。存储变化止于接口。可计税仍要回头向结账查询地区，两个公开接口照样能形成环。",
+    "03 → 04　Direction": "03 → 04　方向",
+    "<strong>Pass the region with the amount.<\/strong> The callback disappears. The caller now has to supply both values. If a future API requires a new tax ID, every caller that lacks it will have to change.": "<strong>把地区和金额一起传入。<\/strong>计税不必再加载结账。代价是调用方必须备齐信息。将来若接口新增必填的纳税人识别号，缺少该信息的调用方仍然要改。",
+    "04 → 05　Isolation": "04 → 05　隔离",
+    "Move feature setup out of the base layer. Separate the preview UI from the tax calculator. A team can own both, while a test of the calculator loads only its code and the foundation.": "把业务初始化移出基础层，再将税费预览界面和计税核心拆成两个包。两者仍由同一个团队维护，测试计税核心只需加载它和基础包。",
+    "<a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">2019 · Componentization<\/a>　<a href=\"https://shopify.engineering/shopify-monolith\" target=\"_blank\" rel=\"noopener\">2020 · How interfaces can hide cycles<\/a>": "<a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\" target=\"_blank\" rel=\"noopener\">2019 · 重组单体<\/a>　<a href=\"https://shopify.engineering/shopify-monolith\" target=\"_blank\" rel=\"noopener\">2020 · 接口背后的循环依赖<\/a>",
+    "Shopify’s test case was the foundation": "Shopify 真正拿来做隔离实验的是基础包",
+    "Shopify started with <strong>Platform Essentials<\/strong>, which should have no dependencies on business code. Packwerk reported zero violations. The package still failed to boot because initializers and configuration loaded application code. Moving setup back into the relevant engines got it booting. Running tests in isolation exposed further dependencies. The team spent months on this one package.": "Shopify 选择了理论上不依赖任何业务的 <strong>Platform Essentials<\/strong>。Packwerk 报告零违规，单独启动却失败了。初始化脚本和环境配置仍在加载业务代码。团队把初始化逻辑移回对应的业务引擎，启动成功后，隔离测试又暴露出更多依赖。仅这一个包就花了数月。",
+    "This led to a distinction between <strong>components<\/strong> for ownership and <strong>packages<\/strong> for executable dependencies. A merchant settings editor and a buyer checkout flow can belong to the same domain without needing to load together.": "这次实践让团队重新区分了<strong>组件<\/strong>和<strong>包<\/strong>。组件划分维护范围，包界定运行所需的代码。例如商家设置和买家结账属于同一领域，买家下单却无需加载配置编辑器。",
+    "<a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">2024 · A Packwerk Retrospective<\/a>　<a href=\"https://github.com/Shopify/packwerk\" target=\"_blank\" rel=\"noopener\">Packwerk<\/a> checks resolvable constant references. Visibility checks are available as an <a href=\"https://github.com/rubyatscale/packwerk-extensions\" target=\"_blank\" rel=\"noopener\">extension<\/a>.": "<a href=\"https://shopify.engineering/a-packwerk-retrospective\" target=\"_blank\" rel=\"noopener\">2024 · 团队复盘<\/a>　<a href=\"https://github.com/Shopify/packwerk\" target=\"_blank\" rel=\"noopener\">Packwerk<\/a> 检查可解析的常量引用，可见性检查由<a href=\"https://github.com/rubyatscale/packwerk-extensions\" target=\"_blank\" rel=\"noopener\">独立扩展<\/a>提供。",
+    "Assemble once, then verify in isolation": "在入口装配，在隔离环境验证",
+    "<b>Algorithm 1<\/b> Bind the tax engine at startup": "<b>算法 1<\/b> 启动时绑定计税引擎",
     "Load every transitive dependency so the package can run. Each source may reference only its <strong>direct<\/strong> dependencies. If A depends on B and B on C, loading C does not give A permission to import it.": "测试环境要装入全部传递依赖，跨包引用只允许指向已声明的<strong>直接依赖<\/strong>。若 A 依赖 B，B 依赖 C，运行 A 时要加载 C，但 A 仍不能直接引用 C。",
-    "<b>Algorithm 1<\/b> Verify a package boundary": "<b>算法 1<\/b> 验证包边界",
+    "<b>Algorithm 2<\/b> Verify a package boundary": "<b>算法 2<\/b> 验证包边界",
     "<b>Input<\/b> Root package p, declared DAG D, resolved references R": "<b>输入<\/b> 目标包 p、声明的有向无环依赖图 D、已解析的引用 R",
     "<b>Output<\/b> First failure or success": "<b>输出<\/b> 首个失败原因或通过",
     "See the direct dependency check": "查看直接依赖检查",
     "See the isolated test": "查看隔离测试",
-    "This template assumes a validated dependency graph. Supply resolved symbol references and a runner that boots a fresh process with access only to the selected packages and external libraries.": "样板假设依赖图已通过无环校验。接入项目的符号解析结果，并实现隔离运行器。新进程只能访问选定的包和外部库。",
-    "One application · Three components": "一个应用，三个业务组件",
-    "01 · Request a delivery quote": "01 · 结账向配送询价",
-    "02 · Calculate tax": "02 · 结账请求计算税额",
-    "03 · Total the order": "03 · 结账汇总应付金额",
-    "Same API, new tax engine": "更换计税引擎，接口不变",
-    "Start at Buyer flow. Arrows point to dependencies. Locked models are private.": "从买家结账包看起。箭头指向它依赖的包，带锁的模型只供所属组件使用。",
-    "The buyer flow sends the destination and item details. Delivery returns 8. The merchant settings editor stays out of the request.": "买家结账包传入目的地和商品信息，配送返回运费 8。商家设置包不参与这次请求。",
-    "In this example, shipping is exempt. Checkout sends the item amount 100 and region A. Taxes returns 10 without exposing a rate record.": "示例中运费免税。结账传入商品金额 100 和地区 A，税费组件只返回税额 10，税率记录留在包内。",
-    "Checkout adds the amounts. It needs neither the delivery rules nor a tax table. All calls stayed inside the same deployment.": "结账只汇总金额，无需读取运费规则和税率表。整个请求都在同一个应用中完成。",
-    "A regional rule replaces the flat rate. Only Taxes adapts to the new data. For region A the total stays 118. Try bypassing the API next.": "单一税率换成分区规则，只有税费组件适配新表。地区 A 的合计仍为 118。下一步试试绕过接口。",
-    "Checkout reads the old rate field. The new engine has no such field. The dependency is declared, but the model is private.": "结账绕过接口，直接读取已被移除的税率字段。依赖虽然已声明，引用私有模型仍会被拦截。",
-    "Taxes asks Checkout for the subtotal. Even a public call closes the cycle. Pass the amount into the tax API instead.": "税费包回头向结账要商品金额，形成循环。接口公开也不能反向依赖。让结账把金额作为参数传入。",
-    "An initializer loads Taxes by name. Static checks miss it. Booting the foundation alone exposes the missing package.": "基础包启动时按名称加载税费包，静态检查没发现这条引用。单独启动基础包，才暴露缺失的依赖。",
-    "Checkout uses the tax amount again. The new rate model stays private and the total is 118.": "结账重新使用接口返回的税额。分区规则留在税费包内，应付金额恢复为 118。",
-    "Checkout passes the subtotal. Taxes no longer needs to load Checkout.": "商品金额由结账传入。税费包不再需要加载结账包。",
-    "The initializer moved into Taxes. The foundation can now boot without any business packages.": "初始化脚本已移回税费包，基础包可以独立启动。",
-    "Dependency": "依赖",
-    "Visibility": "可见性",
-    "Boot": "启动",
-    "Failed": "失败",
-    "Skipped": "跳过",
-    "Passed": "通过",
-    "Undo fix": "撤销修复",
-    "Apply fix": "应用修复",
-    "Shopify Core · Deployed together": "Shopify Core · 统一部署",
-    "Shopify Core · One deployment": "Shopify Core · 单体部署",
-    "Taxes": "税费组件",
+    "Start with <code>app<\/code> to see how the parts connect. <code>pricing<\/code> keeps the rule lookup private. Supply your delivery adapter and regional rules. The separate boundary checker takes a validated graph, resolved references and an isolated runner.": "从 <code>app<\/code> 看装配关系。<code>pricing<\/code> 把规则查找留在包内。接入运费计算和各地区的规则即可使用。独立的边界检查器需要已校验的依赖图、符号解析结果和隔离运行器。",
+    "Project files": "项目文件",
+    "Download project ↓": "下载整套样板 ↓",
+    "Checkout reads a private rate field. Replace one rate with regional rules and both Checkout and Taxes need edits.": "结账直接读税率字段。把单一税率改成分区规则，计税和结账两边都要改。",
+    "The files have owners now. Follow the orange arrows. Checkout still reads the rate, and Taxes still asks Checkout for the region.": "文件有了归属，橙色依赖一条没少。结账仍直接读税率，计税仍要回头查结账地区。",
+    "Taxes now hides its storage and returns an amount. But it asks Checkout for the region, so neither can run alone.": "税费组件只返回金额，换表不再影响结账。可计税还要回头查地区，两边依然无法分开运行。",
+    "Pass the region with the amount. The cycle disappears. A startup script still loads Checkout dynamically, outside the declared graph.": "结账把金额和地区一起传入，依赖环消失了。但基础层的启动脚本还在动态加载结账，静态图里看不到它。",
+    "Move startup to the app entry point. Split the tax calculator from its preview UI. Now the calculator runs with just the foundation.": "初始化移到应用入口，计税核心与预览界面分包。只加载计税包和基础包，就能完成计算。",
+    "Missing checkout record. The calculator reads the region from that record, even when only a tax amount is requested.": "缺少结账记录。只算税额也得先读结账记录里的地区。",
+    "The new directory cannot supply the missing region. The calculator still depends on Checkout.": "换目录没有补上缺失的地区。计税仍然依赖结账记录。",
+    "The region API is public but unavailable. The tax component cannot run without Checkout.": "地区查询接口是公开的，结账组件却没加载。计税依然无法独立运行。",
+    "Static checks pass. Boot fails before the test runs because the foundation tries to load Checkout by name.": "静态检查通过。测试还没开始，基础包的初始化脚本就按名称加载结账，启动失败。",
+    "Only the tax package and foundation are loaded. For amount 100 in region A the result is 10, with no checkout records or UI.": "只装入计税包和基础包。传入金额 100、地区 A，返回税额 10。没有加载结账、配送或预览界面。",
+    "A table change breaks checkout": "改税率表，结账也要改",
+    "New folders, same dependencies": "换了目录，依赖没变",
+    "The table is private. The cycle remains.": "表藏起来了，环还在",
+    "No cycle, but boot fails": "静态无环，启动仍失败",
+    "One deployment, independent tests": "一起部署，分开测试",
+    "Isolated run · Taxes + foundation": "隔离运行 · 计税核心 + 基础层",
+    "Shopify Core · One deployment": "Shopify Core · 统一部署",
     "Delivery": "配送组件",
-    "Tax package": "计税包",
-    "Quote package": "运费报价包",
-    "Regional rules": "分区规则",
-    "Flat rate": "单一税率",
-    "Rate rules": "运费规则",
-    "Checkouts": "结账组件",
-    "Buyer flow": "买家结账包",
-    "Order total": "计算应付金额",
-    "Missing field": "字段缺失",
-    "Settings editor": "商家设置包",
-    "Loads Taxes on boot": "启动时加载税费包",
-    "Base classes · No business imports": "基础类 · 不引用业务包",
-    "Controller and record base classes": "控制器和数据模型的基类",
-    "No business imports": "不引用业务包",
-    "Shared database": "共享数据库",
-    "Ship rates": "运费表",
-    "Checkout config": "结账配置表",
-    "Zone rates": "分区税率表",
-    "Tax rates": "税率表",
-    "Boundary restored": "边界已恢复",
-    "Reading a private rate": "绕过接口读取税率",
-    "A dependency cycle": "新增循环依赖",
-    "A hidden dependency": "启动时隐式加载"
+    "Checkout": "结账组件",
+    "Taxes": "税费组件",
+    "Ship preview": "运费试算",
+    "Buyer flow": "买家结账",
+    "Tax preview": "税额试算",
+    "Quote": "运费报价",
+    "Destination": "收货地区",
+    "Tax amount": "返回税额",
+    "Shipping": "运费模型",
+    "Order data": "结账记录",
+    "Tax model": "计税模型",
+    "Local": "包内数据",
+    "Delivery UI": "配送预览包",
+    "Buyer package": "买家结账包",
+    "Tax UI": "税费预览包",
+    "Quote core": "运费包",
+    "Tax core": "计税包",
+    "Models": "模型层",
+    "Controllers": "控制器层",
+    "Blocked": "运行受阻",
+    "Ask for quote": "查询运费",
+    "Read fee": "读运费",
+    "Read rate": "读税率",
+    "Pass region": "传入地区",
+    "Ask for tax": "查询税额",
+    "Region?": "查地区",
+    "Shared foundation": "公共基础层",
+    "Initializer loads Checkout": "启动脚本加载结账",
+    "No business dependencies": "不依赖业务包",
+    "Shared runtime and configuration": "运行环境和应用配置",
+    "Show all": "显示全部",
+    "Run tax alone": "单独运行计税",
+    "Isolated test passed": "隔离测试通过",
+    "Checkout required": "缺少结账依赖",
+    "Boot failed": "启动失败",
+    "Storage hidden": "换表不改结账",
+    "No cycle": "依赖无环",
+    "Runs alone": "独立运行"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -831,208 +833,189 @@ function playDiagram(times, draw) {
 /* END playback.js */
 
 ;(()=>{
- const T=translate, ink='#193c37', teal='#08664f', rust='#a43d15', muted='#526e68';
- const paper='#fffefa', mint='#e1f3e9', orange='#ffe6ce', faint='#819d93';
- const modes=$$('#pattern > .bar button'), probes=$$('#lab .modes button');
- const select=(buttons,n)=>buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
- const text=(x,y,key,color=ink,cls='name')=>`<text x="${x}" y="${y}" fill="${color}" class="${cls}">${T(key)}</text>`;
- const path=(d,c,attrs='')=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" ${attrs}/>`;
- function wire(d,tip,color,active=false){
-   return path(d,color)+path(tip,color)+(active?path(d,color,'class="trail" pathLength="1" stroke-dasharray=".18 .82"'):'');
- }
- const box=(id,x,y,w,h,stroke,fill,hot=false)=>sketchBox(id,x,y,w,h,stroke,fill,hot,hot);
- const lock=(x,y,c)=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="1.9" fill="none"><rect x="-7" y="-1" width="14" height="11" rx="2"/><path d="M-4 -1v-4a4 4 0 0 1 8 0v4 M0 3v4"/></g>`;
+ const T=translate, ink='#193c37',teal='#076249',rust='#af4219',grey='#627b74';
+ const paper='#fffefa',mint='#daf2e6',orange='#ffead8';
+ const buttons=$$('.modes button'),isolate=$('#isolate');
+ let current=0,solo=false;
 
- // The public contract accepts the taxable subtotal and returns an amount.
- // The same checkout must work with either representation of a rate.
- const flat={rate:0.1,tax(amount){return Math.round(amount*this.rate)}};
- const regional={zones:{A:0.1,B:0.12},tax(amount,region){return Math.round(amount*this.zones[region])}};
- function checkout(engine,direct=false){
-   const items=100,delivery=8;
-   const tax=direct?Math.round(items*engine.rate):engine.tax(items,'A');
-   const total=Number.isFinite(tax)?items+delivery+tax:null;
-   return {items,delivery,tax,total};
- }
-
- // The graph is the teaching model, not a dump of Shopify's packages.
- const deps={checkout:['delivery','tax','base'],settings:['base'],delivery:['base'],tax:['base'],base:[]};
- const trials=[
-   {from:'checkout',to:'tax',kind:'private',fix:{from:'checkout',to:'tax',kind:'public'}},
-   {from:'tax',to:'checkout',kind:'public',fix:null},
-   {from:'base',to:'tax',kind:'dynamic',fix:{from:'tax',to:'tax',kind:'dynamic'}}
- ];
- let probe=0,repaired=false;
- function verify(){
-   const trial=trials[probe],ref=repaired?trial.fix:trial;
-   const loaded=new Set([trial.from]);
-   for(const pkg of loaded)for(const direct of deps[pkg])loaded.add(direct);
-   const external=ref&&loaded.has(ref.from)&&ref.from!==ref.to;
-   const visible=external&&ref.kind!=='dynamic';
-   return [!visible||deps[ref.from].includes(ref.to),!visible||ref.kind!=='private',
-     !external||loaded.has(ref.to)].indexOf(false);
- }
- const headings=[
-   'One application · Three components',
-   '01 · Request a delivery quote',
-   '02 · Calculate tax',
-   '03 · Total the order',
-   'Same API, new tax engine'
- ];
- const notes=[
-   'Start at Buyer flow. Arrows point to dependencies. Locked models are private.',
-   'The buyer flow sends the destination and item details. Delivery returns 8. The merchant settings editor stays out of the request.',
-   'In this example, shipping is exempt. Checkout sends the item amount 100 and region A. Taxes returns 10 without exposing a rate record.',
-   'Checkout adds the amounts. It needs neither the delivery rules nor a tax table. All calls stayed inside the same deployment.',
-   'A regional rule replaces the flat rate. Only Taxes adapts to the new data. For region A the total stays 118. Try bypassing the API next.'
- ];
- const violations=[
-   'Checkout reads the old rate field. The new engine has no such field. The dependency is declared, but the model is private.',
-   'Taxes asks Checkout for the subtotal. Even a public call closes the cycle. Pass the amount into the tax API instead.',
-   'An initializer loads Taxes by name. Static checks miss it. Booting the foundation alone exposes the missing package.'
- ];
- const fixes=[
-   'Checkout uses the tax amount again. The new rate model stays private and the total is 118.',
-   'Checkout passes the subtotal. Taxes no longer needs to load Checkout.',
-   'The initializer moved into Taxes. The foundation can now boot without any business packages.'
- ];
- function lab(fail){
-   select(probes,probe);
-   $('#checks').innerHTML=['Dependency','Visibility','Boot'].map((name,i)=>{
-     const state=i===fail?'fail':fail>=0&&i>fail?'skip':'ok';
-     const status=state==='fail'?'Failed':state==='skip'?'Skipped':'Passed';
-     return `<li class="${state}"><span>${T(name)}</span><b>${T(status)}</b></li>`;
-   }).join('');
-   $('#fix').textContent=T(repaired?'Undo fix':'Apply fix');
- }
-
- function map(step,small,fail){
-   const test=step===5,bad=test&&fail!==-1;
-   const bypass=bad&&probe===0,reverse=bad&&probe===1,init=bad&&probe===2;
-   const swap=step>=4, quote=step===1,compute=step===2;
-   const bill=checkout(swap?regional:flat,bypass);
-   const width=small?480:1020,height=small?558:402, mid=width/2;
-   const left=small?126:165,right=width-left;
-   const baseY=small?410:275, dataY=small?500:361, sideY=small?273:139;
-   const sideW=small?202:248;
-   const baseActive=test&&probe===2;
-   const appBottom=baseY+40;
-   let s=`<rect x="12" y="18" width="${width-24}" height="${appBottom-18}" rx="18" fill="none" stroke="#77958c" stroke-width="1.7" stroke-dasharray="7 6"/>`;
-   const title=T(small?'Shopify Core · Deployed together':'Shopify Core · One deployment');
-   s+=`<rect x="${mid-160}" y="3" width="320" height="28" fill="${paper}"/>`+text(mid,25,title,teal,'topline');
-
-   // Keep the same packages in place as the trace and violations change.
-   function service(x,isTax){
-     const hot=isTax?compute:quote,changed=isTax&&(step===4||bypass);
-     const tone=changed?rust:hot?teal:faint;
-     const n=isTax?20:10;
-     const label=isTax?'Taxes':'Delivery';
-     const name=isTax?'Tax package':'Quote package';
-     const api=isTax?'tax()':'quote()';
-     const amount=isTax?bill.tax:bill.delivery;
-     const show=isTax?step>=2&&!bypass:step>=1;
-     const model=isTax?(swap?'Regional rules':'Flat rate'):'Rate rules';
-     let t=box(n,x,sideY,sideW,174,tone,paper)+text(x,sideY-55,label,ink);
-     t+=box(n+1,x,sideY-7,sideW-36,66,hot?teal:'#7aaa96',mint,hot);
-     t+=text(x,sideY-12,name,teal,'package');
-     t+=text(x,sideY+12,api+(show?' → '+amount:''),teal,'minor');
-     t+=lock(x-65,sideY+56,changed?rust:muted)+text(x+12,sideY+63,model,changed?rust:muted,'minor');
-     if(changed)t+=path(`M${x-63} ${sideY+72} q65 3 133 -1`,rust);
-     return t;
+ // The test fixture removes the old field without changing the amount owed.
+ // Run the same probes after each structural change.
+ function evaluate(step){
+   const grouped=step>=1,api=step>=2,directed=step>=3,split=step===4;
+   const rates={A:0.1};
+   const quote=(table,amount,region)=>amount*(table.zones?.[region]??table.rate);
+   function buyer(table){
+     return api?quote(table,100,'A'):100*table.rate;
    }
-   const cx=small?150:mid, cy=small?113:sideY-7;
-   s+=box(1,mid,small?96:sideY,small?418:256,small?124:174,bypass?rust:teal,paper);
-   s+=text(mid,small?68:sideY-55,'Checkouts');
-   s+=box(2,cx,cy,small?191:218,small?60:66,bypass?rust:teal,bypass?orange:mint,step===3);
-   s+=text(cx,cy-5,'Buyer flow',bypass?rust:teal,'package');
-   const summary=step===0?'Order total':step===1?bill.items+' + '+bill.delivery:step===2?[bill.items,bill.delivery,bill.tax].join(' + '):
-     bypass?'Missing field':[bill.items,bill.delivery,bill.tax].join(' + ')+' = '+bill.total;
-   s+=text(cx,cy+19,summary,bypass?rust:ink,'minor');
-   const editorX=small?346:mid,editorY=small?113:195;
-   s+=box(3,editorX,editorY,small?164:218,small?60:38,'#a4b4ae','#f2f4ef')+
-      text(editorX,editorY+7,'Settings editor',muted,'minor');
-   s+=service(left,false)+service(right,true);
-   const down=(x,y,Y,c,hot=false)=>wire(`M${x} ${y} Q${x-1} ${(y+Y)/2} ${x} ${Y}`,`M${x-6} ${Y-9}l6 9 6 -9`,c,hot);
-   if(small){
-     s+=down(left,144,181,quote?teal:muted,quote);
-     if(!bypass)s+=wire('M221 144V160 Q221 167 232 167H343 Q354 167 354 181','M348 174l6 8 6 -8',compute?teal:muted,compute);
-   }else{
-     s+=wire('M394 132 Q339 130 278 132','M288 126l-10 6 10 6',quote?teal:muted,quote);
-     if(!bypass)s+=wire('M626 132 Q681 130 742 132','M732 126l10 6 -10 6',compute?teal:muted,compute);
-   }
-   const high=small?381:251;
-   for(const x of small?[left,right]:[left,mid,right])s+=down(x,sideY+90,high-3,'#7f978e');
-   s+=box(40,mid,baseY,small?420:940,small?60:48,init?rust:'#71958a',init?orange:'#eef4ef',baseActive);
-   if(small){
-     s+=text(mid,baseY-4,'Platform Essentials',init?rust:ink,'package');
-     s+=text(mid,baseY+19,init?'Loads Taxes on boot':'Base classes · No business imports',muted,'minor');
-   }else{
-     s+=text(185,baseY+7,'Platform Essentials',init?rust:ink,'package')+
-        text(510,baseY+7,'Controller and record base classes',muted,'minor')+
-        text(834,baseY+7,init?'Loads Taxes on boot':'No business imports',init?rust:teal,'minor');
-   }
-   if(bad){
-     const edges=small?[
-       ['M239 139 Q261 148 243 182V315 Q243 329 284 329','M276 322l9 7-9 6'],
-       ['M279 264 H246 V180 Q246 163 237 146','M237 157v-11l10 4'],
-       ['M410 379 C454 365 455 326 433 307','M444 308l-11 -1 1 11']
-     ]:[
-       ['M625 151 Q671 154 686 181 Q696 195 770 195','M760 188l10 7 -10 7'],
-       ['M744 155 Q689 193 626 155','M631 165l-6-10 11-1'],
-       ['M934 249 Q969 225 950 172','M948 183l2 -11 10 6']
-     ];
-     s+=wire(...edges[probe],rust,true);
-   }
-   const lineY=dataY,dbWidth=small?440:975;
-   s+=box(50,mid,lineY,dbWidth,small?77:53,'#98a9a2','#f8f7f0');
-   const dbX=small?mid:154,dbY=small?lineY-12:lineY+7;
-   s+=text(dbX,dbY,'Shared database',ink,'package');
-   const tables=['Ship rates','Checkout config',swap?'Zone rates':'Tax rates'];
-   const rowY=small?lineY+19:lineY+7;
-   const xs=small?[95,240,385]:[392,621,850];
-   xs.forEach((x,i)=>{
-     if(!small||i)s+=path(`M${x-(small?72:115)} ${rowY-19}v26`,'#cad5cd');
-     const changed=i===2&&(step===4||bypass);
-     s+=text(x,rowY,tables[i],changed?rust:muted,'minor');
-   });
-   return {s,width,height};
+   const stable=buyer({rate:0.1})===buyer({zones:rates});
+   const imports={checkout:['delivery','tax','base'],delivery:['base'],tax:['base'],base:[]};
+   if(!directed)imports.tax.push('checkout');
+   const loaded=new Set(['tax']);
+   for(const key of loaded)for(const target of imports[key])loaded.add(target);
+   const cycle=loaded.has('checkout');
+   const bootstrap=split?[]:['checkout'];
+   const missing=bootstrap.find(key=>!loaded.has(key));
+   const runs=!cycle&&!missing&&quote({zones:rates},100,'A')===10;
+   return {grouped,api,directed,split,stable,cycle,runs};
  }
- const times=[2500,3000,3000,2300,3800];
- const seek=playDiagram(times,(step,_,small)=>{
-   // A trace started from its tab stops at the total. Full playback continues.
-   if(step===0){probe=0;repaired=false}
-   if(step===0||step>=3)times[3]=2300;
-   const test=step===5,fail=test?verify():-1;
-   const caption=T(test?(repaired?fixes:violations)[probe]:notes[step]);
-   const title=test?(repaired?'Boundary restored':['Reading a private rate','A dependency cycle','A hidden dependency'][probe]):headings[step];
-   $('#question').textContent=T(title);
-   select(modes,step===0?0:step<=3?1:step===4?2:3);
-   $('#lab').hidden=!test;
-   if(test)lab(fail);
-   const {s,width,height}=map(step,small,fail);
-   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${caption}" viewBox="0 0 ${width} ${height}">${s}</svg>`;
+ const message=[
+   'Checkout reads a private rate field. Replace one rate with regional rules and both Checkout and Taxes need edits.',
+   'The files have owners now. Follow the orange arrows. Checkout still reads the rate, and Taxes still asks Checkout for the region.',
+   'Taxes now hides its storage and returns an amount. But it asks Checkout for the region, so neither can run alone.',
+   'Pass the region with the amount. The cycle disappears. A startup script still loads Checkout dynamically, outside the declared graph.',
+   'Move startup to the app entry point. Split the tax calculator from its preview UI. Now the calculator runs with just the foundation.'
+ ];
+ const diagnosis=[
+   'Missing checkout record. The calculator reads the region from that record, even when only a tax amount is requested.',
+   'The new directory cannot supply the missing region. The calculator still depends on Checkout.',
+   'The region API is public but unavailable. The tax component cannot run without Checkout.',
+   'Static checks pass. Boot fails before the test runs because the foundation tries to load Checkout by name.',
+   'Only the tax package and foundation are loaded. For amount 100 in region A the result is 10, with no checkout records or UI.'
+ ];
+ const headlines=[
+   'A table change breaks checkout',
+   'New folders, same dependencies',
+   'The table is private. The cycle remains.',
+   'No cycle, but boot fails',
+   'One deployment, independent tests'
+ ];
+ const label=(x,y,key,c=ink,cls='name')=>`<text x="${x}" y="${y}" fill="${c}" class="${cls}">${T(key)}</text>`;
+ const line=(d,c,attr='')=>`<path d="${d}" stroke="${c}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" ${attr}/>`;
+ function arrow(x,y,X,Y,c,dotted=false,signal=''){
+   const a=Math.atan2(Y-y,X-x)*180/Math.PI,l=Math.hypot(Y-y,X-x);
+   return `<g transform="translate(${x} ${y}) rotate(${a})">`+
+     line(`M0 0 Q${l*.47} 2 ${l} 0`,c,dotted?'stroke-dasharray="6 6"':'')+
+     (signal?`<circle data-signal="${signal}" data-length="${l}" r="5.5" cy="0" fill="${c}" opacity="0"/>`:'')+
+     line(`M${l-10} -5 l10 5 -10 5`,c)+'</g>';
+ }
+ const dim=(s,hide)=>hide?'<g opacity=".23">'+s+'</g>':s;
+ function diagram(m,small){
+   const {grouped,api,directed,split}=m;
+   const w=small?555:1020,h=small?440:380,mid=w/2;
+   const gap=small?178:315,xs=[mid-gap,mid,mid+gap];
+   const a=small?118:103,b=small?268:229,base=small?386:332;
+   const wide=small?163:277,narrow=small?145:220;
+   const app=solo?'Isolated run · Taxes + foundation':'Shopify Core · One deployment';
+   let s=`<rect x="7" y="19" width="${w-14}" height="${h-28}" rx="16" fill="none" stroke="#8ca49b" stroke-width="1.8" stroke-dasharray="7 6"/>
+     <rect x="${mid-188}" y="3" width="376" height="30" fill="${paper}"/>`+label(mid,26,app,teal,'topline');
+   const domains=['Delivery','Checkout','Taxes'];
+   const controls=['Ship preview','Buyer flow','Tax preview'];
+   const models=api?['Quote','Destination','Tax amount']:
+     ['Shipping','Order data','Tax model'];
+   const details=api?['quote()','region()','tax()']:['fee','region','rate'];
+   if(directed){models[1]='Order data';details[1]='Local'}
+   if(split){
+     controls[0]='Delivery UI';controls[1]='Buyer package';controls[2]='Tax UI';
+     models[0]='Quote core';models[1]='Order data';models[2]='Tax core';
+   }
+   if(!grouped){
+     for(const [i,y] of [a,b].entries()){
+       const t=i?'Models':'Controllers';
+       s+=dim(sketchBox(30+i,mid,y-10,w-42,i?126:102,'#a1b2a9','#f4f6f1',false,false),solo);
+       s+=label(mid,y-(i?47:37),t,grey,'minor');
+     }
+   }
+   for(let i=0;i<3;i++){
+     const x=xs[i],tax=i===2,buyer=i===1;
+     if(grouped){
+       const y0=42,y1=b+(small?61:53);
+       s+=dim(sketchBox(40+i,x,(y0+y1)/2,wide,y1-y0,tax?'#58927f':'#9aafa6',paper,false,false)+
+         label(x,small?74:69,domains[i],tax?teal:ink,'domain'),solo&&!tax);
+     }
+     const leak=buyer&&!api;
+     const topY=grouped?a:a+7,bottomY=grouped?b:b+4;
+     const topH=small?50:43,botH=small?76:64;
+     const top=sketchBox(1+i,x,topY,narrow,topH,leak?rust:buyer?teal:'#819d96',leak?orange:buyer?mint:paper,leak,false)+
+       label(x,topY+7,controls[i],leak?rust:ink);
+     const hot=tax&&!api,ok=api&&!buyer;
+     const bottom=sketchBox(10+i,x,bottomY,narrow,botH,hot?rust:ok?teal:'#829e96',hot?orange:ok?mint:'#f3f6f2',hot||solo&&tax,solo&&tax)+
+       label(x,bottomY-4,models[i],hot?rust:ok?teal:ink)+
+       label(x,bottomY+22,solo&&tax?(m.runs?'100, A → 10':'Blocked'):details[i],solo&&tax&&!m.runs?rust:grey,'minor');
+     if(split){
+       for(const [y,height] of [[topY,topH],[bottomY,botH]]){
+         const bound=narrow+(small?10:24);
+         s+=dim(`<rect x="${x-bound/2}" y="${y-height/2-6}" width="${bound}" height="${height+12}" rx="10" fill="none" stroke="#809f91" stroke-width="1.7" stroke-dasharray="6 5"/>`,solo&&(!tax||y===topY));
+       }
+     }
+     s+=dim(top,solo)+dim(bottom,solo&&!tax);
+     const shift=!grouped&&buyer?-(small?48:69):0;
+     s+=dim(arrow(x+shift,topY+topH/2+4,x+shift,bottomY-botH/2-5,'#839c94'),solo);
+     s+=dim(arrow(x,b+botH/2+5,x,base-(small?34:28),'#839c94'),solo&&!tax);
+   }
+   // The same cross-domain edges survive the first directory move.
+   for(const sign of [-1,1]){
+     const X=mid+sign*gap,c=sign>0&&!api?rust:api?teal:grey;
+     const startX=mid+sign*(small?50:81);
+     const endX=X-sign*(small?42:72);
+     const y1=a+(grouped?0:7)+(small?28:25),y2=b-(small?43:37);
+     s+=dim(arrow(startX,y1,endX,y2,c,false,sign===1?'out':''),solo);
+     if(!small){
+       const msg=sign<0?(api?'Ask for quote':'Read fee'):
+         !api?'Read rate':directed?'Pass region':'Ask for tax';
+       const mx=(startX+endX)/2,my=(y1+y2)/2;
+       const angle=Math.atan((y2-y1)/(endX-startX))*180/Math.PI;
+       s+=dim(`<g transform="rotate(${angle} ${mx} ${my})">`+label(mx,my-7,msg,c,'edge')+'</g>',solo);
+     }
+   }
+   if(!directed){
+     const y=b+(grouped?0:4);
+     s+=arrow(xs[2]-narrow/2-3,y,mid+narrow/2+4,y,rust,false,'back');
+     if(!small)s+=label(mid+gap/2,y-12,'Region?',rust,'edge');
+   }
+   const hidden=directed&&!split;
+   const baseColor=hidden?rust:teal;
+   const foundation=directed?'Platform Essentials':'Shared foundation';
+   const startup=hidden?'Initializer loads Checkout':split?
+      'No business dependencies':'Shared runtime and configuration';
+   s+=sketchBox(70,mid,base,w-65,small?64:48,baseColor,hidden?orange:'#eaf4ef',hidden,false);
+   if(small)s+=label(mid,base-4,foundation,baseColor,'domain')+label(mid,base+21,startup,baseColor,'minor');
+   else s+=label(mid-194,base+7,foundation,baseColor,'domain')+label(mid+175,base+7,startup,baseColor,'minor');
+   if(hidden){
+     const x=mid+(small?52:92);
+     s+=arrow(x,base-(small?34:27),x,b+(small?42:36),rust,true,'back');
+   }
+   return {s,w,h};
+ }
+ const seek=playDiagram([3700,3300,4200,4100],(step,_,small)=>{
+   current=step;
+   const model=evaluate(step),{s,w,h}=diagram(model,small);
+   const caption=T(solo?diagnosis[step]:message[step]);
+   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===step)));
+   isolate.setAttribute('aria-pressed',String(solo));
+   isolate.textContent=T(solo?'Show all':'Run tax alone');
+   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${caption}" viewBox="0 0 ${w} ${h}">${s}</svg>`;
+   $('#question').textContent=T(solo?(model.runs?'Isolated test passed':model.cycle?'Checkout required':'Boot failed'):headlines[step]);
    $('#stepText').textContent=caption;
-   const wire=$('#patternGraph .trail');
-   if(wire)return (fraction,still)=>{
-     wire.style.opacity=still?'0':'1';
-     wire.style.strokeDashoffset=String(-.82*Math.sin(fraction*Math.PI));
+   const checks=[['Storage hidden',model.stable],['No cycle',!model.cycle],['Runs alone',model.runs]];
+   $('#checks').innerHTML=checks.map(([name,ok])=>`<li class="${ok?'ok':'fail'}"><b>${ok?'✓':'×'}</b>${T(name)}</li>`).join('');
+   const signals=$$('[data-signal]');
+   return (fraction,still)=>{
+     for(const dot of signals){
+       const back=dot.dataset.signal==='back';
+       const t=(fraction-(back && !solo ? .49 : .08))/.38;
+       dot.style.opacity=still||t<=0||t>=1?'0':'1';
+       dot.setAttribute('cx',String(Number(dot.dataset.length)*Math.min(1,Math.max(0,t))));
+     }
    };
  });
- modes.forEach((b,i)=>b.onclick=()=>{
-   probe=0;repaired=false;
-   times[3]=i===1?0:2300;
-   seek([0,1,4,5][i],i===1&&!reduce);
+ buttons.forEach((button,i)=>button.onclick=()=>seek(i));
+ isolate.onclick=()=>{solo=!solo;seek(current)};
+ $$('[data-stage]').forEach(a=>a.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   solo=false;
+   seek(Number(a.dataset.stage));
  });
- probes.forEach((b,i)=>b.onclick=()=>{probe=i;repaired=false;seek(5)});
- $('#fix').onclick=()=>{repaired=!repaired;seek(5)};
 })();
- const files=[{"name": "boundary.hpp", "code": "#pragma once\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nnamespace boundaries {\nusing Packages = std::set<std::string>;\nusing Graph = std::map<std::string, Packages>;\nstruct Reference {\n    std::string source, target;\n    bool exported;  // Visibility of the symbol in the target package.\n};\nenum class Result { undeclared, private_symbol, isolation, pass };\n\n// Run after validating the package manifests form a DAG.\ntemplate<class BootAndTest>\nResult verify(const std::string& root, const Graph& deps,\n              const std::vector<Reference>& refs, BootAndTest boot_and_test) {\n    Packages loaded;\n    std::vector<std::string> pending{root};\n    while (!pending.empty()) {\n        const auto pkg = pending.back();\n        pending.pop_back();\n        if (!loaded.insert(pkg).second) continue;\n        const auto& direct = deps.at(pkg);\n        pending.insert(pending.end(), direct.begin(), direct.end());\n    }\n\n    for (const auto& ref : refs) {\n        if (!loaded.count(ref.source) || ref.source == ref.target) continue;\n        if (!deps.at(ref.source).count(ref.target)) return Result::undeclared;\n        if (!ref.exported) return Result::private_symbol;\n    }\n\n    return boot_and_test(root, loaded) ? Result::pass : Result::isolation;\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n} // namespace boundaries\n", "checks": {"31": "input", "35": "output"}}, {"name": "boundary.py", "code": "\"\"\"Run after validating the package manifests form a DAG.\"\"\"\nfrom collections.abc import Callable, Iterable, Mapping, Set\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Reference:\n    source: str\n    target: str\n    exported: bool  # Visibility of the symbol in the target package.\n\n\ndef verify(root: str, deps: Mapping[str, Set[str]], refs: Iterable[Reference],\n           boot_and_test: Callable[[str, Set[str]], bool]) -> str:\n    loaded: set[str] = set()\n    pending = [root]\n    while pending:\n        package = pending.pop()\n        if package not in loaded:\n            loaded.add(package)\n            pending.extend(deps[package])\n\n    for ref in refs:\n        if ref.source not in loaded or ref.source == ref.target:\n            continue\n        if ref.target not in deps[ref.source]:\n            return \"undeclared\"\n        if not ref.exported:\n            return \"private\"\n\n    return \"pass\" if boot_and_test(root, loaded) else \"isolation\"\n\n\n# Supply resolved references from your build tools. Run the callback in\n# a fresh process with only the listed packages and external libraries.\n", "checks": {"25": "input", "30": "output"}}, {"name": "boundary.ts", "code": "// Run after validating the package manifests form a DAG.\nexport type Reference = {\n  source: string;\n  target: string;\n  exported: boolean; // Visibility of the symbol in the target package.\n};\n\nexport function verify(\n  root: string,\n  deps: ReadonlyMap<string, ReadonlySet<string>>,\n  refs: Iterable<Reference>,\n  bootAndTest: (root: string, loaded: ReadonlySet<string>) => boolean,\n): \"undeclared\" | \"private\" | \"isolation\" | \"pass\" {\n  const loaded = new Set<string>();\n  const pending = [root];\n  while (pending.length) {\n    const pkg = pending.pop()!;\n    if (loaded.has(pkg)) continue;\n    const direct = deps.get(pkg);\n    if (!direct) throw new Error(\"Missing manifest for \" + pkg);\n    loaded.add(pkg);\n    for (const target of direct) pending.push(target);\n  }\n\n  for (const ref of refs) {\n    if (!loaded.has(ref.source) || ref.source === ref.target) continue;\n    if (!deps.get(ref.source)!.has(ref.target)) return \"undeclared\";\n    if (!ref.exported) return \"private\";\n  }\n\n  return bootAndTest(root, loaded) ? \"pass\" : \"isolation\";\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n", "checks": {"26": "input", "30": "output"}}];
+ const files=[{"name": "module_boundaries", "parts": [{"name": "app.hpp", "code": "#pragma once\n#include \"checkout/total.hpp\"\n#include \"core/value.hpp\"\n#include \"pricing/api.hpp\"\n#include <utility>\n\nnamespace app {\ninline pricing::Quote assemble(pricing::Quote delivery, pricing::Rules rules) {\n    // Bind adapters at startup, outside the shared foundation.\n    auto tax = pricing::make_quote(std::move(rules));\n    return [delivery = std::move(delivery), tax = std::move(tax)]\n           (const core::Request& request) {\n        return checkout::total(request, delivery, tax);\n    };\n}\n\n// Supply your delivery adapter and region-specific rules here.\n// auto run = app::assemble(delivery, rules);\n} // namespace app\n", "checks": {"9": "wire"}}, {"name": "checkout/total.hpp", "code": "#pragma once\n#include \"../core/value.hpp\"\n#include \"../pricing/api.hpp\"\n\nnamespace checkout {\n// The input amounts and their sum must fit in core::Amount.\ninline core::Amount total(const core::Request& request,\n                          const pricing::Quote& delivery,\n                          const pricing::Quote& tax) {\n    // Only values cross the boundary. Neither quote calls Checkout.\n    const auto shipping = delivery(request);\n    const auto taxes = tax(request);\n    return request.amount + shipping + taxes;\n}\n} // namespace checkout\n", "checks": {"11": "quote"}}, {"name": "pricing/api.hpp", "code": "#pragma once\n#include \"../core/value.hpp\"\n#include <functional>\n#include <map>\n#include <utility>\n\nnamespace pricing {\nusing Rule = std::function<core::Amount(core::Amount)>;\nusing Rules = std::map<std::string, Rule>;\nusing Quote = std::function<core::Amount(const core::Request&)>;\n\ninline Quote make_quote(Rules rules) {\n    // Keep the lookup private. Replace it here to change storage.\n    return [by_region = std::move(rules)](const core::Request& request) {\n        const auto& rule = by_region.at(request.region);\n        return rule(request.amount);\n    };\n}\n} // namespace pricing\n", "checks": {}}, {"name": "core/value.hpp", "code": "#pragma once\n#include <cstdint>\n#include <string>\n\nnamespace core {\nusing Amount = std::int64_t;  // Integer minor units, in one currency.\nstruct Request {\n    Amount amount;\n    std::string region;\n};\n} // namespace core\n", "checks": {}}, {"name": "packages.json", "code": "{\n  \"app\": [\"checkout\", \"pricing\", \"core\"],\n  \"checkout\": [\"pricing\", \"core\"],\n  \"pricing\": [\"core\"],\n  \"core\": []\n}\n", "checks": {}}, {"name": "boundary.hpp", "code": "#pragma once\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nnamespace boundaries {\nusing Packages = std::set<std::string>;\nusing Graph = std::map<std::string, Packages>;\nstruct Reference {\n    std::string source, target;\n    bool exported;  // Visibility of the symbol in the target package.\n};\nenum class Result { undeclared, private_symbol, isolation, pass };\n\n// Run after validating the package manifests form a DAG.\ntemplate<class BootAndTest>\nResult verify(const std::string& root, const Graph& deps,\n              const std::vector<Reference>& refs, BootAndTest boot_and_test) {\n    Packages loaded;\n    std::vector<std::string> pending{root};\n    while (!pending.empty()) {\n        const auto pkg = pending.back();\n        pending.pop_back();\n        if (!loaded.insert(pkg).second) continue;\n        const auto& direct = deps.at(pkg);\n        pending.insert(pending.end(), direct.begin(), direct.end());\n    }\n\n    for (const auto& ref : refs) {\n        if (!loaded.count(ref.source) || ref.source == ref.target) continue;\n        if (!deps.at(ref.source).count(ref.target)) return Result::undeclared;\n        if (!ref.exported) return Result::private_symbol;\n    }\n\n    return boot_and_test(root, loaded) ? Result::pass : Result::isolation;\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n} // namespace boundaries\n", "checks": {"31": "input", "35": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQCFvoaRewIAAHsCAAAZAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSAiY2hlY2tvdXQvdG90YWwuaHBwIgojaW5jbHVkZSAiY29yZS92YWx1ZS5ocHAiCiNpbmNsdWRlICJwcmljaW5nL2FwaS5ocHAiCiNpbmNsdWRlIDx1dGlsaXR5PgoKbmFtZXNwYWNlIGFwcCB7CmlubGluZSBwcmljaW5nOjpRdW90ZSBhc3NlbWJsZShwcmljaW5nOjpRdW90ZSBkZWxpdmVyeSwgcHJpY2luZzo6UnVsZXMgcnVsZXMpIHsKICAgIC8vIEJpbmQgYWRhcHRlcnMgYXQgc3RhcnR1cCwgb3V0c2lkZSB0aGUgc2hhcmVkIGZvdW5kYXRpb24uCiAgICBhdXRvIHRheCA9IHByaWNpbmc6Om1ha2VfcXVvdGUoc3RkOjptb3ZlKHJ1bGVzKSk7CiAgICByZXR1cm4gW2RlbGl2ZXJ5ID0gc3RkOjptb3ZlKGRlbGl2ZXJ5KSwgdGF4ID0gc3RkOjptb3ZlKHRheCldCiAgICAgICAgICAgKGNvbnN0IGNvcmU6OlJlcXVlc3QmIHJlcXVlc3QpIHsKICAgICAgICByZXR1cm4gY2hlY2tvdXQ6OnRvdGFsKHJlcXVlc3QsIGRlbGl2ZXJ5LCB0YXgpOwogICAgfTsKfQoKLy8gU3VwcGx5IHlvdXIgZGVsaXZlcnkgYWRhcHRlciBhbmQgcmVnaW9uLXNwZWNpZmljIHJ1bGVzIGhlcmUuCi8vIGF1dG8gcnVuID0gYXBwOjphc3NlbWJsZShkZWxpdmVyeSwgcnVsZXMpOwp9IC8vIG5hbWVzcGFjZSBhcHAKUEsDBBQAAAAAAAAAIQDFxC3uIwIAACMCAAAkAAAAbW9kdWxlX2JvdW5kYXJpZXMvY2hlY2tvdXQvdG90YWwuaHBwI3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi9jb3JlL3ZhbHVlLmhwcCIKI2luY2x1ZGUgIi4uL3ByaWNpbmcvYXBpLmhwcCIKCm5hbWVzcGFjZSBjaGVja291dCB7Ci8vIFRoZSBpbnB1dCBhbW91bnRzIGFuZCB0aGVpciBzdW0gbXVzdCBmaXQgaW4gY29yZTo6QW1vdW50LgppbmxpbmUgY29yZTo6QW1vdW50IHRvdGFsKGNvbnN0IGNvcmU6OlJlcXVlc3QmIHJlcXVlc3QsCiAgICAgICAgICAgICAgICAgICAgICAgICAgY29uc3QgcHJpY2luZzo6UXVvdGUmIGRlbGl2ZXJ5LAogICAgICAgICAgICAgICAgICAgICAgICAgIGNvbnN0IHByaWNpbmc6OlF1b3RlJiB0YXgpIHsKICAgIC8vIE9ubHkgdmFsdWVzIGNyb3NzIHRoZSBib3VuZGFyeS4gTmVpdGhlciBxdW90ZSBjYWxscyBDaGVja291dC4KICAgIGNvbnN0IGF1dG8gc2hpcHBpbmcgPSBkZWxpdmVyeShyZXF1ZXN0KTsKICAgIGNvbnN0IGF1dG8gdGF4ZXMgPSB0YXgocmVxdWVzdCk7CiAgICByZXR1cm4gcmVxdWVzdC5hbW91bnQgKyBzaGlwcGluZyArIHRheGVzOwp9Cn0gLy8gbmFtZXNwYWNlIGNoZWNrb3V0ClBLAwQUAAAAAAAAACEAs6YzEk4CAABOAgAAIQAAAG1vZHVsZV9ib3VuZGFyaWVzL3ByaWNpbmcvYXBpLmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSAiLi4vY29yZS92YWx1ZS5ocHAiCiNpbmNsdWRlIDxmdW5jdGlvbmFsPgojaW5jbHVkZSA8bWFwPgojaW5jbHVkZSA8dXRpbGl0eT4KCm5hbWVzcGFjZSBwcmljaW5nIHsKdXNpbmcgUnVsZSA9IHN0ZDo6ZnVuY3Rpb248Y29yZTo6QW1vdW50KGNvcmU6OkFtb3VudCk+Owp1c2luZyBSdWxlcyA9IHN0ZDo6bWFwPHN0ZDo6c3RyaW5nLCBSdWxlPjsKdXNpbmcgUXVvdGUgPSBzdGQ6OmZ1bmN0aW9uPGNvcmU6OkFtb3VudChjb25zdCBjb3JlOjpSZXF1ZXN0Jik+OwoKaW5saW5lIFF1b3RlIG1ha2VfcXVvdGUoUnVsZXMgcnVsZXMpIHsKICAgIC8vIEtlZXAgdGhlIGxvb2t1cCBwcml2YXRlLiBSZXBsYWNlIGl0IGhlcmUgdG8gY2hhbmdlIHN0b3JhZ2UuCiAgICByZXR1cm4gW2J5X3JlZ2lvbiA9IHN0ZDo6bW92ZShydWxlcyldKGNvbnN0IGNvcmU6OlJlcXVlc3QmIHJlcXVlc3QpIHsKICAgICAgICBjb25zdCBhdXRvJiBydWxlID0gYnlfcmVnaW9uLmF0KHJlcXVlc3QucmVnaW9uKTsKICAgICAgICByZXR1cm4gcnVsZShyZXF1ZXN0LmFtb3VudCk7CiAgICB9Owp9Cn0gLy8gbmFtZXNwYWNlIHByaWNpbmcKUEsDBBQAAAAAAAAAIQDduSrq3gAAAN4AAAAgAAAAbW9kdWxlX2JvdW5kYXJpZXMvY29yZS92YWx1ZS5ocHAjcHJhZ21hIG9uY2UKI2luY2x1ZGUgPGNzdGRpbnQ+CiNpbmNsdWRlIDxzdHJpbmc+CgpuYW1lc3BhY2UgY29yZSB7CnVzaW5nIEFtb3VudCA9IHN0ZDo6aW50NjRfdDsgIC8vIEludGVnZXIgbWlub3IgdW5pdHMsIGluIG9uZSBjdXJyZW5jeS4Kc3RydWN0IFJlcXVlc3QgewogICAgQW1vdW50IGFtb3VudDsKICAgIHN0ZDo6c3RyaW5nIHJlZ2lvbjsKfTsKfSAvLyBuYW1lc3BhY2UgY29yZQpQSwMEFAAAAAAAAAAhAGrzx5d1AAAAdQAAAB8AAABtb2R1bGVfYm91bmRhcmllcy9wYWNrYWdlcy5qc29uewogICJhcHAiOiBbImNoZWNrb3V0IiwgInByaWNpbmciLCAiY29yZSJdLAogICJjaGVja291dCI6IFsicHJpY2luZyIsICJjb3JlIl0sCiAgInByaWNpbmciOiBbImNvcmUiXSwKICAiY29yZSI6IFtdCn0KUEsDBBQAAAAAAAAAIQDFkT5ipgUAAKYFAAAeAAAAbW9kdWxlX2JvdW5kYXJpZXMvYm91bmRhcnkuaHBwI3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxtYXA+CiNpbmNsdWRlIDxzZXQ+CiNpbmNsdWRlIDxzdHJpbmc+CiNpbmNsdWRlIDx2ZWN0b3I+CgpuYW1lc3BhY2UgYm91bmRhcmllcyB7CnVzaW5nIFBhY2thZ2VzID0gc3RkOjpzZXQ8c3RkOjpzdHJpbmc+Owp1c2luZyBHcmFwaCA9IHN0ZDo6bWFwPHN0ZDo6c3RyaW5nLCBQYWNrYWdlcz47CnN0cnVjdCBSZWZlcmVuY2UgewogICAgc3RkOjpzdHJpbmcgc291cmNlLCB0YXJnZXQ7CiAgICBib29sIGV4cG9ydGVkOyAgLy8gVmlzaWJpbGl0eSBvZiB0aGUgc3ltYm9sIGluIHRoZSB0YXJnZXQgcGFja2FnZS4KfTsKZW51bSBjbGFzcyBSZXN1bHQgeyB1bmRlY2xhcmVkLCBwcml2YXRlX3N5bWJvbCwgaXNvbGF0aW9uLCBwYXNzIH07CgovLyBSdW4gYWZ0ZXIgdmFsaWRhdGluZyB0aGUgcGFja2FnZSBtYW5pZmVzdHMgZm9ybSBhIERBRy4KdGVtcGxhdGU8Y2xhc3MgQm9vdEFuZFRlc3Q+ClJlc3VsdCB2ZXJpZnkoY29uc3Qgc3RkOjpzdHJpbmcmIHJvb3QsIGNvbnN0IEdyYXBoJiBkZXBzLAogICAgICAgICAgICAgIGNvbnN0IHN0ZDo6dmVjdG9yPFJlZmVyZW5jZT4mIHJlZnMsIEJvb3RBbmRUZXN0IGJvb3RfYW5kX3Rlc3QpIHsKICAgIFBhY2thZ2VzIGxvYWRlZDsKICAgIHN0ZDo6dmVjdG9yPHN0ZDo6c3RyaW5nPiBwZW5kaW5ne3Jvb3R9OwogICAgd2hpbGUgKCFwZW5kaW5nLmVtcHR5KCkpIHsKICAgICAgICBjb25zdCBhdXRvIHBrZyA9IHBlbmRpbmcuYmFjaygpOwogICAgICAgIHBlbmRpbmcucG9wX2JhY2soKTsKICAgICAgICBpZiAoIWxvYWRlZC5pbnNlcnQocGtnKS5zZWNvbmQpIGNvbnRpbnVlOwogICAgICAgIGNvbnN0IGF1dG8mIGRpcmVjdCA9IGRlcHMuYXQocGtnKTsKICAgICAgICBwZW5kaW5nLmluc2VydChwZW5kaW5nLmVuZCgpLCBkaXJlY3QuYmVnaW4oKSwgZGlyZWN0LmVuZCgpKTsKICAgIH0KCiAgICBmb3IgKGNvbnN0IGF1dG8mIHJlZiA6IHJlZnMpIHsKICAgICAgICBpZiAoIWxvYWRlZC5jb3VudChyZWYuc291cmNlKSB8fCByZWYuc291cmNlID09IHJlZi50YXJnZXQpIGNvbnRpbnVlOwogICAgICAgIGlmICghZGVwcy5hdChyZWYuc291cmNlKS5jb3VudChyZWYudGFyZ2V0KSkgcmV0dXJuIFJlc3VsdDo6dW5kZWNsYXJlZDsKICAgICAgICBpZiAoIXJlZi5leHBvcnRlZCkgcmV0dXJuIFJlc3VsdDo6cHJpdmF0ZV9zeW1ib2w7CiAgICB9CgogICAgcmV0dXJuIGJvb3RfYW5kX3Rlc3Qocm9vdCwgbG9hZGVkKSA/IFJlc3VsdDo6cGFzcyA6IFJlc3VsdDo6aXNvbGF0aW9uOwp9CgovLyBTdXBwbHkgcmVzb2x2ZWQgcmVmZXJlbmNlcyBmcm9tIHlvdXIgYnVpbGQgdG9vbHMuIFJ1biB0aGUgY2FsbGJhY2sgaW4KLy8gYSBmcmVzaCBwcm9jZXNzIHdpdGggb25seSB0aGUgbGlzdGVkIHBhY2thZ2VzIGFuZCBleHRlcm5hbCBsaWJyYXJpZXMuCn0gLy8gbmFtZXNwYWNlIGJvdW5kYXJpZXMKUEsDBBQAAAAAAAAAIQAkHyfJRQQAAEUEAAAZAAAAbW9kdWxlX2JvdW5kYXJpZXMvTElDRU5TRU1JVCBMaWNlbnNlCgpDb3B5cmlnaHQgKGMpIDIwMjYgQXJjaGl0ZWN0dXJlIGJ5IEV4YW1wbGUgY29udHJpYnV0b3JzCgpQZXJtaXNzaW9uIGlzIGhlcmVieSBncmFudGVkLCBmcmVlIG9mIGNoYXJnZSwgdG8gYW55IHBlcnNvbiBvYnRhaW5pbmcgYSBjb3B5Cm9mIHRoaXMgc29mdHdhcmUgYW5kIGFzc29jaWF0ZWQgZG9jdW1lbnRhdGlvbiBmaWxlcyAodGhlICJTb2Z0d2FyZSIpLCB0byBkZWFsCmluIHRoZSBTb2Z0d2FyZSB3aXRob3V0IHJlc3RyaWN0aW9uLCBpbmNsdWRpbmcgd2l0aG91dCBsaW1pdGF0aW9uIHRoZSByaWdodHMKdG8gdXNlLCBjb3B5LCBtb2RpZnksIG1lcmdlLCBwdWJsaXNoLCBkaXN0cmlidXRlLCBzdWJsaWNlbnNlLCBhbmQvb3Igc2VsbApjb3BpZXMgb2YgdGhlIFNvZnR3YXJlLCBhbmQgdG8gcGVybWl0IHBlcnNvbnMgdG8gd2hvbSB0aGUgU29mdHdhcmUgaXMKZnVybmlzaGVkIHRvIGRvIHNvLCBzdWJqZWN0IHRvIHRoZSBmb2xsb3dpbmcgY29uZGl0aW9uczoKClRoZSBhYm92ZSBjb3B5cmlnaHQgbm90aWNlIGFuZCB0aGlzIHBlcm1pc3Npb24gbm90aWNlIHNoYWxsIGJlIGluY2x1ZGVkIGluIGFsbApjb3BpZXMgb3Igc3Vic3RhbnRpYWwgcG9ydGlvbnMgb2YgdGhlIFNvZnR3YXJlLgoKVEhFIFNPRlRXQVJFIElTIFBST1ZJREVEICJBUyBJUyIsIFdJVEhPVVQgV0FSUkFOVFkgT0YgQU5ZIEtJTkQsIEVYUFJFU1MgT1IKSU1QTElFRCwgSU5DTFVESU5HIEJVVCBOT1QgTElNSVRFRCBUTyBUSEUgV0FSUkFOVElFUyBPRiBNRVJDSEFOVEFCSUxJVFksCkZJVE5FU1MgRk9SIEEgUEFSVElDVUxBUiBQVVJQT1NFIEFORCBOT05JTkZSSU5HRU1FTlQuIElOIE5PIEVWRU5UIFNIQUxMIFRIRQpBVVRIT1JTIE9SIENPUFlSSUdIVCBIT0xERVJTIEJFIExJQUJMRSBGT1IgQU5ZIENMQUlNLCBEQU1BR0VTIE9SIE9USEVSCkxJQUJJTElUWSwgV0hFVEhFUiBJTiBBTiBBQ1RJT04gT0YgQ09OVFJBQ1QsIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HIEZST00sCk9VVCBPRiBPUiBJTiBDT05ORUNUSU9OIFdJVEggVEhFIFNPRlRXQVJFIE9SIFRIRSBVU0UgT1IgT1RIRVIgREVBTElOR1MgSU4gVEhFClNPRlRXQVJFLgpQSwECFAMUAAAAAAAAACEAhb6GkXsCAAB7AgAAGQAAAAAAAAAAAAAAgAEAAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLmhwcFBLAQIUAxQAAAAAAAAAIQDFxC3uIwIAACMCAAAkAAAAAAAAAAAAAACAAbICAABtb2R1bGVfYm91bmRhcmllcy9jaGVja291dC90b3RhbC5ocHBQSwECFAMUAAAAAAAAACEAs6YzEk4CAABOAgAAIQAAAAAAAAAAAAAAgAEXBQAAbW9kdWxlX2JvdW5kYXJpZXMvcHJpY2luZy9hcGkuaHBwUEsBAhQDFAAAAAAAAAAhAN25KureAAAA3gAAACAAAAAAAAAAAAAAAIABpAcAAG1vZHVsZV9ib3VuZGFyaWVzL2NvcmUvdmFsdWUuaHBwUEsBAhQDFAAAAAAAAAAhAGrzx5d1AAAAdQAAAB8AAAAAAAAAAAAAAIABwAgAAG1vZHVsZV9ib3VuZGFyaWVzL3BhY2thZ2VzLmpzb25QSwECFAMUAAAAAAAAACEAxZE+YqYFAACmBQAAHgAAAAAAAAAAAAAAgAFyCQAAbW9kdWxlX2JvdW5kYXJpZXMvYm91bmRhcnkuaHBwUEsBAhQDFAAAAAAAAAAhACQfJ8lFBAAARQQAABkAAAAAAAAAAAAAAIABVA8AAG1vZHVsZV9ib3VuZGFyaWVzL0xJQ0VOU0VQSwUGAAAAAAcABwAWAgAA0BMAAAAA"}, {"name": "module_boundaries", "parts": [{"name": "app.py", "code": "from collections.abc import Mapping\nfrom .checkout.total import total\nfrom .pricing.api import Quote, Rule, make_quote\n\n\ndef assemble(delivery: Quote, rules: Mapping[str, Rule]) -> Quote:\n    # Bind adapters at startup, outside the shared foundation.\n    tax = make_quote(rules)\n    return lambda request: total(request, delivery, tax)\n\n\n# Supply your delivery adapter and region-specific rules here.\n# checkout = assemble(delivery, rules)\n", "checks": {"7": "wire"}}, {"name": "checkout/total.py", "code": "from ..core.value import Request\nfrom ..pricing.api import Quote\n\n\ndef total(request: Request, delivery: Quote, tax: Quote) -> int:\n    # Only values cross the boundary. Neither quote calls Checkout.\n    shipping = delivery(request)\n    taxes = tax(request)\n    return request.amount + shipping + taxes\n", "checks": {"7": "quote"}}, {"name": "pricing/api.py", "code": "from collections.abc import Callable, Mapping\nfrom ..core.value import Request\n\nRule = Callable[[int], int]\nQuote = Callable[[Request], int]\n\n\ndef make_quote(rules: Mapping[str, Rule]) -> Quote:\n    # Keep the lookup private. Replace it here to change storage.\n    by_region = dict(rules)\n\n    def quote(request: Request) -> int:\n        rule = by_region[request.region]\n        return rule(request.amount)\n\n    return quote\n", "checks": {}}, {"name": "core/value.py", "code": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Request:\n    amount: int  # Integer minor units, in one currency.\n    region: str\n", "checks": {}}, {"name": "packages.json", "code": "{\n  \"app\": [\"checkout\", \"pricing\", \"core\"],\n  \"checkout\": [\"pricing\", \"core\"],\n  \"pricing\": [\"core\"],\n  \"core\": []\n}\n", "checks": {}}, {"name": "boundary.py", "code": "\"\"\"Run after validating the package manifests form a DAG.\"\"\"\nfrom collections.abc import Callable, Iterable, Mapping, Set\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Reference:\n    source: str\n    target: str\n    exported: bool  # Visibility of the symbol in the target package.\n\n\ndef verify(root: str, deps: Mapping[str, Set[str]], refs: Iterable[Reference],\n           boot_and_test: Callable[[str, Set[str]], bool]) -> str:\n    loaded: set[str] = set()\n    pending = [root]\n    while pending:\n        package = pending.pop()\n        if package not in loaded:\n            loaded.add(package)\n            pending.extend(deps[package])\n\n    for ref in refs:\n        if ref.source not in loaded or ref.source == ref.target:\n            continue\n        if ref.target not in deps[ref.source]:\n            return \"undeclared\"\n        if not ref.exported:\n            return \"private\"\n\n    return \"pass\" if boot_and_test(root, loaded) else \"isolation\"\n\n\n# Supply resolved references from your build tools. Run the callback in\n# a fresh process with only the listed packages and external libraries.\n", "checks": {"25": "input", "30": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQAMWpyduAEAALgBAAAYAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLnB5ZnJvbSBjb2xsZWN0aW9ucy5hYmMgaW1wb3J0IE1hcHBpbmcKZnJvbSAuY2hlY2tvdXQudG90YWwgaW1wb3J0IHRvdGFsCmZyb20gLnByaWNpbmcuYXBpIGltcG9ydCBRdW90ZSwgUnVsZSwgbWFrZV9xdW90ZQoKCmRlZiBhc3NlbWJsZShkZWxpdmVyeTogUXVvdGUsIHJ1bGVzOiBNYXBwaW5nW3N0ciwgUnVsZV0pIC0+IFF1b3RlOgogICAgIyBCaW5kIGFkYXB0ZXJzIGF0IHN0YXJ0dXAsIG91dHNpZGUgdGhlIHNoYXJlZCBmb3VuZGF0aW9uLgogICAgdGF4ID0gbWFrZV9xdW90ZShydWxlcykKICAgIHJldHVybiBsYW1iZGEgcmVxdWVzdDogdG90YWwocmVxdWVzdCwgZGVsaXZlcnksIHRheCkKCgojIFN1cHBseSB5b3VyIGRlbGl2ZXJ5IGFkYXB0ZXIgYW5kIHJlZ2lvbi1zcGVjaWZpYyBydWxlcyBoZXJlLgojIGNoZWNrb3V0ID0gYXNzZW1ibGUoZGVsaXZlcnksIHJ1bGVzKQpQSwMEFAAAAAAAAAAhAEW0hL4vAQAALwEAACMAAABtb2R1bGVfYm91bmRhcmllcy9jaGVja291dC90b3RhbC5weWZyb20gLi5jb3JlLnZhbHVlIGltcG9ydCBSZXF1ZXN0CmZyb20gLi5wcmljaW5nLmFwaSBpbXBvcnQgUXVvdGUKCgpkZWYgdG90YWwocmVxdWVzdDogUmVxdWVzdCwgZGVsaXZlcnk6IFF1b3RlLCB0YXg6IFF1b3RlKSAtPiBpbnQ6CiAgICAjIE9ubHkgdmFsdWVzIGNyb3NzIHRoZSBib3VuZGFyeS4gTmVpdGhlciBxdW90ZSBjYWxscyBDaGVja291dC4KICAgIHNoaXBwaW5nID0gZGVsaXZlcnkocmVxdWVzdCkKICAgIHRheGVzID0gdGF4KHJlcXVlc3QpCiAgICByZXR1cm4gcmVxdWVzdC5hbW91bnQgKyBzaGlwcGluZyArIHRheGVzClBLAwQUAAAAAAAAACEARiLHx6kBAACpAQAAIAAAAG1vZHVsZV9ib3VuZGFyaWVzL3ByaWNpbmcvYXBpLnB5ZnJvbSBjb2xsZWN0aW9ucy5hYmMgaW1wb3J0IENhbGxhYmxlLCBNYXBwaW5nCmZyb20gLi5jb3JlLnZhbHVlIGltcG9ydCBSZXF1ZXN0CgpSdWxlID0gQ2FsbGFibGVbW2ludF0sIGludF0KUXVvdGUgPSBDYWxsYWJsZVtbUmVxdWVzdF0sIGludF0KCgpkZWYgbWFrZV9xdW90ZShydWxlczogTWFwcGluZ1tzdHIsIFJ1bGVdKSAtPiBRdW90ZToKICAgICMgS2VlcCB0aGUgbG9va3VwIHByaXZhdGUuIFJlcGxhY2UgaXQgaGVyZSB0byBjaGFuZ2Ugc3RvcmFnZS4KICAgIGJ5X3JlZ2lvbiA9IGRpY3QocnVsZXMpCgogICAgZGVmIHF1b3RlKHJlcXVlc3Q6IFJlcXVlc3QpIC0+IGludDoKICAgICAgICBydWxlID0gYnlfcmVnaW9uW3JlcXVlc3QucmVnaW9uXQogICAgICAgIHJldHVybiBydWxlKHJlcXVlc3QuYW1vdW50KQoKICAgIHJldHVybiBxdW90ZQpQSwMEFAAAAAAAAAAhABcV/GqUAAAAlAAAAB8AAABtb2R1bGVfYm91bmRhcmllcy9jb3JlL3ZhbHVlLnB5ZnJvbSBkYXRhY2xhc3NlcyBpbXBvcnQgZGF0YWNsYXNzCgoKQGRhdGFjbGFzcyhmcm96ZW49VHJ1ZSkKY2xhc3MgUmVxdWVzdDoKICAgIGFtb3VudDogaW50ICAjIEludGVnZXIgbWlub3IgdW5pdHMsIGluIG9uZSBjdXJyZW5jeS4KICAgIHJlZ2lvbjogc3RyClBLAwQUAAAAAAAAACEAavPHl3UAAAB1AAAAHwAAAG1vZHVsZV9ib3VuZGFyaWVzL3BhY2thZ2VzLmpzb257CiAgImFwcCI6IFsiY2hlY2tvdXQiLCAicHJpY2luZyIsICJjb3JlIl0sCiAgImNoZWNrb3V0IjogWyJwcmljaW5nIiwgImNvcmUiXSwKICAicHJpY2luZyI6IFsiY29yZSJdLAogICJjb3JlIjogW10KfQpQSwMEFAAAAAAAAAAhAPDsbttcBAAAXAQAAB0AAABtb2R1bGVfYm91bmRhcmllcy9ib3VuZGFyeS5weSIiIlJ1biBhZnRlciB2YWxpZGF0aW5nIHRoZSBwYWNrYWdlIG1hbmlmZXN0cyBmb3JtIGEgREFHLiIiIgpmcm9tIGNvbGxlY3Rpb25zLmFiYyBpbXBvcnQgQ2FsbGFibGUsIEl0ZXJhYmxlLCBNYXBwaW5nLCBTZXQKZnJvbSBkYXRhY2xhc3NlcyBpbXBvcnQgZGF0YWNsYXNzCgoKQGRhdGFjbGFzcyhmcm96ZW49VHJ1ZSkKY2xhc3MgUmVmZXJlbmNlOgogICAgc291cmNlOiBzdHIKICAgIHRhcmdldDogc3RyCiAgICBleHBvcnRlZDogYm9vbCAgIyBWaXNpYmlsaXR5IG9mIHRoZSBzeW1ib2wgaW4gdGhlIHRhcmdldCBwYWNrYWdlLgoKCmRlZiB2ZXJpZnkocm9vdDogc3RyLCBkZXBzOiBNYXBwaW5nW3N0ciwgU2V0W3N0cl1dLCByZWZzOiBJdGVyYWJsZVtSZWZlcmVuY2VdLAogICAgICAgICAgIGJvb3RfYW5kX3Rlc3Q6IENhbGxhYmxlW1tzdHIsIFNldFtzdHJdXSwgYm9vbF0pIC0+IHN0cjoKICAgIGxvYWRlZDogc2V0W3N0cl0gPSBzZXQoKQogICAgcGVuZGluZyA9IFtyb290XQogICAgd2hpbGUgcGVuZGluZzoKICAgICAgICBwYWNrYWdlID0gcGVuZGluZy5wb3AoKQogICAgICAgIGlmIHBhY2thZ2Ugbm90IGluIGxvYWRlZDoKICAgICAgICAgICAgbG9hZGVkLmFkZChwYWNrYWdlKQogICAgICAgICAgICBwZW5kaW5nLmV4dGVuZChkZXBzW3BhY2thZ2VdKQoKICAgIGZvciByZWYgaW4gcmVmczoKICAgICAgICBpZiByZWYuc291cmNlIG5vdCBpbiBsb2FkZWQgb3IgcmVmLnNvdXJjZSA9PSByZWYudGFyZ2V0OgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIGlmIHJlZi50YXJnZXQgbm90IGluIGRlcHNbcmVmLnNvdXJjZV06CiAgICAgICAgICAgIHJldHVybiAidW5kZWNsYXJlZCIKICAgICAgICBpZiBub3QgcmVmLmV4cG9ydGVkOgogICAgICAgICAgICByZXR1cm4gInByaXZhdGUiCgogICAgcmV0dXJuICJwYXNzIiBpZiBib290X2FuZF90ZXN0KHJvb3QsIGxvYWRlZCkgZWxzZSAiaXNvbGF0aW9uIgoKCiMgU3VwcGx5IHJlc29sdmVkIHJlZmVyZW5jZXMgZnJvbSB5b3VyIGJ1aWxkIHRvb2xzLiBSdW4gdGhlIGNhbGxiYWNrIGluCiMgYSBmcmVzaCBwcm9jZXNzIHdpdGggb25seSB0aGUgbGlzdGVkIHBhY2thZ2VzIGFuZCBleHRlcm5hbCBsaWJyYXJpZXMuClBLAwQUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAG1vZHVsZV9ib3VuZGFyaWVzL0xJQ0VOU0VNSVQgTGljZW5zZQoKQ29weXJpZ2h0IChjKSAyMDI2IEFyY2hpdGVjdHVyZSBieSBFeGFtcGxlIGNvbnRyaWJ1dG9ycwoKUGVybWlzc2lvbiBpcyBoZXJlYnkgZ3JhbnRlZCwgZnJlZSBvZiBjaGFyZ2UsIHRvIGFueSBwZXJzb24gb2J0YWluaW5nIGEgY29weQpvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAiU29mdHdhcmUiKSwgdG8gZGVhbAppbiB0aGUgU29mdHdhcmUgd2l0aG91dCByZXN0cmljdGlvbiwgaW5jbHVkaW5nIHdpdGhvdXQgbGltaXRhdGlvbiB0aGUgcmlnaHRzCnRvIHVzZSwgY29weSwgbW9kaWZ5LCBtZXJnZSwgcHVibGlzaCwgZGlzdHJpYnV0ZSwgc3VibGljZW5zZSwgYW5kL29yIHNlbGwKY29waWVzIG9mIHRoZSBTb2Z0d2FyZSwgYW5kIHRvIHBlcm1pdCBwZXJzb25zIHRvIHdob20gdGhlIFNvZnR3YXJlIGlzCmZ1cm5pc2hlZCB0byBkbyBzbywgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgpUaGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBwZXJtaXNzaW9uIG5vdGljZSBzaGFsbCBiZSBpbmNsdWRlZCBpbiBhbGwKY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4KClRIRSBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELCBFWFBSRVNTIE9SCklNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgTUVSQ0hBTlRBQklMSVRZLApGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5ULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQVVUSE9SUyBPUiBDT1BZUklHSFQgSE9MREVSUyBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUgpMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCBUT1JUIE9SIE9USEVSV0lTRSwgQVJJU0lORyBGUk9NLApPVVQgT0YgT1IgSU4gQ09OTkVDVElPTiBXSVRIIFRIRSBTT0ZUV0FSRSBPUiBUSEUgVVNFIE9SIE9USEVSIERFQUxJTkdTIElOIFRIRQpTT0ZUV0FSRS4KUEsBAhQDFAAAAAAAAAAhAAxanJ24AQAAuAEAABgAAAAAAAAAAAAAAIABAAAAAG1vZHVsZV9ib3VuZGFyaWVzL2FwcC5weVBLAQIUAxQAAAAAAAAAIQBFtIS+LwEAAC8BAAAjAAAAAAAAAAAAAACAAe4BAABtb2R1bGVfYm91bmRhcmllcy9jaGVja291dC90b3RhbC5weVBLAQIUAxQAAAAAAAAAIQBGIsfHqQEAAKkBAAAgAAAAAAAAAAAAAACAAV4DAABtb2R1bGVfYm91bmRhcmllcy9wcmljaW5nL2FwaS5weVBLAQIUAxQAAAAAAAAAIQAXFfxqlAAAAJQAAAAfAAAAAAAAAAAAAACAAUUFAABtb2R1bGVfYm91bmRhcmllcy9jb3JlL3ZhbHVlLnB5UEsBAhQDFAAAAAAAAAAhAGrzx5d1AAAAdQAAAB8AAAAAAAAAAAAAAIABFgYAAG1vZHVsZV9ib3VuZGFyaWVzL3BhY2thZ2VzLmpzb25QSwECFAMUAAAAAAAAACEA8Oxu21wEAABcBAAAHQAAAAAAAAAAAAAAgAHIBgAAbW9kdWxlX2JvdW5kYXJpZXMvYm91bmRhcnkucHlQSwECFAMUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAAAAAAAAAAAAgAFfCwAAbW9kdWxlX2JvdW5kYXJpZXMvTElDRU5TRVBLBQYAAAAABwAHABECAADbDwAAAAA="}, {"name": "module_boundaries", "parts": [{"name": "app.ts", "code": "import { total } from \"./checkout/total.ts\";\nimport { makeQuote, type Quote, type Rule } from \"./pricing/api.ts\";\n\nexport function assemble(\n  delivery: Quote, rules: ReadonlyMap<string, Rule>,\n): Quote {\n  // Bind adapters at startup, outside the shared foundation.\n  const tax = makeQuote(rules);\n  return request => total(request, delivery, tax);\n}\n\n// Supply your delivery adapter and region-specific rules here.\n// const checkout = assemble(delivery, rules);\n", "checks": {"7": "wire"}}, {"name": "checkout/total.ts", "code": "import type { Request } from \"../core/value.ts\";\nimport type { Quote } from \"../pricing/api.ts\";\n\nexport function total(request: Request, delivery: Quote, tax: Quote): bigint {\n  // Only values cross the boundary. Neither quote calls Checkout.\n  const shipping = delivery(request);\n  const taxes = tax(request);\n  return request.amount + shipping + taxes;\n}\n", "checks": {"6": "quote"}}, {"name": "pricing/api.ts", "code": "import type { Request } from \"../core/value.ts\";\n\nexport type Rule = (amount: bigint) => bigint;\nexport type Quote = (request: Request) => bigint;\n\nexport function makeQuote(rules: ReadonlyMap<string, Rule>): Quote {\n  // Keep the lookup private. Replace it here to change storage.\n  const byRegion = new Map(rules);\n  return request => {\n    const rule = byRegion.get(request.region);\n    if (!rule) throw new RangeError(\"Unknown region\");\n    return rule(request.amount);\n  };\n}\n", "checks": {}}, {"name": "core/value.ts", "code": "export type Request = Readonly<{\n  amount: bigint; // Integer minor units, in one currency.\n  region: string;\n}>;\n", "checks": {}}, {"name": "packages.json", "code": "{\n  \"app\": [\"checkout\", \"pricing\", \"core\"],\n  \"checkout\": [\"pricing\", \"core\"],\n  \"pricing\": [\"core\"],\n  \"core\": []\n}\n", "checks": {}}, {"name": "boundary.ts", "code": "// Run after validating the package manifests form a DAG.\nexport type Reference = {\n  source: string;\n  target: string;\n  exported: boolean; // Visibility of the symbol in the target package.\n};\n\nexport function verify(\n  root: string,\n  deps: ReadonlyMap<string, ReadonlySet<string>>,\n  refs: Iterable<Reference>,\n  bootAndTest: (root: string, loaded: ReadonlySet<string>) => boolean,\n): \"undeclared\" | \"private\" | \"isolation\" | \"pass\" {\n  const loaded = new Set<string>();\n  const pending = [root];\n  while (pending.length) {\n    const pkg = pending.pop()!;\n    if (loaded.has(pkg)) continue;\n    const direct = deps.get(pkg);\n    if (!direct) throw new Error(\"Missing manifest for \" + pkg);\n    loaded.add(pkg);\n    for (const target of direct) pending.push(target);\n  }\n\n  for (const ref of refs) {\n    if (!loaded.has(ref.source) || ref.source === ref.target) continue;\n    if (!deps.get(ref.source)!.has(ref.target)) return \"undeclared\";\n    if (!ref.exported) return \"private\";\n  }\n\n  return bootAndTest(root, loaded) ? \"pass\" : \"isolation\";\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n", "checks": {"26": "input", "30": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQDQdIPh0AEAANABAAAYAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLnRzaW1wb3J0IHsgdG90YWwgfSBmcm9tICIuL2NoZWNrb3V0L3RvdGFsLnRzIjsKaW1wb3J0IHsgbWFrZVF1b3RlLCB0eXBlIFF1b3RlLCB0eXBlIFJ1bGUgfSBmcm9tICIuL3ByaWNpbmcvYXBpLnRzIjsKCmV4cG9ydCBmdW5jdGlvbiBhc3NlbWJsZSgKICBkZWxpdmVyeTogUXVvdGUsIHJ1bGVzOiBSZWFkb25seU1hcDxzdHJpbmcsIFJ1bGU+LAopOiBRdW90ZSB7CiAgLy8gQmluZCBhZGFwdGVycyBhdCBzdGFydHVwLCBvdXRzaWRlIHRoZSBzaGFyZWQgZm91bmRhdGlvbi4KICBjb25zdCB0YXggPSBtYWtlUXVvdGUocnVsZXMpOwogIHJldHVybiByZXF1ZXN0ID0+IHRvdGFsKHJlcXVlc3QsIGRlbGl2ZXJ5LCB0YXgpOwp9CgovLyBTdXBwbHkgeW91ciBkZWxpdmVyeSBhZGFwdGVyIGFuZCByZWdpb24tc3BlY2lmaWMgcnVsZXMgaGVyZS4KLy8gY29uc3QgY2hlY2tvdXQgPSBhc3NlbWJsZShkZWxpdmVyeSwgcnVsZXMpOwpQSwMEFAAAAAAAAAAhADgdhWRmAQAAZgEAACMAAABtb2R1bGVfYm91bmRhcmllcy9jaGVja291dC90b3RhbC50c2ltcG9ydCB0eXBlIHsgUmVxdWVzdCB9IGZyb20gIi4uL2NvcmUvdmFsdWUudHMiOwppbXBvcnQgdHlwZSB7IFF1b3RlIH0gZnJvbSAiLi4vcHJpY2luZy9hcGkudHMiOwoKZXhwb3J0IGZ1bmN0aW9uIHRvdGFsKHJlcXVlc3Q6IFJlcXVlc3QsIGRlbGl2ZXJ5OiBRdW90ZSwgdGF4OiBRdW90ZSk6IGJpZ2ludCB7CiAgLy8gT25seSB2YWx1ZXMgY3Jvc3MgdGhlIGJvdW5kYXJ5LiBOZWl0aGVyIHF1b3RlIGNhbGxzIENoZWNrb3V0LgogIGNvbnN0IHNoaXBwaW5nID0gZGVsaXZlcnkocmVxdWVzdCk7CiAgY29uc3QgdGF4ZXMgPSB0YXgocmVxdWVzdCk7CiAgcmV0dXJuIHJlcXVlc3QuYW1vdW50ICsgc2hpcHBpbmcgKyB0YXhlczsKfQpQSwMEFAAAAAAAAAAhAEmyWbThAQAA4QEAACAAAABtb2R1bGVfYm91bmRhcmllcy9wcmljaW5nL2FwaS50c2ltcG9ydCB0eXBlIHsgUmVxdWVzdCB9IGZyb20gIi4uL2NvcmUvdmFsdWUudHMiOwoKZXhwb3J0IHR5cGUgUnVsZSA9IChhbW91bnQ6IGJpZ2ludCkgPT4gYmlnaW50OwpleHBvcnQgdHlwZSBRdW90ZSA9IChyZXF1ZXN0OiBSZXF1ZXN0KSA9PiBiaWdpbnQ7CgpleHBvcnQgZnVuY3Rpb24gbWFrZVF1b3RlKHJ1bGVzOiBSZWFkb25seU1hcDxzdHJpbmcsIFJ1bGU+KTogUXVvdGUgewogIC8vIEtlZXAgdGhlIGxvb2t1cCBwcml2YXRlLiBSZXBsYWNlIGl0IGhlcmUgdG8gY2hhbmdlIHN0b3JhZ2UuCiAgY29uc3QgYnlSZWdpb24gPSBuZXcgTWFwKHJ1bGVzKTsKICByZXR1cm4gcmVxdWVzdCA9PiB7CiAgICBjb25zdCBydWxlID0gYnlSZWdpb24uZ2V0KHJlcXVlc3QucmVnaW9uKTsKICAgIGlmICghcnVsZSkgdGhyb3cgbmV3IFJhbmdlRXJyb3IoIlVua25vd24gcmVnaW9uIik7CiAgICByZXR1cm4gcnVsZShyZXF1ZXN0LmFtb3VudCk7CiAgfTsKfQpQSwMEFAAAAAAAAAAhAB5OTJhyAAAAcgAAAB8AAABtb2R1bGVfYm91bmRhcmllcy9jb3JlL3ZhbHVlLnRzZXhwb3J0IHR5cGUgUmVxdWVzdCA9IFJlYWRvbmx5PHsKICBhbW91bnQ6IGJpZ2ludDsgLy8gSW50ZWdlciBtaW5vciB1bml0cywgaW4gb25lIGN1cnJlbmN5LgogIHJlZ2lvbjogc3RyaW5nOwp9PjsKUEsDBBQAAAAAAAAAIQBq88eXdQAAAHUAAAAfAAAAbW9kdWxlX2JvdW5kYXJpZXMvcGFja2FnZXMuanNvbnsKICAiYXBwIjogWyJjaGVja291dCIsICJwcmljaW5nIiwgImNvcmUiXSwKICAiY2hlY2tvdXQiOiBbInByaWNpbmciLCAiY29yZSJdLAogICJwcmljaW5nIjogWyJjb3JlIl0sCiAgImNvcmUiOiBbXQp9ClBLAwQUAAAAAAAAACEArbCIyq4EAACuBAAAHQAAAG1vZHVsZV9ib3VuZGFyaWVzL2JvdW5kYXJ5LnRzLy8gUnVuIGFmdGVyIHZhbGlkYXRpbmcgdGhlIHBhY2thZ2UgbWFuaWZlc3RzIGZvcm0gYSBEQUcuCmV4cG9ydCB0eXBlIFJlZmVyZW5jZSA9IHsKICBzb3VyY2U6IHN0cmluZzsKICB0YXJnZXQ6IHN0cmluZzsKICBleHBvcnRlZDogYm9vbGVhbjsgLy8gVmlzaWJpbGl0eSBvZiB0aGUgc3ltYm9sIGluIHRoZSB0YXJnZXQgcGFja2FnZS4KfTsKCmV4cG9ydCBmdW5jdGlvbiB2ZXJpZnkoCiAgcm9vdDogc3RyaW5nLAogIGRlcHM6IFJlYWRvbmx5TWFwPHN0cmluZywgUmVhZG9ubHlTZXQ8c3RyaW5nPj4sCiAgcmVmczogSXRlcmFibGU8UmVmZXJlbmNlPiwKICBib290QW5kVGVzdDogKHJvb3Q6IHN0cmluZywgbG9hZGVkOiBSZWFkb25seVNldDxzdHJpbmc+KSA9PiBib29sZWFuLAopOiAidW5kZWNsYXJlZCIgfCAicHJpdmF0ZSIgfCAiaXNvbGF0aW9uIiB8ICJwYXNzIiB7CiAgY29uc3QgbG9hZGVkID0gbmV3IFNldDxzdHJpbmc+KCk7CiAgY29uc3QgcGVuZGluZyA9IFtyb290XTsKICB3aGlsZSAocGVuZGluZy5sZW5ndGgpIHsKICAgIGNvbnN0IHBrZyA9IHBlbmRpbmcucG9wKCkhOwogICAgaWYgKGxvYWRlZC5oYXMocGtnKSkgY29udGludWU7CiAgICBjb25zdCBkaXJlY3QgPSBkZXBzLmdldChwa2cpOwogICAgaWYgKCFkaXJlY3QpIHRocm93IG5ldyBFcnJvcigiTWlzc2luZyBtYW5pZmVzdCBmb3IgIiArIHBrZyk7CiAgICBsb2FkZWQuYWRkKHBrZyk7CiAgICBmb3IgKGNvbnN0IHRhcmdldCBvZiBkaXJlY3QpIHBlbmRpbmcucHVzaCh0YXJnZXQpOwogIH0KCiAgZm9yIChjb25zdCByZWYgb2YgcmVmcykgewogICAgaWYgKCFsb2FkZWQuaGFzKHJlZi5zb3VyY2UpIHx8IHJlZi5zb3VyY2UgPT09IHJlZi50YXJnZXQpIGNvbnRpbnVlOwogICAgaWYgKCFkZXBzLmdldChyZWYuc291cmNlKSEuaGFzKHJlZi50YXJnZXQpKSByZXR1cm4gInVuZGVjbGFyZWQiOwogICAgaWYgKCFyZWYuZXhwb3J0ZWQpIHJldHVybiAicHJpdmF0ZSI7CiAgfQoKICByZXR1cm4gYm9vdEFuZFRlc3Qocm9vdCwgbG9hZGVkKSA/ICJwYXNzIiA6ICJpc29sYXRpb24iOwp9CgovLyBTdXBwbHkgcmVzb2x2ZWQgcmVmZXJlbmNlcyBmcm9tIHlvdXIgYnVpbGQgdG9vbHMuIFJ1biB0aGUgY2FsbGJhY2sgaW4KLy8gYSBmcmVzaCBwcm9jZXNzIHdpdGggb25seSB0aGUgbGlzdGVkIHBhY2thZ2VzIGFuZCBleHRlcm5hbCBsaWJyYXJpZXMuClBLAwQUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAG1vZHVsZV9ib3VuZGFyaWVzL0xJQ0VOU0VNSVQgTGljZW5zZQoKQ29weXJpZ2h0IChjKSAyMDI2IEFyY2hpdGVjdHVyZSBieSBFeGFtcGxlIGNvbnRyaWJ1dG9ycwoKUGVybWlzc2lvbiBpcyBoZXJlYnkgZ3JhbnRlZCwgZnJlZSBvZiBjaGFyZ2UsIHRvIGFueSBwZXJzb24gb2J0YWluaW5nIGEgY29weQpvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAiU29mdHdhcmUiKSwgdG8gZGVhbAppbiB0aGUgU29mdHdhcmUgd2l0aG91dCByZXN0cmljdGlvbiwgaW5jbHVkaW5nIHdpdGhvdXQgbGltaXRhdGlvbiB0aGUgcmlnaHRzCnRvIHVzZSwgY29weSwgbW9kaWZ5LCBtZXJnZSwgcHVibGlzaCwgZGlzdHJpYnV0ZSwgc3VibGljZW5zZSwgYW5kL29yIHNlbGwKY29waWVzIG9mIHRoZSBTb2Z0d2FyZSwgYW5kIHRvIHBlcm1pdCBwZXJzb25zIHRvIHdob20gdGhlIFNvZnR3YXJlIGlzCmZ1cm5pc2hlZCB0byBkbyBzbywgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgpUaGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBwZXJtaXNzaW9uIG5vdGljZSBzaGFsbCBiZSBpbmNsdWRlZCBpbiBhbGwKY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4KClRIRSBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELCBFWFBSRVNTIE9SCklNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgTUVSQ0hBTlRBQklMSVRZLApGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5ULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQVVUSE9SUyBPUiBDT1BZUklHSFQgSE9MREVSUyBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUgpMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCBUT1JUIE9SIE9USEVSV0lTRSwgQVJJU0lORyBGUk9NLApPVVQgT0YgT1IgSU4gQ09OTkVDVElPTiBXSVRIIFRIRSBTT0ZUV0FSRSBPUiBUSEUgVVNFIE9SIE9USEVSIERFQUxJTkdTIElOIFRIRQpTT0ZUV0FSRS4KUEsBAhQDFAAAAAAAAAAhANB0g+HQAQAA0AEAABgAAAAAAAAAAAAAAIABAAAAAG1vZHVsZV9ib3VuZGFyaWVzL2FwcC50c1BLAQIUAxQAAAAAAAAAIQA4HYVkZgEAAGYBAAAjAAAAAAAAAAAAAACAAQYCAABtb2R1bGVfYm91bmRhcmllcy9jaGVja291dC90b3RhbC50c1BLAQIUAxQAAAAAAAAAIQBJslm04QEAAOEBAAAgAAAAAAAAAAAAAACAAa0DAABtb2R1bGVfYm91bmRhcmllcy9wcmljaW5nL2FwaS50c1BLAQIUAxQAAAAAAAAAIQAeTkyYcgAAAHIAAAAfAAAAAAAAAAAAAACAAcwFAABtb2R1bGVfYm91bmRhcmllcy9jb3JlL3ZhbHVlLnRzUEsBAhQDFAAAAAAAAAAhAGrzx5d1AAAAdQAAAB8AAAAAAAAAAAAAAIABewYAAG1vZHVsZV9ib3VuZGFyaWVzL3BhY2thZ2VzLmpzb25QSwECFAMUAAAAAAAAACEArbCIyq4EAACuBAAAHQAAAAAAAAAAAAAAgAEtBwAAbW9kdWxlX2JvdW5kYXJpZXMvYm91bmRhcnkudHNQSwECFAMUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAAAAAAAAAAAAgAEWDAAAbW9kdWxlX2JvdW5kYXJpZXMvTElDRU5TRVBLBQYAAAAABwAHABECAACSEAAAAAA="}];
 /* source.js */
 ;(()=>{
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const languages=$$('#langs button');
  const view=$('#sourceView'),copy=$('#copyAll'),save=$('#saveAll');
  const links=$$('.algorithm [data-check]');
- let active,feedback;
+ let active,feedback,unit=0;
+ const units=$$('#units button');
+ const part=(i,n=unit)=>files[i].parts?.[n]??files[i];
  const keywords={
    cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
    python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
@@ -1053,7 +1036,15 @@ function playDiagram(times, draw) {
    return out+esc(line.slice(i));
  }
  function drawSource(index){
-   active=files[index];
+   active=part(index);
+   units.forEach((button,i)=>{
+     button.textContent=part(index,i).name;
+     button.setAttribute('aria-pressed',String(i===unit));
+   });
+   if(files[index].zip){
+     $('#bundle').href='data:application/zip;base64,'+files[index].zip;
+     $('#bundle').download=files[index].name+'-'+languages[index].id+'.zip';
+   }
    const language=languages[index].id;
    $$('[data-for]').forEach(note=>note.hidden=note.dataset.for!==language);
    const words=new Set(keywords[language].split(' '));
@@ -1081,10 +1072,16 @@ function playDiagram(times, draw) {
    const row=parseFloat(getComputedStyle(view).lineHeight);
    view.scrollTop+=offset-row*Math.max(1,Math.floor(visible*.36/row));
    view.scrollLeft=0;
+   // A short file may not have room to scroll inside the code pane.
+   const bottom=target.getBoundingClientRect().bottom;
+   if(bottom>innerHeight-12)window.scrollBy(0,bottom-innerHeight+12);
  }
  function jump(index,check){
-   if(active!==files[index])drawSource(index);
-   $('#full-code').scrollIntoView({block:'start'});
+   if(check&&files[index].parts)
+     unit=files[index].parts.findIndex(p=>Object.values(p.checks).includes(check));
+   if(active!==part(index))drawSource(index);
+   const anchor=check&&units.length&&innerHeight<870?$('#units'):$('#full-code');
+   anchor.scrollIntoView({block:'start'});
    view.querySelector('.selected')?.classList.remove('selected');
    if(check){
      locate(check);
@@ -1103,8 +1100,15 @@ function playDiagram(times, draw) {
    if(location.hash!==link.hash)history.pushState(null,'',link.hash);
    route();
  }));
+ units.forEach((button,i)=>button.onclick=()=>{
+   const index=languages.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+   unit=i;
+   drawSource(index);
+   view.scrollTop=view.scrollLeft=0;
+   history.replaceState(null,'','#'+languages[index].id);
+ });
  languages.forEach((button,index)=>button.onclick=()=>{
-   if(active===files[index])return;
+   if(active===part(index))return;
    const ratio=view.scrollTop/Math.max(1,view.scrollHeight-view.clientHeight);
    // Keep the selected operation in view when switching languages.
    const bounds=view.getBoundingClientRect();

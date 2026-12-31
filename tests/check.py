@@ -1,6 +1,7 @@
 """Verify the published pages and exercise the examples in three languages."""
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
+import json
 import os
 from pathlib import Path
 from queue import Empty
@@ -23,6 +24,9 @@ from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
 from patterns.module_boundaries.boundary import Reference, verify
+from patterns.module_boundaries.app import assemble
+from patterns.module_boundaries.core.value import Request
+from patterns.module_boundaries.checkout.total import total
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -180,6 +184,38 @@ class Guide(unittest.TestCase):
         loop.run_one()
         loop.run_one()
         self.assertEqual(trace, ["B", "A"])
+
+    def test_quote_replacement(self):
+        request = Request(100, "A")
+        delivery = lambda _: 8
+        old = total(request, delivery, lambda q: q.amount // 10)
+        checkout = assemble(delivery, {"A": lambda n: n // 10, "B": lambda n: n // 5})
+        self.assertEqual(old, 118)
+        self.assertEqual(checkout(request), old)
+        self.assertEqual(checkout(Request(100, "B")), 128)
+        with self.assertRaises(KeyError):
+            checkout(Request(100, "missing"))
+
+    def test_pricing_runs_without_checkout(self):
+        sample = ROOT / "patterns/module_boundaries"
+        graph = json.loads((sample / "packages.json").read_text())
+        def run(root, loaded):
+            self.assertEqual(loaded, {"pricing", "core"})
+            with tempfile.TemporaryDirectory() as sandbox:
+                for pkg in loaded:
+                    dest = Path(sandbox) / "module_boundaries" / pkg
+                    dest.mkdir(parents=True)
+                    for source in (sample / pkg).glob("*.py"):
+                        shutil.copy(source, dest)
+                command = ("from module_boundaries.pricing.api import make_quote; "
+                           "from module_boundaries.core.value import Request; "
+                           "assert make_quote({'A': lambda n: n // 10})(Request(100, 'A')) == 10")
+                subprocess.run([sys.executable, "-E", "-S", "-c", command],
+                               cwd=sandbox, check=True)
+            return True
+
+        refs = [Reference("pricing", "core", True)]
+        self.assertEqual(verify("pricing", graph, refs, run), "pass")
 
     def test_boundary_direct_dependency(self):
         graph = {"app": {"api"}, "api": {"base"}, "base": set()}

@@ -1,0 +1,6 @@
+{
+  "app": ["checkout", "pricing", "core"],
+  "checkout": ["pricing", "core"],
+  "pricing": ["core"],
+  "core": []
+}

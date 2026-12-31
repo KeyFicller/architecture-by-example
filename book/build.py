@@ -1,6 +1,9 @@
 """Embed translations and reference implementations in the offline guide."""
+import base64
+import io
 import json
 import re
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +36,8 @@ PAGES = {**CHAPTERS, "skyframe": "patterns/change_pruning/evaluator"}
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
+        "wire": ("auto tax = pricing::make_quote", "tax = make_quote", "const tax = makeQuote"),
+        "quote": ("taxes = tax(request)",) * 3,
         "input": ("!deps.at(ref.source)", "ref.target not in deps", "!deps.get(ref.source)"),
         "output": ("return boot_and_test(", "if boot_and_test(", "return bootAndTest("),
     },
@@ -70,6 +75,22 @@ def chapter_path(name):
     return (ROOT / PAGES[name]).with_name("index.html")
 
 
+# Optional multi-file samples, in reading order. Paths are relative to the chapter.
+SAMPLES = {
+    "chapter-01": ["app", "checkout/total", "pricing/api", "core/value", "packages.json", "boundary"]
+}
+
+
+def bundle(directory, parts):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        license_file = {"name": "LICENSE", "code": (ROOT / "LICENSE").read_text(encoding="utf-8")}
+        for part in [*parts, license_file]:
+            info = zipfile.ZipInfo(directory + "/" + part["name"])
+            archive.writestr(info, part["code"].encode("utf-8"))
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
 def chapter_html(name):
     source = PAGES[name]
     page = chapter_path(name)
@@ -80,15 +101,23 @@ def chapter_html(name):
     if set(re.findall(r'<a [^>]*data-check="(.*?)"', html)) != LINKS[name].keys():
         raise ValueError(f"Check the pseudocode links in {name}")
     for i, extension in enumerate(("hpp", "py", "ts")):
-        path = ROOT / (source + "." + extension)
-        code = path.read_text(encoding="utf-8")
-        checks = {}
+        parts = []
+        for stem in SAMPLES.get(name, [Path(source).name]):
+            filename = stem if Path(stem).suffix else f"{stem}.{extension}"
+            code = (page.parent / filename).read_text(encoding="utf-8")
+            parts.append({"name": filename, "code": code, "checks": {}})
         for label, markers in LINKS[name].items():
-            rows = [n for n, line in enumerate(code.splitlines()) if markers[i] in line]
-            if len(rows) != 1 or rows[0] in checks:
-                raise ValueError(f"{path.name} needs one unique match for {label}")
-            checks[rows[0]] = label
-        files.append({"name": path.name, "code": code, "checks": checks})
+            rows = [(part, n) for part in parts for n, line in enumerate(part["code"].splitlines())
+                    if markers[i] in line]
+            if len(rows) != 1 or rows[0][1] in rows[0][0]["checks"]:
+                raise ValueError(f"{source}.{extension} needs one unique match for {label}")
+            part, line = rows[0]
+            part["checks"][line] = label
+        if len(parts) == 1:
+            files.append(parts[0])
+        else:
+            directory = page.parent.name
+            files.append({"name": directory, "parts": parts, "zip": bundle(directory, parts)})
     start, rest = html.split(" const files=")
     _, end = rest.split("\n", 1)
     code = json.dumps(files).replace("</", r"<\/")
