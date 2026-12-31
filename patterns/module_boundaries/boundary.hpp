@@ -1,41 +1,41 @@
 #pragma once
-#include <cstddef>
-#include <functional>
-#include <stdexcept>
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
 namespace boundaries {
-enum class Reply { confirmed, unknown, rejected };
-
-struct Progress {
-    std::string run;
-    std::size_t cursor = 0;
-    bool blocked = false;
+using Packages = std::set<std::string>;
+using Graph = std::map<std::string, Packages>;
+struct Reference {
+    std::string source, target;
+    bool exported;  // Visibility of the symbol in the target package.
 };
+enum class Result { undeclared, private_symbol, isolation, pass };
 
-// Each command is a public operation on one state owner.
-// The owner must deduplicate (run, cursor) atomically with its own change.
-using Command = std::function<Reply(const std::string&, std::size_t)>;
-using Save = std::function<void(const Progress&)>;
+// Run after validating the package manifests form a DAG.
+template<class BootAndTest>
+Result verify(const std::string& root, const Graph& deps,
+              const std::vector<Reference>& refs, BootAndTest boot_and_test) {
+    Packages loaded;
+    std::vector<std::string> pending{root};
+    while (!pending.empty()) {
+        const auto pkg = pending.back();
+        pending.pop_back();
+        if (!loaded.insert(pkg).second) continue;
+        const auto& direct = deps.at(pkg);
+        pending.insert(pending.end(), direct.begin(), direct.end());
+    }
 
-// Only the coordinator knows which owner runs next.
-inline Progress advance(Progress p, const std::vector<Command>& plan,
-                        const Save& save) {
-    if (p.cursor > plan.size()) throw std::out_of_range("invalid cursor");
-    if (p.blocked || p.cursor == plan.size()) return p;
+    for (const auto& ref : refs) {
+        if (!loaded.count(ref.source) || ref.source == ref.target) continue;
+        if (!deps.at(ref.source).count(ref.target)) return Result::undeclared;
+        if (!ref.exported) return Result::private_symbol;
+    }
 
-    const auto& command = plan[p.cursor];
-    const auto reply = command(p.run, p.cursor);
-    if (reply == Reply::unknown) return p;  // Reuse the same operation key.
-
-    if (reply == Reply::confirmed) ++p.cursor;
-    else p.blocked = true;
-    save(p);
-    return p;
+    return boot_and_test(root, loaded) ? Result::pass : Result::isolation;
 }
 
-// TODO: Persist initial progress and pin the plan and inputs per run.
-// Under one writer per run, reload before each call, including after errors.
-// advance(store.load(run), plan_for(run), save);
+// Supply resolved references from your build tools. Run the callback in
+// a fresh process with only the listed packages and external libraries.
 } // namespace boundaries

@@ -6,6 +6,7 @@ from pathlib import Path
 from queue import Empty
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ from book.build import CHAPTERS, PAGES, chapter_html, chapter_path, localize
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
-from patterns.module_boundaries.boundary import Progress, Reply, advance
+from patterns.module_boundaries.boundary import Reference, verify
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -180,53 +181,45 @@ class Guide(unittest.TestCase):
         loop.run_one()
         self.assertEqual(trace, ["B", "A"])
 
-    def test_replay_after_lost_reply_or_failed_checkpoint(self):
-        saved = [Progress("r")]
-        effects, keys = [], set()
-        def owner(run, step):
-            if (run, step) not in keys:
-                keys.add((run, step))
-                effects.append(step)
-                if step == 1:
-                    return Reply.UNKNOWN
-            return Reply.CONFIRMED
-        plan = [owner] * 4
-        def crash(_):
-            raise OSError("failed checkpoint")
-        with self.assertRaises(OSError):
-            advance(saved[-1], plan, crash)
-        self.assertEqual(saved[-1].cursor, 0)
-        for expected in (1, 1, 2, 3, 4, 4):
-            advance(saved[-1], plan, saved.append)
-            self.assertEqual(saved[-1].cursor, expected)
-        self.assertEqual(effects, [0, 1, 2, 3])
-        self.assertEqual(len(saved), 5)
+    def test_boundary_direct_dependency(self):
+        graph = {"app": {"api"}, "api": {"base"}, "base": set()}
+        run = Mock()
+        self.assertEqual(verify("app", graph, [Reference("app", "base", True)], run),
+                         "undeclared")
+        self.assertEqual(verify("app", graph, [Reference("base", "app", True)], run),
+                         "undeclared")
+        self.assertEqual(verify("app", graph, [Reference("api", "base", False)], run),
+                         "private")
+        run.assert_not_called()
 
-    def test_coordinator_stops_on_rejection(self):
-        saved = [Progress("run")]
-        first = Mock(return_value=Reply.REJECTED)
-        later = Mock()
-        for _ in range(2):
-            advance(saved[-1], [first, later], saved.append)
-        first.assert_called_once_with("run", 0)
-        later.assert_not_called()
-        self.assertEqual(saved[-1], Progress("run", 0, True))
+    def test_boundary_isolation(self):
+        graph = {"app": {"api", "ui"}, "api": {"base"}, "ui": {"base"},
+                 "base": set(), "unused": set()}
+        refs = [Reference("base", "base", False), Reference("app", "api", True),
+                Reference("unused", "api", False)]
+        run = Mock(return_value=True)
+        self.assertEqual(verify("app", graph, refs, run), "pass")
+        run.assert_called_once_with("app", {"app", "api", "ui", "base"})
+        self.assertEqual(verify("base", graph, refs, lambda _, loaded: "ui" in loaded),
+                         "isolation")
 
-    def test_reorder_preserves_owner_commands(self):
-        trace = []
-        def operation(name):
-            def run(_key, _step):
-                trace.append(name)
-                return Reply.CONFIRMED
-            return run
-        stop, release, refund, close = map(operation, ("stop", "release", "refund", "close"))
-        for name, plan in [("old", [stop, release, refund, close]),
-                           ("new", [stop, refund, release, close])]:
-            saved = [Progress(name)]
-            for _ in plan:
-                advance(saved[-1], plan, saved.append)
-        self.assertEqual(trace, ["stop", "release", "refund", "close",
-                                 "stop", "refund", "release", "close"])
+    def test_boundary_boot_in_fresh_process(self):
+        # A dynamic import in startup code bypasses the reference list.
+        with tempfile.TemporaryDirectory() as directory:
+            packages = Path(directory)
+            (packages / "base.py").write_text("import importlib; importlib.import_module('feature')")
+            (packages / "feature.py").write_text("ready = True")
+            def run(root, loaded):
+                with tempfile.TemporaryDirectory() as sandbox:
+                    for pkg in loaded:
+                        shutil.copy(packages / (pkg + ".py"), sandbox)
+                    return subprocess.run([sys.executable, "-E", "-S", "-c", "import " + root],
+                                          cwd=sandbox, capture_output=True).returncode == 0
+            self.assertTrue(run("base", {"base", "feature"}))
+            graph = {"base": set(), "feature": {"base"}}
+            self.assertEqual(verify("base", graph, [], run), "isolation")
+            (packages / "base.py").write_text("ready = True")
+            self.assertEqual(verify("base", graph, [], run), "pass")
 
     def test_change_pruning(self):
         merge = Mock(side_effect=max)

@@ -1,1 +1,1 @@
-"""Module ownership and workflow orchestration."""
+"""Dependency, visibility and isolated execution checks for packages."""

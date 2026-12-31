@@ -8,11 +8,11 @@ Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. 
 <tr>
 <td width="50%" valign="top">
 
-### [01 · Module Boundaries](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+### [01 · Shopify · Modular Monolith](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-Why does reordering two steps force changes across multiple modules?
+How can you change one part of a monolith without retesting everything?
 
-[![Moving the refund ahead of stock release changes three modules in a call chain or one coordinator.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![Moving a shop settings model out of Billing breaks the cycle. Checkout can then run without Billing.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

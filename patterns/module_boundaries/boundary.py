@@ -1,47 +1,35 @@
-"""One ordered workflow. Only its coordinator knows which owner runs next."""
-from collections.abc import Callable, Sequence
+"""Run after validating the package manifests form a DAG."""
+from collections.abc import Callable, Iterable, Mapping, Set
 from dataclasses import dataclass
-from enum import Enum
-
-
-class Reply(Enum):
-    CONFIRMED = 1
-    UNKNOWN = 2
-    REJECTED = 3
 
 
 @dataclass(frozen=True)
-class Progress:
-    run: str
-    cursor: int = 0
-    blocked: bool = False
+class Reference:
+    source: str
+    target: str
+    exported: bool  # Visibility of the symbol in the target package.
 
 
-# Every command is a public operation on one state owner.
-# The owner must deduplicate (run, cursor) atomically with its own change.
-Command = Callable[[str, int], Reply]
+def verify(root: str, deps: Mapping[str, Set[str]], refs: Iterable[Reference],
+           boot_and_test: Callable[[str, Set[str]], bool]) -> str:
+    loaded: set[str] = set()
+    pending = [root]
+    while pending:
+        package = pending.pop()
+        if package not in loaded:
+            loaded.add(package)
+            pending.extend(deps[package])
+
+    for ref in refs:
+        if ref.source not in loaded or ref.source == ref.target:
+            continue
+        if ref.target not in deps[ref.source]:
+            return "undeclared"
+        if not ref.exported:
+            return "private"
+
+    return "pass" if boot_and_test(root, loaded) else "isolation"
 
 
-def advance(p: Progress, plan: Sequence[Command],
-            save: Callable[[Progress], None]) -> Progress:
-    if not 0 <= p.cursor <= len(plan):
-        raise ValueError("invalid cursor")
-    if p.blocked or p.cursor == len(plan):
-        return p
-
-    command = plan[p.cursor]
-    reply = command(p.run, p.cursor)
-    if reply is Reply.UNKNOWN:
-        return p  # Reconcile or retry with the same operation key.
-
-    if reply is Reply.CONFIRMED:
-        next_state = Progress(p.run, p.cursor + 1)
-    else:
-        next_state = Progress(p.run, p.cursor, blocked=True)
-    save(next_state)
-    return next_state
-
-
-# TODO: Persist an initial Progress and pin the plan and inputs per run.
-# Under one writer per run, reload before each call, including after errors.
-# advance(store.load(run), plan_for(run), store.save)
+# Supply resolved references from your build tools. Run the callback in
+# a fresh process with only the listed packages and external libraries.

@@ -1,4 +1,4 @@
-import { advance, type Progress, type Command } from "../patterns/module_boundaries/boundary.ts";
+import { verify } from "../patterns/module_boundaries/boundary.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
@@ -131,17 +131,16 @@ Deno.test("a page table preserves order across scattered and contiguous frames",
   }
 });
 
-Deno.test("owners receive a stable retry key and rejection stops the workflow", () => {
-  const saved: Progress[] = [{run: "one", cursor: 0, blocked: false}];
-  const seen: string[] = [];
-  const plan: Command[] = [
-    (run, i) => { seen.push(run + i); return seen.length === 1 ? "unknown" : "confirmed"; },
-    () => "rejected",
-    () => { throw Error("must not run"); },
-  ];
-  for (let i = 0; i < 4; i++) {
-    advance(saved[saved.length - 1], plan, p => saved.push(p));
-  }
-  if (saved.length !== 3 || !saved[2].blocked || saved[2].cursor !== 1 ||
-      seen.join(",") !== "one0,one0") throw Error("incorrect progress");
+Deno.test("direct dependencies, private symbols and isolated boot", () => {
+  const deps = new Map([
+    ["app", new Set(["api"])], ["api", new Set(["base"])],
+    ["base", new Set<string>()], ["unused", new Set<string>()],
+  ]);
+  const run = (root: string, loaded: ReadonlySet<string>) =>
+    root === "app" && loaded.size === 3 && loaded.has("base") && !loaded.has("unused");
+  const ref = {source: "app", target: "api", exported: true};
+  if (verify("app", deps, [ref], run) !== "pass") throw Error("closure");
+  if (verify("app", deps, [{...ref, target: "base"}], run) !== "undeclared") throw Error("transitive");
+  if (verify("app", deps, [{...ref, exported: false}], run) !== "private") throw Error("private");
+  if (verify("app", deps, [ref], () => false) !== "isolation") throw Error("startup");
 });
