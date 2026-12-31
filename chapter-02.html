@@ -478,7 +478,7 @@ const translate = (() => {
   }
 
   // Capture English once, before any translation. Mark only static, trusted
-  // markup here. The diagram and labs render their changing values via translate().
+  // markup here. The diagram renders its changing values via translate().
   const items = Array.from(document.querySelectorAll('[data-i18n]'), element => {
     const attrs = element.dataset.i18n;
     const fields = attrs ? attrs.split(' ') : ['innerHTML'];
@@ -498,7 +498,7 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="labs.html"],a[href^="index.html"]')) {
+    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="index.html"]')) {
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
       link.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);

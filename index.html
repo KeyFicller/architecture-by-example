@@ -4,12 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Architecture by Example</title>
-<script>
-// Bookmarks made before the labs moved to their own page.
-if (['#mvcc', '#render-graph'].includes(location.hash)) {
-  location.replace('labs.html' + location.search + location.hash);
-}
-</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#192c2a;background:#fbfbf7;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
@@ -17,7 +11,7 @@ a,button{color:inherit;text-decoration:none}
 button{border:0;cursor:pointer;background:none}
 :focus-visible{outline:3px solid #db7a42;outline-offset:4px}
 header{border-bottom:1px solid #d4ded6}
-.top,.brand,#locale,.lab,.title{display:flex;align-items:center}
+.top,.brand,#locale,.title{display:flex;align-items:center}
 .top{max-width:1160px;width:92%;margin:auto;justify-content:space-between;height:62px}
 .brand{font-weight:700;gap:10px;letter-spacing:-.5px;font-size:17px}
 #locale{gap:2px;padding:2px;border:1px solid #d4ded6;border-radius:7px}
@@ -36,21 +30,15 @@ main>p{margin:9px 0 28px;font-size:clamp(15px,1.5vw,18px)}
 .title{margin:4px 0;justify-content:space-between;font-size:clamp(23px,2.4vw,30px);line-height:1.35;letter-spacing:-.035em}
 .arrow{font-size:22px;font-weight:500;color:#146454}
 .chapter:hover{border-color:#146454}
-a:hover .title,.lab:hover strong{color:#0b6859}
+a:hover .title{color:#0b6859}
 a:hover .arrow{color:#bc491b}
-h2{margin:36px 0 10px;font-size:22px}
-.lab{border-top:1px solid #d4ded6;padding:14px 0;gap:20px}
-.lab strong{flex:0 0 146px}
-.lab .arrow{margin-left:auto}
 :lang(zh-CN):is(.title,h1){letter-spacing:0}
 @media(max-width:730px){
  main{max-width:510px}
  .chapters{grid-template-columns:1fr;gap:16px}
  .sketch{max-height:156px;padding:6px 0}
  .caption{padding:14px 17px 17px}
- .caption p,.lab p{font-size:15px}
- .lab{display:grid;grid-template-columns:1fr auto;gap:4px 14px}
- .lab .arrow{grid-column:2;grid-row:1 / span 2}
+ .caption p{font-size:15px}
  .top{height:54px}
  .brand{font-size:15px;gap:6px}
  .brand svg{width:23px}
@@ -104,9 +92,6 @@ h2{margin:36px 0 10px;font-size:22px}
 <p data-i18n>Why are workers idle while tasks wait?</p>
 </div></a>
 </div>
-<h2 data-i18n>Labs</h2>
-<a class="lab" href="labs.html#render-graph"><strong data-i18n>Render graph</strong><p data-i18n>How many buffers does a frame need?</p><span class="arrow" aria-hidden="true">→</span></a>
-<a class="lab" href="labs.html#mvcc"><strong>MVCC</strong><p data-i18n>When can two valid writes break a constraint?</p><span class="arrow" aria-hidden="true">→</span></a>
 </main>
 <script>
 /* LOCALE */
@@ -141,11 +126,7 @@ const translate = (() => {
     "Change pruning": "变更剪枝",
     "Work stealing": "工作窃取",
     "When can recomputation stop?": "重算到哪里可以停？",
-    "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
-    "Labs": "实验",
-    "Render graph": "渲染图",
-    "How many buffers does a frame need?": "渲染一帧需要多少个缓冲区？",
-    "When can two valid writes break a constraint?": "两次写入各自都合法，为什么合在一起就违反了约束？"
+    "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -166,7 +147,7 @@ const translate = (() => {
   }
 
   // Capture English once, before any translation. Mark only static, trusted
-  // markup here. The diagram and labs render their changing values via translate().
+  // markup here. The diagram renders its changing values via translate().
   const items = Array.from(document.querySelectorAll('[data-i18n]'), element => {
     const attrs = element.dataset.i18n;
     const fields = attrs ? attrs.split(' ') : ['innerHTML'];
@@ -186,7 +167,7 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="labs.html"],a[href^="index.html"]')) {
+    for (const link of document.querySelectorAll('a[href^="chapter-"],a[href^="index.html"]')) {
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
       link.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);

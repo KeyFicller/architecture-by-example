@@ -1,7 +1,6 @@
 """Verify the published pages and exercise both examples in three languages."""
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
-import json
 import os
 from pathlib import Path
 from queue import Empty
@@ -34,7 +33,7 @@ class Links(HTMLParser):
 
 class Guide(unittest.TestCase):
     def test_pages(self):
-        for name in ("index", "labs", *CHAPTERS):
+        for name in ("index", *CHAPTERS):
             with self.subTest(page=name):
                 html = (ROOT / (name + ".html")).read_text(encoding="utf-8")
                 if name in CHAPTERS:
@@ -50,22 +49,19 @@ class Guide(unittest.TestCase):
                     if path.path and not path.scheme:
                         self.assertTrue((ROOT / path.path).is_file(), url)
 
-    def test_lab_sources(self):
-        html = (ROOT / "labs.html").read_text(encoding="utf-8")
-        data = html.split("const {graph:g,logs,code}=", 1)[1]
-        trace, _ = json.JSONDecoder().raw_decode(data)
-        for filename, source in trace["code"].items():
-            folder = "02-mvcc" if filename.endswith(".py") else "01-render-graph"
-            self.assertEqual(source, (ROOT / folder / filename).read_text(encoding="utf-8"))
-
     def test_readme_links(self):
-        for doc in ROOT.rglob("README*.md"):
-            if "research" in doc.parts:
-                continue
-            for url in re.findall(r'\]\(([^)]+)\)', doc.read_text(encoding="utf-8")):
-                path = urlsplit(url)
-                if path.path and not path.scheme:
-                    self.assertTrue((doc.parent / path.path).is_file(), f"{doc.name}: {url}")
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        site = "https://keyficller.github.io/architecture-by-example/"
+        for lang in ("en", "zh-CN"):
+            self.assertIn(f"({site}?lang={lang})", text)
+            for name in CHAPTERS:
+                self.assertIn(f"({site}{name}.html?lang={lang}#design)", text)
+        for url in re.findall(r'\]\(([^)]+)\)', text):
+            path = urlsplit(url)
+            if path.path and not path.scheme:
+                self.assertTrue((ROOT / path.path).is_file(), url)
+            if url.startswith("#"):
+                self.assertIn(f'name="{path.fragment}"', text)
 
     def test_change_pruning(self):
         source = Input((3, 1))
