@@ -67,18 +67,19 @@ a:hover .arrow{color:#bc491b}
   </pattern>
   <path id="node" d="M-25 -18Q-31 -18 -31 -12L-32 13Q-32 19 -25 19L26 18Q32 18 32 12L31 -13Q32 -19 25 -19Z"/>
  </defs>
- <path stroke="#91a69e" stroke-dasharray="4 6" d="M163 40C210 40 216 78 250 78 M316 85H380"/>
- <path stroke="#c15224" d="M83 78C112 77 110 40 134 40l-8 -5m8 5-7 6 M83 94C107 96 105 131 134 131l-7-6m7 6-8 5 M202 131C225 131 227 94 248 94l-8 -5m8 5-6 6"/>
- <path stroke="#106750" d="M204 40q20 2 25 17m-10 5 19-12-16 11M319 85l28 1m1-12-1 23 3-19"/>
- <g stroke="#c15224" fill="#ffdfbe"><use href="#node" x="51" y="85"/><use href="#node" x="168" y="131"/></g>
- <g stroke="#126653" fill="#ccedde"><use href="#node" x="168" y="40"/><use href="#node" x="283" y="85"/></g>
- <g stroke="none" fill="url(#hatch)"><use href="#node" x="168" y="40"/><use href="#node" x="283" y="85"/></g>
- <use href="#node" x="411" y="85" fill="#fffefa" stroke="#92a19b"/>
+ <path stroke="#bd4a1a" d="M89 51C139 52 145 31 194 31l-9 -6m9 6-9 5 M89 65C139 65 146 85 194 85l-9 -6m9 6-9 5"/>
+ <path stroke="#8ca09a" d="M89 139Q137 137 194 139l-9 -6m9 6-9 5 M264 139C340 139 311 100 371 98l-9 -5m9 5-9 6"/>
+ <path stroke="#11664e" stroke-dasharray="4 6" d="M264 31C339 31 314 72 371 72 M264 85Q309 87 371 85"/>
+ <path stroke="#11664e" d="M317 34l-9 17 10-14m-3 39 1 18-4-16"/>
+ <g stroke="#bd4a1a" fill="#ffdfbe"><use href="#node" x="56" y="58"/><use href="#node" x="229" y="31"/><use href="#node" x="229" y="85"/></g>
+ <g stroke="#126653" fill="#ccedde"><use href="#node" x="229" y="139"/><use href="#node" x="404" y="85"/></g>
+ <g stroke="none" fill="url(#hatch)"><use href="#node" x="229" y="139"/><use href="#node" x="404" y="85"/></g>
+ <use href="#node" x="56" y="139" fill="#fffefa" stroke="#92a19b"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>01 · Incremental computation</div>
-<h2 class="title"><span data-i18n>Change pruning</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>When can recomputation stop?</p>
+<h2 class="title"><span data-i18n>Bazel Skyframe</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>One file changed. What needs rebuilding?</p>
 </div></a>
 <a class="chapter" href="patterns/work_stealing/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
@@ -191,9 +192,7 @@ const translate = (() => {
     "Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.": "剖析 Bazel、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。",
     "01 · Incremental computation": "01 · 增量计算",
     "02 · Task scheduling": "02 · 任务调度",
-    "Change pruning": "变更剪枝",
     "Work stealing": "工作窃取",
-    "When can recomputation stop?": "重算到哪里可以停？",
     "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
     "Event loop": "事件循环",
     "03 · Asynchronous I/O": "03 · 异步 I/O",
@@ -203,7 +202,9 @@ const translate = (() => {
     "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？",
     "05 · Memory management": "05 · 内存管理",
     "Paged allocation": "分页分配",
-    "Why can allocation fail with enough free memory?": "内存明明够用，为什么还分配失败？"
+    "Why can allocation fail with enough free memory?": "内存明明够用，为什么还分配失败？",
+    "Bazel Skyframe": "Bazel Skyframe",
+    "One file changed. What needs rebuilding?": "只改了一个文件，哪些步骤要重跑？"
   }
 };
   const key = 'architecture-by-example.locale';

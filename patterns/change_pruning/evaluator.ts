@@ -1,80 +1,93 @@
-type Equal<T> = (previous: T, next: T) => boolean;
+type Read<T> = (key: string) => T;
 
-abstract class Node<T> {
-  private value!: T;
-  private revision = 0;
-
-  constructor(private readonly equal: Equal<T> = Object.is) {}
-
-  get version(): number {
-    return this.revision;
-  }
-
-  protected commit(result: T): void {
-    if (!this.version || !this.equal(this.value, result)) {
-      this.value = result;
-      this.revision++;
-    }
-  }
-
-  protected refresh(_visited: Set<object>): void {}
-
-  resolve(visited: Set<object>): T {
-    if (!visited.has(this)) {
-      this.refresh(visited);
-      visited.add(this);
-    }
-    return this.value;
-  }
-
-  read(): T {
-    return this.resolve(new Set());
-  }
+class Entry<T> {
+  version = 1;
+  seen = new Map<string, number>();
+  users = new Set<string>();
+  dirty = false;
+  constructor(public value: T) {}
 }
 
-export class Input<T> extends Node<T> {
-  constructor(initial: T, equal?: Equal<T>) {
-    super(equal);
-    this.set(initial);
-  }
-
-  set(value: T): void {
-    this.commit(value);
-  }
-}
-
-type Inputs<A extends unknown[]> = { [K in keyof A]: Node<A[K]> };
-
-export class Derived<A extends unknown[], T> extends Node<T> {
-  private readonly inputs: Inputs<A>;
-  private seen?: number[];
+// Single-threaded. Use disjoint input and rule keys and immutable values.
+export class Evaluator<T> {
+  private graph = new Map<string, Entry<T>>();
+  private active = new Set<string>();
 
   constructor(
-    private readonly compute: (...args: A) => T,
-    inputs: Inputs<A>,
-    equal?: Equal<T>,
-  ) {
-    super(equal);
-    this.inputs = [...inputs];
+    private compute: (key: string, get: Read<T>) => T,
+    private equal: (a: T, b: T) => boolean = Object.is,
+  ) {}
+
+  set(key: string, value: T): void {
+    if (this.active.size) throw new Error("update inputs between evaluations");
+    const node = this.graph.get(key);
+    if (!node) {
+      this.graph.set(key, new Entry(value));
+    } else if (!this.equal(node.value, value)) {
+      node.value = value;
+      node.version++;
+      const pending = [...node.users];
+      while (pending.length) {
+        const user = this.graph.get(pending.pop()!)!;
+        if (!user.dirty) {
+          user.dirty = true;
+          for (const k of user.users) pending.push(k);
+        }
+      }
+    }
   }
 
-  protected override refresh(visited: Set<object>): void {
-    const values = this.inputs.map(node => node.resolve(visited)) as A;
-    const versions = this.inputs.map(node => node.version);
-    const seen = this.seen;
-    if (seen && versions.every((v, i) => v === seen[i])) return;
+  read(key: string): T {
+    let node = this.graph.get(key);
+    if (node && !node.dirty) return node.value;
+    if (this.active.has(key)) throw new Error("cycle at " + key);
+    this.active.add(key);
+    try {
+      if (node) {
+        let valid = true;
+        for (const [dep, version] of node.seen) {
+          this.read(dep);
+          if (this.graph.get(dep)!.version !== version) {
+            valid = false;
+            break;
+          }
+        }
+        if (valid) {
+          node.dirty = false;
+          return node.value;
+        }
+      }
 
-    this.commit(this.compute(...values));
-    this.seen = versions;
+      const seen = new Map<string, number>();
+      const get = (dep: string) => {
+        const result = this.read(dep);
+        seen.set(dep, this.graph.get(dep)!.version);
+        return result;
+      };
+      const value = this.compute(key, get);
+      if (!node) {
+        node = new Entry(value);
+        this.graph.set(key, node);
+      } else if (!this.equal(node.value, value)) {
+        node.value = value;
+        node.version++;
+      }
+
+      // Even equal results may now depend on different inputs.
+      for (const dep of node.seen.keys()) this.graph.get(dep)!.users.delete(key);
+      for (const dep of seen.keys()) this.graph.get(dep)!.users.add(key);
+      node.seen = seen;
+      node.dirty = false;
+      return node.value;
+    } finally {
+      this.active.delete(key);
+    }
   }
 }
 
-// TODO: Supply immutable inputs and pure functions for your graph.
-// const source = new Input(initial);
-// const left = new Derived(computeLeft, [source]);
-// const right = new Derived(computeRight, [source]);
-// const merged = new Derived(merge, [left, right]);
-// const output = new Derived(finish, [merged]);
-// output.read();
-// source.set(updated);
-// output.read();
+// TODO: Dispatch compute(key, get) to your rules. Read all inputs via get.
+// const graph = new Evaluator(compute);
+// graph.set(inputKey, initial);
+// graph.read(target);
+// graph.set(inputKey, updated);
+// graph.read(target);

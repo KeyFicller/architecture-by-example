@@ -1,42 +1,36 @@
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
-import { Derived, Input } from "../patterns/change_pruning/evaluator.ts";
+import { Evaluator } from "../patterns/change_pruning/evaluator.ts";
 import { ReadyQueues } from "../patterns/work_stealing/work_stealing.ts";
 
-Deno.test("an unchanged merge result stops recomputation", () => {
-  type Pair = readonly [number, number];
-  const source = new Input<Pair>([3, 1]);
-  const left = new Derived((p: Pair) => p[0], [source]);
-  const right = new Derived((p: Pair) => p[1], [source]);
-  let merges = 0, finishes = 0;
-  const merged = new Derived((a: number, b: number) => {
-    merges++;
-    return Math.max(a, b);
-  }, [left, right]);
-  const output = new Derived((value: number) => {
-    finishes++;
-    return value * 2;
-  }, [merged]);
-
-  function check(
-    value: number,
-    expectedMerges: number,
-    expectedFinishes: number,
-  ) {
-    if (
-      output.read() !== value || merges !== expectedMerges ||
-      finishes !== expectedFinishes
-    ) {
-      throw new Error("Unexpected result or recomputation count");
-    }
+Deno.test("a shared input invalidates two rules, only changed values reach link", () => {
+  const calls: string[] = [];
+  const graph = new Evaluator<number>((key, get) => {
+    const value = key === "link" ? get("A") + get("B") + get("C")
+      : key === "C" ? get("private")
+      : Math.floor(get("shared") / (key === "A" ? 10 : 100));
+    calls.push(key);
+    return value;
+  });
+  graph.set("private", 1);
+  for (const [input, result, trace] of [[10, 2, "ABClink"], [11, 2, "AB"], [20, 3, "ABlink"]] as const) {
+    calls.length = 0;
+    graph.set("shared", input);
+    if (graph.read("link") !== result || calls.join("") !== trace) throw Error("wrong trace");
   }
-  check(6, 1, 1);
-  source.set([3, 2]);
-  check(6, 2, 1);
-  source.set([3, 4]);
-  check(8, 3, 2);
-  check(8, 3, 2);
+});
+
+Deno.test("equal output still replaces the recorded dependencies", () => {
+  const graph = new Evaluator<number>((_, get) => get(get("switch") ? "new" : "old"));
+  graph.set("switch", 0);
+  graph.set("old", 1);
+  graph.set("new", 1);
+  if (graph.read("choice") !== 1) throw Error();
+  graph.set("switch", 1);
+  if (graph.read("choice") !== 1) throw Error();
+  graph.set("new", 2);
+  if (graph.read("choice") !== 2) throw Error();
 });
 
 Deno.test("owners and peers take opposite ends, including undefined tasks", () => {

@@ -29,8 +29,8 @@ CHAPTERS = {
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
-        "input": ("if (seen &&", "if versions ==", "if (seen &&"),
-        "output": ("!equal(*value", "not self._equal", "!this.equal"),
+        "input": ("graph.at(dep).version !=", "if self.graph[dep].version !=", "!.version !== version"),
+        "output": ("!added && !equal", "            elif not self.equal", "      } else if (!this.equal"),
     },
     "chapter-02": {
         "local": ("claim(queues.at", "[worker].pop()", '.claim("back")'),

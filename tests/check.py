@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from book.build import CHAPTERS, chapter_html, chapter_path, localize
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
-from patterns.change_pruning.evaluator import Input, Derived
+from patterns.change_pruning.evaluator import Evaluator
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -180,33 +180,70 @@ class Guide(unittest.TestCase):
         self.assertEqual(trace, ["B", "A"])
 
     def test_change_pruning(self):
-        source = Input((3, 1))
-        left = Derived(lambda pair: pair[0], source)
-        right = Derived(lambda pair: pair[1], source)
         merge = Mock(side_effect=max)
-        finish = Mock(side_effect=lambda x: 2 * x)
-        output = Derived(finish, Derived(merge, left, right))
-        self.assertEqual(output.read(), 6)
-        source.set((3, 2))
-        self.assertEqual(output.read(), 6)
+        finish = Mock(side_effect=lambda x: x * 2)
+        rules = {
+            "left": lambda get: get("pair")[0],
+            "right": lambda get: get("pair")[1],
+            "merge": lambda get: merge(get("left"), get("right")),
+            "output": lambda get: finish(get("merge")),
+            "bypass": lambda get: get("merge") + get("pair")[1],
+        }
+        graph = Evaluator(lambda key, get: rules[key](get))
+        graph.set("pair", (3, 1))
+        self.assertEqual(graph.read("output"), 6)
+        self.assertEqual(graph.read("bypass"), 4)
+        graph.set("pair", (3, 2))
+        self.assertEqual(graph.read("output"), 6)
+        self.assertEqual(graph.read("bypass"), 5)
         self.assertEqual((merge.call_count, finish.call_count), (2, 1))
-        source.set((3, 4))
-        self.assertEqual(output.read(), 8)
-        self.assertEqual(output.read(), 8)
+        graph.set("pair", (3, 4))
+        self.assertEqual(graph.read("output"), 8)
+        self.assertEqual(graph.read("output"), 8)
         self.assertEqual((merge.call_count, finish.call_count), (3, 2))
 
-    def test_direct_edge_bypasses_pruning(self):
-        source = Input((3, 1))
-        left = Derived(lambda pair: pair[0], source)
-        right = Derived(lambda pair: pair[1], source)
-        merged = Derived(max, left, right)
-        finish = Mock(side_effect=lambda value, pair: value + pair[1])
-        output = Derived(finish, merged, source)
-        self.assertEqual(output.read(), 4)
-        source.set((3, 2))
-        self.assertEqual(merged.read(), 3)
-        self.assertEqual(output.read(), 5)
-        self.assertEqual(finish.call_count, 2)
+    def test_dynamic_reads_and_failure(self):
+        choose = Mock(side_effect=lambda get: get(get("selector")))
+        graph = Evaluator(lambda key, get: choose(get) if key == "choice" else get(key))
+        graph.set("selector", "left")
+        graph.set("left", 1)
+        graph.set("right", 1)
+        self.assertEqual(graph.read("choice"), 1)
+        graph.set("selector", "right")
+        self.assertEqual(graph.read("choice"), 1)
+        graph.set("left", 2)
+        self.assertFalse(graph.graph["choice"].dirty)
+        graph.set("right", 2)
+        self.assertEqual(graph.read("choice"), 2)
+        self.assertEqual(choose.call_count, 3)
+        graph.set("selector", "choice")
+        with self.assertRaisesRegex(ValueError, "cycle"):
+            graph.read("choice")
+        graph.set("selector", "left")
+        self.assertEqual(graph.read("choice"), 2)
+
+    def test_skyframe_trace(self):
+        trace = []
+        def run(key, get):
+            if key == "link":
+                value = tuple(map(get, "ABC"))
+            elif key == "C":
+                value = get("private")
+            else:
+                value = get("shared")[int(key == "B")]
+            trace.append(key)
+            return value
+        graph = Evaluator(run)
+        graph.set("private", 0)
+        for value, target, calls in [
+            ((1, 1, "a"), (1, 1, 0), "ABClink"),
+            ((1, 1, "b"), (1, 1, 0), "AB"),
+            ((2, 1, "a"), (2, 1, 0), "ABlink"),
+        ]:
+            trace.clear()
+            graph.set("shared", value)
+            self.assertEqual(graph.read("link"), target)
+            self.assertEqual("".join(trace), calls)
 
     def test_running_task_cannot_be_stolen(self):
         queues = ReadyQueues[int](2)

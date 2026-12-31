@@ -8,11 +8,11 @@
 <tr>
 <td width="50%" valign="top">
 
-### [01 · 变更剪枝](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
+### [01 · Bazel Skyframe](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
 
-中间结果没变，下游却仍在重复计算。
+只改了一个文件，怎样避免整个项目重新构建？
 
-[![汇合结果不变时下游复用缓存，增加一条直接依赖后下游重算。](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
+[![首次构建执行四个任务，只改注释执行两个，修改常量执行三个。](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

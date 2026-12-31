@@ -84,4 +84,5 @@ function playDiagram(times, draw) {
     if (document.hidden && playing) seek(step, false, elapsed);
   });
   render();
+  return seek;
 }

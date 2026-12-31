@@ -8,11 +8,11 @@ Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Ea
 <tr>
 <td width="50%" valign="top">
 
-### [01 · Change Pruning](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
+### [01 · Bazel Skyframe](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
 
-Inputs change often, yet downstream tasks keep recomputing the same results.
+Rebuild only the steps whose inputs have changed.
 
-[![An unchanged merge result stops recomputation until a direct dependency bypasses it.](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
+[![Compare four actions on a clean build with two after a comment edit and three after a constant change.](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/change_pruning/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

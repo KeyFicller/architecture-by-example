@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n>Change Pruning · Architecture by Example</title>
+<title data-i18n>Bazel Skyframe · Architecture by Example</title>
 <style>
 /* Fallback for systems without Comic Sans MS.
 Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
@@ -318,6 +318,52 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
+.bar,.modes,.pathSteps,#trace{display:flex;align-items:center}
+.bar{padding:12px 18px;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.modes,.pathSteps{background:#eaf0eb;gap:2px;padding:3px;border-radius:8px;font-size:14px;color:var(--sub);font-weight:550}
+.modes button,.pathSteps button{padding:5px 13px;border-radius:6px}
+:is(.modes,.pathSteps) [aria-pressed=true]{background:#19443d;color:#fff}
+#counts{font-size:15px;color:var(--teal);font-weight:620;font-variant-numeric:tabular-nums}
+#patternGraph .name,#flowGraph .name{font:700 22px var(--hand);text-anchor:middle}
+#patternGraph .value,#flowGraph .value{font:400 18px var(--hand);text-anchor:middle}
+#principle{border-top:1px solid var(--line);padding-top:29px;margin-top:36px}
+#flow{margin:17px 0;background:#fffef9;border:1px solid var(--line);border-radius:12px;padding:10px 15px 15px}
+#flow svg{display:block;width:100%}
+#flow figcaption{text-align:center;color:var(--sub);font-size:14px;margin:2px 0 14px}
+.pathSteps{width:fit-content;margin:auto}
+#trace{min-height:85px;margin-top:14px;border-top:1px solid var(--line);padding:14px 12px 0;gap:25px;font-size:16px;color:var(--sub)}
+#trace code{font:15px var(--mono);flex:none;color:var(--teal)}
+#principle p,.boundary,#rule>p:first-of-type,#full-code>p{max-width:none}
+#stepText{line-height:1.48}
+#rule .algorithm li.deep{padding-left:6.8em}
+.algorithm li.input a{padding-left:6.8em}
+.algorithm li.output a{padding-left:5.2em}
+.refs{font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #patternGraph .name,#flowGraph .name{font-size:18px}
+ #patternGraph .value,#flowGraph .value{font-size:15px}
+ #flow{padding:8px}
+ #trace{display:block;padding:12px 5px 2px;min-height:126px;font-size:14px}
+ #trace code{display:block;font-size:13px;margin-bottom:8px}
+ .bar{padding:8px;justify-content:center;gap:3px 12px}
+ .modes,.pathSteps{font-size:12px}
+ .modes button,.pathSteps button{padding:5px 7px}
+ #counts{font-size:13px}
+ #rule .algorithm li.deep,.algorithm li.input a{padding-left:4.1em}
+ .algorithm li.output a{padding-left:3.5em}
+ #flow figcaption{font-size:13px}
+ #principle{margin-top:22px;padding-top:20px}
+}
+@media(max-width:390px){
+ .modes button,.pathSteps button{padding:5px}
+ .pathSteps{font-size:11px}
+ .algorithm li.input a{padding-left:2.4em}
+}
+.model{font-size:14px;line-height:1.55;color:var(--sub);margin-top:11px;max-width:none}
+#entry{display:flex;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;border-top:1px solid var(--line);margin:12px 0 0;padding:12px 14px 0}
+#entry dt{color:var(--sub);font-size:13px}
+#entry dd{margin:2px 0 0;color:var(--teal);font:600 16px var(--hand)}
+@media(max-width:760px){#entry{padding:10px 5px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#entry dt{font-size:12px}#entry dd{font-size:14px}.model{font-size:13px}}
 </style>
 </head>
 <body id="top">
@@ -338,13 +384,18 @@ h1,h2{text-wrap:balance}
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>01 · Incremental computation <i></i> Change pruning</div>
-<h1 data-i18n>When can recomputation stop?</h1>
-<p class="answer" data-i18n>If an input changes, recompute. <strong>If the output stays the same, stop on that path.</strong></p>
-<figure id="pattern" aria-label="Change propagation through a dependency graph" data-i18n="aria-label">
+<div class="tag" data-i18n>01 · Bazel Skyframe <i></i> Incremental evaluation</div>
+<h1 data-i18n>One file changed. What needs rebuilding?</h1>
+<p class="answer" data-i18n>Skyframe records what each step reads. <strong>It checks affected steps and reruns only those whose inputs changed.</strong></p>
+<figure id="pattern" aria-label="Build dependencies and action counts" data-i18n="aria-label">
+<div class="bar">
+<div class="modes" role="group" aria-label="Build scenario" data-i18n="aria-label">
+<button data-i18n aria-pressed="false">First build</button><button data-i18n aria-pressed="true">Edit comment</button><button data-i18n aria-pressed="false">Edit constant</button>
+</div>
+<div id="counts" aria-live="polite"></div></div>
 <div id="patternGraph"></div>
 <figcaption id="figResult">
-<span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+<span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 <span id="stepText" aria-live="polite"></span>
 <div class="dagControls" role="group" aria-label="Playback" data-i18n="aria-label">
 <span id="stepNo" aria-hidden="true"></span>
@@ -354,46 +405,51 @@ h1,h2{text-wrap:balance}
 </div>
 </figcaption>
 </figure>
+<p class="model" data-i18n>Model · Three compiles and one link. A comment leaves both object files unchanged. Only A uses the constant.</p>
 </section>
 <section id="principle">
-<div class="choice">
-<h2 id="choice-title" data-i18n>Downstream reads</h2>
-<div class="options" role="group" aria-labelledby="choice-title">
-<button aria-pressed="true" data-i18n>Merge only</button>
-<button aria-pressed="false" data-i18n>Merge + input</button>
+<h2 data-i18n>How does Skyframe discover dependencies?</h2>
+<p data-i18n>Start with the key for the requested result. Each function asks for its own inputs. <strong>Those reads build the graph.</strong></p>
+<figure id="flow">
+<div id="flowGraph"></div>
+<figcaption data-i18n>Follow one request for Compile A. Select a step to inspect the graph.</figcaption>
+<div class="pathSteps" role="group" aria-label="Dependency discovery" data-i18n="aria-label">
+<button aria-pressed="true" data-i18n>1 · Request</button><button aria-pressed="false" data-i18n>2 · Missing input</button><button aria-pressed="false" data-i18n>3 · Retry</button><button aria-pressed="false" data-i18n>4 · Commit</button>
 </div>
-</div>
-<p data-i18n><strong>The merge runs, but its output stays the same.</strong> The last node can reuse its result because it reads only that output.</p>
-<p hidden data-i18n><strong>One extra edge forces another computation.</strong> The merge still stops propagation on its path. The original input reaches the last node directly.</p>
+<div id="trace" aria-live="polite"></div>
+<dl id="entry"></dl>
+</figure>
+<p class="boundary" data-i18n><strong>The graph trades memory for less work.</strong> Keep values and both edge directions. Follow dependencies to build, follow users to invalidate. An untracked read can leave a stale result.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>Incremental evaluation</h2>
-<p data-i18n>Compare input versions before computing. Always record the versions you used. <strong>Only a new output advances the output version.</strong></p>
+<h2 data-i18n>A dirty node can still be reused</h2>
+<p data-i18n>Mark affected nodes dirty, then validate their direct inputs in read order. <strong>Change pruning keeps the output version stable when recomputation returns an equal value.</strong></p>
 <figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 1</b> Change Pruning</figcaption>
-<div class="signature"><div data-i18n><b>Input</b> Node <var>v</var> with up-to-date inputs</div><div data-i18n><b>Output</b> Current value of <var>v</var></div></div>
+<figcaption id="algorithm-title" data-i18n><b>Algorithm 1</b> Demand-driven evaluation</figcaption>
+<div class="signature"><div data-i18n><b>Input</b> Key <var>k</var>, retained graph <var>G</var></div><div data-i18n><b>Output</b> Current value of <var>k</var></div></div>
 <ol lang="en">
-<li><var>versions</var> ← <span class="op">InputVersions</span>(<var>v</var>)</li>
-<li class="condition input"><a href="#cpp-input" data-check="input" title="Compare input versions in code" data-i18n="title"><span><b>if</b> <span class="op">Cached</span>(<var>v</var>) <b>and</b> <var>versions</var> = <var>v.seen</var> <b>then</b></span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><b>return</b> <var>v.value</var></li>
-<li><b>end if</b></li>
-<li><var>result</var> ← <span class="op">Compute</span>(<var>v</var>)</li>
-<li class="condition output"><a href="#cpp-output" data-check="output" title="Compare output values in code" data-i18n="title"><span><b>if not</b> <span class="op">Cached</span>(<var>v</var>) <b>or</b> <var>result</var> ≠ <var>v.value</var> <b>then</b></span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><var>v.value</var> ← <var>result</var></li>
-<li class="nested"><var>v.version</var> ← <var>v.version</var> + 1</li>
-<li><b>end if</b></li>
-<li><var>v.seen</var> ← <var>versions</var></li>
-<li><b>return</b> <var>v.value</var></li>
+<li><b>function</b> Evaluate(<var>k</var>)</li>
+<li class="nested"><var>n</var> ← <var>G</var>[<var>k</var>]</li>
+<li class="nested"><b>if</b> Clean(<var>n</var>) <b>then return</b> <var>n.value</var></li>
+<li class="nested"><b>for each</b> (<var>d</var>, <var>v</var>) <b>in</b> <var>n.seen</var> <b>do</b></li>
+<li class="deep">Evaluate(<var>d</var>)</li>
+<li class="condition input"><a href="#cpp-input" data-check="input" title="Check a dependency in code" data-i18n="title"><span><b>if</b> G[<var>d</var>].version ≠ <var>v</var> <b>then go to</b> 9</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>end for</b></li>
+<li class="nested"><b>if</b> Cached(<var>n</var>) <b>then return</b> MarkClean(<var>n</var>)</li>
+<li class="nested">(<var>x</var>, <var>reads</var>) ← ComputeAndTrace(<var>k</var>, Evaluate)</li>
+<li class="condition output"><a href="#cpp-output" data-check="output" title="Compare output values in code" data-i18n="title"><span><b>if</b> ¬Cached(<var>n</var>) ∨ <var>x</var> ≠ <var>n.value</var> <b>then</b></span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="deep">(<var>n.value</var>, <var>n.version</var>) ← (<var>x</var>, <var>n.version</var> + 1)</li>
+<li class="nested"><b>end if</b></li>
+<li class="nested">ReplaceEdges(<var>n</var>, <var>reads</var>)</li>
+<li class="nested"><b>return</b> MarkClean(<var>n</var>)</li>
 </ol>
 </figure>
-
-<p class="system" data-i18n><a href="https://bazel.build/reference/skyframe" target="_blank" rel="noopener">Bazel · Skyframe</a>　If recompilation produces an identical object file, a target that depends only on that output can skip relinking.</p>
+<p class="system" data-i18n><strong>Update edges even when the output is equal.</strong> A rule may switch from one input to another with the same value. Keep the version, replace the edges.</p>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/optional" target="_blank" rel="noopener"><code>std::optional</code></a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.</p>
-<p data-for="python" hidden data-i18n><a href="https://docs.python.org/3/library/functools.html#functools.cache" target="_blank" rel="noopener"><code>functools.cache</code></a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.</p>
-<p data-for="typescript" hidden data-i18n>By default, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is" target="_blank" rel="noopener"><code>Object.is</code></a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.</p>
+<p data-i18n>Supply a deterministic <code>compute(key, get)</code>. Use <code>set</code> for immutable inputs and <code>read</code> for targets. This serial model resolves missing values recursively. Skyframe can schedule dependencies in parallel and call the function again.</p>
+<p class="system refs"><a href="https://bazel.build/reference/skyframe" target="_blank" rel="noopener" data-i18n>Skyframe design</a> · <a href="https://github.com/bazelbuild/bazel/blob/master/src/main/java/com/google/devtools/build/skyframe/SkyFunction.java" target="_blank" rel="noopener">SkyFunction</a> · <a href="https://github.com/bazelbuild/bazel/blob/master/src/main/java/com/google/devtools/build/skyframe/AbstractParallelEvaluator.java" target="_blank" rel="noopener">AbstractParallelEvaluator</a></p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -430,44 +486,84 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
-    "Change Pruning · Architecture by Example": "变更剪枝 · Architecture by Example",
-    "01 · Incremental computation <i><\/i> Change pruning": "01 · 增量计算 <i><\/i> 变更剪枝",
-    "When can recomputation stop?": "重算到哪里可以停？",
-    "If an input changes, recompute. <strong>If the output stays the same, stop on that path.<\/strong>": "输入变了就重算。<strong>输出没变，重算就在这条路径上停止。<\/strong>",
-    "Change propagation through a dependency graph": "输入变化如何沿依赖图传播",
-    "Incremental evaluation": "增量求值",
-    "<b>Algorithm 1<\/b> Change Pruning": "<b>算法 1<\/b> 变更剪枝",
-    "<b>Input<\/b> Node <var>v<\/var> with up-to-date inputs": "<b>输入<\/b> 节点 <var>v<\/var>，其输入均已更新",
-    "<b>Output<\/b> Current value of <var>v<\/var>": "<b>输出<\/b> 节点 <var>v<\/var> 的当前值",
-    "Compare input versions in code": "查看比较输入版本的代码",
-    "Compare output values in code": "查看比较输出值的代码",
     "↑ Back to diagram": "↑ 回到图解",
     "02 · Work stealing →": "02 · 工作窃取 →",
-    "One input changed. Both branches read it.": "一个输入变了。两个分支都依赖它。",
-    "Both branches run. Only one returns a new value.": "两个分支都重算，只有一个分支的输出变了。",
-    "One input changed, so the merge runs again.": "有一个输入变了，汇合节点需要重算。",
-    "The last node reuses its result. Its input is unchanged.": "汇合节点的输出没变，末端节点直接复用上次的结果。",
-    "Input changed": "输入变化",
-    "Branch": "分支",
-    "Merge": "汇合",
-    "Downstream": "下游",
-    "Same output": "输出不变",
+    "01 · Bazel Skyframe <i><\/i> Incremental evaluation": "01 · Bazel Skyframe <i><\/i> 增量求值架构",
+    "One file changed. What needs rebuilding?": "只改了一个文件，哪些步骤要重跑？",
+    "Skyframe records what each step reads. <strong>It checks affected steps and reruns only those whose inputs changed.<\/strong>": "Skyframe 记录每一步读了什么。<strong>沿依赖图找出受影响的步骤，只有直接输入变了才重跑。<\/strong>",
+    "Build dependencies and action counts": "构建依赖与执行次数",
+    "Build scenario": "构建场景",
+    "First build": "首次构建",
+    "Edit comment": "只改注释",
+    "Edit constant": "修改常量",
+    "Model · Three compiles and one link. A comment leaves both object files unchanged. Only A uses the constant.": "简化模型 · 三次编译，一次链接。假设改注释不影响编译产物，修改的常量只有 A 使用。",
+    "How does Skyframe discover dependencies?": "Skyframe 怎么知道谁依赖谁？",
+    "Start with the key for the requested result. Each function asks for its own inputs. <strong>Those reads build the graph.<\/strong>": "从目标的键开始求值。每个计算函数只请求自己需要的输入。<strong>这些读取操作构成了依赖图。<\/strong>",
+    "Follow one request for Compile A. Select a step to inspect the graph.": "跟踪「编译 A」的一次求值。点选步骤，查看图中保存的状态。",
+    "Dependency discovery": "发现依赖",
+    "1 · Request": "1 · 请求",
+    "2 · Missing input": "2 · 等待",
+    "3 · Retry": "3 · 重试",
+    "4 · Commit": "4 · 写回",
+    "A dirty node can still be reused": "标记为待检查，为什么还能复用？",
+    "<b>Algorithm 1<\/b> Demand-driven evaluation": "<b>算法 1<\/b> 按需求值",
+    "<b>Input<\/b> Key <var>k<\/var>, retained graph <var>G<\/var>": "<b>输入<\/b> 键 <var>k<\/var>，跨轮次保留的图 <var>G<\/var>",
+    "<b>Output<\/b> Current value of <var>k<\/var>": "<b>输出<\/b> <var>k<\/var> 的当前值",
+    "Check a dependency in code": "查看验证依赖的代码",
+    "Compare output values in code": "查看比较输出的代码",
+    "<strong>Update edges even when the output is equal.<\/strong> A rule may switch from one input to another with the same value. Keep the version, replace the edges.": "<strong>重算后总要更新依赖边。<\/strong>如果计算从读取 A 改成读取等值的 B，结果版本可以不变。但下一次 B 改变时，系统必须知道该检查谁。",
+    "Supply a deterministic <code>compute(key, get)<\/code>. Use <code>set<\/code> for immutable inputs and <code>read<\/code> for targets. This serial model resolves missing values recursively. Skyframe can schedule dependencies in parallel and call the function again.": "实现确定性的 <code>compute(key, get)<\/code>，用 <code>set<\/code> 更新不可变输入，用 <code>read<\/code> 请求目标。样板用单线程递归取得缺失值。实际的 Skyframe 可以并行调度依赖，就绪后再次调用计算函数。",
+    "Skyframe design": "Skyframe 设计文档",
+    "Shared header": "共享头文件",
+    "Private file": "独立文件",
+    "Compile A": "编译 A",
+    "Compile B": "编译 B",
+    "Compile C": "编译 C",
+    "Link": "链接",
+    "Request the executable. Its dependencies are still unknown.": "请求最终产物。此时还没有依赖图。",
+    "Link requests three object files. Skyframe schedules their producers.": "链接需要三份目标文件。求值器调度对应的编译任务。",
+    "A and B request the same header. Skyframe shares one input node.": "A 和 B 请求同一个头文件，图中只保存一个输入节点。",
+    "The inputs are ready. All three compilations can run in parallel.": "输入就绪，三次编译可以并行执行。",
+    "Link runs. The graph keeps the values and reads for the next build.": "链接完成。图保留每个节点的结果和读取记录，供下次构建使用。",
+    "A comment changed in the header read by A and B.": "只改了共享头文件里的一行注释。A 和 B 都读取它。",
+    "Follow reverse edges. A, B and Link need checking. C is unaffected.": "沿反向边标记 A、B 和链接。C 不依赖这个文件。",
+    "A and B read a changed input and recompile. C stays cached.": "A 和 B 的直接输入变了，重新编译。C 复用原结果。",
+    "Both object files are identical to their previous versions.": "两份目标文件与上次完全相同，输出版本保持不变。",
+    "All three link inputs match. Skip linking.": "链接读取的三份目标文件都没变，跳过链接。",
+    "A and B read the header. Only A uses the edited constant.": "A 和 B 都读取这个头文件，只有 A 用到了修改的常量。",
+    "Only A produces a different object file. Its version advances.": "只有 A 生成的目标文件发生变化，结果版本递增。",
+    "One changed object file is enough. Link runs again.": "链接的一个输入变了，就必须重新链接。",
+    "Cached": "已缓存",
+    "Unknown": "未发现",
+    "Built": "已生成",
+    "Waiting": "等待输入",
+    "Requested": "请求目标",
+    "Ready": "就绪",
+    "New constant": "常量变化",
+    "New comment": "注释变化",
+    "Unchanged": "未变",
+    "Reused": "复用",
+    "Check": "待检查",
+    "Recompile": "重新编译",
     "New output": "输出变化",
-    "Reuse result": "复用结果",
-    "stop": "截断",
-    "Downstream reads": "下游读取",
-    "Merge only": "仅汇合结果",
-    "Merge + input": "汇合结果和原始输入",
-    "<strong>The merge runs, but its output stays the same.<\/strong> The last node can reuse its result because it reads only that output.": "<strong>汇合节点重算了，输出却没变。<\/strong>下游只读取这个输出，因此可以复用上次的结果。",
-    "<strong>One extra edge forces another computation.<\/strong> The merge still stops propagation on its path. The original input reaches the last node directly.": "<strong>多一条依赖，下游就得重算。<\/strong>汇合节点仍然截断了这条路径，但原始输入的变化可以沿另一条路径直达下游。",
-    "Compare input versions before computing. Always record the versions you used. <strong>Only a new output advances the output version.<\/strong>": "先比较输入版本。重算后，记下本次使用的输入版本。<strong>只有输出变了，才递增输出版本。<\/strong>",
-    "Recompute": "重新计算",
-    "The last node also reads the original input.": "下游也直接读取原始输入。",
-    "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.": "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> 区分“未计算”和“结果为零”。每个节点还记录输入版本。依赖图须固定、无环，计算函数须为纯函数。",
-    "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.": "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> 按参数组合缓存多个结果。这里每个节点只保留最近一次的结果和输入版本。请使用不可变输入和纯函数。",
-    "By default, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.": "默认用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> 比较对象引用。更新时请创建新对象。如果不同对象也可能表示相同的结果，可传入自定义比较函数。",
-    "The last node reads the changed input directly. It runs again.": "下游直接读取了变化的原始输入，因此也要重算。",
-    "<a href=\"https://bazel.build/reference/skyframe\" target=\"_blank\" rel=\"noopener\">Bazel · Skyframe<\/a>　If recompilation produces an identical object file, a target that depends only on that output can skip relinking.": "<a href=\"https://bazel.build/reference/skyframe\" target=\"_blank\" rel=\"noopener\">Bazel · Skyframe<\/a>　源文件改动后，如果重新编译得到的目标文件完全相同，只依赖这份输出的下游就能省去重新链接。"
+    "Same output": "输出未变",
+    "Relink": "重新链接",
+    "Actions run · {0} / 4": "执行任务 · {0} / 4",
+    "Schedules work": "调度求值",
+    "Computes a value": "执行计算",
+    "Tracks reads": "登记读取",
+    "Stores state": "保存状态",
+    "The evaluator dispatches the key to its SkyFunction. The key identifies a request, not its result.": "求值器根据 SkyKey 找到对应的 SkyFunction。键标识要算什么，此时还没有结果。",
+    "Environment records the header dependency. Its value is missing, so getValue returns null and the function returns null to yield.": "计算函数向 Environment 请求头文件，读取时登记依赖。头文件尚未就绪，getValue 返回 null，计算函数也返回 null，交还执行权。",
+    "The graph keeps the value, its version and the keys read. It also records A as a user of the header for future invalidation.": "图保存 A 的结果、版本和直接依赖，并在头文件上记录使用者 A，供下次反向查找。",
+    "Object A": "目标文件 A",
+    "Pending": "未就绪",
+    "Version": "结果版本",
+    "Reads": "直接依赖",
+    "Used by": "使用者",
+    "Mark affected nodes dirty, then validate their direct inputs in read order. <strong>Change pruning keeps the output version stable when recomputation returns an equal value.<\/strong>": "输入改变后，沿反向边标记受影响的节点。再次求值时，按读取顺序验证直接依赖。<strong>重算结果相同就保留原版本，下游可以跳过重算。这就是变更剪枝。<\/strong>",
+    "<strong>The graph trades memory for less work.<\/strong> Keep values and both edge directions. Follow dependencies to build, follow users to invalidate. An untracked read can leave a stale result.": "<strong>用内存换取更少的重算。<\/strong>图要保留结果和双向依赖。构建时顺着依赖找输入，输入变化时反向查找使用者。绕过 Environment 读取文件，图中就会漏掉依赖，可能误用旧结果。",
+    "The graph now has the header. The evaluator schedules A again. The same read now returns an immutable SkyValue.": "头文件的值写入图后，求值器重新调度 A。这次读取可以取得不可变的 SkyValue。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -664,102 +760,160 @@ function playDiagram(times, draw) {
     if (document.hidden && playing) seek(step, false, elapsed);
   });
   render();
+  return seek;
 }
 /* END playback.js */
 
 ;(()=>{
- const captions=[
-   'One input changed. Both branches read it.',
-   'Both branches run. Only one returns a new value.',
-   'One input changed, so the merge runs again.',
-   'The last node reuses its result. Its input is unchanged.'
+ const T=translate;
+ const ink='#23443f',rust='#b94116',teal='#09644e',muted='#596e69',blue='#285d86';
+ const paints={idle:[muted,'#fffef9'],work:[rust,'#ffead8'],good:[teal,'#dff5eb'],check:[blue,'#e7f1fa']};
+ const label=(x,y,s,c,style='')=>`<text x="${x}" y="${y}" class="${style}" fill="${c}">${T(s)}</text>`;
+ function box(i,rect,a,b,state){
+   const [x,y,w,h]=rect,[c,bg]=paints[state];
+   return sketchBox(i,x,y,w,h,c,bg,state!=='idle',state==='work')+
+     label(x,y-4,a,ink,'name')+label(x,y+18,b,c,'value');
+ }
+ const names=['Shared header','Private file','Compile A','Compile B','Compile C','Link'];
+ const edges=[[0,2],[0,3],[1,4],[2,5],[3,5],[4,5]];
+ const cold=[
+   'Request the executable. Its dependencies are still unknown.',
+   'Link requests three object files. Skyframe schedules their producers.',
+   'A and B request the same header. Skyframe shares one input node.',
+   'The inputs are ready. All three compilations can run in parallel.',
+   'Link runs. The graph keeps the values and reads for the next build.'
  ];
- const green='#126653',orange='#be481d';
- const times=[2100,2800,2600];
- playDiagram(times,(step,alternate,mobile,fresh)=>{
-   const boxes=mobile?[
-     [185,38,253,54],[89,146,148,78],[281,146,148,78],
-     [185,262,260,68],[185,376,248,61]
+ const warm=[
+   'A comment changed in the header read by A and B.',
+   'Follow reverse edges. A, B and Link need checking. C is unaffected.',
+   'A and B read a changed input and recompile. C stays cached.',
+   'Both object files are identical to their previous versions.',
+   'All three link inputs match. Skip linking.'
+ ];
+ const edit=[
+   'A and B read the header. Only A uses the edited constant.',
+   warm[1],warm[2],
+   'Only A produces a different object file. Its version advances.',
+   'One changed object file is enough. Link runs again.'
+ ];
+ const scenarios=[cold,warm,edit];
+ let mode=1;
+ const seek=playDiagram([2300,2650,2550,2700],(step,_,mobile)=>{
+   const first=mode===0, change=mode===2, done=step===4;
+   const rects=mobile?[
+     [123,39,218,61],[305,39,108,61],[62,174,107,66],[185,174,107,66],[308,174,107,66],[185,309,165,64]
    ]:[
-     [104,159,172,76],[376,82,176,88],[376,236,176,88],
-     [661,159,176,88],[915,159,172,82]
+     [124,101,202,75],[124,260,202,75],[500,52,208,74],[500,156,208,74],[500,260,208,74],[892,156,201,82]
    ];
-   const labels=['Input changed','Branch','Branch','Merge','Downstream'].map(key=>translate(key));
-   const results=['Input changed','Same output','New output','Same output',alternate?'Recompute':'Reuse result'].map(key=>translate(key));
-   const phase=[0,1,1,2,3],changed=[true,false,true,false,alternate];
-   const edges=[[0,1],[0,2],[1,3],[2,3],[3,4]];
-   const text=(x,y,s,c,cls='')=>`<text x="${x}" y="${y}" class="${cls}" fill="${c}">${s}</text>`;
-   let html='<g fill="none" stroke-linejoin="round" stroke-linecap="round">';
-   if(alternate){
-     // The direct edge bypasses the merge without crossing the two branches.
-     const bypass=mobile?'M311 37 Q359 34 359 69 L359 342 Q359 377 316 376':
-       'M104 118 Q104 14 199 14 L825 14 Q915 14 915 113';
-     const tip=mobile?'M327 369l-12 7 12 7':'M908 101l7 13 7 -13';
-     html+=`<path id="direct" d="${bypass}" stroke="${orange}" stroke-width="2.7"/>
-       <path d="${tip}" stroke="${orange}" stroke-width="2.7"/>`;
-     if(!step&&!reduce)html+='<circle data-path="direct" r="6" fill="'+orange+'" stroke="white" stroke-width="1.5"/>';
-   }
-   for(const [a,b] of edges){
-     const [x,y,w,h]=boxes[a],[u,v,r,s]=boxes[b];
-     const p=mobile?(a===0?u:x):x+w/2+4;
-     const q=mobile?y+h/2+4:y+(a===0?Math.sign(v-y)*15:0);
-     const j=mobile?(b===3?x:u):u-r/2-5;
-     const k=mobile?v-s/2-5:v+(b===3?Math.sign(y-v)*17:0);
-     const active=phase[a]<=step,hot=active&&changed[a],stop=active&&!changed[a];
-     const shade=hot?orange:'#889892', weight=hot?2.7:1.9;
-     const bend=(j-p)*.52, mid=(p+j)/2, half=(q+k)/2;
-     const key='arc'+a+b,sign=(a+b)%2?1:-1;
-     const path=mobile?`M${p} ${q} Q${p+sign*2} ${half} ${j} ${k}`:
-         q===k?`M${p} ${q} Q${mid} ${q+sign*3} ${j} ${k}`:
-         `M${p} ${q} C${p+bend} ${q+sign*3} ${j-bend} ${k+sign*3} ${j} ${k}`;
-     if(stop){
-       const tail=mobile?`M${p} ${half}L${j} ${k}`:`M${mid} ${q} C${mid+21} ${q+2} ${j-24} ${k} ${j} ${k}`;
-       const bar=mobile?`M${p} ${q}Q${p+1} ${half-7} ${p} ${half} m-12 1q8 -2 24 -1l-20 2`:
-         `M${p} ${q}Q${mid-10} ${q+1.8} ${mid} ${q} m-1 -12q2 10 1 24l-2 -19`;
-       html+=`<path d="${tail}" stroke="#a1b4ac" stroke-width="1.7" stroke-dasharray="4 6"/>
-        <path d="${bar}" class="${phase[a]===step&&fresh?'drawStop':''}" pathLength="1" stroke="${green}" stroke-width="2.8"/>`;
-       html+=text(mobile?p+37:mid,mobile?half+5:q-19,translate('stop'),green,'stop');
-     }else{
-       const tip=mobile?`M${j-6} ${k-11}q3 7 6 11q2 -5 7 -12`:`M${j-13} ${k-7}q7 4 13 7q-6 2 -12 7`;
-       html+=`<path id="${key}" d="${path}" stroke="${shade}" stroke-width="${weight}"/>
-         <path d="${path}" transform="translate(${sign} 1.3)" stroke="${shade}" stroke-width=".9" opacity=".68"/>
-         <path d="${tip}" stroke="${shade}" stroke-width="${weight}"/>`;
+   const status=names.map(()=>['idle','Cached']);
+   if(first){
+     status.fill(['idle','Unknown']);
+     status[5]=done?['work','Built']:['check',step?'Waiting':'Requested'];
+     if(step>=1)for(const i of [2,3,4])status[i]=step>=3?['work','Built']:['check','Requested'];
+     if(step>=2)status[0]=status[1]=['good','Ready'];
+   }else{
+     status[0]=['work',change?'New constant':'New comment'];
+     status[1]=['idle','Unchanged'];
+     status[4]=['good','Reused'];
+     if(step>=1)status[2]=status[3]=status[5]=['check','Check'];
+     if(step>=2)status[2]=status[3]=['work','Recompile'];
+     if(step>=3){
+       status[2]=['work',change?'New output':'Same output'];
+       status[3]=['work','Same output'];
      }
-     if(hot&&phase[a]===step&&!reduce)
-       html+=`<circle data-path="${key}" r="6" fill="${orange}" stroke="white" stroke-width="1.5"/>`;
+     if(done)status[5]=change?['work','Relink']:['good','Reused'];
    }
-   html+='</g>';
-   const summary=alternate?[translate('The last node also reads the original input.')]:[];
-   boxes.forEach(([x,y,w,h],i)=>{
-     const active=step>=phase[i],focus=step===phase[i];
-     const title=active?results[i]:labels[i], tagged=active&&i>0;
-     const tint=changed[i]?orange:green;
-     const fill=!active?'#fffefa':changed[i]?(focus?'#ffdfbe':'#fff1e6'):(focus?'#c1efda':'#e8f7ef');
-     const color=!active?'#53635f':changed[i]?'#8f310e':'#0c5644';
-     summary.push((tagged?labels[i]+', ':'')+title);
-     html+='<g class="'+(focus&&fresh?'arrival':'')+'" data-phase="'+phase[i]+'">'+sketchBox(i,x,y,w,h,active?tint:'#87948f',fill,active,focus);
-     if(tagged)html+=text(x,y-(mobile?6:9),labels[i],color,'label');
-     html+=text(x,y+(tagged?(mobile?17:19):7),title,color,active?'result':'')+'</g>';
-   });
-   $('#patternGraph').innerHTML='<svg role="img" aria-label="'+summary.join('. ')+'" viewBox="0 0 '+(mobile?'370 416':'1020 318')+'">'+html+'</svg>';
-   const dots=$$('#patternGraph circle').map(dot=>{
-     const path=$('#'+dot.dataset.path);
-     return {dot,path,length:path.getTotalLength()};
-   });
-   $('#stepText').textContent=translate(alternate&&step===3?'The last node reads the changed input directly. It runs again.':captions[step]);
-   return (fraction,still)=>{
-     const t=Math.max(0,Math.min(1,(fraction-.18)/.76));
-     for(const {dot,path,length} of dots){
-       const point=path.getPointAtLength(length*(.05+.89*t));
-       dot.setAttribute('cx',point.x);
-       dot.setAttribute('cy',point.y);
-       dot.setAttribute('opacity',still?0:1);
+   let svg='';
+   for(const [a,b] of edges){
+     const [x,y,w,h]=rects[a],[u,v,r,s]=rects[b];
+     let start=mobile?[b===5?x:u,y+h/2+5]:[x+w/2+5,y+(a===0?(b===2?-14:14):0)];
+     let end=mobile?[u+(b===5?(a-3)*48:0),v-s/2-6]:[u-r/2-6,v+(b===5?(a-3)*23:0)];
+     const unseen=first && step<(b===5?1:2);
+     const request=first && step<=2;
+     if(request)[start,end]=[end,start];
+     const [p,q]=start,[j,k]=end,m=(p+j)/2,l=(q+k)/2;
+     const path=mobile?`M${p} ${q} C${p+2} ${l} ${j-2} ${l} ${j} ${k}`:
+       `M${p} ${q} C${m} ${q+2} ${m} ${k-2} ${j} ${k}`;
+     const live=first?(step===1&&b===5||step===2&&b!==5||step===3&&b===5):
+       (step===0&&a===0||step===1&&(a===2||a===3)||step===2&&a===0||step===3&&a===2&&change);
+     const stop=!first&&step>=3&&(a===3||a===2&&!change);
+     const hot=!first&&(a===0||change&&a===2&&step>=3);
+     const c=unseen?'#d9e1dd':stop?teal:live?(request||step===1?blue:rust):hot?rust:'#8ca19a';
+     const dir=request?-1:1;
+     const arrow=mobile?`M${j-6} ${k-10*dir}l6 ${10*dir} 6 ${-10*dir}`:`M${j-10*dir} ${k-6}l${10*dir} 6 ${-10*dir} 6`;
+     svg+=`<g stroke="${c}" stroke-linecap="round" fill="none" stroke-width="${live||hot||stop?2.7:1.9}"><path id="e${a}${b}" d="${path}" ${unseen||stop?'stroke-dasharray="5 6"':''}/>`;
+     if(stop)svg+=`<path d="${mobile?`M${m-11} ${l+2}l22 -3`:`M${m-2} ${l-12}l4 24`}" stroke-width="4"/>`;
+     else if(!unseen)svg+=`<path d="${arrow}"/>`;
+     svg+='</g>';
+     if(live&&!reduce)svg+=`<circle data-edge="e${a}${b}" r="6" fill="${c}" stroke="white" stroke-width="1.5"/>`;
+   }
+   status.forEach(([state,detail],i)=>svg+=box(i,rects[i],names[i],detail,state));
+   const desc=status.map(([,detail],i)=>T(names[i])+' '+T(detail)).join(', ');
+   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${mobile?'370 350':'1020 312'}">${svg}</svg>`;
+   const ran=first?(step>=3?3:0)+(done?1:0):(step>=2?2:0)+(done&&change?1:0);
+   $('#counts').textContent=T('Actions run · {0} / 4',ran);
+   $('#stepText').textContent=T(scenarios[mode][step]);
+   const dots=$$('#patternGraph circle').map(dot=>[dot,$('#'+dot.dataset.edge)]);
+   return (f,still)=>{
+     for(const [dot,path] of dots){
+       const v=path.getPointAtLength(path.getTotalLength()*Math.min(1,f*1.22));
+       dot.setAttribute('cx',v.x);dot.setAttribute('cy',v.y);
+       dot.setAttribute('opacity',still||f>.82?0:1);
      }
    };
  });
-})();
+ const modes=$$('.modes button');
+ modes.forEach((b,i)=>b.onclick=()=>{
+   mode=i;
+   modes.forEach((v,n)=>v.setAttribute('aria-pressed',String(n===mode)));
+   seek(4);
+ });
+ seek(4);
 
- const files=[{"name": "evaluator.hpp", "code": "#pragma once\n#include <array>\n#include <cstddef>\n#include <functional>\n#include <memory>\n#include <optional>\n#include <tuple>\n#include <type_traits>\n#include <unordered_set>\n#include <utility>\n\nnamespace incremental {\nusing Visited = std::unordered_set<const void*>;\n\ntemplate<class T>\nusing Equal = std::function<bool(const T&, const T&)>;\n\ntemplate<class T>\nclass Node {\n    Equal<T> equal;\n    std::optional<T> value;\n    std::size_t revision = 0;\n\nprotected:\n    explicit Node(Equal<T> eq) : equal(std::move(eq)) {}\n    virtual void refresh(Visited&) {}\n\n    void commit(T result) {\n        if (!value || !equal(*value, result)) {\n            value = std::move(result);\n            ++revision;\n        }\n    }\n\npublic:\n    using Output = T;\n    virtual ~Node() = default;\n    std::size_t version() const { return revision; }\n\n    const T& resolve(Visited& visited) {\n        if (!visited.count(this)) {\n            refresh(visited);\n            visited.insert(this);\n        }\n        return value.value();\n    }\n\n    T read() {\n        Visited visited;\n        return resolve(visited);\n    }\n};\n\ntemplate<class T>\nstruct Input final : Node<T> {\n    explicit Input(T value, Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)) { set(std::move(value)); }\n\n    void set(T value) { this->commit(std::move(value)); }\n};\n\ntemplate<class F, class... N>\nusing Result = std::decay_t<\n    std::invoke_result_t<F, const typename N::Output&...>>;\n\ntemplate<class F, class... N>\nclass Derived final : public Node<Result<F, N...>> {\n    using T = Result<F, N...>;\n    using Versions = std::array<std::size_t, sizeof...(N)>;\n    F compute;\n    std::tuple<std::shared_ptr<N>...> inputs;\n    std::optional<Versions> seen;\n\n    void refresh(Visited& visited) override {\n        std::apply([&](auto&... input) {\n            auto values = std::tie(input->resolve(visited)...);\n            Versions versions{input->version()...};\n            if (seen && *seen == versions) return;\n\n            this->commit(std::apply(compute, values));\n            seen = versions;\n        }, inputs);\n    }\n\npublic:\n    Derived(F fn, std::shared_ptr<N>... nodes,\n            Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)), compute(std::move(fn)),\n          inputs(std::move(nodes)...) {}\n};\n\ntemplate<class F, class... N>\nauto derive(F fn, std::shared_ptr<N>... nodes) {\n    return std::make_shared<Derived<F, N...>>(std::move(fn), nodes...);\n}\n} // namespace incremental\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// using namespace incremental;\n// auto source = std::make_shared<Input<Value>>(initial);\n// auto left = derive(computeLeft, source);\n// auto right = derive(computeRight, source);\n// auto merged = derive(merge, left, right);\n// auto output = derive(finish, merged);\n// output->read();\n// source->set(updated);\n// output->read();\n", "checks": {"77": "input", "28": "output"}}, {"name": "evaluator.py", "code": "from __future__ import annotations\n\nfrom collections.abc import Callable\nfrom operator import eq\nfrom typing import Any, Generic, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass Node(Generic[T]):\n    def __init__(self, equal: Callable[[T, T], bool] = eq):\n        self._equal = equal\n        self._version = 0\n        self._value: T\n\n    def _commit(self, result: T) -> None:\n        if not self._version or not self._equal(self._value, result):\n            self._value = result\n            self._version += 1\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        pass  # Inputs already hold their current value.\n\n    def read(self) -> T:\n        self._resolve(set())\n        return self._value\n\n\nclass Input(Node[T]):\n    def __init__(self, value: T, equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self.set(value)\n\n    def set(self, value: T) -> None:\n        self._commit(value)\n\n\nclass Derived(Node[T]):\n    def __init__(self, compute: Callable[..., T], *inputs: Node[Any],\n                 equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self._inputs = inputs\n        self._compute = compute\n        self._seen: tuple[int, ...] | None = None\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        if self in visited:\n            return\n        for node in self._inputs:\n            node._resolve(visited)\n\n        visited.add(self)\n        versions = tuple(node._version for node in self._inputs)\n        if versions == self._seen:\n            return\n\n        self._commit(self._compute(*(n._value for n in self._inputs)))\n        self._seen = versions\n\n\n# TODO: Supply immutable inputs and pure functions for your graph.\n# source = Input(initial)\n# left = Derived(compute_left, source)\n# right = Derived(compute_right, source)\n# merged = Derived(merge, left, right)\n# output = Derived(finish, merged)\n# output.read()\n# source.set(updated)\n# output.read()\n", "checks": {"53": "input", "16": "output"}}, {"name": "evaluator.ts", "code": "type Equal<T> = (previous: T, next: T) => boolean;\n\nabstract class Node<T> {\n  private value!: T;\n  private revision = 0;\n\n  constructor(private readonly equal: Equal<T> = Object.is) {}\n\n  get version(): number {\n    return this.revision;\n  }\n\n  protected commit(result: T): void {\n    if (!this.version || !this.equal(this.value, result)) {\n      this.value = result;\n      this.revision++;\n    }\n  }\n\n  protected refresh(_visited: Set<object>): void {}\n\n  resolve(visited: Set<object>): T {\n    if (!visited.has(this)) {\n      this.refresh(visited);\n      visited.add(this);\n    }\n    return this.value;\n  }\n\n  read(): T {\n    return this.resolve(new Set());\n  }\n}\n\nexport class Input<T> extends Node<T> {\n  constructor(initial: T, equal?: Equal<T>) {\n    super(equal);\n    this.set(initial);\n  }\n\n  set(value: T): void {\n    this.commit(value);\n  }\n}\n\ntype Inputs<A extends unknown[]> = { [K in keyof A]: Node<A[K]> };\n\nexport class Derived<A extends unknown[], T> extends Node<T> {\n  private readonly inputs: Inputs<A>;\n  private seen?: number[];\n\n  constructor(\n    private readonly compute: (...args: A) => T,\n    inputs: Inputs<A>,\n    equal?: Equal<T>,\n  ) {\n    super(equal);\n    this.inputs = [...inputs];\n  }\n\n  protected override refresh(visited: Set<object>): void {\n    const values = this.inputs.map(node => node.resolve(visited)) as A;\n    const versions = this.inputs.map(node => node.version);\n    const seen = this.seen;\n    if (seen && versions.every((v, i) => v === seen[i])) return;\n\n    this.commit(this.compute(...values));\n    this.seen = versions;\n  }\n}\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// const source = new Input(initial);\n// const left = new Derived(computeLeft, [source]);\n// const right = new Derived(computeRight, [source]);\n// const merged = new Derived(merge, [left, right]);\n// const output = new Derived(finish, [merged]);\n// output.read();\n// source.set(updated);\n// output.read();\n", "checks": {"64": "input", "13": "output"}}];
+ // A second view traces the protocol inside one graph node.
+ const parts=[
+   ['Evaluator','Schedules work'],
+   ['SkyFunction','Computes a value'],
+   ['Environment','Tracks reads'],
+   ['Graph','Stores state']
+ ];
+ const protocol=[
+   ['The evaluator dispatches the key to its SkyFunction. The key identifies a request, not its result.','SkyKey → Compile A'],
+   ['Environment records the header dependency. Its value is missing, so getValue returns null and the function returns null to yield.','getValue(Header) → null'],
+   ['The graph now has the header. The evaluator schedules A again. The same read now returns an immutable SkyValue.','getValue(Header) → SkyValue'],
+   ['The graph keeps the value, its version and the keys read. It also records A as a user of the header for future invalidation.','A → {value, version, edges}']
+ ];
+ const steps=$$('.pathSteps button'),narrow=matchMedia('(max-width:760px)');
+ let pos=0;
+ function inspect(){
+   const mobile=narrow.matches,rects=mobile?[[84,43],[284,43],[284,153],[84,153]]:[[115,59],[378,59],[642,59],[905,59]];
+   const links=mobile?['M163 43h41l-9 -6m9 6-9 6','M284 80v38l-6 -9m6 9 6 -9','M204 153h-41l9 -6m-9 6 9 6']:
+     [222,485,749].map(x=>`M${x} 59h49l-10 -6m10 6-10 6`);
+   let svg=links.map((d,i)=>`<path d="${d}" stroke="${[0,1,0,2][pos]===i?rust:'#839991'}" stroke-width="2.5" fill="none"/>`).join('');
+   // The graph notifies the evaluator when a missing input is ready.
+   const back=mobile?'M84 116 Q82 100 84 79l-6 9m6-9 6 9':
+     'M905 100Q905 134 861 134H159Q115 134 115 100l-6 10m6-10 6 10';
+   svg+=`<path d="${back}" fill="none" stroke="${pos===2?rust:'#889c95'}" stroke-width="2.1" stroke-dasharray="${pos===2?'none':'6 5'}"/>`;
+   const selected=[[0,1],[1,2],[0,1,3],[3]][pos];
+   parts.forEach(([a,b],i)=>svg+=box(i+10,[...rects[i],mobile?146:198,mobile?62:76],a,b,selected.includes(i)?'good':'idle'));
+   $('#flowGraph').innerHTML=`<svg role="img" aria-label="${parts.map(([a,b])=>a+' '+T(b)).join(', ')}" viewBox="0 0 ${mobile?'370 198':'1020 143'}">${svg}</svg>`;
+   steps.forEach((b,i)=>b.setAttribute('aria-pressed',String(pos===i)));
+   $('#trace').innerHTML='<code>'+protocol[pos][1]+'</code><span>'+T(protocol[pos][0])+'</span>';
+   const row=[
+     ['SkyKey',T(names[2])],
+     ['SkyValue',T(pos===3?'Object A':'Pending')],
+     ['Version',pos===3?'1':'—'],
+     ['Reads',pos?T(names[0]):'—'],
+     ['Used by',T(names[5])]
+   ];
+   $('#entry').innerHTML=row.map(([k,v])=>`<div><dt>${T(k)}</dt><dd>${v}</dd></div>`).join('');
+ }
+ steps.forEach((b,i)=>b.onclick=()=>{pos=i;inspect()});
+ narrow.addEventListener('change',inspect);
+ document.addEventListener('localechange',inspect);
+ inspect();
+})();
+ const files=[{"name": "evaluator.hpp", "code": "#pragma once\n#include <cstddef>\n#include <functional>\n#include <map>\n#include <set>\n#include <stdexcept>\n#include <string>\n#include <utility>\n#include <vector>\n\nnamespace incremental {\n// Single-threaded. Use disjoint input and rule keys and immutable values.\ntemplate<class T>\nclass Evaluator {\n    using Key = std::string;\n    using Read = std::function<T(const Key&)>;\n    using Rule = std::function<T(const Key&, const Read&)>;\n    using Equal = std::function<bool(const T&, const T&)>;\n    using Reads = std::vector<std::pair<Key, std::size_t>>;\n    struct Entry {\n        T value;\n        std::size_t version = 1;\n        Reads seen;\n        std::set<Key> users;\n        bool dirty = false;\n        explicit Entry(T v) : value(std::move(v)) {}\n    };\n    Rule compute;\n    Equal equal;\n    std::map<Key, Entry> graph;\n    std::set<Key> active;\n\npublic:\n    explicit Evaluator(Rule rule, Equal eq = std::equal_to<T>{})\n        : compute(std::move(rule)), equal(std::move(eq)) {}\n\n    void set(const Key& key, T value) {\n        if (!active.empty()) throw std::logic_error(\"update between evaluations\");\n        auto [it, added] = graph.try_emplace(key, std::move(value));\n        auto& node = it->second;\n        if (added || equal(node.value, value)) return;\n        node.value = std::move(value);\n        ++node.version;\n        std::vector<Key> pending(node.users.begin(), node.users.end());\n        while (!pending.empty()) {\n            auto& user = graph.at(pending.back());\n            pending.pop_back();\n            if (!user.dirty) {\n                user.dirty = true;\n                pending.insert(pending.end(), user.users.begin(), user.users.end());\n            }\n        }\n    }\n\n    T read(const Key& key) {\n        auto it = graph.find(key);\n        if (it != graph.end() && !it->second.dirty) return it->second.value;\n        if (!active.insert(key).second) throw std::logic_error(\"cycle at \" + key);\n        struct Guard {\n            std::set<Key>& active;\n            const Key& key;\n            ~Guard() { active.erase(key); }\n        } guard{active, key};\n\n        if (it != graph.end()) {\n            bool valid = true;\n            for (const auto& [dep, version] : it->second.seen) {\n                read(dep);\n                if (graph.at(dep).version != version) {\n                    valid = false;\n                    break;\n                }\n            }\n            if (valid) {\n                it->second.dirty = false;\n                return it->second.value;\n            }\n        }\n\n        Reads seen;\n        auto get = [&](const Key& dep) {\n            T result = read(dep);\n            seen.emplace_back(dep, graph.at(dep).version);\n            return result;\n        };\n        T value = compute(key, get);\n        auto [pos, added] = graph.try_emplace(key, std::move(value));\n        auto& node = pos->second;\n        if (!added && !equal(node.value, value)) {\n            node.value = std::move(value);\n            ++node.version;\n        }\n\n        // Even equal results may now depend on different inputs.\n        for (const auto& item : node.seen) graph.at(item.first).users.erase(key);\n        for (const auto& item : seen) graph.at(item.first).users.insert(key);\n        node.seen = std::move(seen);\n        node.dirty = false;\n        return node.value;\n    }\n};\n} // namespace incremental\n\n// TODO: Dispatch compute(key, get) to your rules. Read all inputs via get.\n// incremental::Evaluator<Value> graph(compute);\n// graph.set(inputKey, initial);\n// graph.read(target);\n// graph.set(inputKey, updated);\n// graph.read(target);\n", "checks": {"68": "input", "88": "output"}}, {"name": "evaluator.py", "code": "from __future__ import annotations\n\nfrom collections.abc import Callable\nfrom dataclasses import dataclass, field\nfrom operator import eq\nfrom typing import Generic, TypeVar\n\nT = TypeVar(\"T\")\nRead = Callable[[str], T]\n\n\n@dataclass\nclass Entry(Generic[T]):\n    value: T\n    version: int = 1\n    seen: dict[str, int] = field(default_factory=dict)\n    users: set[str] = field(default_factory=set)\n    dirty: bool = False\n\n\nclass Evaluator(Generic[T]):\n    \"\"\"Single-threaded. Use disjoint input and rule keys and immutable values.\"\"\"\n\n    def __init__(self, compute: Callable[[str, Read[T]], T],\n                 equal: Callable[[T, T], bool] = eq):\n        self.compute, self.equal = compute, equal\n        self.graph: dict[str, Entry[T]] = {}\n        self.active: set[str] = set()\n\n    def set(self, key: str, value: T) -> None:\n        if self.active:\n            raise RuntimeError(\"update inputs between evaluations\")\n        node = self.graph.get(key)\n        if node is None:\n            self.graph[key] = Entry(value)\n        elif not self.equal(node.value, value):\n            node.value = value\n            node.version += 1\n            pending = list(node.users)\n            while pending:\n                user = self.graph[pending.pop()]\n                if not user.dirty:\n                    user.dirty = True\n                    pending.extend(user.users)\n\n    def read(self, key: str) -> T:\n        node = self.graph.get(key)\n        if node and not node.dirty:\n            return node.value\n        if key in self.active:\n            raise ValueError(f\"cycle at {key}\")\n        self.active.add(key)\n        try:\n            if node:\n                for dep, version in node.seen.items():\n                    self.read(dep)\n                    if self.graph[dep].version != version:\n                        break\n                else:\n                    node.dirty = False\n                    return node.value\n\n            seen: dict[str, int] = {}\n\n            def get(dep: str) -> T:\n                result = self.read(dep)\n                seen[dep] = self.graph[dep].version\n                return result\n\n            value = self.compute(key, get)\n            if node is None:\n                node = self.graph[key] = Entry(value)\n            elif not self.equal(node.value, value):\n                node.value = value\n                node.version += 1\n\n            # Even equal results may now depend on different inputs.\n            for dep in node.seen:\n                self.graph[dep].users.discard(key)\n            for dep in seen:\n                self.graph[dep].users.add(key)\n            node.seen, node.dirty = seen, False\n            return node.value\n        finally:\n            self.active.remove(key)\n\n\n# TODO: Dispatch compute(key, get) to your rules. Read all inputs via get.\n# graph = Evaluator(compute)\n# graph.set(input_key, initial)\n# graph.read(target)\n# graph.set(input_key, updated)\n# graph.read(target)\n", "checks": {"56": "input", "72": "output"}}, {"name": "evaluator.ts", "code": "type Read<T> = (key: string) => T;\n\nclass Entry<T> {\n  version = 1;\n  seen = new Map<string, number>();\n  users = new Set<string>();\n  dirty = false;\n  constructor(public value: T) {}\n}\n\n// Single-threaded. Use disjoint input and rule keys and immutable values.\nexport class Evaluator<T> {\n  private graph = new Map<string, Entry<T>>();\n  private active = new Set<string>();\n\n  constructor(\n    private compute: (key: string, get: Read<T>) => T,\n    private equal: (a: T, b: T) => boolean = Object.is,\n  ) {}\n\n  set(key: string, value: T): void {\n    if (this.active.size) throw new Error(\"update inputs between evaluations\");\n    const node = this.graph.get(key);\n    if (!node) {\n      this.graph.set(key, new Entry(value));\n    } else if (!this.equal(node.value, value)) {\n      node.value = value;\n      node.version++;\n      const pending = [...node.users];\n      while (pending.length) {\n        const user = this.graph.get(pending.pop()!)!;\n        if (!user.dirty) {\n          user.dirty = true;\n          for (const k of user.users) pending.push(k);\n        }\n      }\n    }\n  }\n\n  read(key: string): T {\n    let node = this.graph.get(key);\n    if (node && !node.dirty) return node.value;\n    if (this.active.has(key)) throw new Error(\"cycle at \" + key);\n    this.active.add(key);\n    try {\n      if (node) {\n        let valid = true;\n        for (const [dep, version] of node.seen) {\n          this.read(dep);\n          if (this.graph.get(dep)!.version !== version) {\n            valid = false;\n            break;\n          }\n        }\n        if (valid) {\n          node.dirty = false;\n          return node.value;\n        }\n      }\n\n      const seen = new Map<string, number>();\n      const get = (dep: string) => {\n        const result = this.read(dep);\n        seen.set(dep, this.graph.get(dep)!.version);\n        return result;\n      };\n      const value = this.compute(key, get);\n      if (!node) {\n        node = new Entry(value);\n        this.graph.set(key, node);\n      } else if (!this.equal(node.value, value)) {\n        node.value = value;\n        node.version++;\n      }\n\n      // Even equal results may now depend on different inputs.\n      for (const dep of node.seen.keys()) this.graph.get(dep)!.users.delete(key);\n      for (const dep of seen.keys()) this.graph.get(dep)!.users.add(key);\n      node.seen = seen;\n      node.dirty = false;\n      return node.value;\n    } finally {\n      this.active.delete(key);\n    }\n  }\n}\n\n// TODO: Dispatch compute(key, get) to your rules. Read all inputs via get.\n// const graph = new Evaluator(compute);\n// graph.set(inputKey, initial);\n// graph.read(target);\n// graph.set(inputKey, updated);\n// graph.read(target);\n", "checks": {"49": "input", "70": "output"}}];
 /* source.js */
 ;(()=>{
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

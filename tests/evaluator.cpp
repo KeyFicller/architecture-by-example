@@ -1,28 +1,32 @@
 #include "patterns/change_pruning/evaluator.hpp"
-#include <algorithm>
 #include <cassert>
-#include <memory>
-#include <utility>
 
 int main() {
-    using Pair = std::pair<int, int>;
-    auto input = std::make_shared<incremental::Input<Pair>>(Pair{3, 1});
-    auto left = incremental::derive([](Pair p) { return p.first; }, input);
-    auto right = incremental::derive([](Pair p) { return p.second; }, input);
-    int merges = 0, finishes = 0;
-    auto merged = incremental::derive([&](int a, int b) {
-        ++merges;
-        return std::max(a, b);
-    }, left, right);
-    auto output = incremental::derive([&](int value) {
-        ++finishes;
-        return value * 2;
-    }, merged);
-
-    assert(output->read() == 6);
-    input->set({3, 2});
-    assert(output->read() == 6 && merges == 2 && finishes == 1);
-    input->set({3, 4});
-    assert(output->read() == 8 && merges == 3 && finishes == 2);
-    assert(output->read() == 8 && merges == 3 && finishes == 2);
+    using namespace incremental;
+    int a = 0, b = 0, c = 0, links = 0;
+    Evaluator<int> graph([&](const auto& key, const auto& get) {
+        if (key == "A") { ++a; return get("shared") / 10; }
+        if (key == "B") { ++b; return get("shared") / 100; }
+        if (key == "C") { ++c; return get("private"); }
+        if (key == "link") { ++links; return get("A")+get("B")+get("C"); }
+        if (key == "choice") return get("switch") ? get("new") : get("old");
+        return get(key);
+    });
+    graph.set("shared", 10);
+    graph.set("private", 1);
+    assert(graph.read("link") == 2 && links == 1);
+    graph.set("shared", 11);
+    assert(graph.read("link") == 2 && links == 1);
+    graph.set("shared", 20);
+    assert(graph.read("link") == 3 && links == 2);
+    assert(a == 3 && b == 3 && c == 1);
+    graph.set("switch", 0);
+    graph.set("old", 1);
+    graph.set("new", 1);
+    assert(graph.read("choice") == 1);
+    graph.set("switch", 1);
+    assert(graph.read("choice") == 1);
+    graph.set("new", 2);
+    assert(graph.read("choice") == 2);
+    try { graph.read("cycle"); assert(false); } catch (const std::logic_error&) {}
 }
