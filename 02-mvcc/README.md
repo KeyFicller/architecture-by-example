@@ -11,7 +11,7 @@ python3 mvcc.py
 python3 -m unittest -v
 ```
 
-Open the [offline lab](../labs.html#mvcc), select Snapshot isolation and stop at step 5. Compare the committed versions with B’s view. Switch to Serial and check when B took its snapshot.
+Open the [interactive lab](https://keyficller.github.io/architecture-by-example/labs.html?lang=en#mvcc), select Snapshot isolation and stop at step 5. Compare the committed versions with B’s view. Switch to Serial and check when B took its snapshot.
 
 ## Version visibility
 

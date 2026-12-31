@@ -11,7 +11,7 @@ c++ -std=c++20 -O2 main.cpp -o /tmp/render-graph-example
 /tmp/render-graph-example | python3 -m json.tool
 ```
 
-In the [offline lab](../labs.html#render-graph), select Combine to inspect its inputs. Change the target from Film to Edges and compare the remaining passes.
+In the [interactive lab](https://keyficller.github.io/architecture-by-example/labs.html?lang=en#render-graph), select Combine to inspect its inputs. Change the target from Film to Edges and compare the remaining passes.
 
 ## Schedule before allocating
 
