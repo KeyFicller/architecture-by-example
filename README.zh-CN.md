@@ -10,9 +10,9 @@
 
 ### [01 · Shopify · 模块化单体](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-换掉计税引擎，为什么不用改结账？
+为什么改一个需求，要动十几个模块？
 
-[![从传统单体到功能包，逐步消除跨组件读表、循环引用和隐式启动依赖。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![B 把总数改成分项存储。直接读字段的模块出错，只调用公开接口的模块不受影响。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

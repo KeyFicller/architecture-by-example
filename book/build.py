@@ -36,6 +36,7 @@ PAGES = {**CHAPTERS, "skyframe": "patterns/change_pruning/evaluator"}
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
+        "private": ("if (!ref.exported)", "if not ref.exported:", "if (!ref.exported)"),
         "wire": ("auto tax = pricing::make_quote", "tax = make_quote", "const tax = makeQuote"),
         "quote": ("taxes = tax(request)",) * 3,
         "input": ("!deps.at(ref.source)", "ref.target not in deps", "!deps.get(ref.source)"),
@@ -97,6 +98,8 @@ def chapter_html(name):
     html = localize(page.read_text(encoding="utf-8"), name)
     files = []
     for asset in ("reader.css", "playback.js", "source.js"):
+        if asset == "playback.js" and "/* playback.js */" not in html:
+            continue
         html = embed(html, asset, (ROOT / "book" / asset).read_text(encoding="utf-8"))
     if set(re.findall(r'<a [^>]*data-check="(.*?)"', html)) != LINKS[name].keys():
         raise ValueError(f"Check the pseudocode links in {name}")

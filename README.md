@@ -10,9 +10,9 @@ Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. 
 
 ### [01 · Shopify · Modular Monolith](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-How can a team replace its tax engine without rewriting checkout?
+Why does one change touch a dozen modules?
 
-[![Follow five stages from MVC folders to isolated packages. The dependency cycle survives a directory change and an API.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![B changes how it stores a total. Direct reads break while its public interface keeps working.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
