@@ -17,3 +17,5 @@
  .options{font-size:13px}
  .options button{min-width:52px;padding:6px 9px}
 }
+#rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
+.system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}

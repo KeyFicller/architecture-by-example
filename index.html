@@ -33,6 +33,10 @@ main>p{margin:9px 0 28px;font-size:clamp(15px,1.5vw,18px)}
 a:hover .title{color:#0b6859}
 a:hover .arrow{color:#bc491b}
 :lang(zh-CN):is(.title,h1){letter-spacing:0}
+@media(min-width:731px){
+ .chapter:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ .chapter:last-child:nth-child(odd) .sketch{border-bottom:none;border-right:1px solid #d4ded6}
+}
 @media(max-width:730px){
  main{max-width:510px}
  .chapters{grid-template-columns:1fr;gap:16px}
@@ -53,7 +57,7 @@ a:hover .arrow{color:#bc491b}
 </div></header>
 <main>
 <h1 data-i18n>Architecture patterns</h1>
-<p data-i18n>Step through a design, then follow the algorithm into C++, Python or TypeScript.</p>
+<p data-i18n>Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.</p>
 <div class="chapters">
 <a class="chapter" href="patterns/change_pruning/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -132,6 +136,29 @@ a:hover .arrow{color:#bc491b}
 <h2 class="title"><span data-i18n>Bounded queue</span><span class="arrow" aria-hidden="true">→</span></h2>
 <p data-i18n>How do you keep waits short when traffic doubles?</p>
 </div></a>
+<a class="chapter" href="patterns/paged_allocation/index.html#design">
+<svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <defs>
+  <path id="frame" d="M0 6Q0 1 5 1L36 0Q42 0 42 6L41 39Q41 44 35 44L5 43Q0 43 0 38Z"/>
+  <g id="busy"><use href="#frame" fill="#e3eae5" stroke="#8b9f96"/><path d="M15 16l13 12m0 -13L15 28" stroke="#789288"/></g>
+  <g id="page"><use href="#frame" fill="#cff0e3"/><use href="#frame" fill="url(#hatch)"/></g>
+ </defs>
+ <g stroke="#126653">
+  <use href="#page" x="147" y="10"/><use href="#page" x="271" y="10"/>
+  <use href="#page" x="79" y="115"/><use href="#page" x="297" y="115"/>
+  <path d="M168 60C168 87 100 78 100 110l-7 -11m7 11 7-11M292 60C292 86 318 82 318 110l-7 -11m7 11 7-11"/>
+ </g>
+ <g fill="#ffdfbe" stroke="#bd4c1b"><use href="#frame" x="209" y="10"/><use href="#frame" x="188" y="115"/></g>
+ <path d="M230 60C230 86 209 80 209 110l-7 -11m7 11 7-11" stroke="#bd4c1b"/>
+ <use href="#busy" x="24" y="115"/><use href="#busy" x="133" y="115"/>
+ <use href="#busy" x="242" y="115"/><use href="#busy" x="351" y="115"/>
+ <use href="#frame" x="404" y="115" stroke="#799987" stroke-width="1.6" stroke-dasharray="5 4"/>
+</svg>
+<div class="caption">
+<div class="tag" data-i18n>05 · Memory management</div>
+<h2 class="title"><span data-i18n>Paged allocation</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>Why can allocation fail with enough free memory?</p>
+</div></a>
 </div>
 </main>
 <script>
@@ -161,7 +188,7 @@ const translate = (() => {
     "Download": "下载",
     "Source code": "源代码",
     "Architecture patterns": "架构模式",
-    "Step through a design, then follow the algorithm into C++, Python or TypeScript.": "先看架构图如何运转，再从伪代码跳到 C++、Python 或 TypeScript 实现。",
+    "Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.": "剖析 Bazel、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。",
     "01 · Incremental computation": "01 · 增量计算",
     "02 · Task scheduling": "02 · 任务调度",
     "Change pruning": "变更剪枝",
@@ -173,7 +200,10 @@ const translate = (() => {
     "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？",
     "04 · Load management": "04 · 过载保护",
     "Bounded queue": "有界队列",
-    "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？"
+    "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？",
+    "05 · Memory management": "05 · 内存管理",
+    "Paged allocation": "分页分配",
+    "Why can allocation fail with enough free memory?": "内存明明够用，为什么还分配失败？"
   }
 };
   const key = 'architecture-by-example.locale';

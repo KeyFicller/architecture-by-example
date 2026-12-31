@@ -2,7 +2,7 @@
 
 **[在线体验 →](https://keyficller.github.io/architecture-by-example/?lang=zh-CN)** · [English](README.md)
 
-点击任一模式，逐步查看架构图、伪代码和 **C++**、**Python**、**TypeScript** 参考实现。
+剖析 Bazel、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。
 
 <table>
 <tr>
@@ -42,6 +42,17 @@
 请求积压过多，需要在队满时拒绝新请求。
 
 [![同一波请求下，有界队列拒绝超出容量的新请求。](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=zh-CN#design)
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### [05 · 分页分配](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=zh-CN#design)
+
+空闲内存总量足够，却找不到一块足够大的连续空间。
+
+[![三个逻辑页分别映射到空闲的 1、3、5 号页框。](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=zh-CN#design)
 
 </td>
 </tr>

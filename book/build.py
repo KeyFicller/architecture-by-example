@@ -22,6 +22,7 @@ CHAPTERS = {
     "chapter-02": "patterns/work_stealing/work_stealing",
     "chapter-03": "patterns/event_loop/loop",
     "chapter-04": "patterns/bounded_queue/bounded_queue",
+    "chapter-05": "patterns/paged_allocation/page_pool",
 }
 
 
@@ -42,6 +43,10 @@ LINKS = {
     "chapter-04": {
         "limit": ("items.size() >=", "self._items.put_nowait(", "this.count >="),
         "take": ("items.front()", "self._items.get_nowait(", "const item = this.slots"),
+    },
+    "chapter-05": {
+        "map": ("frame = free.back()", "table[page] = self._free.pop()", "table[page] = this.free.pop()"),
+        "lookup": ("return tables.at(key)", "return self._tables[key][page]", "return table[page]"),
     },
 }
 

@@ -333,6 +333,8 @@ h1,h2{text-wrap:balance}
  .options{font-size:13px}
  .options button{min-width:52px;padding:6px 9px}
 }
+#rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
+.system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
 </style>
 </head>
@@ -401,6 +403,7 @@ h1,h2{text-wrap:balance}
 <li><b>end procedure</b></li>
 </ol>
 </figure>
+<p class="system" data-i18n><a href="https://nginx.org/en/docs/dev/development_guide.html#event_loop" target="_blank" rel="noopener">NGINX</a>　A worker processes I/O and timer events before draining its posted events. A handler that blocks delays the rest of that worker’s queue.</p>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
@@ -485,7 +488,8 @@ const translate = (() => {
     "I/O finishes at tick 4. B still has one tick left.": "I/O 在时刻 4 完成。B 还要再运行 1 格。",
     "B returns at tick 5. Only then can A resume.": "时刻 5，B 返回，A 才能恢复执行。",
     "Blocked": "阻塞",
-    "Ready at 4": "时刻 4 就绪"
+    "Ready at 4": "时刻 4 就绪",
+    "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　A worker processes I/O and timer events before draining its posted events. A handler that blocks delays the rest of that worker’s queue.": "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　工作进程先处理 I/O 和定时器事件，再处理排队的事件。一个处理函数阻塞，同一工作进程里后面的事件就得等。"
   }
 };
   const key = 'architecture-by-example.locale';

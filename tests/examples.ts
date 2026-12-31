@@ -1,3 +1,4 @@
+import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
 import { Derived, Input } from "../patterns/change_pruning/evaluator.ts";
@@ -102,5 +103,35 @@ Deno.test("admission preserves FIFO order across bursts and wraparound", () => {
     !single.offer(undefined) || single.offer(undefined) || !single.take().found
   ) {
     throw new Error("An undefined item must still occupy a slot");
+  }
+});
+
+Deno.test("a page table preserves order across scattered and contiguous frames", () => {
+  for (const layout of [[1, 3, 5, 7], [1, 2, 3, 4]]) {
+    const pool = new PagePool<number>(8);
+    for (let i = 0; i < 8; i++) {
+      if (!pool.allocate(i, 1) || pool.frame(i, 0) !== i) throw new Error("Setup");
+    }
+    for (const key of [...layout].reverse()) pool.release(key);
+    if (pool.allocate(8, 5) || !pool.allocate(8, 3) || pool.allocate(8, 1)) {
+      throw new Error("Failed allocation changed the pool");
+    }
+    if (layout.slice(0, 3).some((frame, page) => pool.frame(8, page) !== frame)) {
+      throw new Error("Wrong mapping");
+    }
+    for (const page of [-1, 0.5, 3]) {
+      try {
+        pool.frame(8, page);
+        throw new Error("Invalid page accepted");
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+      }
+    }
+    if (!pool.allocate(9, 1) || pool.frame(9, 0) !== layout[3] || pool.allocate(10, 1)) {
+      throw new Error("Wrong remaining capacity");
+    }
+    if (!pool.release(8) || pool.release(8) || !pool.allocate(10, 3) || pool.allocate(11, 1)) {
+      throw new Error("Incorrect reclamation");
+    }
   }
 });

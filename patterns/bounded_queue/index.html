@@ -331,6 +331,8 @@ h1,h2{text-wrap:balance}
  .options{font-size:13px}
  .options button{min-width:52px;padding:6px 9px}
 }
+#rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
+.system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
 </style>
 </head>
@@ -398,6 +400,7 @@ h1,h2{text-wrap:balance}
 <li><b>end procedure</b></li>
 </ol>
 </figure>
+<p class="system" data-i18n><a href="https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings" target="_blank" rel="noopener">Elasticsearch</a>　When all threads in a fixed pool are busy, queue_size limits how many tasks can wait. Once a bounded queue fills, the pool rejects new work.</p>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
@@ -413,7 +416,7 @@ h1,h2{text-wrap:balance}
 </div>
 </section>
 </main>
-<footer><a href="../event_loop/index.html#design" data-i18n>← 03 · Event loop</a><a href="#design" data-i18n>Back to diagram ↑</a></footer>
+<footer><a href="../event_loop/index.html#design" data-i18n>← 03 · Event loop</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="../paged_allocation/index.html#design" data-i18n>05 · Paged allocation →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -478,7 +481,9 @@ const translate = (() => {
     "<strong>Two slots leave no backlog for the quiet round.<\/strong> Every accepted request finishes in its arrival round. The smaller queue refuses six and finishes six.": "<strong>容量降到 2，接收的请求都能当轮完成。<\/strong>代价是第四轮没有积压可处理，最终只完成了 6 个，拒绝了 6 个。",
     "After four rounds, 8 finished above. Below, 6 finished and 6 were refused.": "四轮后，上面完成 8 个，下面完成 6 个、拒绝 6 个。",
     "Traffic doubles from 2 to 4. Each queue can still serve only 2.": "流量从每轮 2 个翻倍到 4 个，两边每轮仍只能处理 2 个。",
-    "<strong>Four slots absorb one extra round of work.<\/strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.": "<strong>4 个位置能缓冲一轮的工作量。<\/strong>每轮先入队，再处理至多 2 个。按这个速度，接收的请求最迟在下一轮结束前完成。"
+    "<strong>Four slots absorb one extra round of work.<\/strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.": "<strong>4 个位置能缓冲一轮的工作量。<\/strong>每轮先入队，再处理至多 2 个。按这个速度，接收的请求最迟在下一轮结束前完成。",
+    "05 · Paged allocation →": "05 · 分页分配 →",
+    "<a href=\"https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings\" target=\"_blank\" rel=\"noopener\">Elasticsearch<\/a>　When all threads in a fixed pool are busy, queue_size limits how many tasks can wait. Once a bounded queue fills, the pool rejects new work.": "<a href=\"https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings\" target=\"_blank\" rel=\"noopener\">Elasticsearch<\/a>　固定大小的线程池满负荷运行时，queue_size 决定还能有多少任务排队。达到上限后，线程池拒绝新任务。"
   }
 };
   const key = 'architecture-by-example.locale';

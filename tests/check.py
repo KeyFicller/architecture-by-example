@@ -21,6 +21,7 @@ from book.build import CHAPTERS, chapter_html, chapter_path, localize
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Input, Derived
+from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
 
@@ -77,6 +78,33 @@ class Guide(unittest.TestCase):
                 path = urlsplit(url)
                 if path.path and not path.scheme:
                     self.assertTrue((ROOT / path.path).is_file(), url)
+
+    def test_page_table(self):
+        for layout in ([1, 3, 5, 7], [1, 2, 3, 4]):
+            with self.subTest(layout=layout):
+                pool = PagePool(8)
+                for i in range(8):
+                    self.assertTrue(pool.allocate(i, 1))
+                    self.assertEqual(pool.frame(i, 0), i)
+                for i in reversed(layout):
+                    self.assertTrue(pool.release(i))
+
+                self.assertFalse(pool.allocate("data", 5))
+                self.assertTrue(pool.allocate("data", 3))
+                self.assertFalse(pool.allocate("data", 1))
+                self.assertEqual([pool.frame("data", i) for i in range(3)], layout[:3])
+                for bad_page in (-1, 3):
+                    with self.assertRaises(IndexError):
+                        pool.frame("data", bad_page)
+                self.assertTrue(pool.allocate("last", 1))
+                self.assertEqual(pool.frame("last", 0), layout[-1])
+                self.assertFalse(pool.allocate("more", 1))
+                self.assertTrue(pool.release("data"))
+                self.assertFalse(pool.release("data"))
+                with self.assertRaises(KeyError):
+                    pool.frame("data", 0)
+                self.assertTrue(pool.allocate("more", 3))
+                self.assertFalse(pool.allocate("extra", 1))
 
     def test_bounded_queue(self):
         queue = BoundedQueue[int](4)

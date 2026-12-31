@@ -2,7 +2,7 @@
 
 **[Interactive guide →](https://keyficller.github.io/architecture-by-example/?lang=en)** · [简体中文](README.zh-CN.md)
 
-Select a pattern to step through its diagram, pseudocode and **C++**, **Python** or **TypeScript** implementation.
+Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.
 
 <table>
 <tr>
@@ -42,6 +42,17 @@ One request waiting for I/O stalls other requests on the same thread.
 Requests outpace workers, and rejecting excess work is acceptable.
 
 [![Two queues face the same burst. One limits the backlog by refusing excess requests.](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=en#design)
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### [05 · Paged Allocation](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=en#design)
+
+There is enough free memory in total, but no single gap is large enough for the allocation.
+
+[![Three logical pages map to free frames 1, 3 and 5.](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=en#design)
 
 </td>
 </tr>

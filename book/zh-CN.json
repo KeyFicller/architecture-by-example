@@ -58,7 +58,8 @@
     "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional</code></a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.": "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional</code></a> 区分“未计算”和“结果为零”。每个节点还记录输入版本。依赖图须固定、无环，计算函数须为纯函数。",
     "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache</code></a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.": "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache</code></a> 按参数组合缓存多个结果。这里每个节点只保留最近一次的结果和输入版本。请使用不可变输入和纯函数。",
     "By default, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is</code></a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.": "默认用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is</code></a> 比较对象引用。更新时请创建新对象。如果不同对象也可能表示相同的结果，可传入自定义比较函数。",
-    "The last node reads the changed input directly. It runs again.": "下游直接读取了变化的原始输入，因此也要重算。"
+    "The last node reads the changed input directly. It runs again.": "下游直接读取了变化的原始输入，因此也要重算。",
+    "<a href=\"https://bazel.build/reference/skyframe\" target=\"_blank\" rel=\"noopener\">Bazel · Skyframe</a>　If recompilation produces an identical object file, a target that depends only on that output can skip relinking.": "<a href=\"https://bazel.build/reference/skyframe\" target=\"_blank\" rel=\"noopener\">Bazel · Skyframe</a>　源文件改动后，如果重新编译得到的目标文件完全相同，只依赖这份输出的下游就能省去重新链接。"
   },
   "chapter-02": {
     "Work Stealing · Architecture by Example": "工作窃取 · Architecture by Example",
@@ -111,11 +112,12 @@
     "Worker 1 has already claimed the entire five-tick task.": "线程 1 已领走整个任务，耗时 5 格。",
     "Worker 2 checks the other queue. It is empty.": "线程 2 检查另一个队列，里面没有任务。",
     "Two ticks of work remain inside the running task.": "剩下的 2 格工作仍在执行中的任务里。",
-    "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。"
+    "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。",
+    "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio</a>　The scheduler described by Tokio tries to steal half a queue at once. Taking a batch can save repeated trips to the same queue.": "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio</a>　图里每次取一个任务。Tokio 的调度器尝试一次取走对方队列中一半的任务，减少反复访问同一队列的开销。"
   },
   "index": {
     "Architecture patterns": "架构模式",
-    "Step through a design, then follow the algorithm into C++, Python or TypeScript.": "先看架构图如何运转，再从伪代码跳到 C++、Python 或 TypeScript 实现。",
+    "Explore the architecture of Bazel, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.": "剖析 Bazel、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。",
     "01 · Incremental computation": "01 · 增量计算",
     "02 · Task scheduling": "02 · 任务调度",
     "Change pruning": "变更剪枝",
@@ -127,7 +129,10 @@
     "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？",
     "04 · Load management": "04 · 过载保护",
     "Bounded queue": "有界队列",
-    "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？"
+    "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？",
+    "05 · Memory management": "05 · 内存管理",
+    "Paged allocation": "分页分配",
+    "Why can allocation fail with enough free memory?": "内存明明够用，为什么还分配失败？"
   },
   "chapter-03": {
     "Event Loop · Architecture by Example": "事件循环 · Architecture by Example",
@@ -172,7 +177,8 @@
     "I/O finishes at tick 4. B still has one tick left.": "I/O 在时刻 4 完成。B 还要再运行 1 格。",
     "B returns at tick 5. Only then can A resume.": "时刻 5，B 返回，A 才能恢复执行。",
     "Blocked": "阻塞",
-    "Ready at 4": "时刻 4 就绪"
+    "Ready at 4": "时刻 4 就绪",
+    "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX</a>　A worker processes I/O and timer events before draining its posted events. A handler that blocks delays the rest of that worker’s queue.": "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX</a>　工作进程先处理 I/O 和定时器事件，再处理排队的事件。一个处理函数阻塞，同一工作进程里后面的事件就得等。"
   },
   "chapter-04": {
     "Bounded Queue · Architecture by Example": "有界队列 · Architecture by Example",
@@ -213,6 +219,53 @@
     "<strong>Two slots leave no backlog for the quiet round.</strong> Every accepted request finishes in its arrival round. The smaller queue refuses six and finishes six.": "<strong>容量降到 2，接收的请求都能当轮完成。</strong>代价是第四轮没有积压可处理，最终只完成了 6 个，拒绝了 6 个。",
     "After four rounds, 8 finished above. Below, 6 finished and 6 were refused.": "四轮后，上面完成 8 个，下面完成 6 个、拒绝 6 个。",
     "Traffic doubles from 2 to 4. Each queue can still serve only 2.": "流量从每轮 2 个翻倍到 4 个，两边每轮仍只能处理 2 个。",
-    "<strong>Four slots absorb one extra round of work.</strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.": "<strong>4 个位置能缓冲一轮的工作量。</strong>每轮先入队，再处理至多 2 个。按这个速度，接收的请求最迟在下一轮结束前完成。"
+    "<strong>Four slots absorb one extra round of work.</strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.": "<strong>4 个位置能缓冲一轮的工作量。</strong>每轮先入队，再处理至多 2 个。按这个速度，接收的请求最迟在下一轮结束前完成。",
+    "05 · Paged allocation →": "05 · 分页分配 →",
+    "<a href=\"https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings\" target=\"_blank\" rel=\"noopener\">Elasticsearch</a>　When all threads in a fixed pool are busy, queue_size limits how many tasks can wait. Once a bounded queue fills, the pool rejects new work.": "<a href=\"https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings\" target=\"_blank\" rel=\"noopener\">Elasticsearch</a>　固定大小的线程池满负荷运行时，queue_size 决定还能有多少任务排队。达到上限后，线程池拒绝新任务。"
+  },
+  "chapter-05": {
+    "Paged Allocation · Architecture by Example": "分页分配 · Architecture by Example",
+    "Why can allocation fail with enough free memory?": "内存明明够用，<span>为什么还分配失败？</span>",
+    "05 · Memory management <i></i> Paged allocation": "05 · 内存管理 <i></i> 分页分配",
+    "Free space can be scattered. <strong>Split the data into pages and map each page to any free frame.</strong>": "空闲内存可能分散在各处。<strong>把数据切成等大的页，用页表把每一页映射到一个空闲页框。</strong>",
+    "Three logical pages mapped to physical frames": "三个逻辑页如何映射到物理页框",
+    "Free space": "空闲页框",
+    "Scattered": "分散",
+    "Contiguous": "连续",
+    "<strong>Only the layout changed.</strong> All three pages now fit in one run. A single starting address would suffice here. Paging still costs one table entry per page.": "<strong>只改变空闲位置，连续分配就能成功。</strong>这时只需记住起始地址就能定位各页。采用分页，每页仍要多存一条映射。",
+    "Allocate by count, look up by page": "按数量分配，按页号查找",
+    "Check the free count before taking any frames. A page number indexes the table. Release the frames after the last use.": "先确认空闲页框够用，再逐个取出。用逻辑页号查表，得到物理页框号。最后一次访问结束后，归还这张表里的全部页框。",
+    "<b>Algorithm 5</b> Paged Allocation": "<b>算法 5</b> 分页分配",
+    "<b>Input</b> Object key <var>k</var>, page count <var>n</var> &gt; 0": "<b>输入</b> 对象标识 <var>k</var>，页数 <var>n</var> &gt; 0",
+    "<b>State</b> Free stack <var>F</var>, page tables <var>T</var>": "<b>状态</b> 空闲页框栈 <var>F</var>，页表集合 <var>T</var>",
+    "Assign a free frame to a page": "取出空闲页框并记录映射",
+    "Look up a physical frame": "查找物理页框",
+    "Use <a href=\"https://eel.is/c++draft/vector.modifiers\" target=\"_blank\" rel=\"noopener\"><code>std::vector</code></a> for the free stack and each page table. The pool manages frame numbers. Supply the backing storage and serialize access.": "用 <a href=\"https://eel.is/c++draft/vector.modifiers\" target=\"_blank\" rel=\"noopener\"><code>std::vector</code></a> 存放空闲栈和各对象的页表。池只管理页框编号，存储由调用方提供，访问需串行化。",
+    "<a href=\"https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks\" target=\"_blank\" rel=\"noopener\"><code>list.pop()</code></a> takes one free frame number. Keep the data in your own fixed-size blocks. Use one pool per serialized allocation context.": "用 <a href=\"https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks\" target=\"_blank\" rel=\"noopener\"><code>list.pop()</code></a> 取出空闲页框号。实际数据存放在调用方提供的等大块中，对同一个池的操作需串行执行。",
+    "<a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop\" target=\"_blank\" rel=\"noopener\"><code>Array.pop()</code></a> takes one free frame number. Keep the fixed-size blocks in your own storage and manage the pool on one event loop.": "用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop\" target=\"_blank\" rel=\"noopener\"><code>Array.pop()</code></a> 取出空闲页框号。调用方提供等大的存储块，在同一个事件循环上管理分配池。",
+    "← 04 · Bounded queue": "← 04 · 有界队列",
+    "Back to diagram ↑": "回到图解 ↑",
+    "Read page 1. Its table entry points to frame 3.": "读取第 1 页。查页表，找到 3 号页框。",
+    "Frames 1 through 4 are free. Three consecutive frames fit.": "1 到 4 号页框都空闲，可以连续放下 3 页。",
+    "The same allocator now picks frames 1, 2 and 3.": "同样的分配算法，这次取出 1、2、3 号页框。",
+    "Read the same page 1. This time it points to frame 2.": "仍然读取第 1 页。这次查到的是 2 号页框。",
+    "Page table": "页表",
+    "Logical pages": "逻辑页",
+    "Physical frames": "物理页框",
+    "Page {0}": "第 {0} 页",
+    "Frame {0}": "页框 {0}",
+    "4 free frames": "空闲 4 个",
+    "Longest run: {0}": "最多连续空闲 {0} 个",
+    "{0} mapped, {1} free": "已映射 {0} 页，剩余 {1} 个空闲页框",
+    "Page 1 → Frame {0}": "第 1 页 → 页框 {0}",
+    "Need 3 in a row?": "必须连续放下 3 页吗？",
+    "Contiguous allocation fits": "连续分配成功",
+    "Three pages need space. The four dashed frames are free.": "要放 3 页数据，虚线框是空闲页框。",
+    "No two free frames touch. Three in a row will not fit.": "空闲页框互不相邻，连续分配失败。",
+    "No run of three": "找不到连续的 3 个页框",
+    "<strong>No two free frames are adjacent.</strong> The page table preserves the order of the data across frames 1, 3 and 5.": "<strong>空闲页框有 4 个，却没有两个相邻。</strong>页表记录了每一页的位置。数据分散在 1、3、5 号页框，仍然可以按顺序读取。",
+    "Map pages 0, 1 and 2 to frames 1, 3 and 5.": "把第 0、1、2 页映射到 1、3、5 号页框。",
+    "P{0}": "页{0}",
+    "<a href=\"https://arxiv.org/pdf/2309.06180#page=6\" target=\"_blank\" rel=\"noopener\">vLLM · PagedAttention</a>　A block table maps each sequence’s logical KV blocks to GPU memory. As the sequence grows, vLLM can add a block without moving the existing ones.": "<a href=\"https://arxiv.org/pdf/2309.06180#page=6\" target=\"_blank\" rel=\"noopener\">vLLM · PagedAttention</a>　每条序列的 KV 缓存按块存放。块表把逻辑块映射到显存中的物理块，序列增长时可以追加新块，无需搬动已有数据。"
   }
 }

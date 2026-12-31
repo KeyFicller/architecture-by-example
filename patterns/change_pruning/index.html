@@ -315,6 +315,8 @@ h1,h2{text-wrap:balance}
  .options{font-size:13px}
  .options button{min-width:52px;padding:6px 9px}
 }
+#rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
+.system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
 </style>
 </head>
@@ -385,6 +387,7 @@ h1,h2{text-wrap:balance}
 </ol>
 </figure>
 
+<p class="system" data-i18n><a href="https://bazel.build/reference/skyframe" target="_blank" rel="noopener">Bazel · Skyframe</a>　If recompilation produces an identical object file, a target that depends only on that output can skip relinking.</p>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
@@ -463,7 +466,8 @@ const translate = (() => {
     "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.": "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> 区分“未计算”和“结果为零”。每个节点还记录输入版本。依赖图须固定、无环，计算函数须为纯函数。",
     "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.": "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> 按参数组合缓存多个结果。这里每个节点只保留最近一次的结果和输入版本。请使用不可变输入和纯函数。",
     "By default, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.": "默认用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> 比较对象引用。更新时请创建新对象。如果不同对象也可能表示相同的结果，可传入自定义比较函数。",
-    "The last node reads the changed input directly. It runs again.": "下游直接读取了变化的原始输入，因此也要重算。"
+    "The last node reads the changed input directly. It runs again.": "下游直接读取了变化的原始输入，因此也要重算。",
+    "<a href=\"https://bazel.build/reference/skyframe\" target=\"_blank\" rel=\"noopener\">Bazel · Skyframe<\/a>　If recompilation produces an identical object file, a target that depends only on that output can skip relinking.": "<a href=\"https://bazel.build/reference/skyframe\" target=\"_blank\" rel=\"noopener\">Bazel · Skyframe<\/a>　源文件改动后，如果重新编译得到的目标文件完全相同，只依赖这份输出的下游就能省去重新链接。"
   }
 };
   const key = 'architecture-by-example.locale';

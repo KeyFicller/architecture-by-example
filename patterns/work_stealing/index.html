@@ -341,6 +341,8 @@ h1,h2{text-wrap:balance}
  .options{font-size:13px}
  .options button{min-width:52px;padding:6px 9px}
 }
+#rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
+.system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
 </style>
 </head>
@@ -406,6 +408,7 @@ h1,h2{text-wrap:balance}
 <li><b>return</b> <var>Empty</var></li>
 </ol>
 </figure>
+<p class="system" data-i18n><a href="https://tokio.rs/blog/2019-10-scheduler" target="_blank" rel="noopener">Tokio</a>　The scheduler described by Tokio tries to steal half a queue at once. Taking a batch can save repeated trips to the same queue.</p>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
@@ -498,7 +501,8 @@ const translate = (() => {
     "Worker 1 has already claimed the entire five-tick task.": "线程 1 已领走整个任务，耗时 5 格。",
     "Worker 2 checks the other queue. It is empty.": "线程 2 检查另一个队列，里面没有任务。",
     "Two ticks of work remain inside the running task.": "剩下的 2 格工作仍在执行中的任务里。",
-    "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。"
+    "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。",
+    "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio<\/a>　The scheduler described by Tokio tries to steal half a queue at once. Taking a batch can save repeated trips to the same queue.": "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio<\/a>　图里每次取一个任务。Tokio 的调度器尝试一次取走对方队列中一半的任务，减少反复访问同一队列的开销。"
   }
 };
   const key = 'architecture-by-example.locale';
