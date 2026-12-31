@@ -1,5 +1,6 @@
 """Embed translations and reference implementations in the offline guide."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -13,10 +14,7 @@ def localize(html, page):
         translations[path.stem] = {**catalog["common"], **catalog[page]}
     data = json.dumps(translations, ensure_ascii=False, indent=2).replace("</", r"<\/")
     script = (book / "locale.js").read_text(encoding="utf-8").replace("/*TRANSLATIONS*/ {}", data)
-    start, end = "/* LOCALE */", "/* END LOCALE */"
-    before, rest = html.split(start)
-    _, after = rest.split(end)
-    return before + start + "\n" + script + end + after
+    return embed(html, "LOCALE", script)
 
 
 CHAPTERS = {
@@ -27,13 +25,52 @@ CHAPTERS = {
 }
 
 
+# One unique source fragment per pseudocode link, in C++, Python and TypeScript.
+LINKS = {
+    "chapter-01": {
+        "input": ("if (seen &&", "if versions ==", "if (seen &&"),
+        "output": ("!equal(*value", "not self._equal", "!this.equal"),
+    },
+    "chapter-02": {
+        "local": ("claim(queues.at", "[worker].pop()", '.claim("back")'),
+        "steal": ("claim(peer,", "[peer].popleft()", '.claim("front")'),
+    },
+    "chapter-03": {
+        "wake": ("post(std::exchange", "self.post(task)", "this.post(task)"),
+        "run": ("    task();", "    task()", "    task();"),
+    },
+    "chapter-04": {
+        "limit": ("items.size() >=", "self._items.put_nowait(", "this.count >="),
+        "take": ("items.front()", "self._items.get_nowait(", "const item = this.slots"),
+    },
+}
+
+
+def embed(html, marker, content):
+    start, end = f"/* {marker} */", f"/* END {marker} */"
+    before, rest = html.split(start)
+    _, after = rest.split(end)
+    return before + start + "\n" + content + end + after
+
+
 def chapter_html(name, source):
     page = ROOT / (name + ".html")
     html = localize(page.read_text(encoding="utf-8"), name)
     files = []
-    for extension in ("hpp", "py", "ts"):
+    for asset in ("reader.css", "playback.js", "source.js"):
+        html = embed(html, asset, (ROOT / "book" / asset).read_text(encoding="utf-8"))
+    if set(re.findall(r'<a [^>]*data-check="(.*?)"', html)) != LINKS[name].keys():
+        raise ValueError(f"Check the pseudocode links in {name}")
+    for i, extension in enumerate(("hpp", "py", "ts")):
         path = ROOT / (source + "." + extension)
-        files.append({"name": path.name, "code": path.read_text(encoding="utf-8")})
+        code = path.read_text(encoding="utf-8")
+        checks = {}
+        for label, markers in LINKS[name].items():
+            rows = [n for n, line in enumerate(code.splitlines()) if markers[i] in line]
+            if len(rows) != 1 or rows[0] in checks:
+                raise ValueError(f"{path.name} needs one unique match for {label}")
+            checks[rows[0]] = label
+        files.append({"name": path.name, "code": code, "checks": checks})
     start, rest = html.split(" const files=")
     _, end = rest.split("\n", 1)
     code = json.dumps(files).replace("</", r"<\/")

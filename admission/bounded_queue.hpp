@@ -1,6 +1,6 @@
 #pragma once
 #include <cstddef>
-#include <deque>
+#include <queue>
 #include <mutex>
 #include <optional>
 #include <stdexcept>
@@ -13,7 +13,7 @@ template<class T>
 class BoundedQueue {
     static_assert(std::is_nothrow_move_constructible_v<T>);
     const std::size_t limit;
-    std::deque<T> items;
+    std::queue<T> items;
     std::mutex mutex;
 
 public:
@@ -27,7 +27,7 @@ public:
     bool offer(U&& item) {
         std::lock_guard lock(mutex);
         if (items.size() >= limit) return false;
-        items.emplace_back(std::forward<U>(item));
+        items.emplace(std::forward<U>(item));
         return true;
     }
 
@@ -35,7 +35,7 @@ public:
         std::lock_guard lock(mutex);
         if (items.empty()) return std::nullopt;
         T item = std::move(items.front());
-        items.pop_front();
+        items.pop();
         return item;
     }
 };

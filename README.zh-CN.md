@@ -2,7 +2,7 @@
 
 [English](README.md) · **[在线体验 →](https://keyficller.github.io/architecture-by-example/?lang=zh-CN)**
 
-逐步播放手绘架构图，点选伪代码中的高亮行，查看对应的 C++20、Python 或 TypeScript 实现。
+在手绘图下切换一个条件，看结果如何改变。点击伪代码中的高亮行，查看对应的 C++、Python 或 TypeScript 实现。
 
 | 交互章节 | 工程问题 | 设计思路 |
 | --- | --- | --- |

@@ -313,6 +313,27 @@ h1,h2{text-wrap:balance}
 }
 :lang(zh-CN) h1 span{white-space:nowrap}
 @media(max-width:580px){footer{flex-wrap:wrap;gap:12px}footer a[href="#design"]{order:3;width:100%;text-align:center}}
+/* reader.css */
+#principle{margin-top:24px;padding-top:0;border:0}
+.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
+.choice h2{font-size:21px;margin:0}
+.options{display:inline-flex;background:#eaf0eb;padding:3px;border-radius:8px;gap:2px;font-size:14px;font-weight:550;color:var(--sub)}
+.options button{padding:5px 13px;border-radius:6px;min-width:64px}
+.options [aria-pressed=true]{background:#19443d;color:white}
+.options [aria-pressed=false]:hover{color:var(--teal)}
+#principle p{max-width:940px}
+#full-code p a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
+#full-code p code{font: .9em var(--mono);overflow-wrap:anywhere}
+#sourceView .line.selected{box-shadow:inset 5px 0 currentColor}
+#sourceView .line.selected::before{color:var(--ink);font-weight:800}
+@media(max-width:760px){
+ #principle{margin-top:18px}
+ .choice{gap:7px 12px}
+ .choice h2{font-size:17px}
+ .options{font-size:13px}
+ .options button{min-width:52px;padding:6px 9px}
+}
+/* END reader.css */
 </style>
 </head>
 <body id="top">
@@ -351,8 +372,15 @@ h1,h2{text-wrap:balance}
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>What gets suspended?</h2>
-<p data-i18n><strong>A waits for I/O from tick 1 to tick 4 in both runs.</strong> The event loop saves the rest of A as a callback. The thread runs B during that gap. A blocking call inside either callback would stall the loop again.</p>
+<div class="choice">
+<h2 id="choice-title" data-i18n>B’s callback</h2>
+<div class="options" role="group" aria-labelledby="choice-title">
+<button aria-pressed="true" data-i18n>2 ticks</button>
+<button aria-pressed="false" data-i18n>4 ticks</button>
+</div>
+</div>
+<p data-i18n><strong>A still finishes at tick 5.</strong> B uses two of the three ticks A spends waiting for I/O. The thread is idle for one tick.</p>
+<p hidden data-i18n><strong>I/O completes at tick 4, but A finishes at tick 6.</strong> B holds the thread until tick 5. The loop cannot interrupt a running callback.</p>
 </section>
 <section id="rule">
 <h2 data-i18n>A wakeup queues the next step</h2>
@@ -376,10 +404,12 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>Supply a nonblocking event source. Deliver callbacks on the loop thread and call <code>RunOne</code> once per turn. If it returns false, wait for an event.</p>
+<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/support.coroutine" target="_blank" rel="noopener"><code>std::coroutine_handle</code></a> can resume a coroutine. The host still needs to deliver I/O events. Keep this loop alive until all callbacks finish on its thread.</p>
+<p data-for="python" hidden data-i18n>In an <a href="https://docs.python.org/3/library/asyncio-task.html" target="_blank" rel="noopener"><code>asyncio</code></a> application, use <code>await</code> for nonblocking I/O. The model below exposes the ready queue and runs one callback at a time.</p>
+<p data-for="typescript" hidden data-i18n>Use <code>await</code> or <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then" target="_blank" rel="noopener"><code>Promise.then</code></a> for asynchronous work. The runtime schedules the continuation as a microtask. This model shows only the ready queue.</p>
 <div class="source">
 <div class="toolbar">
-<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++20</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
+<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
 <div class="actions"><button id="copyAll" aria-live="polite" data-i18n>Copy</button><a id="saveAll" download data-i18n>Download</a></div>
 </div>
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
@@ -418,7 +448,6 @@ const translate = (() => {
     "Why does one slow request stall the rest?": "一个请求在等待，<span>为什么整个程序都停了？<\/span>",
     "A blocking call ties up the only thread. <strong>Suspend the request and let the thread run other work.<\/strong>": "阻塞调用占住了唯一的线程。<strong>挂起等待中的请求，让线程先处理其他请求。<\/strong>",
     "Two requests on one thread, with and without an event loop": "同一条线程处理两个请求，对比阻塞调用和事件循环",
-    "What gets suspended?": "等待时，谁被挂起了？",
     "A wakeup queues the next step": "唤醒时入队，轮到时执行",
     "<b>Algorithm 3<\/b> Event Loop": "<b>算法 3<\/b> 事件循环",
     "<b>Input<\/b> Nonblocking operation <var>start<\/var> and continuation <var>resume<\/var>": "<b>输入<\/b> 非阻塞操作 <var>start<\/var> 和后续步骤 <var>resume<\/var>",
@@ -442,10 +471,21 @@ const translate = (() => {
     "A yields the thread. B runs while A waits for I/O.": "A 让出线程。趁 A 等待 I/O，线程先执行 B。",
     "B finishes at tick 3. The loop can sleep until the I/O completes.": "时刻 3，B 已完成。没有就绪任务，事件循环可以休眠。",
     "At tick 4, the event queues A again. A still finishes at tick 5.": "时刻 4，I/O 完成，A 重新入队。它仍在时刻 5 完成。",
-    "<strong>A waits for I/O from tick 1 to tick 4 in both runs.<\/strong> The event loop saves the rest of A as a callback. The thread runs B during that gap. A blocking call inside either callback would stall the loop again.": "<strong>两种情况下，A 都从时刻 1 等到时刻 4。<\/strong>事件循环把 A 剩下的工作保存为回调，线程就能趁这段时间处理 B。如果回调里又执行了阻塞调用，整个循环仍会停住。",
     "The wake callback puts the continuation at the back of the ready queue exactly once. Each turn runs one callback to completion.": "唤醒回调只负责把后续步骤放到就绪队列末尾，重复通知也只入队一次。事件循环每轮取出一个回调，执行到它返回。",
-    "Supply a nonblocking event source. Deliver callbacks on the loop thread and call <code>RunOne<\/code> once per turn. If it returns false, wait for an event.": "接入非阻塞事件源，让回调都在事件循环所在线程上执行。每轮调用一次 <code>RunOne<\/code>，返回 false 时等待下一个事件。",
-    "04 · Bounded queue →": "04 · 有界队列 →"
+    "04 · Bounded queue →": "04 · 有界队列 →",
+    "B’s callback": "B 的回调耗时",
+    "2 ticks": "2 格",
+    "4 ticks": "4 格",
+    "<strong>A still finishes at tick 5.<\/strong> B uses two of the three ticks A spends waiting for I/O. The thread is idle for one tick.": "<strong>A 仍在时刻 5 完成。<\/strong>A 等待 I/O 的 3 格时间里，B 用掉 2 格，线程还空闲 1 格。",
+    "<strong>I/O completes at tick 4, but A finishes at tick 6.<\/strong> B holds the thread until tick 5. The loop cannot interrupt a running callback.": "<strong>I/O 在时刻 4 完成，A 却要到时刻 6 才完成。<\/strong>B 占用线程直到时刻 5，事件循环无法抢占正在执行的回调。",
+    "<a href=\"https://eel.is/c++draft/support.coroutine\" target=\"_blank\" rel=\"noopener\"><code>std::coroutine_handle<\/code><\/a> can resume a coroutine. The host still needs to deliver I/O events. Keep this loop alive until all callbacks finish on its thread.": "<a href=\"https://eel.is/c++draft/support.coroutine\" target=\"_blank\" rel=\"noopener\"><code>std::coroutine_handle<\/code><\/a> 可以恢复协程。I/O 事件仍由宿主投递。所有回调都在循环线程上执行，循环的生命周期要覆盖这些回调。",
+    "In an <a href=\"https://docs.python.org/3/library/asyncio-task.html\" target=\"_blank\" rel=\"noopener\"><code>asyncio<\/code><\/a> application, use <code>await<\/code> for nonblocking I/O. The model below exposes the ready queue and runs one callback at a time.": "在 <a href=\"https://docs.python.org/3/library/asyncio-task.html\" target=\"_blank\" rel=\"noopener\"><code>asyncio<\/code><\/a> 中，直接用 <code>await<\/code> 等待异步 I/O。下面把就绪队列展开，每次取出一个回调执行。",
+    "Use <code>await<\/code> or <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then\" target=\"_blank\" rel=\"noopener\"><code>Promise.then<\/code><\/a> for asynchronous work. The runtime schedules the continuation as a microtask. This model shows only the ready queue.": "异步操作用 <code>await<\/code> 或 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then\" target=\"_blank\" rel=\"noopener\"><code>Promise.then<\/code><\/a>，运行时会把后续步骤排入微任务队列。下面只模拟就绪队列。",
+    "B runs for four ticks without yielding the thread.": "B 连续执行 4 格，中途不让出线程。",
+    "I/O finishes at tick 4. B still has one tick left.": "I/O 在时刻 4 完成。B 还要再运行 1 格。",
+    "B returns at tick 5. Only then can A resume.": "时刻 5，B 返回，A 才能恢复执行。",
+    "Blocked": "阻塞",
+    "Ready at 4": "时刻 4 就绪"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -554,25 +594,117 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
+/* playback.js */
+// Each chapter draws one frame and returns its optional animation function.
+// A trace can end with either a static result or an animated final step.
+function playDiagram(times, draw) {
+  const stages = $$('#stages i');
+  const end = stages.length - 1;
+  const narrow = matchMedia('(max-width:760px)');
+  const options = $$('.options button');
+  let step = 0, alternate = false, playing = false, elapsed = 0;
+  let frame, last, animate, drawnStep = -1;
+
+  function move() {
+    const still = reduce || (!playing && !elapsed);
+    const fraction = still || !times[step] ? 1 : elapsed / times[step];
+    stages[step].style.setProperty('--part', fraction);
+    animate?.(fraction, still);
+  }
+
+  function render() {
+    animate = draw(step, alternate, narrow.matches, drawnStep !== step);
+    drawnStep = step;
+    $('#stepNo').textContent = (step + 1) + ' / ' + stages.length;
+    stages.forEach((bar, i) => bar.className = i === step ? 'now' : i < step ? 'past' : '');
+    const focus = document.activeElement;
+    $('#dagPrev').disabled = step === 0;
+    $('#dagNext').disabled = step === end;
+    if (focus?.disabled && focus.closest('.dagControls')) $('#dagPlay').focus({preventScroll:true});
+    const replay = step === end && !playing && !elapsed;
+    $('#dagPlay span').textContent = translate(playing ? 'Pause' : replay ? 'Replay' : step || elapsed ? 'Resume' : 'Play');
+    $('#dagPlay use').setAttribute('href', playing ? '#pause' : replay ? '#restart' : '#play');
+    move();
+  }
+
+  function tick(time) {
+    elapsed += Math.max(0, time - last);
+    last = time;
+    if (elapsed >= times[step]) {
+      elapsed = 0;
+      if (step === end) playing = false;
+      else {
+        step++;
+        playing = Boolean(times[step]);
+      }
+      render();
+    } else move();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  function seek(index, play = false, offset = 0) {
+    cancelAnimationFrame(frame);
+    step = index;
+    elapsed = offset;
+    playing = play;
+    render();
+    last = performance.now();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  on('#dagPlay', () => seek(step === end && !playing && !elapsed ? 0 : step, !playing, elapsed));
+  on('#dagPrev', () => seek(step - 1));
+  on('#dagNext', () => seek(step + 1));
+  $('.dagControls').addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const target = {ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: end}[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    if (target >= 0 && target <= end) seek(target);
+  });
+
+  // Compare outcomes immediately. Replay then follows the selected path.
+  options.forEach((button, index) => button.onclick = () => {
+    alternate = index === 1;
+    options.forEach((option, i) => option.setAttribute('aria-pressed', String(index === i)));
+    $$('#principle p').forEach((p, i) => p.hidden = index !== i);
+    seek(end);
+    const top = $('#pattern').getBoundingClientRect().top;
+    const header = $('header').offsetHeight;
+    const bottom = $('#principle').getBoundingClientRect().bottom;
+    const delta = Math.min(top - header - 8, Math.max(0, bottom - innerHeight + 12));
+    if (delta) window.scrollBy(0, delta);
+  });
+  narrow.addEventListener('change', render);
+  document.addEventListener('localechange', render);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) seek(step, false, elapsed);
+  });
+  render();
+}
+/* END playback.js */
+
 ;(()=>{
- const narrow=matchMedia('(max-width:760px)');
- const captions=[
+ const standard=[
    'B is ready at tick 1. A blocking call makes it wait until tick 5.',
    'A yields the thread. B runs while A waits for I/O.',
    'B finishes at tick 3. The loop can sleep until the I/O completes.',
    'At tick 4, the event queues A again. A still finishes at tick 5.'
  ];
  const times=[3000,3200,2700];
- const stages=$$('#stages i');
- let drawnStep=-1,step=0,playing=false,elapsed=0,last=0,frame;
- let animate;
- function render(){
-   const mobile=narrow.matches;
+ playDiagram(times,(step,alternate,mobile,fresh)=>{
+   const captions=alternate?[
+     standard[0],
+     'B runs for four ticks without yielding the thread.',
+     'I/O finishes at tick 4. B still has one tick left.',
+     'B returns at tick 5. Only then can A resume.'
+   ]:standard;
    const W=mobile?370:1020,H=mobile?380:318;
    const left=mobile?14:155,right=W-(mobile?14:29);
    // The same single thread, I/O latency and work in both schedules.
-   const wait=1, wake=4, finish=wake+1, duration=2;
+   const wait=1, wake=4, finish=wake+1, duration=alternate?4:2;
    const early=wait+duration, late=finish+duration;
+   const resume=Math.max(early,wake),done=resume+1;
    const unit=(right-left)/late,x=t=>left+unit*t;
    const axis=mobile?33:37,top=mobile?99:87,bottom=mobile?231:203;
    const low=mobile?321:283, height=mobile?46:56;
@@ -597,7 +729,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    }
    html+=lane(top,'Blocking')+lane(bottom,'Event loop');
    html+=block(0,0,wait,top,'A','a')+
-     block(1,wait,wake,top,translate('Thread blocked'),'io',step===0)+
+     block(1,wait,wake,top,translate(mobile&&alternate?'Blocked':'Thread blocked'),'io',step===0)+
      block(2,wake,finish,top,'A','a')+block(3,finish,late,top,'B','b');
    if(step===0){
      const y=top+height/2+(mobile?28:25);
@@ -611,101 +743,66 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    html+=block(4,0,wait,bottom,'A','a');
    html+='<g id="available">'+block(5,wait,early,bottom,'B','b',step===1);
    const idleY=bottom-height/2;
-   html+=`<rect x="${x(early)+4}" y="${idleY}" width="${unit-8}" height="${height}" rx="7" stroke="#96aaa2" fill="#fcfcf8" stroke-dasharray="5 5" stroke-width="1.6"/>`;
-   html+=text(x((early+wake)/2),bottom+5,translate('Idle'),'small','#647e75')+'</g>';
-   html+=block(6,wake,finish,bottom,'A',step===3?'a':'future',step===3);
+   if(early<wake){
+     html+=`<rect x="${x(early)+4}" y="${idleY}" width="${(wake-early)*unit-8}" height="${height}" rx="7" stroke="#96aaa2" fill="#fcfcf8" stroke-dasharray="5 5" stroke-width="1.6"/>`;
+     html+=text(x((early+wake)/2),bottom+5,translate('Idle'),'small','#647e75');
+   }
+   html+='</g>';
+   html+=block(6,resume,done,bottom,'A',step===3?'a':'future',step===3);
    if(step===3){
      const y=bottom;
-     html+=pen(`M${x(finish)+5} ${y}l6 6 10 -14`,green,2.6);
-     html+=text(x(finish)+29,y+5,translate('Done'),'end',green);
+     html+=pen(`M${x(done)+5} ${y}l6 6 10 -14`,green,2.6);
+     html+=text(x(done)+29,y+5,translate('Done'),'end',green);
    }
    const w=mobile?38:43;
    const down=x(wait),up=x(wake),edge=bottom+height/2+4;
    html+='<g id="route">'+pen(`M${down} ${edge}v${low-edge-w/2-3}m-5 -8l5 8 5 -8`,orange,2);
-   const path=`M${up} ${low-w/2}Q${up+1} ${(low+edge)/2} ${up} ${edge}`;
-   html+=pen(path,orange,2,step<3?'4 4':'')+pen(`M${up-5} ${edge+8}l5 -8 5 8`,orange);
-   html+=text(up+10,low+5,translate(step<3?'Wake at 4':'Resume A'),'end',orange)+'</g>';
-   html+='<g id="waiting">'+block(7,wait,wake,low,translate('A waits for I/O'),'io',step===0,w)+'</g>';
+   const run=x(resume);
+   if(alternate)html+=pen(`M${up} ${low-w/2} H${run}`,orange,2,'4 4');
+   const path=`M${run} ${low-w/2}Q${run+1} ${(low+edge)/2} ${run} ${edge}`;
+   html+=pen(path,orange,2,step<3?'4 4':'')+pen(`M${run-5} ${edge+8}l5 -8 5 8`,orange);
+   html+=text(up+10,low+5,translate(alternate?'Ready at 4':step<3?'Wake at 4':'Resume A'),'end',orange)+'</g>';
+   html+='<g id="waiting">'+block(7,wait,wake,low,translate(alternate&&mobile?'I/O':'A waits for I/O'),'io',step===0,w)+'</g>';
    html+=`<circle id="signal" r="6" fill="${orange}" stroke="#fff" stroke-width="2"/>`;
    html+=`<g id="cursor"><path d="M0 ${idleY-5}v12 M0 ${idleY+height-7}v12" stroke="${green}" stroke-width="2.4" stroke-linecap="round"/><circle cy="${idleY-5}" r="4" fill="${green}"/></g>`;
    html+=`<path id="time" d="M-10 ${axis-4}q12 -2 20 0l-17 2" stroke="${green}" stroke-width="2" fill="none"/>`;
    $('#patternGraph').innerHTML=`<svg role="img" aria-label="${translate(captions[step])}" viewBox="0 0 ${W} ${H}">${html}</svg>`;
    const waiting=$('#waiting'),available=$('#available'),route=$('#route');
    const cursor=$('#cursor'),time=$('#time'),signal=$('#signal');
-   animate=f=>{
+   const animate=f=>{
      const ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t)};
      const lift=step===0?ease((f-.26)/.64):1;
      waiting.setAttribute('transform',`translate(0 ${(bottom-low)*(1-lift)})`);
      route.setAttribute('opacity',ease((lift-.72)/.28));
      available.setAttribute('opacity',ease((lift-.33)/.6));
-     const tick=step===0?wait:step===1?wait+duration*f:step===2?early+(wake-early)*Math.min(1,f/.7):finish;
+     const tick=step===0?wait:step===1?wait+(Math.min(early,wake)-wait)*f:step===2?Math.min(early,wake)+Math.abs(wake-early)*Math.min(1,f/.7):done;
      cursor.setAttribute('transform',`translate(${x(tick)} 0)`);
      cursor.setAttribute('opacity',step===0||step===3?0:1);
      time.setAttribute('transform',`translate(${x(tick)} 0)`);
      const arrival=ease((f-.7)/.28);
-     signal.setAttribute('opacity',step===2&&f>.69?1:0);
-     signal.setAttribute('cx',up);
+     signal.setAttribute('opacity',step===2&&(alternate||f>.69)?1:0);
+     signal.setAttribute('cx',up+(run-up)*Math.min(1,f/.7));
      signal.setAttribute('cy',low-w/2+(edge-low+w/2)*arrival);
    };
-   if(drawnStep!==step){
-     drawnStep=step;
-     $('#stepNo').textContent=(step+1)+' / '+captions.length;
-     stages.forEach((bar,i)=>bar.className=i===step?'now':i<step?'past':'');
-   }
    $('#stepText').textContent=translate(captions[step]);
-   const focused=document.activeElement;
-   $('#dagPrev').disabled=!step;
-   $('#dagNext').disabled=step===3;
-   if(focused?.disabled&&focused.closest('.dagControls'))$('#dagPlay').focus({preventScroll:true});
-   $('#dagPlay span').textContent=translate(playing?'Pause':step===3?'Replay':step||elapsed?'Resume':'Play');
-   $('#dagPlay use').setAttribute('href',playing?'#pause':step===3?'#restart':'#play');
-   move();
- }
- function move(){
-   const fraction=step===times.length?1:elapsed/times[step];
-   stages[step].style.setProperty('--part',reduce||(!playing&&!elapsed)?1:fraction);
-   animate(reduce||(!playing&&!elapsed)?(step===0?1:0):fraction);
- }
- function tick(time){
-   elapsed+=Math.max(0,time-last);last=time;
-   if(elapsed>=times[step]){step++;elapsed=0;playing=step<3;render()}
-   else move();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- function seek(index,play=false,offset=0){
-   cancelAnimationFrame(frame);step=index;elapsed=offset;playing=play;
-   render();last=performance.now();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- on('#dagPlay',()=>seek(step===3?0:step,!playing,elapsed));
- on('#dagPrev',()=>seek(step-1));on('#dagNext',()=>seek(step+1));
- $('.dagControls').addEventListener('keydown',e=>{
-   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
-   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-   e.preventDefault();
-   const index=step+(e.key==='ArrowRight'?1:-1);
-   if(index<0||index>=captions.length)return;
-   seek(index);
+   return (fraction,still)=>animate(still?(step===0?1:0):fraction);
  });
- narrow.addEventListener('change',render);
- document.addEventListener('localechange',render);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)seek(step,false,elapsed)});
- render();
 })();
 
+ const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n\n// All callbacks run on the loop thread. The loop must outlive them.\nclass Loop {\npublic:\n    using Task = std::function<void()>;\n    using Start = std::function<void(Task)>;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    void wait_for(Start start, Task resume) {\n        // Copies of the same wake callback share one continuation.\n        auto pending = std::make_shared<Task>(std::move(resume));\n        start([this, pending] {\n            if (!*pending) return;\n            post(std::exchange(*pending, Task{}));\n        });\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n\n} // namespace event_loop\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// event_loop::Loop loop;\n// loop.post([&] { loop.wait_for(start, resume); });\n// loop.post(other);\n// On each host turn, deliver events and call loop.run_one().\n// If it returns false, wait for an event before trying again.\n", "checks": {"23": "wake", "31": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\nTask = Callable[[], None]\nStart = Callable[[Task], None]\n\n\nclass Loop:\n    \"\"\"Deliver all callbacks on the loop thread.\"\"\"\n\n    def __init__(self) -> None:\n        self._ready: deque[Task] = deque()\n\n    def post(self, task: Task) -> None:\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> None:\n        pending: Task | None = resume\n\n        def wake() -> None:\n            nonlocal pending\n            if pending is None:\n                return\n            task, pending = pending, None\n            self.post(task)\n\n        start(wake)\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n\n\n# TODO: Supply a nonblocking start(wake) and the remaining work.\n# loop = Loop()\n# loop.post(lambda: loop.wait_for(start, resume))\n# loop.post(other)\n# On each host turn, deliver events and call loop.run_one().\n# If it returns False, wait for an event before trying again.\n", "checks": {"24": "wake", "32": "run"}}, {"name": "loop.ts", "code": "type Task = () => void;\ntype Start = (wake: Task) => void;\n\n// Deliver all callbacks on the loop thread.\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task): void {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task): void {\n    let pending: Task | undefined = resume;\n\n    const wake = () => {\n      if (!pending) return;\n      const task = pending;\n      pending = undefined;\n      this.post(task);\n    };\n\n    start(wake);\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// const loop = new Loop();\n// loop.post(() => loop.waitFor(start, resume));\n// loop.post(other);\n// On each host turn, deliver events and call loop.runOne().\n// If it returns false, wait for an event before trying again.\n", "checks": {"18": "wake", "27": "run"}}];
+/* source.js */
 ;(()=>{
- const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n\n// All callbacks run on the loop thread. The loop must outlive them.\nclass Loop {\npublic:\n    using Task = std::function<void()>;\n    using Start = std::function<void(Task)>;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    void wait_for(Start start, Task resume) {\n        // Copies of the same wake callback share one continuation.\n        auto pending = std::make_shared<Task>(std::move(resume));\n        start([this, pending] {\n            if (!*pending) return;\n            post(std::exchange(*pending, Task{}));\n        });\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n\n} // namespace event_loop\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// event_loop::Loop loop;\n// loop.post([&] { loop.wait_for(start, resume); });\n// loop.post(other);\n// On each host turn, deliver events and call loop.run_one().\n// If it returns false, wait for an event before trying again.\n"}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\nTask = Callable[[], None]\nStart = Callable[[Task], None]\n\n\nclass Loop:\n    \"\"\"Deliver all callbacks on the loop thread.\"\"\"\n\n    def __init__(self) -> None:\n        self._ready: deque[Task] = deque()\n\n    def post(self, task: Task) -> None:\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> None:\n        pending: Task | None = resume\n\n        def wake() -> None:\n            nonlocal pending\n            if pending is None:\n                return\n            task, pending = pending, None\n            self.post(task)\n\n        start(wake)\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n\n\n# TODO: Supply a nonblocking start(wake) and the remaining work.\n# loop = Loop()\n# loop.post(lambda: loop.wait_for(start, resume))\n# loop.post(other)\n# On each host turn, deliver events and call loop.run_one().\n# If it returns False, wait for an event before trying again.\n"}, {"name": "loop.ts", "code": "type Task = () => void;\ntype Start = (wake: Task) => void;\n\n// Deliver all callbacks on the loop thread.\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task): void {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task): void {\n    let pending: Task | undefined = resume;\n\n    const wake = () => {\n      if (!pending) return;\n      const task = pending;\n      pending = undefined;\n      this.post(task);\n    };\n\n    start(wake);\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// const loop = new Loop();\n// loop.post(() => loop.waitFor(start, resume));\n// loop.post(other);\n// On each host turn, deliver events and call loop.runOne().\n// If it returns false, wait for an event before trying again.\n"}];
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const languages=$$('#langs button');
  const view=$('#sourceView'),copy=$('#copyAll'),save=$('#saveAll');
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this using',
-   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False',
-   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
  };
- const types=new Set('Task Start Loop deque bool int number string boolean void Callable function'.split(' '));
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
  const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
@@ -722,6 +819,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function drawSource(index){
    active=files[index];
    const language=languages[index].id;
+   $$('[data-for]').forEach(note=>note.hidden=note.dataset.for!==language);
    const words=new Set(keywords[language].split(' '));
    languages.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
    links.forEach(link=>link.hash=language+'-'+link.dataset.check);
@@ -729,8 +827,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    view.innerHTML=lines.map((line,i)=>{
      if(!line&&i===lines.length-1)return '';
      const indent=line.length-line.trimStart().length;
-     const check=/^\s*(?:self\.|this\.)?post\((?:task\)|std::exchange)/.test(line)?'wake':
-       /^\s*task\(\);?$/.test(line)?'run':'';
+     const check=active.checks[i];
      const attr=check?' data-check="'+check+'"':'';
      const newline=i<lines.length-1?'\n':'';
      return '<span class="line" data-number="'+(i+1)+'"'+attr+' style="--indent:'+indent+'ch">'+highlight(line,words)+newline+'</span>';
@@ -741,6 +838,8 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  }
  function locate(check){
    const target=view.querySelector('[data-check="'+check+'"]');
+   view.querySelector('.selected')?.classList.remove('selected');
+   target.classList.add('selected');
    const visible=Math.min(view.clientHeight,innerHeight-view.getBoundingClientRect().top);
    const offset=target.getBoundingClientRect().top-view.getBoundingClientRect().top;
    const row=parseFloat(getComputedStyle(view).lineHeight);
@@ -750,6 +849,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function jump(index,check){
    if(active!==files[index])drawSource(index);
    $('#full-code').scrollIntoView({block:'start'});
+   view.querySelector('.selected')?.classList.remove('selected');
    if(check){
      locate(check);
      view.focus({preventScroll:true});
@@ -758,7 +858,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function route(){
    const [language,check]=location.hash.slice(1).split('-');
    const index=languages.findIndex(button=>button.id===language);
-   if(index!==-1)jump(index,check==='run'||check==='wake'?check:null);
+   if(index!==-1)jump(index,links.some(link=>link.dataset.check===check)?check:null);
    else if(!active)drawSource(0);
  }
  links.forEach(link=>link.addEventListener('click',e=>{
@@ -770,7 +870,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  languages.forEach((button,index)=>button.onclick=()=>{
    if(active===files[index])return;
    const ratio=view.scrollTop/Math.max(1,view.scrollHeight-view.clientHeight);
-   // Keep the selected callback in view when switching languages.
+   // Keep the selected operation in view when switching languages.
    const bounds=view.getBoundingClientRect();
    const visible=[...view.querySelectorAll('[data-check]')].filter(line=>{
      const rect=line.getBoundingClientRect();
@@ -820,6 +920,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  });
  route();markSection();
 })();
+/* END source.js */
 </script>
 </body>
 </html>

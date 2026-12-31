@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · **[Try it online →](https://keyficller.github.io/architecture-by-example/?lang=en)**
 
-Step through a hand-drawn diagram. Select a highlighted line of pseudocode to see how it works in C++20, Python or TypeScript.
+Change one condition in the diagram and compare the outcomes. Follow a highlighted line of pseudocode into C++, Python or TypeScript.
 
 | Interactive chapter | Engineering question | Design decision |
 | --- | --- | --- |

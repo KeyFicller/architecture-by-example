@@ -38,7 +38,7 @@ public:
     std::size_t version() const { return revision; }
 
     const T& resolve(Visited& visited) {
-        if (!visited.contains(this)) {
+        if (!visited.count(this)) {
             refresh(visited);
             visited.insert(this);
         }

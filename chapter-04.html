@@ -311,6 +311,27 @@ h1,h2{text-wrap:balance}
  #locale button{min-width:32px}
 }
 :lang(zh-CN) h1 span{white-space:nowrap}
+/* reader.css */
+#principle{margin-top:24px;padding-top:0;border:0}
+.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
+.choice h2{font-size:21px;margin:0}
+.options{display:inline-flex;background:#eaf0eb;padding:3px;border-radius:8px;gap:2px;font-size:14px;font-weight:550;color:var(--sub)}
+.options button{padding:5px 13px;border-radius:6px;min-width:64px}
+.options [aria-pressed=true]{background:#19443d;color:white}
+.options [aria-pressed=false]:hover{color:var(--teal)}
+#principle p{max-width:940px}
+#full-code p a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
+#full-code p code{font: .9em var(--mono);overflow-wrap:anywhere}
+#sourceView .line.selected{box-shadow:inset 5px 0 currentColor}
+#sourceView .line.selected::before{color:var(--ink);font-weight:800}
+@media(max-width:760px){
+ #principle{margin-top:18px}
+ .choice{gap:7px 12px}
+ .choice h2{font-size:17px}
+ .options{font-size:13px}
+ .options button{min-width:52px;padding:6px 9px}
+}
+/* END reader.css */
 </style>
 </head>
 <body id="top">
@@ -349,8 +370,15 @@ h1,h2{text-wrap:balance}
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>How much waiting does the limit allow?</h2>
-<p data-i18n>Each round admits a batch, then processes the two oldest requests. <strong>With four slots, an accepted request finishes within two rounds.</strong> Both workers complete eight requests. The bounded queue refuses four that would otherwise still be waiting.</p>
+<div class="choice">
+<h2 id="choice-title" data-i18n>Queue capacity</h2>
+<div class="options" role="group" aria-labelledby="choice-title">
+<button aria-pressed="true" data-i18n>4 slots</button>
+<button aria-pressed="false" data-i18n>2 slots</button>
+</div>
+</div>
+<p data-i18n><strong>Four slots absorb one extra round of work.</strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.</p>
+<p hidden data-i18n><strong>Two slots leave no backlog for the quiet round.</strong> Every accepted request finishes in its arrival round. The smaller queue refuses six and finishes six.</p>
 </section>
 <section id="rule">
 <h2 data-i18n>Check capacity before enqueueing</h2>
@@ -373,10 +401,12 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>The limit counts waiting requests. Process each request outside the queue. C++ and Python use a lock. TypeScript assumes a single event loop.</p>
+<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/queue" target="_blank" rel="noopener"><code>std::queue</code></a> provides FIFO order. A mutex protects the capacity check and insertion together. Process the item outside the lock.</p>
+<p data-for="python" hidden data-i18n>Use <code>Queue(maxsize=k)</code> and <a href="https://docs.python.org/3/library/queue.html#queue.Queue.put_nowait" target="_blank" rel="noopener"><code>put_nowait</code></a>. A full queue raises <code>Full</code>. A bounded <code>deque</code> would discard the oldest item on append.</p>
+<p data-for="typescript" hidden data-i18n>A stream’s <a href="https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/desiredSize" target="_blank" rel="noopener"><code>desiredSize</code></a> can go negative. This ring buffer enforces a hard limit on one event loop by checking capacity before writing.</p>
 <div class="source">
 <div class="toolbar">
-<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++20</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
+<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
 <div class="actions"><button id="copyAll" aria-live="polite" data-i18n>Copy</button><a id="saveAll" download data-i18n>Download</a></div>
 </div>
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
@@ -415,7 +445,6 @@ const translate = (() => {
     "How do you keep waits short when traffic doubles?": "流量突然翻倍，<span>怎样避免越忙越慢？<\/span>",
     "A queue grows when arrivals outpace completions. <strong>Cap the queue and refuse excess requests immediately.<\/strong>": "请求来得比处理得快，队伍就会越排越长。<strong>给队列设上限，满了就立即拒绝新请求。<\/strong>",
     "Two queues with equal processing capacity face the same burst": "同一波流量下，对比处理速度相同的无界队列和有界队列",
-    "How much waiting does the limit allow?": "队列上限怎么影响等待时间？",
     "Check capacity before enqueueing": "入队前先检查容量",
     "<b>Algorithm 4<\/b> Bounded Queue": "<b>算法 4<\/b> 有界队列",
     "<b>Input<\/b> Request <var>x<\/var>": "<b>输入<\/b> 请求 <var>x<\/var>",
@@ -433,13 +462,23 @@ const translate = (() => {
     "{0} refused in all": "共拒绝 {0} 个",
     "{0} done": "完成 {0}",
     "Reject if full": "满时拒绝",
-    "Each round admits a batch, then processes the two oldest requests. <strong>With four slots, an accepted request finishes within two rounds.<\/strong> Both workers complete eight requests. The bounded queue refuses four that would otherwise still be waiting.": "每轮先接收请求，再处理排在最前面的 2 个。<strong>队列上限为 4 时，接收的请求最迟在下一轮结束前完成。<\/strong>两边都完成了 8 个请求。剩下 4 个，无界队列让它们继续等，有界队列直接拒绝。",
     "Check and enqueue in one atomic operation. When the queue is full, return immediately so the caller can slow down or reject the request.": "把检查容量和入队合成一个原子操作。队列满时立即返回，由调用方决定减速还是拒绝请求。",
-    "The limit counts waiting requests. Process each request outside the queue. C++ and Python use a lock. TypeScript assumes a single event loop.": "上限只计算排队中的请求，取出后再处理。C++ 和 Python 使用锁，TypeScript 由同一个事件循环管理队列。",
-    "Traffic doubles from 2 to 4 per round. Each worker still finishes 2.": "流量从每轮 2 个翻倍到 4 个，两边每轮仍只能处理 2 个。",
     "Two slots are free. Two requests get in and two are refused.": "队列只剩两个空位。接收 2 个，另外 2 个立即拒绝。",
     "After this round, the backlogs take 3 rounds and 1 round to clear.": "本轮结束后，要清空积压，上面还需 3 轮，下面只需 1 轮。",
-    "The burst ends. Both have finished 8. Only the unlimited queue has work left.": "突发流量结束。两边累计各完成 8 个，只有无界队列还在积压。"
+    "Queue capacity": "队列容量",
+    "4 slots": "4 个",
+    "2 slots": "2 个",
+    "<a href=\"https://eel.is/c++draft/queue\" target=\"_blank\" rel=\"noopener\"><code>std::queue<\/code><\/a> provides FIFO order. A mutex protects the capacity check and insertion together. Process the item outside the lock.": "<a href=\"https://eel.is/c++draft/queue\" target=\"_blank\" rel=\"noopener\"><code>std::queue<\/code><\/a> 保证先进先出。用同一把锁保护容量检查和入队，取出后在锁外处理请求。",
+    "Use <code>Queue(maxsize=k)<\/code> and <a href=\"https://docs.python.org/3/library/queue.html#queue.Queue.put_nowait\" target=\"_blank\" rel=\"noopener\"><code>put_nowait<\/code><\/a>. A full queue raises <code>Full<\/code>. A bounded <code>deque<\/code> would discard the oldest item on append.": "用 <code>Queue(maxsize=k)<\/code> 和 <a href=\"https://docs.python.org/3/library/queue.html#queue.Queue.put_nowait\" target=\"_blank\" rel=\"noopener\"><code>put_nowait<\/code><\/a>。队满时抛出 <code>Full<\/code>。换成设了长度上限的 <code>deque<\/code>，从队尾追加会丢掉队首的旧请求。",
+    "A stream’s <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/desiredSize\" target=\"_blank\" rel=\"noopener\"><code>desiredSize<\/code><\/a> can go negative. This ring buffer enforces a hard limit on one event loop by checking capacity before writing.": "流的 <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/WritableStreamDefaultWriter/desiredSize\" target=\"_blank\" rel=\"noopener\"><code>desiredSize<\/code><\/a> 可以为负。这里在同一个事件循环上使用环形缓冲区，写入前检查容量，严格限制队列长度。",
+    "Only two fit. Both finish in the same round.": "只能接收 2 个，当轮全部完成。",
+    "Two more are refused. The worker still finishes two.": "又拒绝了 2 个。本轮仍然完成 2 个。",
+    "Six done, six refused. The smaller queue has no backlog.": "累计完成 6 个，拒绝 6 个。小队列没有积压。",
+    "Both served 8 in total. Four still wait above, four were refused below.": "两边都完成了 8 个。上面还积压 4 个，下面拒绝了 4 个。",
+    "<strong>Two slots leave no backlog for the quiet round.<\/strong> Every accepted request finishes in its arrival round. The smaller queue refuses six and finishes six.": "<strong>容量降到 2，接收的请求都能当轮完成。<\/strong>代价是第四轮没有积压可处理，最终只完成了 6 个，拒绝了 6 个。",
+    "After four rounds, 8 finished above. Below, 6 finished and 6 were refused.": "四轮后，上面完成 8 个，下面完成 6 个、拒绝 6 个。",
+    "Traffic doubles from 2 to 4. Each queue can still serve only 2.": "流量从每轮 2 个翻倍到 4 个，两边每轮仍只能处理 2 个。",
+    "<strong>Four slots absorb one extra round of work.<\/strong> Each round admits a batch, then serves up to two. Accepted requests finish by the end of the next round.": "<strong>4 个位置能缓冲一轮的工作量。<\/strong>每轮先入队，再处理至多 2 个。按这个速度，接收的请求最迟在下一轮结束前完成。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -548,10 +587,99 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
+/* playback.js */
+// Each chapter draws one frame and returns its optional animation function.
+// A trace can end with either a static result or an animated final step.
+function playDiagram(times, draw) {
+  const stages = $$('#stages i');
+  const end = stages.length - 1;
+  const narrow = matchMedia('(max-width:760px)');
+  const options = $$('.options button');
+  let step = 0, alternate = false, playing = false, elapsed = 0;
+  let frame, last, animate, drawnStep = -1;
+
+  function move() {
+    const still = reduce || (!playing && !elapsed);
+    const fraction = still || !times[step] ? 1 : elapsed / times[step];
+    stages[step].style.setProperty('--part', fraction);
+    animate?.(fraction, still);
+  }
+
+  function render() {
+    animate = draw(step, alternate, narrow.matches, drawnStep !== step);
+    drawnStep = step;
+    $('#stepNo').textContent = (step + 1) + ' / ' + stages.length;
+    stages.forEach((bar, i) => bar.className = i === step ? 'now' : i < step ? 'past' : '');
+    const focus = document.activeElement;
+    $('#dagPrev').disabled = step === 0;
+    $('#dagNext').disabled = step === end;
+    if (focus?.disabled && focus.closest('.dagControls')) $('#dagPlay').focus({preventScroll:true});
+    const replay = step === end && !playing && !elapsed;
+    $('#dagPlay span').textContent = translate(playing ? 'Pause' : replay ? 'Replay' : step || elapsed ? 'Resume' : 'Play');
+    $('#dagPlay use').setAttribute('href', playing ? '#pause' : replay ? '#restart' : '#play');
+    move();
+  }
+
+  function tick(time) {
+    elapsed += Math.max(0, time - last);
+    last = time;
+    if (elapsed >= times[step]) {
+      elapsed = 0;
+      if (step === end) playing = false;
+      else {
+        step++;
+        playing = Boolean(times[step]);
+      }
+      render();
+    } else move();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  function seek(index, play = false, offset = 0) {
+    cancelAnimationFrame(frame);
+    step = index;
+    elapsed = offset;
+    playing = play;
+    render();
+    last = performance.now();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  on('#dagPlay', () => seek(step === end && !playing && !elapsed ? 0 : step, !playing, elapsed));
+  on('#dagPrev', () => seek(step - 1));
+  on('#dagNext', () => seek(step + 1));
+  $('.dagControls').addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const target = {ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: end}[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    if (target >= 0 && target <= end) seek(target);
+  });
+
+  // Compare outcomes immediately. Replay then follows the selected path.
+  options.forEach((button, index) => button.onclick = () => {
+    alternate = index === 1;
+    options.forEach((option, i) => option.setAttribute('aria-pressed', String(index === i)));
+    $$('#principle p').forEach((p, i) => p.hidden = index !== i);
+    seek(end);
+    const top = $('#pattern').getBoundingClientRect().top;
+    const header = $('header').offsetHeight;
+    const bottom = $('#principle').getBoundingClientRect().bottom;
+    const delta = Math.min(top - header - 8, Math.max(0, bottom - innerHeight + 12));
+    if (delta) window.scrollBy(0, delta);
+  });
+  narrow.addEventListener('change', render);
+  document.addEventListener('localechange', render);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) seek(step, false, elapsed);
+  });
+  render();
+}
+/* END playback.js */
+
 ;(()=>{
- const narrow=matchMedia('(max-width:760px)');
  // Admit each batch first. The worker then takes up to two items in FIFO order.
- const capacity=4, service=2, arrivals=[4,4,4,0];
+ const service=2, arrivals=[4,4,4,0];
  function simulate(limit){
    let queue=[],refused=0,id=0;
    return arrivals.map(count=>{
@@ -566,18 +694,22 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
      return {before,admitted,rejected,completed,refused};
    });
  }
- const lanes=[simulate(Infinity),simulate(capacity)];
- const captions=[
-   'Traffic doubles from 2 to 4 per round. Each worker still finishes 2.',
+ const unlimited=simulate(Infinity);
+ const standard=[
+   'Traffic doubles from 2 to 4. Each queue can still serve only 2.',
    'Two slots are free. Two requests get in and two are refused.',
    'After this round, the backlogs take 3 rounds and 1 round to clear.',
-   'The burst ends. Both have finished 8. Only the unlimited queue has work left.'
+   'Both served 8 in total. Four still wait above, four were refused below.'
  ];
  const times=[3000,3400,3300,2800];
- const stages=$$('#stages i');
- let step=0,playing=false,elapsed=0,last=0,frame,animate;
- function render(){
-   const mobile=narrow.matches;
+ playDiagram(times,(step,alternate,mobile,fresh)=>{
+   const capacity=alternate?2:4, lanes=[unlimited,simulate(capacity)];
+   const captions=alternate?[
+     'Only two fit. Both finish in the same round.',
+     'Two more are refused. The worker still finishes two.',
+     'Six done, six refused. The smaller queue has no backlog.',
+     'After four rounds, 8 finished above. Below, 6 finished and 6 were refused.'
+   ]:standard;
    const W=mobile?370:1020,H=mobile?372:318;
    const unit=mobile?24:65, edge=mobile?280:774;
    const size=mobile?21:48, height=mobile?49:70;
@@ -643,7 +775,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    for(const m of motions)m.node=$('#'+m.key);
    const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
    let previous='';
-   animate=f=>{
+   const animate=f=>{
      const end=final ? .12 : .56;
      const advance=ease((f-end)/.25);
 
@@ -677,67 +809,25 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
      $('#refused').innerHTML=refusalLabel(refused);
      $('#refusal').setAttribute('opacity',final||refused?1:.75);
    };
-   $('#stepNo').textContent=(step+1)+' / '+captions.length;
-   stages.forEach((bar,i)=>bar.className=i===step?'now':i<step?'past':'');
    $('#stepText').textContent=translate(captions[step]);
-   const focused=document.activeElement;
-   $('#dagPrev').disabled=!step;
-   $('#dagNext').disabled=final;
-   if(focused?.disabled&&focused.closest('.dagControls'))$('#dagPlay').focus({preventScroll:true});
-   const replay=final&&!playing&&!elapsed;
-   $('#dagPlay span').textContent=translate(playing?'Pause':replay?'Replay':step||elapsed?'Resume':'Play');
-   $('#dagPlay use').setAttribute('href',playing?'#pause':replay?'#restart':'#play');
-   move();
- }
- function move(){
-   const f=elapsed/times[step];
-   stages[step].style.setProperty('--part',reduce||(!playing&&!elapsed)?1:f);
-   animate(reduce||(!playing&&!elapsed)?1:f);
- }
- function tick(time){
-   elapsed+=Math.max(0,time-last);last=time;
-   if(elapsed>=times[step]){
-     elapsed=0;
-     if(step===times.length-1)playing=false;
-     else step++;
-     render();
-   }else move();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- function seek(index,play=false,offset=0){
-   cancelAnimationFrame(frame);step=index;elapsed=offset;playing=play;
-   render();last=performance.now();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- on('#dagPlay',()=>seek(step===3&&!playing&&!elapsed?0:step,!playing,elapsed));
- on('#dagPrev',()=>seek(step-1));on('#dagNext',()=>seek(step+1));
- $('.dagControls').addEventListener('keydown',e=>{
-   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
-   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-   e.preventDefault();
-   const index=step+(e.key==='ArrowRight'?1:-1);
-   if(index<0||index>=captions.length)return;
-   seek(index);
+   return animate;
  });
- narrow.addEventListener('change',render);
- document.addEventListener('localechange',render);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)seek(step,false,elapsed)});
- render();
 })();
 
+ const files=[{"name": "bounded_queue.hpp", "code": "#pragma once\n#include <cstddef>\n#include <queue>\n#include <mutex>\n#include <optional>\n#include <stdexcept>\n#include <type_traits>\n#include <utility>\n\nnamespace admission {\n\ntemplate<class T>\nclass BoundedQueue {\n    static_assert(std::is_nothrow_move_constructible_v<T>);\n    const std::size_t limit;\n    std::queue<T> items;\n    std::mutex mutex;\n\npublic:\n    explicit BoundedQueue(std::ptrdiff_t capacity)\n        : limit(static_cast<std::size_t>(capacity)) {\n        if (capacity < 1) throw std::invalid_argument(\"Expected positive capacity\");\n    }\n\n    // On refusal, the caller still owns the item.\n    template<class U>\n    bool offer(U&& item) {\n        std::lock_guard lock(mutex);\n        if (items.size() >= limit) return false;\n        items.emplace(std::forward<U>(item));\n        return true;\n    }\n\n    std::optional<T> take() {\n        std::lock_guard lock(mutex);\n        if (items.empty()) return std::nullopt;\n        T item = std::move(items.front());\n        items.pop();\n        return item;\n    }\n};\n\n} // namespace admission\n\n// TODO: Choose a task handle, capacity and overload policy.\n// admission::BoundedQueue<Task> queue(capacity);\n// Producer: if (!queue.offer(std::move(task))) reject(task);\n// Worker: if (auto next = queue.take()) process(std::move(*next));\n", "checks": {"28": "limit", "36": "take"}}, {"name": "bounded_queue.py", "code": "from queue import Full, Queue\nfrom typing import Generic, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass BoundedQueue(Generic[T]):\n    def __init__(self, capacity: int) -> None:\n        # Queue treats a nonpositive maxsize as unbounded.\n        if type(capacity) is not int or capacity < 1:\n            raise ValueError(\"Expected positive integer capacity\")\n        self._items: Queue[T] = Queue(maxsize=capacity)\n\n    def offer(self, item: T) -> bool:\n        try:\n            self._items.put_nowait(item)\n        except Full:\n            return False\n        return True\n\n    def take(self) -> T:\n        return self._items.get_nowait()  # Raises queue.Empty.\n\n\n# TODO: Choose a task type, capacity and overload policy.\n# queue = BoundedQueue[Task](capacity)\n# Producer: if not queue.offer(task): reject(task)\n# Worker: handle Empty or process the result of queue.take().\n", "checks": {"15": "limit", "21": "take"}}, {"name": "bounded_queue.ts", "code": "type Result<T> = { found: true; item: T } | { found: false };\n\n// All producers and consumers call this queue on one event loop.\nexport class BoundedQueue<T> {\n  private readonly slots: (T | undefined)[] = [];\n  private head = 0;\n  private count = 0;\n\n  constructor(private readonly limit: number) {\n    if (!Number.isSafeInteger(limit) || limit < 1) {\n      throw new RangeError(\"Expected positive integer capacity\");\n    }\n  }\n\n  offer(item: T): boolean {\n    if (this.count >= this.limit) return false;\n    const tail = (this.head + this.count) % this.limit;\n    this.slots[tail] = item;\n    this.count++;\n    return true;\n  }\n\n  take(): Result<T> {\n    if (!this.count) return { found: false };\n    const item = this.slots[this.head] as T;\n    this.slots[this.head] = undefined;\n    this.head = (this.head + 1) % this.limit;\n    this.count--;\n    return { found: true, item };\n  }\n}\n\n// TODO: Choose a task type, capacity and overload policy.\n// const queue = new BoundedQueue<Task>(capacity);\n// Producer: if (!queue.offer(task)) reject(task);\n// Worker: const next = queue.take();\n// if (next.found) process(next.item);\n", "checks": {"15": "limit", "24": "take"}}];
+/* source.js */
 ;(()=>{
- const files=[{"name": "bounded_queue.hpp", "code": "#pragma once\n#include <cstddef>\n#include <deque>\n#include <mutex>\n#include <optional>\n#include <stdexcept>\n#include <type_traits>\n#include <utility>\n\nnamespace admission {\n\ntemplate<class T>\nclass BoundedQueue {\n    static_assert(std::is_nothrow_move_constructible_v<T>);\n    const std::size_t limit;\n    std::deque<T> items;\n    std::mutex mutex;\n\npublic:\n    explicit BoundedQueue(std::ptrdiff_t capacity)\n        : limit(static_cast<std::size_t>(capacity)) {\n        if (capacity < 1) throw std::invalid_argument(\"Expected positive capacity\");\n    }\n\n    // On refusal, the caller still owns the item.\n    template<class U>\n    bool offer(U&& item) {\n        std::lock_guard lock(mutex);\n        if (items.size() >= limit) return false;\n        items.emplace_back(std::forward<U>(item));\n        return true;\n    }\n\n    std::optional<T> take() {\n        std::lock_guard lock(mutex);\n        if (items.empty()) return std::nullopt;\n        T item = std::move(items.front());\n        items.pop_front();\n        return item;\n    }\n};\n\n} // namespace admission\n\n// TODO: Choose a task handle, capacity and overload policy.\n// admission::BoundedQueue<Task> queue(capacity);\n// Producer: if (!queue.offer(std::move(task))) reject(task);\n// Worker: if (auto next = queue.take()) process(std::move(*next));\n"}, {"name": "bounded_queue.py", "code": "from collections import deque\nfrom queue import Empty\nfrom threading import Lock\nfrom typing import Generic, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass BoundedQueue(Generic[T]):\n    def __init__(self, capacity: int) -> None:\n        if type(capacity) is not int or capacity < 1:\n            raise ValueError(\"Expected positive integer capacity\")\n        self._limit = capacity\n        self._items: deque[T] = deque()\n        self._lock = Lock()\n\n    def offer(self, item: T) -> bool:\n        with self._lock:\n            if len(self._items) >= self._limit:\n                return False\n            self._items.append(item)\n            return True\n\n    def take(self) -> T:\n        with self._lock:\n            if not self._items:\n                raise Empty\n            return self._items.popleft()\n\n\n# TODO: Choose a task type, capacity and overload policy.\n# queue = BoundedQueue[Task](capacity)\n# Producer: if not queue.offer(task): reject(task)\n# Worker: handle Empty or process the result of queue.take().\n"}, {"name": "bounded_queue.ts", "code": "type Result<T> = { found: true; item: T } | { found: false };\n\n// All producers and consumers call this queue on one event loop.\nexport class BoundedQueue<T> {\n  private readonly slots: (T | undefined)[] = [];\n  private head = 0;\n  private count = 0;\n\n  constructor(private readonly limit: number) {\n    if (!Number.isSafeInteger(limit) || limit < 1) {\n      throw new RangeError(\"Expected positive integer capacity\");\n    }\n  }\n\n  offer(item: T): boolean {\n    if (this.count >= this.limit) return false;\n    const tail = (this.head + this.count) % this.limit;\n    this.slots[tail] = item;\n    this.count++;\n    return true;\n  }\n\n  take(): Result<T> {\n    if (!this.count) return { found: false };\n    const item = this.slots[this.head] as T;\n    this.slots[this.head] = undefined;\n    this.head = (this.head + 1) % this.limit;\n    this.count--;\n    return { found: true, item };\n  }\n}\n\n// TODO: Choose a task type, capacity and overload policy.\n// const queue = new BoundedQueue<Task>(capacity);\n// Producer: if (!queue.offer(task)) reject(task);\n// Worker: const next = queue.take();\n// if (next.found) process(next.item);\n"}];
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const languages=$$('#langs button');
  const view=$('#sourceView'),copy=$('#copyAll'),save=$('#saveAll');
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this using',
-   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False',
-   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
  };
- const types=new Set('T U BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
  const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
@@ -754,6 +844,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function drawSource(index){
    active=files[index];
    const language=languages[index].id;
+   $$('[data-for]').forEach(note=>note.hidden=note.dataset.for!==language);
    const words=new Set(keywords[language].split(' '));
    languages.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
    links.forEach(link=>link.hash=language+'-'+link.dataset.check);
@@ -761,8 +852,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    view.innerHTML=lines.map((line,i)=>{
      if(!line&&i===lines.length-1)return '';
      const indent=line.length-line.trimStart().length;
-     const check=/^\s*if\b.*>=.*limit/.test(line)?'limit':
-       /items\.front\(|_items\.popleft\(|const item = this\.slots/.test(line)?'take':'';
+     const check=active.checks[i];
      const attr=check?' data-check="'+check+'"':'';
      const newline=i<lines.length-1?'\n':'';
      return '<span class="line" data-number="'+(i+1)+'"'+attr+' style="--indent:'+indent+'ch">'+highlight(line,words)+newline+'</span>';
@@ -773,6 +863,8 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  }
  function locate(check){
    const target=view.querySelector('[data-check="'+check+'"]');
+   view.querySelector('.selected')?.classList.remove('selected');
+   target.classList.add('selected');
    const visible=Math.min(view.clientHeight,innerHeight-view.getBoundingClientRect().top);
    const offset=target.getBoundingClientRect().top-view.getBoundingClientRect().top;
    const row=parseFloat(getComputedStyle(view).lineHeight);
@@ -782,6 +874,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function jump(index,check){
    if(active!==files[index])drawSource(index);
    $('#full-code').scrollIntoView({block:'start'});
+   view.querySelector('.selected')?.classList.remove('selected');
    if(check){
      locate(check);
      view.focus({preventScroll:true});
@@ -790,7 +883,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function route(){
    const [language,check]=location.hash.slice(1).split('-');
    const index=languages.findIndex(button=>button.id===language);
-   if(index!==-1)jump(index,check==='limit'||check==='take'?check:null);
+   if(index!==-1)jump(index,links.some(link=>link.dataset.check===check)?check:null);
    else if(!active)drawSource(0);
  }
  links.forEach(link=>link.addEventListener('click',e=>{
@@ -852,6 +945,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  });
  route();markSection();
 })();
+/* END source.js */
 </script>
 </body>
 </html>

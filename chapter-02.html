@@ -321,6 +321,27 @@ h1,h2{text-wrap:balance}
 }
 :lang(zh-CN) h1 span{white-space:nowrap}
 @media(max-width:580px){footer{flex-wrap:wrap;gap:12px}footer a[href="#design"]{order:3;width:100%;text-align:center}}
+/* reader.css */
+#principle{margin-top:24px;padding-top:0;border:0}
+.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
+.choice h2{font-size:21px;margin:0}
+.options{display:inline-flex;background:#eaf0eb;padding:3px;border-radius:8px;gap:2px;font-size:14px;font-weight:550;color:var(--sub)}
+.options button{padding:5px 13px;border-radius:6px;min-width:64px}
+.options [aria-pressed=true]{background:#19443d;color:white}
+.options [aria-pressed=false]:hover{color:var(--teal)}
+#principle p{max-width:940px}
+#full-code p a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
+#full-code p code{font: .9em var(--mono);overflow-wrap:anywhere}
+#sourceView .line.selected{box-shadow:inset 5px 0 currentColor}
+#sourceView .line.selected::before{color:var(--ink);font-weight:800}
+@media(max-width:760px){
+ #principle{margin-top:18px}
+ .choice{gap:7px 12px}
+ .choice h2{font-size:17px}
+ .options{font-size:13px}
+ .options button{min-width:52px;padding:6px 9px}
+}
+/* END reader.css */
 </style>
 </head>
 <body id="top">
@@ -359,8 +380,15 @@ h1,h2{text-wrap:balance}
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>Which tasks can move?</h2>
-<p data-i18n><strong>Only ready, unclaimed tasks can move.</strong> Worker 1 keeps running the long task. With no transfer overhead, stealing the two short tasks saves two ticks. Once the queues are empty, adding workers cannot shorten the long task.</p>
+<div class="choice">
+<h2 id="choice-title" data-i18n>Worker 1’s tasks</h2>
+<div class="options" role="group" aria-labelledby="choice-title">
+<button aria-pressed="true" data-i18n>3 + 1 + 1 ticks</button>
+<button aria-pressed="false" data-i18n>5 ticks</button>
+</div>
+</div>
+<p data-i18n><strong>Only unclaimed tasks can move.</strong> With negligible transfer cost, two steals cut the batch from five ticks to three. The running task sets the lower bound.</p>
+<p hidden data-i18n><strong>Same work, no parallelism.</strong> Once Worker 1 claims all five ticks as one task, its queue is empty. Worker 2 cannot split a running task.</p>
 </section>
 <section id="rule">
 <h2 data-i18n>One queue, two ends</h2>
@@ -381,10 +409,12 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>An empty scan does not mean the batch is complete. The caller decides when to wait, retry or stop.</p>
+<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/deque" target="_blank" rel="noopener"><code>std::deque</code></a> provides both ends. One mutex per queue protects the empty check and removal together. Run the task after releasing the lock.</p>
+<p data-for="python" hidden data-i18n><a href="https://docs.python.org/3/library/collections.html#collections.deque" target="_blank" rel="noopener"><code>collections.deque</code></a> provides thread-safe pops at both ends. Try the pop directly and handle <code>IndexError</code> if another worker won the race.</p>
+<p data-for="typescript" hidden data-i18n>A single coordinator owns the queues. It uses a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map" target="_blank" rel="noopener"><code>Map</code></a> with two indices to avoid shifting array elements. Workers request tasks by message.</p>
 <div class="source">
 <div class="toolbar">
-<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++20</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
+<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
 <div class="actions"><button id="copyAll" aria-live="polite" data-i18n>Copy</button><a id="saveAll" download data-i18n>Download</a></div>
 </div>
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
@@ -423,14 +453,11 @@ const translate = (() => {
     "Why are workers idle while tasks wait?": "任务还在排队，<span>为什么有线程闲着？<\/span>",
     "Ready tasks can pile up behind a busy worker. <strong>Let idle workers steal from other queues.<\/strong>": "每个线程都有自己的任务队列。<strong>空闲线程可以从其他队列取任务。<\/strong>",
     "Two workers sharing a batch of independent tasks": "两个线程如何分担一批相互独立的任务",
-    "Which tasks can move?": "哪些任务可以被窃取？",
-    "<strong>Only ready, unclaimed tasks can move.<\/strong> Worker 1 keeps running the long task. With no transfer overhead, stealing the two short tasks saves two ticks. Once the queues are empty, adding workers cannot shorten the long task.": "<strong>只能取走已就绪、还没人领取的任务。<\/strong>线程 1 继续执行长任务。线程 2 接手两个短任务。如果忽略转移开销，总耗时就从 5 格降到 3 格。再加线程也无法缩短长任务。",
     "One queue, two ends": "一个队列，两端取任务",
     "The owner pushes and pops at the back. Idle peers steal from the front. Each pop must be atomic so that only one worker can claim the last task.": "线程在自己的队尾存取任务，优先处理最新的任务。空闲线程从别人的队首取走最早的任务。出队操作必须是原子的，确保最后一个任务只被领取一次。",
     "<b>Algorithm 2<\/b> Work Stealing": "<b>算法 2<\/b> 工作窃取",
     "<b>Input<\/b> Worker <var>w<\/var> and ready queues <var>Q<\/var>": "<b>输入<\/b> 工作线程 <var>w<\/var> 和就绪队列集合 <var>Q<\/var>",
     "<b>Output<\/b> One task or <var>Empty<\/var>": "<b>输出<\/b> 一个任务或 <var>Empty<\/var>",
-    "An empty scan does not mean the batch is complete. The caller decides when to wait, retry or stop.": "即使所有队列都空了，也可能还有任务正在执行。何时等待、重试或退出，由调用方决定。",
     "Take local work in code": "查看从队尾取任务的代码",
     "Steal from a peer in code": "查看从其他队列取任务的代码",
     "← 01 · Change pruning": "← 01 · 变更剪枝",
@@ -459,7 +486,19 @@ const translate = (() => {
     "Worker 2 takes the oldest task. One task remains queued on worker 1.": "线程 2 取走了最早入队的任务。线程 1 的队列里还剩一个任务。",
     "Worker 2 takes the last ready task at tick two. Both workers are busy.": "时刻 2，线程 2 取走了最后一个任务。两个线程都在执行任务。",
     "Both workers finish at tick three instead of tick five.": "两个线程都在时刻 3 完成，原计划在时刻 5 完成。",
-    "03 · Event loop →": "03 · 事件循环 →"
+    "03 · Event loop →": "03 · 事件循环 →",
+    "Worker 1’s tasks": "线程 1 的任务",
+    "3 + 1 + 1 ticks": "3 + 1 + 1 格",
+    "5 ticks": "5 格",
+    "<strong>Only unclaimed tasks can move.<\/strong> With negligible transfer cost, two steals cut the batch from five ticks to three. The running task sets the lower bound.": "<strong>只能取走尚未领取的任务。<\/strong>忽略转移开销，接手两个短任务就能把总耗时从 5 格降到 3 格。正在执行的长任务决定了下限。",
+    "<strong>Same work, no parallelism.<\/strong> Once Worker 1 claims all five ticks as one task, its queue is empty. Worker 2 cannot split a running task.": "<strong>工作量没变，可并行的部分却消失了。<\/strong>线程 1 一次领走了全部 5 格工作。队列已经空了，线程 2 无法拆走正在运行的任务。",
+    "<a href=\"https://eel.is/c++draft/deque\" target=\"_blank\" rel=\"noopener\"><code>std::deque<\/code><\/a> provides both ends. One mutex per queue protects the empty check and removal together. Run the task after releasing the lock.": "<a href=\"https://eel.is/c++draft/deque\" target=\"_blank\" rel=\"noopener\"><code>std::deque<\/code><\/a> 支持两端存取。每个队列用一把锁保护判空和取出，释放锁后再执行任务。",
+    "<a href=\"https://docs.python.org/3/library/collections.html#collections.deque\" target=\"_blank\" rel=\"noopener\"><code>collections.deque<\/code><\/a> provides thread-safe pops at both ends. Try the pop directly and handle <code>IndexError<\/code> if another worker won the race.": "<a href=\"https://docs.python.org/3/library/collections.html#collections.deque\" target=\"_blank\" rel=\"noopener\"><code>collections.deque<\/code><\/a> 的两端弹出操作都是线程安全的。直接取任务，若已被其他线程取完，处理 <code>IndexError<\/code> 即可。",
+    "A single coordinator owns the queues. It uses a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map\" target=\"_blank\" rel=\"noopener\"><code>Map<\/code><\/a> with two indices to avoid shifting array elements. Workers request tasks by message.": "所有队列由同一个协调线程持有。用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map\" target=\"_blank\" rel=\"noopener\"><code>Map<\/code><\/a> 和首尾下标避免移动数组元素，工作线程通过消息领取任务。",
+    "Worker 1 has already claimed the entire five-tick task.": "线程 1 已领走整个任务，耗时 5 格。",
+    "Worker 2 checks the other queue. It is empty.": "线程 2 检查另一个队列，里面没有任务。",
+    "Two ticks of work remain inside the running task.": "剩下的 2 格工作仍在执行中的任务里。",
+    "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -568,8 +607,97 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
+/* playback.js */
+// Each chapter draws one frame and returns its optional animation function.
+// A trace can end with either a static result or an animated final step.
+function playDiagram(times, draw) {
+  const stages = $$('#stages i');
+  const end = stages.length - 1;
+  const narrow = matchMedia('(max-width:760px)');
+  const options = $$('.options button');
+  let step = 0, alternate = false, playing = false, elapsed = 0;
+  let frame, last, animate, drawnStep = -1;
+
+  function move() {
+    const still = reduce || (!playing && !elapsed);
+    const fraction = still || !times[step] ? 1 : elapsed / times[step];
+    stages[step].style.setProperty('--part', fraction);
+    animate?.(fraction, still);
+  }
+
+  function render() {
+    animate = draw(step, alternate, narrow.matches, drawnStep !== step);
+    drawnStep = step;
+    $('#stepNo').textContent = (step + 1) + ' / ' + stages.length;
+    stages.forEach((bar, i) => bar.className = i === step ? 'now' : i < step ? 'past' : '');
+    const focus = document.activeElement;
+    $('#dagPrev').disabled = step === 0;
+    $('#dagNext').disabled = step === end;
+    if (focus?.disabled && focus.closest('.dagControls')) $('#dagPlay').focus({preventScroll:true});
+    const replay = step === end && !playing && !elapsed;
+    $('#dagPlay span').textContent = translate(playing ? 'Pause' : replay ? 'Replay' : step || elapsed ? 'Resume' : 'Play');
+    $('#dagPlay use').setAttribute('href', playing ? '#pause' : replay ? '#restart' : '#play');
+    move();
+  }
+
+  function tick(time) {
+    elapsed += Math.max(0, time - last);
+    last = time;
+    if (elapsed >= times[step]) {
+      elapsed = 0;
+      if (step === end) playing = false;
+      else {
+        step++;
+        playing = Boolean(times[step]);
+      }
+      render();
+    } else move();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  function seek(index, play = false, offset = 0) {
+    cancelAnimationFrame(frame);
+    step = index;
+    elapsed = offset;
+    playing = play;
+    render();
+    last = performance.now();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  on('#dagPlay', () => seek(step === end && !playing && !elapsed ? 0 : step, !playing, elapsed));
+  on('#dagPrev', () => seek(step - 1));
+  on('#dagNext', () => seek(step + 1));
+  $('.dagControls').addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const target = {ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: end}[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    if (target >= 0 && target <= end) seek(target);
+  });
+
+  // Compare outcomes immediately. Replay then follows the selected path.
+  options.forEach((button, index) => button.onclick = () => {
+    alternate = index === 1;
+    options.forEach((option, i) => option.setAttribute('aria-pressed', String(index === i)));
+    $$('#principle p').forEach((p, i) => p.hidden = index !== i);
+    seek(end);
+    const top = $('#pattern').getBoundingClientRect().top;
+    const header = $('header').offsetHeight;
+    const bottom = $('#principle').getBoundingClientRect().bottom;
+    const delta = Math.min(top - header - 8, Math.max(0, bottom - innerHeight + 12));
+    if (delta) window.scrollBy(0, delta);
+  });
+  narrow.addEventListener('change', render);
+  document.addEventListener('localechange', render);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) seek(step, false, elapsed);
+  });
+  render();
+}
+/* END playback.js */
+
 ;(()=>{
- const narrow=matchMedia('(max-width:760px)');
  // Two queues, newest at the back. Time is discrete and claims cost zero ticks.
  const queues=[[1,1,3],[1]];
  const baseline=Math.max(...queues.map(q=>q.reduce((a,b)=>a+b,0)));
@@ -590,19 +718,21 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    'One tick later, Worker 2 steals the last queued task.',
    'The long task now sets the finish time. No more work can move.'
  ];
+ const single=[
+   'Worker 1 has already claimed the entire five-tick task.',
+   'Worker 2 checks the other queue. It is empty.',
+   'Two ticks of work remain inside the running task.',
+   'Both schedules finish at tick 5. Nothing was available to steal.'
+ ];
  const times=[3000,3100,2400];
- const stages=$$('#stages i');
- let drawnStep=-1, step=0, playing=false, elapsed=0, last=0, frame;
- let slide,curve,marker;
- function render(){
-   const mobile=narrow.matches;
+ playDiagram(times,(step,alternate,mobile,fresh)=>{
    const W=mobile?370:1020, H=mobile?382:318;
    const left=mobile?17:152, right=W-(mobile?17:42);
    const tick=(right-left)/baseline;
    const top=mobile?104:107, bottom=mobile?266:236, height=mobile?58:68;
    const x=t=>left+t*tick;
    const ink='#334f48', green='#116653',orange='#bc491b';
-   const now=step===3?end:transfers[Math.max(0,step-1)].finish;
+   const now=alternate?[1,2,3,5][step]:step===3?end:transfers[Math.max(0,step-1)].finish;
    const text=(a,b,s,cls,fill=ink)=>`<text class="${cls}" x="${a}" y="${b}" fill="${fill}">${s}</text>`;
    const pen=(d,c,width=1.9,dash='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash||'none'}"/>`;
    let html='';
@@ -614,7 +744,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
      html+=text(at,axisY-11,String(t),t===now?'now':'axis');
    }
    html+=pen(`M${left} ${axisY} Q${x(2.3)} ${axisY-2} ${right} ${axisY}`,'#9bada4',1.3);
-   html+=pen(`M${x(now)-11} ${axisY-5} q11 -2 22 0 l-17 2`,green,2.2);
+   html+='<g id="currentTick">'+pen(`M${x(now)-11} ${axisY-5} q11 -2 22 0 l-17 2`,green,2.2)+'</g>';
    const worker=(y,name)=>text(mobile?58:76,mobile?y-height/2-10:y+7,translate(name),'worker');
    html+=worker(top,'Worker 1')+worker(bottom,'Worker 2');
    const colors={
@@ -634,16 +764,17 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
      const line=`M${x(t)+12} ${y-height/2} h${w-14} q7 0 7 8 v${height-16} q0 8 -7 8 h-${w-14} q-7 0 -7 -8 v-${height-16} q0 -8 7 -8Z`;
      return pen(line,'#a2b2ab',1.5,'5 6')+(label?text(x(t+length/2),y+6,translate(label),'note','#62776d'):'');
    }
-   html+=task(0,0,top,initial[0],step===3?'Done':'Running','run');
+   html+=task(0,0,top,alternate?baseline:initial[0],step===3?'Done':'Running','run');
    html+=task(1,0,bottom,initial[1],'Done','done');
-   const count=Math.min(step,transfers.length);
-   const next=transfers[count];
+   const count=alternate?0:Math.min(step,transfers.length);
+   const next=alternate?null:transfers[count];
    const available=count?transfers[count-1].finish+transfers[count-1].duration:initial[1];
-   if(step<3)html+=vacant(available,bottom,baseline-available,step?'':'Idle');
+   if(alternate||step<3)html+=vacant(available,bottom,baseline-available,alternate||!step?'Idle':'');
    for(let i=0;i<count;i++){
      const job=transfers[i];
      html+=task(2+i,job.finish,bottom,job.duration,step===i+1?'Stolen':'Done','stolen',step===i+1);
    }
+   let curve;
    if(next){
      const from=x(next.start+.5), to=x(next.finish+.5);
      const a=top+height/2+5,b=bottom-height/2-5;
@@ -666,91 +797,59 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
      html+=text((x1+x2)/2,y-15,saved===1?translate(mobile?'−1 tick':'1 tick saved'):translate('{0} ticks saved',saved),'saved');
    }
    if(step===3){
-     const at=x(end);
+     const at=x(alternate?baseline:end);
      html+=pen(`M${at} ${axisY+3} q1 100 0 ${bottom+height/2-axisY+9}`,green,2.3,'6 5');
-     html+=text(x((end+baseline)/2),bottom+6,translate('Free'),'note',green);
-     html+=text(x(end/2),(top+bottom)/2+7,translate('Batch complete'),'saved');
+     if(!alternate)html+=text(x((end+baseline)/2),bottom+6,translate('Free'),'note',green);
+     html+=text(x((alternate?baseline:end)/2),(top+bottom)/2+7,translate('Batch complete'),'saved');
    }
-   const summary=[
+   const summary=alternate?single:[
      'Worker 1 runs a three-tick task with two one-tick tasks queued. Worker 2 is idle after tick one.',
      'Worker 2 takes the oldest task. One task remains queued on worker 1.',
      'Worker 2 takes the last ready task at tick two. Both workers are busy.',
      'Both workers finish at tick three instead of tick five.'
    ];
-   html+=text((W+(mobile?0:left))/2,H-(mobile?22:13),step===3?translate('Work stealing: {0} ticks   /   Fixed queues: {1} ticks',end,baseline):translate('Fixed queues would finish at tick {0}',baseline),'status','#536960');
+   html+=text((W+(mobile?0:left))/2,H-(mobile?22:13),step===3?translate('Work stealing: {0} ticks   /   Fixed queues: {1} ticks',alternate?baseline:end,baseline):translate('Fixed queues would finish at tick {0}',baseline),'status','#536960');
    $('#patternGraph').innerHTML=`<svg role="img" aria-label="${translate(summary[step])}" viewBox="0 0 ${W} ${H}">${html}</svg>`;
-   slide=$('#movingTask');marker=$('#transferArrow');
-   if(drawnStep!==step){
-     drawnStep=step;
-     $('#stepNo').textContent=(step+1)+' / '+captions.length;
-     stages.forEach((bar,i)=>bar.className=i===step?'now':i<step?'past':'');
-   }
-   $('#stepText').textContent=translate(captions[step]);
-   const focused=document.activeElement;
-   $('#dagPrev').disabled=!step;
-   $('#dagNext').disabled=step===3;
-   if(focused?.disabled&&focused.closest('.dagControls'))$('#dagPlay').focus({preventScroll:true});
-   $('#dagPlay span').textContent=translate(playing?'Pause':step===3?'Replay':step||elapsed?'Resume':'Play');
-   $('#dagPlay use').setAttribute('href',playing?'#pause':step===3?'#restart':'#play');
-   move();
- }
- function move(){
-   const fraction=step===times.length?1:elapsed/times[step];
-   stages[step].style.setProperty('--part',reduce||(!playing&&!elapsed)?1:fraction);
-   if(reduce||!slide)return;
-   const ease=value=>{
-     const t=Math.max(0,Math.min(1,value));
-     return t*t*(3-2*t);
+   const slide=$('#movingTask'),marker=$('#transferArrow');
+   $('#stepText').textContent=translate(alternate?single[step]:captions[step]);
+   return (fraction,still)=>{
+     if(alternate){
+       const pin=$('#currentTick');
+       const next=[2,3,5,5][step];
+       pin.setAttribute('transform',`translate(${still?0:tick*(next-now)*fraction} 0)`);
+       return;
+     }
+     if(still||!slide)return;
+     const ease=value=>{
+       const t=Math.max(0,Math.min(1,value));
+       return t*t*(3-2*t);
+     };
+     // Clear the running jobs before moving across the gap between workers.
+     const f=(fraction-.50)/.48;
+     const {from,to,top,bottom}=curve;
+     const x=from+(to-from)*ease((f-.22)/.56);
+     const y=top+(bottom-top)*(ease(f/.31)+ease((f-.69)/.31))/2;
+     const scale=1-.21*(ease(f/.25)-ease((f-.75)/.25));
+     slide.setAttribute('transform',`translate(${x} ${y}) scale(${scale}) translate(${-from} ${-top})`);
+     marker.setAttribute('opacity',1-ease(f/.23));
    };
-   // Clear the running jobs before moving across the gap between workers.
-   const f=(fraction-.50)/.48;
-   const {from,to,top,bottom}=curve;
-   const x=from+(to-from)*ease((f-.22)/.56);
-   const y=top+(bottom-top)*(ease(f/.31)+ease((f-.69)/.31))/2;
-   const scale=1-.21*(ease(f/.25)-ease((f-.75)/.25));
-   slide.setAttribute('transform',`translate(${x} ${y}) scale(${scale}) translate(${-from} ${-top})`);
-   marker.setAttribute('opacity',1-ease(f/.23));
- }
- function tick(time){
-   elapsed+=Math.max(0,time-last);last=time;
-   if(elapsed>=times[step]){step++;elapsed=0;playing=step<3;render()}
-   else move();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- function seek(index,play=false,offset=0){
-   cancelAnimationFrame(frame);step=index;elapsed=offset;playing=play;
-   render();last=performance.now();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- on('#dagPlay',()=>seek(step===3?0:step,!playing,elapsed));
- on('#dagPrev',()=>seek(step-1));on('#dagNext',()=>seek(step+1));
- $('.dagControls').addEventListener('keydown',e=>{
-   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
-   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-   e.preventDefault();
-   const index=step+(e.key==='ArrowRight'?1:-1);
-   if(index<0||index>=captions.length)return;
-   seek(index);
  });
- narrow.addEventListener('change',render);
- document.addEventListener('localechange',render);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)seek(step,false,elapsed)});
- render();
 })();
 
+ const files=[{"name": "work_stealing.hpp", "code": "#pragma once\n#include <cstddef>\n#include <deque>\n#include <mutex>\n#include <optional>\n#include <stdexcept>\n#include <type_traits>\n#include <utility>\n#include <vector>\n\nnamespace scheduling {\n\ntemplate<class Task>\nclass ReadyQueues {\n    static_assert(std::is_nothrow_move_constructible_v<Task>);\n\n    enum class End { Front, Back };\n    struct Queue {\n        std::mutex mutex;\n        std::deque<Task> ready;\n    };\n\n    std::vector<Queue> queues;\n\n    static std::optional<Task> claim(Queue& queue, End end) {\n        std::lock_guard lock(queue.mutex);\n        auto& ready = queue.ready;\n        if (ready.empty()) return std::nullopt;\n\n        const bool local = end == End::Back;\n        Task task = std::move(local ? ready.back() : ready.front());\n        if (local) ready.pop_back();\n        else ready.pop_front();\n        return task;\n    }\n\npublic:\n    explicit ReadyQueues(std::size_t workers) : queues(workers) {\n        if (!workers) throw std::invalid_argument(\"No workers\");\n    }\n\n    void push(std::size_t owner, Task task) {\n        auto& q = queues.at(owner);\n        std::lock_guard lock(q.mutex);\n        q.ready.push_back(std::move(task));\n    }\n\n    std::optional<Task> take(std::size_t worker) {\n        auto local = claim(queues.at(worker), End::Back);\n        if (local) return local;\n\n        for (std::size_t i = 1; i < queues.size(); ++i) {\n            auto& peer = queues[(worker + i) % queues.size()];\n            auto stolen = claim(peer, End::Front);\n            if (stolen) return stolen;\n        }\n        return std::nullopt;\n    }\n};\n\n} // namespace scheduling\n\n// TODO: Choose a movable task handle and a worker count.\n// scheduling::ReadyQueues<Task> queues(workerCount);\n// queues.push(owner, readyTask());\n// if (auto task = queues.take(worker)) run(std::move(*task));\n// else waitOrRetry(worker);\n", "checks": {"48": "local", "53": "steal"}}, {"name": "work_stealing.py", "code": "from collections import deque\nfrom queue import Empty\nfrom typing import Generic, TypeVar\n\nTask = TypeVar(\"Task\")\n\n\nclass ReadyQueues(Generic[Task]):\n    def __init__(self, workers: int):\n        if workers < 1:\n            raise ValueError(\"No workers\")\n        self._queues: list[deque[Task]] = [deque() for _ in range(workers)]\n\n    def _check(self, index: int) -> None:\n        if not 0 <= index < len(self._queues):\n            raise IndexError(index)\n\n    def push(self, owner: int, task: Task) -> None:\n        self._check(owner)\n        self._queues[owner].append(task)\n\n    def take(self, worker: int) -> Task:\n        self._check(worker)\n        # Each deque pop claims a task in one thread-safe operation.\n        try:\n            return self._queues[worker].pop()\n        except IndexError:\n            pass\n\n        for offset in range(1, len(self._queues)):\n            peer = (worker + offset) % len(self._queues)\n            try:\n                return self._queues[peer].popleft()\n            except IndexError:\n                continue\n        raise Empty\n\n\n# TODO: Supply a task type, the worker IDs and an idle policy.\n# queues = ReadyQueues[Job](worker_count)\n# queues.push(owner, ready_task())\n# try:\n#     task = queues.take(worker)\n# except Empty:\n#     wait_or_retry(worker)\n# else:\n#     run(task)\n", "checks": {"25": "local", "32": "steal"}}, {"name": "work_stealing.ts", "code": "type Claim<T> = { found: true; task: T } | { found: false };\n\nclass Deque<T> {\n  private entries = new Map<number, T>();\n  private front = 0;\n  private back = 0;\n\n  push(task: T): void {\n    this.entries.set(this.back++, task);\n  }\n\n  claim(end: \"front\" | \"back\"): Claim<T> {\n    if (this.front === this.back) return { found: false };\n    const key = end === \"back\" ? --this.back : this.front++;\n    const task = this.entries.get(key)!;\n    this.entries.delete(key);\n    if (this.entries.size === 0) this.front = this.back = 0;\n    return { found: true, task };\n  }\n}\n\n// Keep all queues on one coordinator. Workers request tasks by message.\nexport class ReadyQueues<T> {\n  private readonly queues: Deque<T>[];\n\n  constructor(workers: number) {\n    if (!Number.isInteger(workers) || workers < 1) {\n      throw new RangeError(\"Invalid worker count\");\n    }\n    this.queues = Array.from({ length: workers }, () => new Deque<T>());\n  }\n\n  private queue(id: number): Deque<T> {\n    if (!Number.isInteger(id) || id < 0 || id >= this.queues.length) {\n      throw new RangeError(\"Invalid worker ID\");\n    }\n    return this.queues[id];\n  }\n\n  push(owner: number, task: T): void {\n    this.queue(owner).push(task);\n  }\n\n  take(worker: number): Claim<T> {\n    const local = this.queue(worker).claim(\"back\");\n    if (local.found) return local;\n\n    const count = this.queues.length;\n    for (let offset = 1; offset < count; offset++) {\n      const peer = this.queues[(worker + offset) % count];\n      const stolen = peer.claim(\"front\");\n      if (stolen.found) return stolen;\n    }\n    return { found: false };\n  }\n}\n\n// TODO: Supply the task type and worker messaging policy.\n// const queues = new ReadyQueues<Job>(workerCount);\n// queues.push(owner, readyTask());\n// const claim = queues.take(worker);\n// if (claim.found) dispatch(worker, claim.task);\n// else waitOrRetry(worker);\n", "checks": {"44": "local", "50": "steal"}}];
+/* source.js */
 ;(()=>{
- const files=[{"name": "work_stealing.hpp", "code": "#pragma once\n#include <cstddef>\n#include <deque>\n#include <mutex>\n#include <optional>\n#include <stdexcept>\n#include <type_traits>\n#include <utility>\n#include <vector>\n\nnamespace scheduling {\n\ntemplate<class Task>\nclass ReadyQueues {\n    static_assert(std::is_nothrow_move_constructible_v<Task>);\n\n    enum class End { Front, Back };\n    struct Queue {\n        std::mutex mutex;\n        std::deque<Task> ready;\n    };\n\n    std::vector<Queue> queues;\n\n    static std::optional<Task> claim(Queue& queue, End end) {\n        std::lock_guard lock(queue.mutex);\n        auto& ready = queue.ready;\n        if (ready.empty()) return std::nullopt;\n\n        const bool local = end == End::Back;\n        Task task = std::move(local ? ready.back() : ready.front());\n        if (local) ready.pop_back();\n        else ready.pop_front();\n        return task;\n    }\n\npublic:\n    explicit ReadyQueues(std::size_t workers) : queues(workers) {\n        if (!workers) throw std::invalid_argument(\"No workers\");\n    }\n\n    void push(std::size_t owner, Task task) {\n        auto& q = queues.at(owner);\n        std::lock_guard lock(q.mutex);\n        q.ready.push_back(std::move(task));\n    }\n\n    std::optional<Task> take(std::size_t worker) {\n        auto local = claim(queues.at(worker), End::Back);\n        if (local) return local;\n\n        for (std::size_t i = 1; i < queues.size(); ++i) {\n            auto& peer = queues[(worker + i) % queues.size()];\n            auto stolen = claim(peer, End::Front);\n            if (stolen) return stolen;\n        }\n        return std::nullopt;\n    }\n};\n\n} // namespace scheduling\n\n// TODO: Choose a movable task handle and a worker count.\n// scheduling::ReadyQueues<Task> queues(workerCount);\n// queues.push(owner, readyTask());\n// if (auto task = queues.take(worker)) run(std::move(*task));\n// else waitOrRetry(worker);\n"}, {"name": "work_stealing.py", "code": "from collections import deque\nfrom queue import Empty\nfrom threading import Lock\nfrom typing import Generic, TypeVar\n\nTask = TypeVar(\"Task\")\n\n\nclass ReadyQueues(Generic[Task]):\n    def __init__(self, workers: int):\n        if workers < 1:\n            raise ValueError(\"No workers\")\n        self._queues: list[deque[Task]] = [deque() for _ in range(workers)]\n        self._locks = [Lock() for _ in range(workers)]\n\n    def _check(self, index: int) -> None:\n        if not 0 <= index < len(self._queues):\n            raise IndexError(index)\n\n    def push(self, owner: int, task: Task) -> None:\n        self._check(owner)\n        with self._locks[owner]:\n            self._queues[owner].append(task)\n\n    def take(self, worker: int) -> Task:\n        self._check(worker)\n        with self._locks[worker]:\n            local = self._queues[worker]\n            if local:\n                return local.pop()\n\n        for offset in range(1, len(self._queues)):\n            peer = (worker + offset) % len(self._queues)\n            with self._locks[peer]:\n                ready = self._queues[peer]\n                if ready:\n                    return ready.popleft()\n        raise Empty\n\n\n# TODO: Supply a task type, the worker IDs and an idle policy.\n# queues = ReadyQueues[Job](worker_count)\n# queues.push(owner, ready_task())\n# try:\n#     task = queues.take(worker)\n# except Empty:\n#     wait_or_retry(worker)\n# else:\n#     run(task)\n"}, {"name": "work_stealing.ts", "code": "type Claim<T> = { found: true; task: T } | { found: false };\n\nclass Deque<T> {\n  private entries = new Map<number, T>();\n  private front = 0;\n  private back = 0;\n\n  push(task: T): void {\n    this.entries.set(this.back++, task);\n  }\n\n  claim(end: \"front\" | \"back\"): Claim<T> {\n    if (this.front === this.back) return { found: false };\n    const key = end === \"back\" ? --this.back : this.front++;\n    const task = this.entries.get(key)!;\n    this.entries.delete(key);\n    if (this.entries.size === 0) this.front = this.back = 0;\n    return { found: true, task };\n  }\n}\n\n// Keep all queues on one coordinator. Workers request tasks by message.\nexport class ReadyQueues<T> {\n  private readonly queues: Deque<T>[];\n\n  constructor(workers: number) {\n    if (!Number.isInteger(workers) || workers < 1) {\n      throw new RangeError(\"Invalid worker count\");\n    }\n    this.queues = Array.from({ length: workers }, () => new Deque<T>());\n  }\n\n  private queue(id: number): Deque<T> {\n    if (!Number.isInteger(id) || id < 0 || id >= this.queues.length) {\n      throw new RangeError(\"Invalid worker ID\");\n    }\n    return this.queues[id];\n  }\n\n  push(owner: number, task: T): void {\n    this.queue(owner).push(task);\n  }\n\n  take(worker: number): Claim<T> {\n    const local = this.queue(worker).claim(\"back\");\n    if (local.found) return local;\n\n    const count = this.queues.length;\n    for (let offset = 1; offset < count; offset++) {\n      const peer = this.queues[(worker + offset) % count];\n      const stolen = peer.claim(\"front\");\n      if (stolen.found) return stolen;\n    }\n    return { found: false };\n  }\n}\n\n// TODO: Supply the task type and worker messaging policy.\n// const queues = new ReadyQueues<Job>(workerCount);\n// queues.push(owner, readyTask());\n// const claim = queues.take(worker);\n// if (claim.found) dispatch(worker, claim.task);\n// else waitOrRetry(worker);\n"}];
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const languages=$$('#langs button');
  const view=$('#sourceView'),copy=$('#copyAll'),save=$('#saveAll');
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool',
-   python:'from import class def return if not or for in pass None self with raise range else',
-   typescript:'type class private constructor get return this if const export new readonly for let throw true false else'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
  };
- const types=new Set('T Task ReadyQueues Queue Deque deque Claim bool int number string boolean void TypeVar Generic Lock End Map'.split(' '));
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
  const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
@@ -767,6 +866,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function drawSource(index){
    active=files[index];
    const language=languages[index].id;
+   $$('[data-for]').forEach(note=>note.hidden=note.dataset.for!==language);
    const words=new Set(keywords[language].split(' '));
    languages.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
    links.forEach(link=>link.hash=language+'-'+link.dataset.check);
@@ -774,8 +874,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    view.innerHTML=lines.map((line,i)=>{
      if(!line&&i===lines.length-1)return '';
      const indent=line.length-line.trimStart().length;
-     const check=/local\.pop\(|claim\(queues\.at|\.claim\("back"/.test(line)?'local':
-       /ready\.popleft\(|claim\(peer,|\.claim\("front"/.test(line)?'steal':'';
+     const check=active.checks[i];
      const attr=check?' data-check="'+check+'"':'';
      const newline=i<lines.length-1?'\n':'';
      return '<span class="line" data-number="'+(i+1)+'"'+attr+' style="--indent:'+indent+'ch">'+highlight(line,words)+newline+'</span>';
@@ -786,6 +885,8 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  }
  function locate(check){
    const target=view.querySelector('[data-check="'+check+'"]');
+   view.querySelector('.selected')?.classList.remove('selected');
+   target.classList.add('selected');
    const visible=Math.min(view.clientHeight,innerHeight-view.getBoundingClientRect().top);
    const offset=target.getBoundingClientRect().top-view.getBoundingClientRect().top;
    const row=parseFloat(getComputedStyle(view).lineHeight);
@@ -795,6 +896,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function jump(index,check){
    if(active!==files[index])drawSource(index);
    $('#full-code').scrollIntoView({block:'start'});
+   view.querySelector('.selected')?.classList.remove('selected');
    if(check){
      locate(check);
      view.focus({preventScroll:true});
@@ -803,7 +905,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function route(){
    const [language,check]=location.hash.slice(1).split('-');
    const index=languages.findIndex(button=>button.id===language);
-   if(index!==-1)jump(index,check==='steal'||check==='local'?check:null);
+   if(index!==-1)jump(index,links.some(link=>link.dataset.check===check)?check:null);
    else if(!active)drawSource(0);
  }
  links.forEach(link=>link.addEventListener('click',e=>{
@@ -815,7 +917,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  languages.forEach((button,index)=>button.onclick=()=>{
    if(active===files[index])return;
    const ratio=view.scrollTop/Math.max(1,view.scrollHeight-view.clientHeight);
-   // Keep the selected queue operation in view when switching languages.
+   // Keep the selected operation in view when switching languages.
    const bounds=view.getBoundingClientRect();
    const visible=[...view.querySelectorAll('[data-check]')].filter(line=>{
      const rect=line.getBoundingClientRect();
@@ -865,6 +967,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  });
  route();markSection();
 })();
+/* END source.js */
 </script>
 </body>
 </html>

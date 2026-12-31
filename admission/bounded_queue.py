@@ -1,6 +1,4 @@
-from collections import deque
-from queue import Empty
-from threading import Lock
+from queue import Full, Queue
 from typing import Generic, TypeVar
 
 T = TypeVar("T")
@@ -8,24 +6,20 @@ T = TypeVar("T")
 
 class BoundedQueue(Generic[T]):
     def __init__(self, capacity: int) -> None:
+        # Queue treats a nonpositive maxsize as unbounded.
         if type(capacity) is not int or capacity < 1:
             raise ValueError("Expected positive integer capacity")
-        self._limit = capacity
-        self._items: deque[T] = deque()
-        self._lock = Lock()
+        self._items: Queue[T] = Queue(maxsize=capacity)
 
     def offer(self, item: T) -> bool:
-        with self._lock:
-            if len(self._items) >= self._limit:
-                return False
-            self._items.append(item)
-            return True
+        try:
+            self._items.put_nowait(item)
+        except Full:
+            return False
+        return True
 
     def take(self) -> T:
-        with self._lock:
-            if not self._items:
-                raise Empty
-            return self._items.popleft()
+        return self._items.get_nowait()  # Raises queue.Empty.
 
 
 # TODO: Choose a task type, capacity and overload policy.

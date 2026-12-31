@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from queue import Empty
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -82,6 +83,21 @@ class Guide(unittest.TestCase):
         with self.assertRaises(ValueError):
             BoundedQueue(0)
 
+    def test_two_slots_leave_the_quiet_round_idle(self):
+        queue = BoundedQueue[int](2)
+        counts = []
+        for arrivals in (4, 4, 4, 0):
+            rejected = sum(not queue.offer(item) for item in range(arrivals))
+            completed = 0
+            for _ in range(2):
+                try:
+                    queue.take()
+                except Empty:
+                    break
+                completed += 1
+            counts.append((completed, rejected))
+        self.assertEqual(counts, [(2, 2), (2, 2), (2, 2), (0, 0)])
+
     def test_last_queue_slot(self):
         queue = BoundedQueue[int](1)
         start = Barrier(2, timeout=5)
@@ -139,6 +155,43 @@ class Guide(unittest.TestCase):
         self.assertEqual(output.read(), 8)
         self.assertEqual((merge.call_count, finish.call_count), (3, 2))
 
+    def test_direct_edge_bypasses_pruning(self):
+        source = Input((3, 1))
+        left = Derived(lambda pair: pair[0], source)
+        right = Derived(lambda pair: pair[1], source)
+        merged = Derived(max, left, right)
+        finish = Mock(side_effect=lambda value, pair: value + pair[1])
+        output = Derived(finish, merged, source)
+        self.assertEqual(output.read(), 4)
+        source.set((3, 2))
+        self.assertEqual(merged.read(), 3)
+        self.assertEqual(output.read(), 5)
+        self.assertEqual(finish.call_count, 2)
+
+    def test_running_task_cannot_be_stolen(self):
+        queues = ReadyQueues[int](2)
+        queues.push(0, 5)
+        self.assertEqual(queues.take(0), 5)
+        with self.assertRaises(Empty):
+            queues.take(1)
+
+    def test_wake_does_not_interrupt_a_callback(self):
+        loop = Loop()
+        trace = []
+        events = []
+        loop.wait_for(events.append, lambda: trace.append("resume A"))
+
+        def run_b():
+            trace.append("start B")
+            events.pop()()
+            trace.append("finish B")
+
+        loop.post(run_b)
+        loop.run_one()
+        self.assertEqual(trace, ["start B", "finish B"])
+        loop.run_one()
+        self.assertEqual(trace[-1], "resume A")
+
     def test_claim_order(self):
         queues = ReadyQueues(2)
         for task in (1, None, 3):
@@ -165,12 +218,20 @@ class Guide(unittest.TestCase):
                 self.assertEqual(owner + peer, [task])
 
     def test_cpp(self):
+        compiler = os.environ.get("CXX", "c++")
+        flags = shlex.split(os.environ.get("CXXFLAGS", ""))
         with tempfile.TemporaryDirectory() as tmp:
-            exe = Path(tmp) / "examples"
-            subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-pthread",
-                            "-Wall", "-Wextra", "-pedantic", "-I.", "tests/examples.cpp",
-                            "-o", str(exe)], cwd=ROOT, check=True)
-            subprocess.run([str(exe)], timeout=30, check=True)
+            for source in CHAPTERS.values():
+                name = Path(source).name
+                with self.subTest(example=name):
+                    exe = Path(tmp) / name
+                    standard = [] if any(f.startswith("-std=") for f in flags) else [
+                        "-std=c++14" if name == "loop" else "-std=c++17"
+                    ]
+                    subprocess.run([compiler, *standard, *flags, "-pthread", "-Wall",
+                                    "-Wextra", "-pedantic", "-I.", f"tests/{name}.cpp",
+                                    "-o", str(exe)], cwd=ROOT, check=True)
+                    subprocess.run([str(exe)], timeout=30, check=True)
 
     def test_typescript(self):
         subprocess.run(["deno", "test", "--no-config", "tests/examples.ts"],

@@ -1,0 +1,19 @@
+#principle{margin-top:24px;padding-top:0;border:0}
+.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
+.choice h2{font-size:21px;margin:0}
+.options{display:inline-flex;background:#eaf0eb;padding:3px;border-radius:8px;gap:2px;font-size:14px;font-weight:550;color:var(--sub)}
+.options button{padding:5px 13px;border-radius:6px;min-width:64px}
+.options [aria-pressed=true]{background:#19443d;color:white}
+.options [aria-pressed=false]:hover{color:var(--teal)}
+#principle p{max-width:940px}
+#full-code p a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
+#full-code p code{font: .9em var(--mono);overflow-wrap:anywhere}
+#sourceView .line.selected{box-shadow:inset 5px 0 currentColor}
+#sourceView .line.selected::before{color:var(--ink);font-weight:800}
+@media(max-width:760px){
+ #principle{margin-top:18px}
+ .choice{gap:7px 12px}
+ .choice h2{font-size:17px}
+ .options{font-size:13px}
+ .options button{min-width:52px;padding:6px 9px}
+}

@@ -295,6 +295,27 @@ h1,h2{text-wrap:balance}
  .brand{font-size:14px;gap:5px}
  #locale button{min-width:32px}
 }
+/* reader.css */
+#principle{margin-top:24px;padding-top:0;border:0}
+.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
+.choice h2{font-size:21px;margin:0}
+.options{display:inline-flex;background:#eaf0eb;padding:3px;border-radius:8px;gap:2px;font-size:14px;font-weight:550;color:var(--sub)}
+.options button{padding:5px 13px;border-radius:6px;min-width:64px}
+.options [aria-pressed=true]{background:#19443d;color:white}
+.options [aria-pressed=false]:hover{color:var(--teal)}
+#principle p{max-width:940px}
+#full-code p a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
+#full-code p code{font: .9em var(--mono);overflow-wrap:anywhere}
+#sourceView .line.selected{box-shadow:inset 5px 0 currentColor}
+#sourceView .line.selected::before{color:var(--ink);font-weight:800}
+@media(max-width:760px){
+ #principle{margin-top:18px}
+ .choice{gap:7px 12px}
+ .choice h2{font-size:17px}
+ .options{font-size:13px}
+ .options button{min-width:52px;padding:6px 9px}
+}
+/* END reader.css */
 </style>
 </head>
 <body id="top">
@@ -333,12 +354,19 @@ h1,h2{text-wrap:balance}
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>Where should the dependency end?</h2>
-<p data-i18n><strong>Depend only on the result you need.</strong> The last node reads the merge result. If it also read the original input, the same edit would force it to run again.</p>
+<div class="choice">
+<h2 id="choice-title" data-i18n>Downstream reads</h2>
+<div class="options" role="group" aria-labelledby="choice-title">
+<button aria-pressed="true" data-i18n>Merge only</button>
+<button aria-pressed="false" data-i18n>Merge + input</button>
+</div>
+</div>
+<p data-i18n><strong>The merge runs, but its output stays the same.</strong> The last node can reuse its result because it reads only that output.</p>
+<p hidden data-i18n><strong>One extra edge forces another computation.</strong> The merge still stops propagation on its path. The original input reaches the last node directly.</p>
 </section>
 <section id="rule">
 <h2 data-i18n>Incremental evaluation</h2>
-<p data-i18n>Check input versions before computing. Advance the output version only when the value changes.</p>
+<p data-i18n>Compare input versions before computing. Always record the versions you used. <strong>Only a new output advances the output version.</strong></p>
 <figure class="algorithm" aria-labelledby="algorithm-title">
 <figcaption id="algorithm-title" data-i18n><b>Algorithm 1</b> Change Pruning</figcaption>
 <div class="signature"><div data-i18n><b>Input</b> Node <var>v</var> with up-to-date inputs</div><div data-i18n><b>Output</b> Current value of <var>v</var></div></div>
@@ -360,10 +388,12 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>Use pure functions and a fixed, acyclic graph. The commented template at the end connects the nodes.</p>
+<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/optional" target="_blank" rel="noopener"><code>std::optional</code></a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.</p>
+<p data-for="python" hidden data-i18n><a href="https://docs.python.org/3/library/functools.html#functools.cache" target="_blank" rel="noopener"><code>functools.cache</code></a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.</p>
+<p data-for="typescript" hidden data-i18n>By default, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is" target="_blank" rel="noopener"><code>Object.is</code></a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.</p>
 <div class="source">
 <div class="toolbar">
-<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++20</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
+<div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
 <div class="actions"><button id="copyAll" aria-live="polite" data-i18n>Copy</button><a id="saveAll" download data-i18n>Download</a></div>
 </div>
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
@@ -402,14 +432,10 @@ const translate = (() => {
     "When can recomputation stop?": "重算到哪里可以停？",
     "If an input changes, recompute. <strong>If the output stays the same, stop on that path.<\/strong>": "输入变了就重算。<strong>输出没变，重算就在这条路径上停止。<\/strong>",
     "Change propagation through a dependency graph": "输入变化如何沿依赖图传播",
-    "Where should the dependency end?": "下游应该依赖谁？",
-    "<strong>Depend only on the result you need.<\/strong> The last node reads the merge result. If it also read the original input, the same edit would force it to run again.": "<strong>只依赖计算所需的结果。<\/strong>末端节点只读取汇合节点的输出。如果它还直接读取最初的输入，这次变化就会迫使它重算。",
     "Incremental evaluation": "增量求值",
-    "Check input versions before computing. Advance the output version only when the value changes.": "计算前先比较输入版本。只有输出值发生变化，才递增输出版本号。",
     "<b>Algorithm 1<\/b> Change Pruning": "<b>算法 1<\/b> 变更剪枝",
     "<b>Input<\/b> Node <var>v<\/var> with up-to-date inputs": "<b>输入<\/b> 节点 <var>v<\/var>，其输入均已更新",
     "<b>Output<\/b> Current value of <var>v<\/var>": "<b>输出<\/b> 节点 <var>v<\/var> 的当前值",
-    "Use pure functions and a fixed, acyclic graph. The commented template at the end connects the nodes.": "使用纯函数和结构固定的有向无环图。文件末尾的注释给出了节点的连接方式。",
     "Compare input versions in code": "查看比较输入版本的代码",
     "Compare output values in code": "查看比较输出值的代码",
     "↑ Back to diagram": "↑ 回到图解",
@@ -425,7 +451,19 @@ const translate = (() => {
     "Same output": "输出不变",
     "New output": "输出变化",
     "Reuse result": "复用结果",
-    "stop": "截断"
+    "stop": "截断",
+    "Downstream reads": "下游读取",
+    "Merge only": "仅汇合结果",
+    "Merge + input": "汇合结果和原始输入",
+    "<strong>The merge runs, but its output stays the same.<\/strong> The last node can reuse its result because it reads only that output.": "<strong>汇合节点重算了，输出却没变。<\/strong>下游只读取这个输出，因此可以复用上次的结果。",
+    "<strong>One extra edge forces another computation.<\/strong> The merge still stops propagation on its path. The original input reaches the last node directly.": "<strong>多一条依赖，下游就得重算。<\/strong>汇合节点仍然截断了这条路径，但原始输入的变化可以沿另一条路径直达下游。",
+    "Compare input versions before computing. Always record the versions you used. <strong>Only a new output advances the output version.<\/strong>": "先比较输入版本。重算后，记下本次使用的输入版本。<strong>只有输出变了，才递增输出版本。<\/strong>",
+    "Recompute": "重新计算",
+    "The last node also reads the original input.": "下游也直接读取原始输入。",
+    "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> distinguishes a missing result from a cached zero. Each node also records its input versions. Use pure functions on a fixed DAG.": "<a href=\"https://eel.is/c++draft/optional\" target=\"_blank\" rel=\"noopener\"><code>std::optional<\/code><\/a> 区分“未计算”和“结果为零”。每个节点还记录输入版本。依赖图须固定、无环，计算函数须为纯函数。",
+    "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> stores one result per argument combination. Here each node keeps only its latest result and input versions. Use immutable inputs and pure functions.": "<a href=\"https://docs.python.org/3/library/functools.html#functools.cache\" target=\"_blank\" rel=\"noopener\"><code>functools.cache<\/code><\/a> 按参数组合缓存多个结果。这里每个节点只保留最近一次的结果和输入版本。请使用不可变输入和纯函数。",
+    "By default, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> compares objects by identity. Replace objects on update. Supply a custom comparator if different objects can represent the same result.": "默认用 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is\" target=\"_blank\" rel=\"noopener\"><code>Object.is<\/code><\/a> 比较对象引用。更新时请创建新对象。如果不同对象也可能表示相同的结果，可传入自定义比较函数。",
+    "The last node reads the changed input directly. It runs again.": "下游直接读取了变化的原始输入，因此也要重算。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -534,8 +572,97 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
+/* playback.js */
+// Each chapter draws one frame and returns its optional animation function.
+// A trace can end with either a static result or an animated final step.
+function playDiagram(times, draw) {
+  const stages = $$('#stages i');
+  const end = stages.length - 1;
+  const narrow = matchMedia('(max-width:760px)');
+  const options = $$('.options button');
+  let step = 0, alternate = false, playing = false, elapsed = 0;
+  let frame, last, animate, drawnStep = -1;
+
+  function move() {
+    const still = reduce || (!playing && !elapsed);
+    const fraction = still || !times[step] ? 1 : elapsed / times[step];
+    stages[step].style.setProperty('--part', fraction);
+    animate?.(fraction, still);
+  }
+
+  function render() {
+    animate = draw(step, alternate, narrow.matches, drawnStep !== step);
+    drawnStep = step;
+    $('#stepNo').textContent = (step + 1) + ' / ' + stages.length;
+    stages.forEach((bar, i) => bar.className = i === step ? 'now' : i < step ? 'past' : '');
+    const focus = document.activeElement;
+    $('#dagPrev').disabled = step === 0;
+    $('#dagNext').disabled = step === end;
+    if (focus?.disabled && focus.closest('.dagControls')) $('#dagPlay').focus({preventScroll:true});
+    const replay = step === end && !playing && !elapsed;
+    $('#dagPlay span').textContent = translate(playing ? 'Pause' : replay ? 'Replay' : step || elapsed ? 'Resume' : 'Play');
+    $('#dagPlay use').setAttribute('href', playing ? '#pause' : replay ? '#restart' : '#play');
+    move();
+  }
+
+  function tick(time) {
+    elapsed += Math.max(0, time - last);
+    last = time;
+    if (elapsed >= times[step]) {
+      elapsed = 0;
+      if (step === end) playing = false;
+      else {
+        step++;
+        playing = Boolean(times[step]);
+      }
+      render();
+    } else move();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  function seek(index, play = false, offset = 0) {
+    cancelAnimationFrame(frame);
+    step = index;
+    elapsed = offset;
+    playing = play;
+    render();
+    last = performance.now();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+
+  on('#dagPlay', () => seek(step === end && !playing && !elapsed ? 0 : step, !playing, elapsed));
+  on('#dagPrev', () => seek(step - 1));
+  on('#dagNext', () => seek(step + 1));
+  $('.dagControls').addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const target = {ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: end}[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    if (target >= 0 && target <= end) seek(target);
+  });
+
+  // Compare outcomes immediately. Replay then follows the selected path.
+  options.forEach((button, index) => button.onclick = () => {
+    alternate = index === 1;
+    options.forEach((option, i) => option.setAttribute('aria-pressed', String(index === i)));
+    $$('#principle p').forEach((p, i) => p.hidden = index !== i);
+    seek(end);
+    const top = $('#pattern').getBoundingClientRect().top;
+    const header = $('header').offsetHeight;
+    const bottom = $('#principle').getBoundingClientRect().bottom;
+    const delta = Math.min(top - header - 8, Math.max(0, bottom - innerHeight + 12));
+    if (delta) window.scrollBy(0, delta);
+  });
+  narrow.addEventListener('change', render);
+  document.addEventListener('localechange', render);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) seek(step, false, elapsed);
+  });
+  render();
+}
+/* END playback.js */
+
 ;(()=>{
- const narrow=matchMedia('(max-width:760px)');
  const captions=[
    'One input changed. Both branches read it.',
    'Both branches run. Only one returns a new value.',
@@ -544,11 +671,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  ];
  const green='#126653',orange='#be481d';
  const times=[2100,2800,2600];
- const stages=$$('#stages i');
- let drawnStep=-1;
- let step=0, playing=false, elapsed=0, last=0, frame, dots=[];
- function render(){
-   const mobile=narrow.matches;
+ playDiagram(times,(step,alternate,mobile,fresh)=>{
    const boxes=mobile?[
      [185,38,253,54],[89,146,148,78],[281,146,148,78],
      [185,262,260,68],[185,376,248,61]
@@ -557,11 +680,20 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
      [661,159,176,88],[915,159,172,82]
    ];
    const labels=['Input changed','Branch','Branch','Merge','Downstream'].map(key=>translate(key));
-   const results=['Input changed','Same output','New output','Same output','Reuse result'].map(key=>translate(key));
-   const phase=[0,1,1,2,3],changed=[true,false,true,false,false];
+   const results=['Input changed','Same output','New output','Same output',alternate?'Recompute':'Reuse result'].map(key=>translate(key));
+   const phase=[0,1,1,2,3],changed=[true,false,true,false,alternate];
    const edges=[[0,1],[0,2],[1,3],[2,3],[3,4]];
    const text=(x,y,s,c,cls='')=>`<text x="${x}" y="${y}" class="${cls}" fill="${c}">${s}</text>`;
    let html='<g fill="none" stroke-linejoin="round" stroke-linecap="round">';
+   if(alternate){
+     // The direct edge bypasses the merge without crossing the two branches.
+     const bypass=mobile?'M311 37 Q359 34 359 69 L359 342 Q359 377 316 376':
+       'M104 118 Q104 14 199 14 L825 14 Q915 14 915 113';
+     const tip=mobile?'M327 369l-12 7 12 7':'M908 101l7 13 7 -13';
+     html+=`<path id="direct" d="${bypass}" stroke="${orange}" stroke-width="2.7"/>
+       <path d="${tip}" stroke="${orange}" stroke-width="2.7"/>`;
+     if(!step&&!reduce)html+='<circle data-path="direct" r="6" fill="'+orange+'" stroke="white" stroke-width="1.5"/>';
+   }
    for(const [a,b] of edges){
      const [x,y,w,h]=boxes[a],[u,v,r,s]=boxes[b];
      const p=mobile?(a===0?u:x):x+w/2+4;
@@ -580,7 +712,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
        const bar=mobile?`M${p} ${q}Q${p+1} ${half-7} ${p} ${half} m-12 1q8 -2 24 -1l-20 2`:
          `M${p} ${q}Q${mid-10} ${q+1.8} ${mid} ${q} m-1 -12q2 10 1 24l-2 -19`;
        html+=`<path d="${tail}" stroke="#a1b4ac" stroke-width="1.7" stroke-dasharray="4 6"/>
-        <path d="${bar}" class="${phase[a]===step&&drawnStep!==step?'drawStop':''}" pathLength="1" stroke="${green}" stroke-width="2.8"/>`;
+        <path d="${bar}" class="${phase[a]===step&&fresh?'drawStop':''}" pathLength="1" stroke="${green}" stroke-width="2.8"/>`;
        html+=text(mobile?p+37:mid,mobile?half+5:q-19,translate('stop'),green,'stop');
      }else{
        const tip=mobile?`M${j-6} ${k-11}q3 7 6 11q2 -5 7 -12`:`M${j-13} ${k-7}q7 4 13 7q-6 2 -12 7`;
@@ -592,7 +724,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
        html+=`<circle data-path="${key}" r="6" fill="${orange}" stroke="white" stroke-width="1.5"/>`;
    }
    html+='</g>';
-   const summary=[];
+   const summary=alternate?[translate('The last node also reads the original input.')]:[];
    boxes.forEach(([x,y,w,h],i)=>{
      const active=step>=phase[i],focus=step===phase[i];
      const title=active?results[i]:labels[i], tagged=active&&i>0;
@@ -600,79 +732,42 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
      const fill=!active?'#fffefa':changed[i]?(focus?'#ffdfbe':'#fff1e6'):(focus?'#c1efda':'#e8f7ef');
      const color=!active?'#53635f':changed[i]?'#8f310e':'#0c5644';
      summary.push((tagged?labels[i]+', ':'')+title);
-     html+='<g class="'+(focus&&step!==drawnStep?'arrival':'')+'" data-phase="'+phase[i]+'">'+sketchBox(i,x,y,w,h,active?tint:'#87948f',fill,active,focus);
+     html+='<g class="'+(focus&&fresh?'arrival':'')+'" data-phase="'+phase[i]+'">'+sketchBox(i,x,y,w,h,active?tint:'#87948f',fill,active,focus);
      if(tagged)html+=text(x,y-(mobile?6:9),labels[i],color,'label');
      html+=text(x,y+(tagged?(mobile?17:19):7),title,color,active?'result':'')+'</g>';
    });
    $('#patternGraph').innerHTML='<svg role="img" aria-label="'+summary.join('. ')+'" viewBox="0 0 '+(mobile?'370 416':'1020 318')+'">'+html+'</svg>';
-   dots=$$('#patternGraph circle').map(dot=>{
+   const dots=$$('#patternGraph circle').map(dot=>{
      const path=$('#'+dot.dataset.path);
      return {dot,path,length:path.getTotalLength()};
    });
-   if(drawnStep!==step){
-     drawnStep=step;
-     $('#stepNo').textContent=(step+1)+' / '+captions.length;
-     stages.forEach((bar,i)=>bar.className=i===step?'now':i<step?'past':'');
-   }
-   $('#stepText').textContent=translate(captions[step]);
-   const focused=document.activeElement;
-   $('#dagPrev').disabled=!step;
-   $('#dagNext').disabled=step===3;
-   if(focused?.disabled&&focused.closest('.dagControls'))$('#dagPlay').focus({preventScroll:true});
-   $('#dagPlay span').textContent=translate(playing?'Pause':step===3?'Replay':step||elapsed?'Resume':'Play');
-   $('#dagPlay use').setAttribute('href',playing?'#pause':step===3?'#restart':'#play');
-   move();
- }
- function move(){
-   const fraction=step===times.length?1:elapsed/times[step];
-   stages[step].style.setProperty('--part',reduce||(!playing&&!elapsed)?1:fraction);
-   const t=Math.max(0,Math.min(1,(fraction-.18)/.76));
-   for(const {dot,path,length} of dots){
-     const point=path.getPointAtLength(length*(.05+.89*t));
-     dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y);
-     dot.setAttribute('opacity',playing||elapsed>0?1:0);
-   }
- }
- function tick(time){
-   elapsed+=Math.max(0,time-last);last=time;
-   if(elapsed>=times[step]){step++;elapsed=0;playing=step<3;render()}
-   else move();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- function seek(index,play=false,offset=0){
-   cancelAnimationFrame(frame);step=index;elapsed=offset;playing=play;
-   render();last=performance.now();
-   if(playing)frame=requestAnimationFrame(tick);
- }
- on('#dagPlay',()=>seek(step===3?0:step,!playing,elapsed));
- on('#dagPrev',()=>seek(step-1));on('#dagNext',()=>seek(step+1));
- $('.dagControls').addEventListener('keydown',e=>{
-   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
-   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-   e.preventDefault();
-   const index=step+(e.key==='ArrowRight'?1:-1);
-   if(index<0||index>=captions.length)return;
-   seek(index);
+   $('#stepText').textContent=translate(alternate&&step===3?'The last node reads the changed input directly. It runs again.':captions[step]);
+   return (fraction,still)=>{
+     const t=Math.max(0,Math.min(1,(fraction-.18)/.76));
+     for(const {dot,path,length} of dots){
+       const point=path.getPointAtLength(length*(.05+.89*t));
+       dot.setAttribute('cx',point.x);
+       dot.setAttribute('cy',point.y);
+       dot.setAttribute('opacity',still?0:1);
+     }
+   };
  });
- narrow.addEventListener('change',render);
- document.addEventListener('localechange',render);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)seek(step,false,elapsed)});
- render();
 })();
 
+ const files=[{"name": "evaluator.hpp", "code": "#pragma once\n#include <array>\n#include <cstddef>\n#include <functional>\n#include <memory>\n#include <optional>\n#include <tuple>\n#include <type_traits>\n#include <unordered_set>\n#include <utility>\n\nnamespace incremental {\nusing Visited = std::unordered_set<const void*>;\n\ntemplate<class T>\nusing Equal = std::function<bool(const T&, const T&)>;\n\ntemplate<class T>\nclass Node {\n    Equal<T> equal;\n    std::optional<T> value;\n    std::size_t revision = 0;\n\nprotected:\n    explicit Node(Equal<T> eq) : equal(std::move(eq)) {}\n    virtual void refresh(Visited&) {}\n\n    void commit(T result) {\n        if (!value || !equal(*value, result)) {\n            value = std::move(result);\n            ++revision;\n        }\n    }\n\npublic:\n    using Output = T;\n    virtual ~Node() = default;\n    std::size_t version() const { return revision; }\n\n    const T& resolve(Visited& visited) {\n        if (!visited.count(this)) {\n            refresh(visited);\n            visited.insert(this);\n        }\n        return value.value();\n    }\n\n    T read() {\n        Visited visited;\n        return resolve(visited);\n    }\n};\n\ntemplate<class T>\nstruct Input final : Node<T> {\n    explicit Input(T value, Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)) { set(std::move(value)); }\n\n    void set(T value) { this->commit(std::move(value)); }\n};\n\ntemplate<class F, class... N>\nusing Result = std::decay_t<\n    std::invoke_result_t<F, const typename N::Output&...>>;\n\ntemplate<class F, class... N>\nclass Derived final : public Node<Result<F, N...>> {\n    using T = Result<F, N...>;\n    using Versions = std::array<std::size_t, sizeof...(N)>;\n    F compute;\n    std::tuple<std::shared_ptr<N>...> inputs;\n    std::optional<Versions> seen;\n\n    void refresh(Visited& visited) override {\n        std::apply([&](auto&... input) {\n            auto values = std::tie(input->resolve(visited)...);\n            Versions versions{input->version()...};\n            if (seen && *seen == versions) return;\n\n            this->commit(std::apply(compute, values));\n            seen = versions;\n        }, inputs);\n    }\n\npublic:\n    Derived(F fn, std::shared_ptr<N>... nodes,\n            Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)), compute(std::move(fn)),\n          inputs(std::move(nodes)...) {}\n};\n\ntemplate<class F, class... N>\nauto derive(F fn, std::shared_ptr<N>... nodes) {\n    return std::make_shared<Derived<F, N...>>(std::move(fn), nodes...);\n}\n} // namespace incremental\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// using namespace incremental;\n// auto source = std::make_shared<Input<Value>>(initial);\n// auto left = derive(computeLeft, source);\n// auto right = derive(computeRight, source);\n// auto merged = derive(merge, left, right);\n// auto output = derive(finish, merged);\n// output->read();\n// source->set(updated);\n// output->read();\n", "checks": {"77": "input", "28": "output"}}, {"name": "evaluator.py", "code": "from __future__ import annotations\n\nfrom collections.abc import Callable\nfrom operator import eq\nfrom typing import Any, Generic, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass Node(Generic[T]):\n    def __init__(self, equal: Callable[[T, T], bool] = eq):\n        self._equal = equal\n        self._version = 0\n        self._value: T\n\n    def _commit(self, result: T) -> None:\n        if not self._version or not self._equal(self._value, result):\n            self._value = result\n            self._version += 1\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        pass  # Inputs already hold their current value.\n\n    def read(self) -> T:\n        self._resolve(set())\n        return self._value\n\n\nclass Input(Node[T]):\n    def __init__(self, value: T, equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self.set(value)\n\n    def set(self, value: T) -> None:\n        self._commit(value)\n\n\nclass Derived(Node[T]):\n    def __init__(self, compute: Callable[..., T], *inputs: Node[Any],\n                 equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self._inputs = inputs\n        self._compute = compute\n        self._seen: tuple[int, ...] | None = None\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        if self in visited:\n            return\n        for node in self._inputs:\n            node._resolve(visited)\n\n        visited.add(self)\n        versions = tuple(node._version for node in self._inputs)\n        if versions == self._seen:\n            return\n\n        self._commit(self._compute(*(n._value for n in self._inputs)))\n        self._seen = versions\n\n\n# TODO: Supply immutable inputs and pure functions for your graph.\n# source = Input(initial)\n# left = Derived(compute_left, source)\n# right = Derived(compute_right, source)\n# merged = Derived(merge, left, right)\n# output = Derived(finish, merged)\n# output.read()\n# source.set(updated)\n# output.read()\n", "checks": {"53": "input", "16": "output"}}, {"name": "evaluator.ts", "code": "type Equal<T> = (previous: T, next: T) => boolean;\n\nabstract class Node<T> {\n  private value!: T;\n  private revision = 0;\n\n  constructor(private readonly equal: Equal<T> = Object.is) {}\n\n  get version(): number {\n    return this.revision;\n  }\n\n  protected commit(result: T): void {\n    if (!this.version || !this.equal(this.value, result)) {\n      this.value = result;\n      this.revision++;\n    }\n  }\n\n  protected refresh(_visited: Set<object>): void {}\n\n  resolve(visited: Set<object>): T {\n    if (!visited.has(this)) {\n      this.refresh(visited);\n      visited.add(this);\n    }\n    return this.value;\n  }\n\n  read(): T {\n    return this.resolve(new Set());\n  }\n}\n\nexport class Input<T> extends Node<T> {\n  constructor(initial: T, equal?: Equal<T>) {\n    super(equal);\n    this.set(initial);\n  }\n\n  set(value: T): void {\n    this.commit(value);\n  }\n}\n\ntype Inputs<A extends unknown[]> = { [K in keyof A]: Node<A[K]> };\n\nexport class Derived<A extends unknown[], T> extends Node<T> {\n  private readonly inputs: Inputs<A>;\n  private seen?: number[];\n\n  constructor(\n    private readonly compute: (...args: A) => T,\n    inputs: Inputs<A>,\n    equal?: Equal<T>,\n  ) {\n    super(equal);\n    this.inputs = [...inputs];\n  }\n\n  protected override refresh(visited: Set<object>): void {\n    const values = this.inputs.map(node => node.resolve(visited)) as A;\n    const versions = this.inputs.map(node => node.version);\n    const seen = this.seen;\n    if (seen && versions.every((v, i) => v === seen[i])) return;\n\n    this.commit(this.compute(...values));\n    this.seen = versions;\n  }\n}\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// const source = new Input(initial);\n// const left = new Derived(computeLeft, [source]);\n// const right = new Derived(computeRight, [source]);\n// const merged = new Derived(merge, [left, right]);\n// const output = new Derived(finish, [merged]);\n// output.read();\n// source.set(updated);\n// output.read();\n", "checks": {"64": "input", "13": "output"}}];
+/* source.js */
 ;(()=>{
- const files=[{"name": "evaluator.hpp", "code": "#pragma once\n#include <array>\n#include <cstddef>\n#include <functional>\n#include <memory>\n#include <optional>\n#include <tuple>\n#include <type_traits>\n#include <unordered_set>\n#include <utility>\n\nnamespace incremental {\nusing Visited = std::unordered_set<const void*>;\n\ntemplate<class T>\nusing Equal = std::function<bool(const T&, const T&)>;\n\ntemplate<class T>\nclass Node {\n    Equal<T> equal;\n    std::optional<T> value;\n    std::size_t revision = 0;\n\nprotected:\n    explicit Node(Equal<T> eq) : equal(std::move(eq)) {}\n    virtual void refresh(Visited&) {}\n\n    void commit(T result) {\n        if (!value || !equal(*value, result)) {\n            value = std::move(result);\n            ++revision;\n        }\n    }\n\npublic:\n    using Output = T;\n    virtual ~Node() = default;\n    std::size_t version() const { return revision; }\n\n    const T& resolve(Visited& visited) {\n        if (!visited.contains(this)) {\n            refresh(visited);\n            visited.insert(this);\n        }\n        return value.value();\n    }\n\n    T read() {\n        Visited visited;\n        return resolve(visited);\n    }\n};\n\ntemplate<class T>\nstruct Input final : Node<T> {\n    explicit Input(T value, Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)) { set(std::move(value)); }\n\n    void set(T value) { this->commit(std::move(value)); }\n};\n\ntemplate<class F, class... N>\nusing Result = std::decay_t<\n    std::invoke_result_t<F, const typename N::Output&...>>;\n\ntemplate<class F, class... N>\nclass Derived final : public Node<Result<F, N...>> {\n    using T = Result<F, N...>;\n    using Versions = std::array<std::size_t, sizeof...(N)>;\n    F compute;\n    std::tuple<std::shared_ptr<N>...> inputs;\n    std::optional<Versions> seen;\n\n    void refresh(Visited& visited) override {\n        std::apply([&](auto&... input) {\n            auto values = std::tie(input->resolve(visited)...);\n            Versions versions{input->version()...};\n            if (seen && *seen == versions) return;\n\n            this->commit(std::apply(compute, values));\n            seen = versions;\n        }, inputs);\n    }\n\npublic:\n    Derived(F fn, std::shared_ptr<N>... nodes,\n            Equal<T> eq = std::equal_to<T>{})\n        : Node<T>(std::move(eq)), compute(std::move(fn)),\n          inputs(std::move(nodes)...) {}\n};\n\ntemplate<class F, class... N>\nauto derive(F fn, std::shared_ptr<N>... nodes) {\n    return std::make_shared<Derived<F, N...>>(std::move(fn), nodes...);\n}\n} // namespace incremental\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// using namespace incremental;\n// auto source = std::make_shared<Input<Value>>(initial);\n// auto left = derive(computeLeft, source);\n// auto right = derive(computeRight, source);\n// auto merged = derive(merge, left, right);\n// auto output = derive(finish, merged);\n// output->read();\n// source->set(updated);\n// output->read();\n"}, {"name": "evaluator.py", "code": "from __future__ import annotations\n\nfrom collections.abc import Callable\nfrom operator import eq\nfrom typing import Any, Generic, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass Node(Generic[T]):\n    def __init__(self, equal: Callable[[T, T], bool] = eq):\n        self._equal = equal\n        self._version = 0\n        self._value: T\n\n    def _commit(self, result: T) -> None:\n        if not self._version or not self._equal(self._value, result):\n            self._value = result\n            self._version += 1\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        pass  # Inputs already hold their current value.\n\n    def read(self) -> T:\n        self._resolve(set())\n        return self._value\n\n\nclass Input(Node[T]):\n    def __init__(self, value: T, equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self.set(value)\n\n    def set(self, value: T) -> None:\n        self._commit(value)\n\n\nclass Derived(Node[T]):\n    def __init__(self, compute: Callable[..., T], *inputs: Node[Any],\n                 equal: Callable[[T, T], bool] = eq):\n        super().__init__(equal)\n        self._inputs = inputs\n        self._compute = compute\n        self._seen: tuple[int, ...] | None = None\n\n    def _resolve(self, visited: set[Node[Any]]) -> None:\n        if self in visited:\n            return\n        for node in self._inputs:\n            node._resolve(visited)\n\n        visited.add(self)\n        versions = tuple(node._version for node in self._inputs)\n        if versions == self._seen:\n            return\n\n        self._commit(self._compute(*(n._value for n in self._inputs)))\n        self._seen = versions\n\n\n# TODO: Supply immutable inputs and pure functions for your graph.\n# source = Input(initial)\n# left = Derived(compute_left, source)\n# right = Derived(compute_right, source)\n# merged = Derived(merge, left, right)\n# output = Derived(finish, merged)\n# output.read()\n# source.set(updated)\n# output.read()\n"}, {"name": "evaluator.ts", "code": "type Equal<T> = (previous: T, next: T) => boolean;\n\nabstract class Node<T> {\n  private value!: T;\n  private revision = 0;\n\n  constructor(private readonly equal: Equal<T> = Object.is) {}\n\n  get version(): number {\n    return this.revision;\n  }\n\n  protected commit(result: T): void {\n    if (!this.version || !this.equal(this.value, result)) {\n      this.value = result;\n      this.revision++;\n    }\n  }\n\n  protected refresh(_visited: Set<object>): void {}\n\n  resolve(visited: Set<object>): T {\n    if (!visited.has(this)) {\n      this.refresh(visited);\n      visited.add(this);\n    }\n    return this.value;\n  }\n\n  read(): T {\n    return this.resolve(new Set());\n  }\n}\n\nexport class Input<T> extends Node<T> {\n  constructor(initial: T, equal?: Equal<T>) {\n    super(equal);\n    this.set(initial);\n  }\n\n  set(value: T): void {\n    this.commit(value);\n  }\n}\n\ntype Inputs<A extends unknown[]> = { [K in keyof A]: Node<A[K]> };\n\nexport class Derived<A extends unknown[], T> extends Node<T> {\n  private readonly inputs: Inputs<A>;\n  private seen?: number[];\n\n  constructor(\n    private readonly compute: (...args: A) => T,\n    inputs: Inputs<A>,\n    equal?: Equal<T>,\n  ) {\n    super(equal);\n    this.inputs = [...inputs];\n  }\n\n  protected override refresh(visited: Set<object>): void {\n    const values = this.inputs.map(node => node.resolve(visited)) as A;\n    const versions = this.inputs.map(node => node.version);\n    const seen = this.seen;\n    if (seen && versions.every((v, i) => v === seen[i])) return;\n\n    this.commit(this.compute(...values));\n    this.seen = versions;\n  }\n}\n\n// TODO: Supply immutable inputs and pure functions for your graph.\n// const source = new Input(initial);\n// const left = new Derived(computeLeft, [source]);\n// const right = new Derived(computeRight, [source]);\n// const merged = new Derived(merge, [left, right]);\n// const output = new Derived(finish, [merged]);\n// output.read();\n// source.set(updated);\n// output.read();\n"}];
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const languages=$$('#langs button');
  const view=$('#sourceView'),copy=$('#copyAll'),save=$('#saveAll');
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit virtual const return if void override auto typename',
-   python:'from import class def return if not or for in pass None self',
-   typescript:'type abstract class private protected constructor get return this if const override export extends new readonly'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
  };
- const types=new Set('T N F A Node Input Derived Visited Value Output Versions Equal Inputs Result bool int str number string boolean void Callable TypeVar Generic Any set tuple Set'.split(' '));
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
  const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
@@ -689,6 +784,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function drawSource(index){
    active=files[index];
    const language=languages[index].id;
+   $$('[data-for]').forEach(note=>note.hidden=note.dataset.for!==language);
    const words=new Set(keywords[language].split(' '));
    languages.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
    links.forEach(link=>link.hash=language+'-'+link.dataset.check);
@@ -696,7 +792,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
    view.innerHTML=lines.map((line,i)=>{
      if(!line&&i===lines.length-1)return '';
      const indent=line.length-line.trimStart().length;
-     const check=/^\s*if\b.*versions/.test(line)?'input':/^\s*if\b.*equal/.test(line)?'output':'';
+     const check=active.checks[i];
      const attr=check?' data-check="'+check+'"':'';
      const newline=i<lines.length-1?'\n':'';
      return '<span class="line" data-number="'+(i+1)+'"'+attr+' style="--indent:'+indent+'ch">'+highlight(line,words)+newline+'</span>';
@@ -707,6 +803,8 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  }
  function locate(check){
    const target=view.querySelector('[data-check="'+check+'"]');
+   view.querySelector('.selected')?.classList.remove('selected');
+   target.classList.add('selected');
    const visible=Math.min(view.clientHeight,innerHeight-view.getBoundingClientRect().top);
    const offset=target.getBoundingClientRect().top-view.getBoundingClientRect().top;
    const row=parseFloat(getComputedStyle(view).lineHeight);
@@ -716,6 +814,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function jump(index,check){
    if(active!==files[index])drawSource(index);
    $('#full-code').scrollIntoView({block:'start'});
+   view.querySelector('.selected')?.classList.remove('selected');
    if(check){
      locate(check);
      view.focus({preventScroll:true});
@@ -724,7 +823,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  function route(){
    const [language,check]=location.hash.slice(1).split('-');
    const index=languages.findIndex(button=>button.id===language);
-   if(index!==-1)jump(index,check==='output'||check==='input'?check:null);
+   if(index!==-1)jump(index,links.some(link=>link.dataset.check===check)?check:null);
    else if(!active)drawSource(0);
  }
  links.forEach(link=>link.addEventListener('click',e=>{
@@ -736,14 +835,15 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  languages.forEach((button,index)=>button.onclick=()=>{
    if(active===files[index])return;
    const ratio=view.scrollTop/Math.max(1,view.scrollHeight-view.clientHeight);
-   // Preserve a visible comparison across languages, even when file lengths differ.
+   // Keep the selected operation in view when switching languages.
    const bounds=view.getBoundingClientRect();
-   const current=[...view.querySelectorAll('[data-check]')].find(line=>{
+   const visible=[...view.querySelectorAll('[data-check]')].filter(line=>{
      const rect=line.getBoundingClientRect();
      return rect.top>=bounds.top&&rect.bottom<=bounds.bottom;
    });
-   const linked=current&&location.hash.endsWith('-'+current.dataset.check);
-   const check=current&&(linked||(ratio>.02&&ratio<.98))?current.dataset.check:null;
+   const linked=visible.find(line=>location.hash.endsWith('-'+line.dataset.check));
+   const current=linked||(ratio>.02&&ratio<.98?visible[0]:null);
+   const check=current?.dataset.check;
    drawSource(index);
    if(check)locate(check);
    else view.scrollTop=ratio*(view.scrollHeight-view.clientHeight);
@@ -785,6 +885,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  });
  route();markSection();
 })();
+/* END source.js */
 </script>
 </body>
 </html>
