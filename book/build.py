@@ -33,8 +33,8 @@ PAGES = {**CHAPTERS, "skyframe": "patterns/change_pruning/evaluator"}
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
-        "input": ("std::invoke(policy", "return policy(load", "key => policy(load"),
-        "output": ("return target.is_public", "return target.public", "return target.public"),
+        "input": ("= command(p.run,",) * 3,
+        "output": ("if (reply == Reply::confirmed)", "if reply is Reply.CONFIRMED:", "const next = reply"),
     },
     "skyframe": {
         "input": ("graph.at(dep).version !=", "if self.graph[dep].version !=", "!.version !== version"),

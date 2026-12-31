@@ -1,33 +1,47 @@
-from collections.abc import Callable, Collection
+"""One ordered workflow. Only its coordinator knows which owner runs next."""
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import TypeVar
-
-Key = TypeVar("Key")
-State = TypeVar("State")
+from enum import Enum
 
 
-def make_query(load: Callable[[Key], State],
-               policy: Callable[[State], bool]) -> Callable[[Key], bool]:
-    """Wire once inside the owning module. Export only the returned query."""
-    def decide(key: Key) -> bool:
-        return policy(load(key))
-    return decide
+class Reply(Enum):
+    CONFIRMED = 1
+    UNKNOWN = 2
+    REJECTED = 3
 
 
-# Build-time check. Resolve ownership and visibility from package metadata.
 @dataclass(frozen=True)
-class Symbol:
-    owner: str
-    public: bool
+class Progress:
+    run: str
+    cursor: int = 0
+    blocked: bool = False
 
 
-def allowed(source: str, target: Symbol, dependencies: Collection[str]) -> bool:
-    if source == target.owner:
-        return True
-    return target.public and target.owner in dependencies
+# Every command is a public operation on one state owner.
+# The owner must deduplicate (run, cursor) atomically with its own change.
+Command = Callable[[str, int], Reply]
 
 
-# TODO: Bind load and policy in the owner; pass the same query to each caller.
-# query = make_query(load, policy)
-# TODO: In CI, check every resolved import against the source's manifest.
-# assert allowed(source, symbol, manifest[source])
+def advance(p: Progress, plan: Sequence[Command],
+            save: Callable[[Progress], None]) -> Progress:
+    if not 0 <= p.cursor <= len(plan):
+        raise ValueError("invalid cursor")
+    if p.blocked or p.cursor == len(plan):
+        return p
+
+    command = plan[p.cursor]
+    reply = command(p.run, p.cursor)
+    if reply is Reply.UNKNOWN:
+        return p  # Reconcile or retry with the same operation key.
+
+    if reply is Reply.CONFIRMED:
+        next_state = Progress(p.run, p.cursor + 1)
+    else:
+        next_state = Progress(p.run, p.cursor, blocked=True)
+    save(next_state)
+    return next_state
+
+
+# TODO: Persist an initial Progress and pin the plan and inputs per run.
+# Under one writer per run, reload before each call, including after errors.
+# advance(store.load(run), plan_for(run), store.save)

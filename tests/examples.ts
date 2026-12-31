@@ -1,4 +1,4 @@
-import { allowed, makeQuery } from "../patterns/module_boundaries/boundary.ts";
+import { advance, type Progress, type Command } from "../patterns/module_boundaries/boundary.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
@@ -131,14 +131,17 @@ Deno.test("a page table preserves order across scattered and contiguous frames",
   }
 });
 
-Deno.test("module references require both declaration and visibility", () => {
-  const api = { owner: "core", public: true };
-  const field = { owner: "core", public: false };
-  const deps = new Set(["core"]);
-  const decide = makeQuery((id: number) => ({ ready: id === 42 }), s => s.ready);
-  if (!decide(42) || decide(0)) throw Error("query");
-  if (!allowed("core", field, new Set()) || !allowed("client", api, deps) ||
-      allowed("client", field, deps) || allowed("client", api, new Set())) {
-    throw Error("unexpected dependency");
+Deno.test("owners receive a stable retry key and rejection stops the workflow", () => {
+  const saved: Progress[] = [{run: "one", cursor: 0, blocked: false}];
+  const seen: string[] = [];
+  const plan: Command[] = [
+    (run, i) => { seen.push(run + i); return seen.length === 1 ? "unknown" : "confirmed"; },
+    () => "rejected",
+    () => { throw Error("must not run"); },
+  ];
+  for (let i = 0; i < 4; i++) {
+    advance(saved[saved.length - 1], plan, p => saved.push(p));
   }
+  if (saved.length !== 3 || !saved[2].blocked || saved[2].cursor !== 1 ||
+      seen.join(",") !== "one0,one0") throw Error("incorrect progress");
 });

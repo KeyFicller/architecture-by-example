@@ -318,28 +318,32 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
-.bar,.size,.modes,.switches,.pathSteps,#trace{display:flex;align-items:center}
-.bar{padding:10px 18px;justify-content:space-between;gap:6px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.bar b{font-size:16px;font-weight:600}
-.size{gap:12px;font-size:14px;color:var(--sub)}
-.modes,.switches,.pathSteps{width:fit-content;background:#eaf0eb;gap:2px;padding:3px;border-radius:8px;font-size:14px;color:var(--sub);font-weight:550}
-.modes button,.switches button,.pathSteps button{padding:5px 14px;border-radius:6px}
-.modes button{padding:3px 11px}
-:is(.modes,.switches,.pathSteps) [aria-pressed=true]{background:#19443d;color:#fff}
-.switches{margin:0 auto 13px}
-#patternGraph{padding:4px 7px}
-#patternGraph svg{max-height:300px}
-#patternGraph .name,#flowGraph .name{font:700 21px var(--hand);text-anchor:middle}
-#patternGraph .minor,#flowGraph .minor{font:400 18px var(--hand);text-anchor:middle}
-#patternGraph .total{font:700 20px var(--hand)}
-#patternGraph .chip{font:700 16px var(--hand)}
+
+.bar,.modes,.runHead,.progress,#actions{display:flex;align-items:center}
+.bar,.runHead,.progress{justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.bar{padding:10px 18px;border-bottom:1px solid var(--line)}
+.bar b,.runHead b{font-size:16px;font-weight:600}
+.modes{width:fit-content;background:#eaf0eb;gap:2px;padding:3px;border-radius:8px;font-size:14px;color:var(--sub);font-weight:550}
+.modes button,#actions button,#resetRun{padding:5px 12px;border-radius:6px}
+.modes [aria-pressed=true],#actions button:first-child{background:#19443d;color:#fff}
+#patternGraph{padding:5px 7px}
+#patternGraph svg{max-height:304px}
+#patternGraph .name,#patternGraph .total{font:700 22px var(--hand)}
+#patternGraph .minor{font:400 18px var(--hand)}
 #principle{border-top:1px solid var(--line);padding-top:29px;margin-top:36px}
-#flow{margin:17px 0;background:#fffef9;border:1px solid var(--line);border-radius:12px;padding:16px}
-#flow svg{display:block;width:100%}
-.pathSteps{margin:auto}
-#trace{border-top:1px solid var(--line);padding:12px 10px 0;gap:18px;font-size:16px;color:var(--sub)}
-#trace b{color:var(--teal);flex:none}
-#trace .fail{color:#ac401c}
+#flow{margin:17px 0;background:#fffef9;border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+#owners{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:15px 0 18px}
+#owners div{display:grid;gap:4px;padding:10px;border-radius:8px;border:1px solid #becfc8;color:var(--sub);text-align:center}
+#owners span,.progress span{font-size:14px;color:var(--sub)}
+#owners b{font:700 21px var(--hand)}
+#owners .current,#owners .halt{background:#ffefdf;border-color:#c45a26;color:#a23d17}
+#owners .ok{background:#e5f4eb;border-color:#7da595;color:#0d624f}
+#trace{border-top:1px solid var(--line);padding:13px 0 0;font-size:16px}
+#detail{margin-top:5px;color:var(--sub)}
+#actions{gap:8px;flex-wrap:wrap}
+#actions:not(:empty){margin-top:15px}
+#actions button,#resetRun{background:#eaf0eb;color:#195446;font-size:15px}
+#actions button:hover,#resetRun:hover,.modes button:hover{box-shadow:inset 0 0 0 1px #629887}
 #principle p,#full-code>p{max-width:none}
 .example{margin-top:26px;padding-left:20px;border-left:3px solid #89aea2}
 .example p+p{margin-top:9px}.example code{font-size:.9em;overflow-wrap:anywhere}
@@ -347,31 +351,36 @@ h1,h2{text-wrap:balance}
 .refs,.model{font-size:15px;line-height:1.65;color:var(--sub)}
 .refs{margin-top:8px;overflow-wrap:anywhere}
 .algorithm li.condition a{padding-left:5.2em}
+
 @media(max-width:760px){
- #patternGraph svg{max-height:430px}
- #patternGraph{padding:2px 0}
- #patternGraph .name,#flowGraph .name{font-size:17px}
- #patternGraph .total{font-size:16px}
- #patternGraph .minor,#flowGraph .minor{font-size:15px}
- #patternGraph .chip{font-size:13px}
- #flow{padding:10px 6px}
- #trace{font-size:14px;padding:9px 5px 0;gap:9px;align-items:start}
- .bar{padding:7px 8px;justify-content:center}
- .bar b{font-size:14px}.bar{padding-block:5px}
- .modes,.switches,.pathSteps,.size{font-size:12px}
- .switches button,.pathSteps button{padding:5px 8px}
- .modes button{padding:2px 10px}
- .switches{margin-bottom:8px}
+ #patternGraph svg{max-height:510px}
+ #patternGraph{padding:0}
+ .bar{padding:8px;justify-content:center}
+ .bar b,.runHead b{font-size:14px}
+ .modes,#resetRun{font-size:13px}
+ .modes button,#resetRun{padding:4px 8px}
+ #flow{padding:12px}
+ #owners{grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+ #owners div{padding:6px}
+ #owners b{font-size:17px}
+ #trace{padding-top:10px;font-size:15px}
+ #actions{gap:5px}
+ #actions button{padding:7px 9px;font-size:14px}
  .algorithm li.condition a{padding-left:3.1em}
  #principle{margin-top:22px;padding-top:20px}
  .example{padding-left:12px}
  .example h3{font-size:17px}
  .refs,.model{font-size:14px}
 }
-@media(max-width:370px){
- .pathSteps button{padding:5px 4px}
- .pathSteps{font-size:11px}
- #patternGraph svg{max-height:355px}
+@media(max-width:390px){
+ .modes{font-size:12px}
+ .modes button{padding:4px 5px}
+ #actions button{padding:6px;font-size:13px}
+}
+#patternGraph .call.active{stroke-width:4.7;stroke:#0c8065}
+#receipt:empty{display:none}
+@media(min-width:761px){
+ #stepText{min-height:3em;display:grid;align-items:center}
 }
 </style>
 </head>
@@ -393,23 +402,21 @@ h1,h2{text-wrap:balance}
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>01 · Module boundaries <i></i> Information hiding</div>
+<div class="tag" data-i18n>01 · Module boundaries <i></i> Workflow orchestration</div>
 <h1 data-i18n>Why does one change touch a dozen modules?</h1>
-<p class="answer" data-i18n>A rule copied across callers must change in every copy. <strong>Let one module decide and expose the result.</strong></p>
-<figure id="pattern" aria-label="One policy change under two module designs" data-i18n="aria-label">
+<p class="answer" data-i18n>Each module picks the next one to call. Changing the order rewires the chain. <strong>Give the workflow its own module. Let each participant guard its own state.</strong></p>
+<figure id="pattern" aria-label="Order cancellation under two dependency structures" data-i18n="aria-label">
 <div class="bar">
-<b data-i18n>New rule · Allow cancelling running tasks.</b>
-<div class="size"><span data-i18n>Callers</span><div class="modes" role="group" aria-label="Number of callers" data-i18n="aria-label">
-<button aria-pressed="true">3</button><button aria-pressed="false">6</button><button aria-pressed="false">12</button>
-</div></div></div>
+<b id="change"></b>
+<div class="modes" role="group" aria-label="Compare changes against the original workflow" data-i18n="aria-label">
+<button aria-pressed="false" data-i18n>Original</button>
+<button aria-pressed="true" data-i18n>Refund first</button>
+<button aria-pressed="false" data-i18n>New storage</button>
+<button aria-pressed="false" data-i18n>Rename API</button>
+</div></div>
 <div id="patternGraph"></div>
-<div class="switches" role="group" aria-label="Apply the change" data-i18n="aria-label">
-<button aria-pressed="false" data-i18n>Before</button>
-<button aria-pressed="true" data-i18n>Edit one place</button>
-<button aria-pressed="false" data-i18n>Finish all edits</button>
-</div>
 <figcaption id="figResult">
-<span id="stages" aria-hidden="true"><i></i><i></i><i></i></span>
+<span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 <span id="stepText" aria-live="polite"></span>
 <div class="dagControls" role="group" aria-label="Playback" data-i18n="aria-label">
 <span id="stepNo" aria-hidden="true"></span>
@@ -421,48 +428,52 @@ h1,h2{text-wrap:balance}
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>What belongs behind the boundary?</h2>
-<p data-i18n><strong>Keep the facts and the rule that interprets them together.</strong> Callers pass an ID and receive a decision. The owner can change its states or its policy without changing that contract.</p>
-<figure id="flow">
-<div class="pathSteps" role="group" aria-label="Test a dependency" data-i18n="aria-label">
-<button aria-pressed="true" data-i18n>Public query</button><button aria-pressed="false" data-i18n>Private field</button><button aria-pressed="false" data-i18n>Undeclared import</button>
-</div>
-<div id="flowGraph"></div>
-<figcaption id="trace" aria-live="polite"></figcaption>
+<h2 data-i18n>Who can release the reservation?</h2>
+<p data-i18n>The coordinator decides <strong>when to ask</strong>. Inventory decides <strong>whether to release</strong> and is the only writer. The coordinator stores its place in the workflow. It cannot update another module’s tables.</p>
+<figure id="flow" aria-label="Try a cancellation across independent transactions" data-i18n="aria-label">
+<div class="runHead"><b data-i18n>Cancel order · Refund before release</b><button id="resetRun" data-i18n>Reset</button></div>
+<div id="owners"></div>
+<figcaption id="trace" aria-live="polite">
+<div class="progress"><b id="cursor"></b><span id="receipt"></span><span id="count"></span></div>
+<div id="detail"></div>
+</figcaption>
+<div id="actions"></div>
 </figure>
-<p class="model" data-i18n>Only share a decision if the callers follow the same policy. The cost is a contract you must maintain. A new required argument can still force every caller to change.</p>
+<p data-i18n><strong>When the reply goes missing, the two sides know different things.</strong> Payments has committed the refund. The coordinator still sees it as pending. It resends the same operation key. Payments returns its saved receipt without moving money twice.</p>
 <div class="example">
-<h3 data-i18n>Shopify · Boundaries inside a monolith</h3>
-<p data-i18n>Shopify split its monolith into business domains. Yet other packages could still reach into <code>online_store</code> and use its private <code>RetailStore</code> directly. Packwerk checks declared dependencies in <code>package.yml</code>. Its privacy extension checks which symbols a package exposes.</p>
-<p data-i18n><strong>How do you migrate existing code?</strong> List existing violations, block new ones, then move callers behind the public interface one by one.</p>
+<h3 data-i18n>How much should the coordinator own?</h3>
+<p data-i18n>Keep one coordinator per use case. A refund gates cancellation, so wait for it. An email can subscribe to the cancellation event. A failed email should never reopen the order.</p>
+<p data-i18n>One database transaction can be enough when all writes share a database. With independent commits, a rejection can leave a shipment on hold. The workflow needs a compensating action or a human decision.</p>
+<p class="refs system"><a href="https://microservices.io/patterns/data/saga.html" target="_blank" rel="noopener" data-i18n>Saga orchestration and compensation</a> · <a href="https://docs.temporal.io/activities" target="_blank" rel="noopener" data-i18n>Temporal · Idempotent activities</a></p>
+</div>
+<div class="example">
+<h3 data-i18n>Shopify · Enforcing dependency direction</h3>
+<p data-i18n>Shopify illustrates the cost with shipping calculations that depend on tax logic. Changing taxes can force a shipping change. Its Packwerk article shows a second leak, a direct reference to a private <code>RetailStore</code> in <code>online_store</code>.</p>
+<p data-i18n>Packwerk checks package references against declared dependencies. Its privacy extension checks public access. Apply that idea to our teaching model and only the cancellation package declares all four dependencies. A direct call from Shipping to Payments fails the check.</p>
 <p class="refs system"><a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity" target="_blank" rel="noopener" data-i18n>Shopify’s modular monolith</a> · <a href="https://shopify.engineering/enforcing-modularity-rails-apps-packwerk" target="_blank" rel="noopener">Packwerk</a> · <a href="https://github.com/rubyatscale/packwerk-extensions" target="_blank" rel="noopener" data-i18n>Privacy checker</a></p>
 </div>
 </section>
 <section id="rule">
-<h2 data-i18n>One decision at runtime, one check before merge</h2>
+<h2 data-i18n>Advance only on confirmation</h2>
 <figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 1</b> Public query</figcaption>
-<div class="signature"><div data-i18n><b>Input</b> Object key <var>k</var></div><div data-i18n><b>Output</b> A decision, with internal state hidden</div></div>
+<figcaption id="algorithm-title" data-i18n><b>Algorithm 1</b> Resume an ordered workflow</figcaption>
+<div class="signature"><div data-i18n><b>Input</b> Saved progress <var>p</var> and a fixed sequence of commands <var>C</var></div><div data-i18n><b>Output</b> Updated progress, or the same step if the result is unknown</div></div>
 <ol lang="en">
-<li><b>function</b> Decide(<var>k</var>)</li>
-<li class="nested"><var>s</var> ← LoadPrivateState(<var>k</var>)</li>
-<li class="condition input"><a href="#cpp-input" data-check="input" title="Find the decision in code" data-i18n="title"><span><b>return</b> Policy(<var>s</var>)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-</ol>
-</figure>
-<figure class="algorithm" aria-labelledby="check-title">
-<figcaption id="check-title" data-i18n><b>Algorithm 2</b> Dependency check</figcaption>
-<div class="signature"><div data-i18n><b>Input</b> Caller module <var>m</var>, referenced symbol <var>s</var></div><div data-i18n><b>Output</b> Whether the reference is allowed</div></div>
-<ol lang="en">
-<li><b>function</b> Allowed(<var>m</var>, <var>s</var>)</li>
-<li class="nested"><var>o</var> ← Owner(<var>s</var>)</li>
-<li class="nested"><b>if</b> <var>m</var> = <var>o</var> <b>then return true</b></li>
-<li class="condition output"><a href="#cpp-output" data-check="output" title="Find the boundary check in code" data-i18n="title"><span><b>return</b> Public(<var>s</var>) ∧ <var>o</var> ∈ Dependencies(<var>m</var>)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Advance(p, C)</li>
+<li class="nested"><b>if</b> p.blocked ∨ p.cursor = |C| <b>then return</b> p</li>
+<li class="nested">i ← p.cursor</li>
+<li class="condition input"><a href="#cpp-input" data-check="input" title="Find command dispatch" data-i18n="title"><span>r ← C[i](p.run, i)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>if</b> r = Unknown <b>then return</b> p</li>
+<li class="condition output"><a href="#cpp-output" data-check="output" title="Find the progress update" data-i18n="title"><span><b>if</b> r = Confirmed <b>then</b> p.cursor ← i + 1</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>else</b> p.blocked ← true</li>
+<li class="nested">Save(p)</li>
+<li class="nested"><b>return</b> p</li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>Bind the loader and policy once inside the owner. Share only the query. For the separate build check, supply resolved references and module manifests from your tooling.</p>
+<p data-i18n>Supply the commands and progress store. Pin the plan and inputs for each run and allow one writer. Each owner records the operation key and result in the same transaction as its change. External effects require provider-side deduplication or reconciliation.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -502,58 +513,92 @@ const translate = (() => {
     "↑ Back to diagram": "↑ 回到图解",
     "02 · Work stealing →": "02 · 工作窃取 →",
     "Module Boundaries · Architecture by Example": "模块边界 · Architecture by Example",
-    "01 · Module boundaries <i><\/i> Information hiding": "01 · 模块边界 <i><\/i> 信息隐藏",
+    "01 · Module boundaries <i><\/i> Workflow orchestration": "01 · 模块边界 <i><\/i> 流程编排",
     "Why does one change touch a dozen modules?": "为什么改一个需求，要动十几个模块？",
-    "A rule copied across callers must change in every copy. <strong>Let one module decide and expose the result.<\/strong>": "各自读取状态、各自判断，同一条规则就散落在多处。<strong>让一个模块负责判断，其他模块只问结果。<\/strong>",
-    "One policy change under two module designs": "同一条规则在两种模块设计下的修改范围",
-    "New rule · Allow cancelling running tasks.": "新需求　运行中的任务也允许取消。",
-    "Callers": "调用模块数",
-    "Number of callers": "调用模块数量",
-    "Apply the change": "应用需求变更",
-    "Before": "修改前",
-    "Edit one place": "只改一处",
-    "Finish all edits": "全部改完",
-    "What belongs behind the boundary?": "模块边界应该画在哪里？",
-    "<strong>Keep the facts and the rule that interprets them together.<\/strong> Callers pass an ID and receive a decision. The owner can change its states or its policy without changing that contract.": "<strong>把状态和解释状态的规则放在一起。<\/strong>调用方只传任务 ID，得到能否取消的答案。内部状态和判断条件都可以变，接口保持不变。",
-    "Test a dependency": "检查一条模块依赖",
-    "Public query": "公开接口",
-    "Private field": "直读私有字段",
-    "Undeclared import": "未声明依赖",
-    "Only share a decision if the callers follow the same policy. The cost is a contract you must maintain. A new required argument can still force every caller to change.": "只有遵循同一条业务规则的入口才适合共用判断。代价是要维护稳定的接口。给接口增加一个必填参数，所有调用方仍可能要改。",
-    "Shopify · Boundaries inside a monolith": "Shopify · 在单体应用里划分边界",
-    "Shopify split its monolith into business domains. Yet other packages could still reach into <code>online_store<\/code> and use its private <code>RetailStore<\/code> directly. Packwerk checks declared dependencies in <code>package.yml<\/code>. Its privacy extension checks which symbols a package exposes.": "Shopify 按业务领域拆分单体后，其他包仍能直接引用 <code>online_store<\/code> 的私有常量 <code>RetailStore<\/code>。Packwerk 根据 <code>package.yml<\/code> 检查包依赖，可见性扩展再检查引用的符号是否公开。",
-    "<strong>How do you migrate existing code?<\/strong> List existing violations, block new ones, then move callers behind the public interface one by one.": "<strong>旧代码怎么迁移？<\/strong>先记录已有的越界引用，拦住新增的违规，再逐个把旧调用改到公开接口上。",
+    "Each module picks the next one to call. Changing the order rewires the chain. <strong>Give the workflow its own module. Let each participant guard its own state.<\/strong>": "每个模块都知道下一步该调谁，改顺序就得改整条调用链。<strong>把流程交给编排器，各模块只管自己的状态。<\/strong>",
+    "Order cancellation under two dependency structures": "两种模块依赖关系下的取消订单流程",
+    "Compare changes against the original workflow": "与原流程对比",
+    "Original": "原流程",
+    "Refund first": "先退款",
+    "New storage": "换存储",
+    "Rename API": "改接口名",
+    "Who can release the reservation?": "谁有权释放库存？",
+    "The coordinator decides <strong>when to ask<\/strong>. Inventory decides <strong>whether to release<\/strong> and is the only writer. The coordinator stores its place in the workflow. It cannot update another module’s tables.": "编排器决定<strong>何时发出请求<\/strong>。库存模块判断<strong>这笔预留能否释放<\/strong>，也只有它能写库存表。编排器只保存自己的流程进度。",
+    "Try a cancellation across independent transactions": "试一次跨多个独立事务的取消操作",
+    "Cancel order · Refund before release": "取消订单 · 先退款，再释放库存",
+    "Reset": "重置",
+    "<strong>When the reply goes missing, the two sides know different things.<\/strong> Payments has committed the refund. The coordinator still sees it as pending. It resends the same operation key. Payments returns its saved receipt without moving money twice.": "<strong>回执丢失后，双方知道的事实不同。<\/strong>支付模块已完成退款，编排器仍在等确认。重启后用同一个操作标识重试，支付模块返回已保存的回执，钱只退一次。",
+    "How much should the coordinator own?": "编排器管到哪里为止？",
+    "Keep one coordinator per use case. A refund gates cancellation, so wait for it. An email can subscribe to the cancellation event. A failed email should never reopen the order.": "每个用例有自己的编排器。退款决定订单能否关闭，必须等到确认。邮件可以订阅订单已关闭事件，发送失败无需重开订单。",
+    "One database transaction can be enough when all writes share a database. With independent commits, a rejection can leave a shipment on hold. The workflow needs a compensating action or a human decision.": "所有写入能放进一个数据库事务时，通常不必保存每一步。各模块独立提交时，退款被拒也不会自动撤销发货拦截。流程必须明确何时恢复发货，何时转人工。",
+    "Saga orchestration and compensation": "Saga 编排与补偿",
+    "Temporal · Idempotent activities": "Temporal · 幂等操作",
+    "Shopify · Enforcing dependency direction": "Shopify · 如何防止模块重新耦合？",
+    "Shopify illustrates the cost with shipping calculations that depend on tax logic. Changing taxes can force a shipping change. Its Packwerk article shows a second leak, a direct reference to a private <code>RetailStore<\/code> in <code>online_store<\/code>.": "Shopify 用运费计算依赖税费逻辑来说明问题。改税费，运费模块也得跟着改。另一种越界更隐蔽，其他包直接使用了 <code>online_store<\/code> 内部的 <code>RetailStore<\/code>。",
+    "Packwerk checks package references against declared dependencies. Its privacy extension checks public access. Apply that idea to our teaching model and only the cancellation package declares all four dependencies. A direct call from Shipping to Payments fails the check.": "Packwerk 按各包声明的依赖检查引用，可见性扩展再检查接口是否公开。把这套约束用在上面的教学模型里，只有取消流程包声明对四个模块的依赖。物流直接调用支付，检查就会失败。",
     "Shopify’s modular monolith": "Shopify 的模块化改造",
     "Privacy checker": "可见性检查器",
-    "One decision at runtime, one check before merge": "运行时做决策，合并前查依赖",
-    "<b>Algorithm 1<\/b> Public query": "<b>算法 1<\/b> 公开查询",
-    "<b>Input<\/b> Object key <var>k<\/var>": "<b>输入<\/b> 对象标识 <var>k<\/var>",
-    "<b>Output<\/b> A decision, with internal state hidden": "<b>输出<\/b> 判断结果，内部状态不对外暴露",
-    "Find the decision in code": "查看决策代码",
-    "<b>Algorithm 2<\/b> Dependency check": "<b>算法 2<\/b> 依赖检查",
-    "<b>Input<\/b> Caller module <var>m<\/var>, referenced symbol <var>s<\/var>": "<b>输入<\/b> 调用模块 <var>m<\/var>，被引用的符号 <var>s<\/var>",
-    "<b>Output<\/b> Whether the reference is allowed": "<b>输出<\/b> 是否允许该引用",
-    "Find the boundary check in code": "查看边界检查代码",
-    "Bind the loader and policy once inside the owner. Share only the query. For the separate build check, supply resolved references and module manifests from your tooling.": "在规则所属模块内绑定读取函数和判断逻辑，只导出查询函数。构建检查独立运行，需接入项目工具解析出的引用关系和模块依赖清单。",
-    "Console": "控制台",
-    "Batch": "批处理",
-    "Shared rule": "模块统一判断",
-    "Local rules": "各入口自己判断",
-    "{0} of {1} edited": "已改 {0} / {1} 处",
-    "Allow": "允许",
-    "Deny": "拒绝",
-    "Running": "运行中",
-    "Only queued tasks can be cancelled. Every caller rejects a running task.": "原规则只允许取消排队中的任务。面对运行中的任务，所有入口都拒绝。",
-    "One edit leaves {0} copies out of date. With a shared query, all {1} callers agree.": "各自判断时，{0} 个入口还在拒绝。统一判断时，{1} 个入口都已允许。",
-    "All callers agree. Updating copies took {0} edits. Updating the shared policy took one.": "结果相同。分散的规则要改 {0} 个模块，统一的规则只改 1 个。",
-    "Tasks module": "任务模块",
-    "Caller": "调用模块",
-    "Private state": "私有状态",
-    "The caller declares Tasks and uses its public query. Only Tasks reads the state.": "调用方声明了对任务模块的依赖，并调用公开接口。只有任务模块读取内部状态。",
-    "Declaring a dependency does not grant access to private state. Ask for the decision instead.": "声明依赖也不能直读私有状态。调用方应通过公开接口取得判断结果。",
-    "The query is public, but the caller never declared a dependency on Tasks.": "接口虽然公开，调用方却没有声明对任务模块的依赖。",
-    "Pass": "通过",
-    "Blocked": "拒绝"
+    "Advance only on confirmation": "收到确认，才推进一步",
+    "<b>Algorithm 1<\/b> Resume an ordered workflow": "<b>算法 1<\/b> 从已保存的进度继续执行",
+    "<b>Input<\/b> Saved progress <var>p<\/var> and a fixed sequence of commands <var>C<\/var>": "<b>输入<\/b> 已保存的进度 <var>p<\/var> 和固定的命令序列 <var>C<\/var>",
+    "<b>Output<\/b> Updated progress, or the same step if the result is unknown": "<b>输出<\/b> 新进度，结果未知时保留原进度",
+    "Find command dispatch": "查看命令调用",
+    "Find the progress update": "查看进度更新",
+    "Supply the commands and progress store. Pin the plan and inputs for each run and allow one writer. Each owner records the operation key and result in the same transaction as its change. External effects require provider-side deduplication or reconciliation.": "接入命令和进度存储。每次运行固定流程版本和参数，由单个执行者推进。各模块在本地事务中同时写入状态、操作标识和结果。涉及外部支付时，还需要对方支持幂等请求，或先核对交易结果。",
+    "Orders": "订单",
+    "Shipping": "物流",
+    "Inventory": "库存",
+    "Payments": "支付",
+    "Close": "关闭",
+    "Hold": "拦截发货",
+    "Release": "释放库存",
+    "Refund": "退款",
+    "Cancel · Release stock before refunding": "取消订单 · 先释放库存，再退款",
+    "Cancel · Wait for a refund before releasing stock": "取消订单 · 退款确认后才能释放库存",
+    "Original flow · Replace inventory storage": "原流程 · 更换库存模块的存储方式",
+    "Original flow · Rename the refund API": "原流程 · 退款接口改名，不保留旧名",
+    "Arrows show calls between modules. Orders starts and ends the chain. The coordinator calls each module directly.": "箭头表示模块间的调用。逐个调用时，由订单发起，最后回调订单。统一编排时，编排器依次调用四个模块。",
+    "Shipping now calls Payments instead of Inventory. Two more calls change. The coordinator just swaps steps 2 and 3.": "物流原来调库存，现在调支付，另外两条调用也得跟着改。统一编排只需对调第 2、3 步。",
+    "Both designs keep storage private. Neither has to change a caller.": "两边都把存储细节藏在库存模块内，调用方都不用改。",
+    "A breaking API change reaches its caller in both designs. The caller is either Inventory or the coordinator.": "支付模块和它的调用方都得改。逐个调用时要改库存模块，统一编排时要改编排器。",
+    "Orchestrated": "编排器统一调用",
+    "Chained calls": "模块逐个调用",
+    "1 module edited": "改 1 个模块",
+    "{0} modules edited": "改 {0} 个模块",
+    "Baseline": "原流程",
+    "Dependency cycle": "循环依赖",
+    "Start / close": "发起 / 关闭",
+    "Cancellation coordinator": "取消流程编排器",
+    "Owns sequence and progress": "保存顺序和进度",
+    "Ready": "待发货",
+    "On hold": "已拦截",
+    "Shipped": "已发货",
+    "Paid": "已收款",
+    "Refunded": "已退款",
+    "Reserved": "已预留",
+    "Released": "已释放",
+    "Open": "未关闭",
+    "Closed": "已关闭",
+    "First, ask Shipping to stop dispatch. A shipment may already have left.": "先让物流拦截发货。如果货已发出，物流可以拒绝。",
+    "Payments committed the refund. The reply was lost. The coordinator crashed before saving progress.": "支付已退款，回执丢失。编排器还没保存进度就崩溃了，库存仍被预留。",
+    "Shipping refused the hold. Route the order to returns. No refund was requested.": "货已发出，拦截失败。转退货流程，尚未请求退款。",
+    "Refund refused. The hold remains. Review whether to resume shipping before releasing anything.": "退款被拒，发货仍被拦截。转人工决定是否恢复发货，库存继续保留。",
+    "Shipping confirmed the hold. Send a refund request and choose its outcome.": "物流已确认拦截。发起退款，试试不同的支付结果。",
+    "The same key matched the saved receipt. No second refund. Inventory can now release the reservation.": "同一个操作标识命中原回执，没有重复退款。现在可以请求释放库存。",
+    "Refund confirmed. Inventory can now release the reservation.": "退款已确认，现在可以请求释放库存。",
+    "Inventory confirmed release. Only Orders may close the order.": "库存确认释放。最后由订单模块关闭订单。",
+    "All four modules confirmed. Cancellation complete.": "四个模块都已确认，取消完成。",
+    "Coordinator · Blocked": "编排器 · 已暂停",
+    "Coordinator · Complete": "编排器 · 已完成",
+    "Coordinator · Step {0} pending": "编排器 · 等待第 {0} 步确认",
+    "Refund requests {0} · Refunds {1} total": "退款请求 {0} 次 · 实际退款 {1} 次",
+    "Refund key · {0}/1": "退款标识 · {0}/1",
+    "Ship before hold": "抢先发货",
+    "Restart and retry": "重启并重试",
+    "Refund, lose reply": "退款并丢失回执",
+    "Confirm refund": "正常退款",
+    "Reject refund": "拒绝退款",
+    "Close order": "关闭订单"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -756,141 +801,165 @@ function playDiagram(times, draw) {
 
 ;(()=>{
  const T=translate;
- const ink='#203b38',teal='#0a6651',rust='#ac421b',grey='#657773';
- const text=(x,y,key,c=ink,style='name')=>`<text x="${x}" y="${y}" class="${style}" fill="${c}">${T(key)}</text>`;
- const edge=(d,c,extra='')=>`<path d="${d}" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
- const names=['Console','API','Batch'];
- const steps=$$('.switches button'),sizes=$$('.modes button');
- const choose=(buttons,i)=>buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
- let count=3,position=0;
-
- // Each element represents a distinct implementation of the cancellation rule.
- // All callers see the same running task. An edit replaces one implementation.
- const before=state=>state==='queued';
- const after=state=>state==='queued'||state==='running';
- function simulate(shared,step){
-   const total=shared?1:count;
-   const policies=Array.from({length:total},(_,i)=>step===2||step===1&&i===0?after:before);
-   const results=Array.from({length:count},(_,i)=>policies[shared?0:i]('running'));
-   return {total,edits:policies.filter(fn=>fn===after).length,results};
+ const ink='#203b38',teal='#0a6651',rust='#ac421b',grey='#617872';
+ const names={order:'Orders',ship:'Shipping',stock:'Inventory',pay:'Payments'};
+ const verbs={order:'Close',ship:'Hold',stock:'Release',pay:'Refund'};
+ const original=['ship','stock','pay','order'], revised=['ship','pay','stock','order'];
+ const modes=$$('.modes button');
+ const changes=[
+   'Cancel · Release stock before refunding',
+   'Cancel · Wait for a refund before releasing stock',
+   'Original flow · Replace inventory storage',
+   'Original flow · Rename the refund API'
+ ];
+ const explanations=[
+   'Arrows show calls between modules. Orders starts and ends the chain. The coordinator calls each module directly.',
+   'Shipping now calls Payments instead of Inventory. Two more calls change. The coordinator just swaps steps 2 and 3.',
+   'Both designs keep storage private. Neither has to change a caller.',
+   'A breaking API change reaches its caller in both designs. The caller is either Inventory or the coordinator.'
+ ];
+ // Compare outgoing calls, including their order and the public operation used.
+ function dependencies(plan,central,rename){
+   const graph={order:[],ship:[],pay:[],stock:[],...(central?{flow:[]}:{})};
+   plan.forEach((target,i)=>{
+     const caller=central?'flow':i===0?'order':plan[i-1];
+     graph[caller].push(rename&&target==='pay'?'pay.refundV2':target);
+   });
+   return graph;
  }
-
- function panel(shared,mobile,model,step){
-   const {edits,total,results}=model;
-   const right=shared?1:0;
-   const [w,h]=mobile?[370,212]:[510,300];
-   const dx=mobile?0:right*w,dy=mobile?right*h:0;
-   const center=mobile?122:171,owner=mobile?69:94;
-   const cx=mobile?272:380,sw=mobile?166:214,sh=mobile?42:59;
-   const owners=shared?'Shared rule':'Local rules';
-   const mark=T('{0} of {1} edited',edits,total);
-   const tone=step===0?grey:edits===total?teal:rust;
-   const rx=owner+(mobile?58:78),lx=cx-sw/2;
-   const sx=mobile?96:132,tx=mobile?287:389;
-   let svg=`<g transform="translate(${dx} ${dy})">`;
-   svg+=text(sx,mobile?24:34,owners)+text(tx,mobile?24:34,mark,tone,'total');
-   const source=shared&&step?teal:grey;
-   const boxId=100+right*100;
-   svg+=sketchBox(boxId,owner,center,mobile?116:156,mobile?70:92,source,shared&&step?'#d6f4e5':'#f3f4ed',shared&&!!step,shared&&!!step);
-   svg+=text(owner,center-5,shared?'canCancel(id)':'task.state',ink,mobile?'minor':'name');
-   svg+=text(owner,center+20,shared?(step?'Allow':'Deny'):'Running',source,'minor');
-   const cols=count/3;
-   for(let row=0;row<3;row++){
-     const y=center+(row-1)*(mobile?55:78);
-     const x0=rx+4,x1=lx-5,mid=(x0+x1)/2,sy=center+(row-1)*(mobile?14:19);
-     const c=shared?source:grey;
-     const path=`M${x0} ${sy} C${mid} ${sy} ${mid} ${y} ${x1} ${y}`;
-     const id='arc'+right+row;
-     svg+=edge(path,c,'id="'+id+'"')+edge(`M${x1-7} ${y-4}l7 4-7 4`,c);
-     if(step===1&&!reduce)svg+=`<circle data-edge="${id}" r="4.8" fill="${c}" stroke="white" stroke-width="1"/>`;
-     for(let col=0;col<cols;col++){
-       const i=row*cols+col,ok=results[i],stale=step&&!ok;
-       const border=step?(ok?teal:rust):grey;
-       const bg=stale?'#ffeadc':ok?'#e2f4e9':'#fbfbf6';
-       const width=(sw+6)/cols-6,x=lx+width/2+col*(width+6);
-       svg+=sketchBox(boxId+i+1,x,y,width,sh,border,bg,ok&&!shared,false);
-       const result=ok?'Allow':'Deny';
-       if(cols===1){
-         const gap=mobile?36:48;
-         svg+=text(x-gap,y+6,names[i],ink)+text(x+gap,y+6,result,border);
-       }else{
-         svg+=text(x,y-(mobile?4:5),String(i+1),grey,'chip')+text(x,y+(mobile?14:18),result,border,'chip');
-       }
-     }
+ function edits(step,plan,central){
+   const base=dependencies(original,central,false), current=dependencies(plan,central,step===3);
+   const changed=new Set(Object.keys(base).filter(m=>base[m].join()!==current[m].join()));
+   if(step===2)changed.add('stock');
+   if(step===3)changed.add('pay');
+   return changed;
+ }
+ const text=(x,y,value,color=ink,cls='name')=>`<text x="${x}" y="${y}" class="${cls}" fill="${color}">${value}</text>`;
+ function arrow(x,y,X,Y,hot){
+   const a=Math.atan2(Y-y,X-x)*180/Math.PI, len=Math.hypot(Y-y,X-x);
+   return `<path class="call" transform="translate(${x} ${y}) rotate(${a})" d="M0 0 Q${len*.45} 2 ${len} 0 m-10 -5 l10 5 -10 5" fill="none" stroke="${hot?rust:grey}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+ }
+ function panel(step,plan,central){
+   const changed=edits(step,plan,central);
+   function box(key,x,y,w,h,title,caption,id){
+     const hot=changed.has(key),c=hot?rust:teal;
+     return `<g class="${hot?'edit':'stable'}">`+sketchBox(id,x,y,w,h,hot?rust:'#71948a',hot?'#ffebd9':'#fffefa',hot,false)+
+       text(x,y-4,title,c)+text(x,y+21,caption,ink,'minor')+'</g>';
    }
-   return svg+'</g>';
+   let svg=text(140,33,T(central?'Orchestrated':'Chained calls'))+
+     text(387,33,changed.size?T(changed.size===1?'1 module edited':'{0} modules edited',changed.size):T('Baseline'),changed.size?rust:grey,'total');
+   if(!central){
+     const [a,b,c]=plan;
+     svg+=arrow(199,101,310,101,changed.has('order'))+arrow(391,139,391,199,changed.has(a))+
+          arrow(311,237,200,237,changed.has(b))+arrow(119,199,119,139,changed.has(c));
+     svg+=text(255,175,T('Dependency cycle'),grey,'minor');
+     const coords=[[391,101],[391,237],[119,237],[119,101]];
+     plan.forEach((key,i)=>{
+       const label=key==='order'?T('Start / close'):(i+1)+' · '+T(verbs[key]);
+       svg+=box(key,...coords[i],146,66,T(names[key]),label,100+i);
+     });
+   }else{
+     const xs=[72,194,316,438];
+     xs.forEach((x,i)=>svg+=arrow(176+i*53,127,x,197,step===3&&plan[i]==='pay'));
+     svg+=box('flow',255,89,292,65,T('Cancellation coordinator'),T('Owns sequence and progress'),200);
+     plan.forEach((key,i)=>svg+=box(key,xs[i],237,111,66,T(names[key]),(i+1)+' · '+T(verbs[key]),201+i));
+   }
+   return svg;
  }
- const seek=playDiagram([2300,3450],(step,_,mobile)=>{
-   position=step;
-   choose(steps,step);
-   const left=simulate(false,step),right=simulate(true,step);
-   const missing=left.results.filter(v=>!v).length;
-   const messages=[
-     'Only queued tasks can be cancelled. Every caller rejects a running task.',
-     'One edit leaves {0} copies out of date. With a shared query, all {1} callers agree.',
-     'All callers agree. Updating copies took {0} edits. Updating the shared policy took one.'
-   ];
-   const caption=step===2?T(messages[step],count):T(messages[step],missing,count);
-   const divider=mobile?'M9 212Q185 210 361 212':'M510 14Q508 144 510 288';
-   $('#patternGraph').innerHTML=`<svg viewBox="0 0 ${mobile?'370 424':'1020 300'}" role="img" aria-label="${caption}"><path d="${divider}" stroke="#bccfc6" stroke-dasharray="5 6" fill="none"/>${panel(false,mobile,left,step)}${panel(true,mobile,right,step)}</svg>`;
+ const seek=playDiagram([2500,3900,2700],(step,_,mobile)=>{
+   const plan=step===1?revised:original;
+   const caption=T(explanations[step]);
+   modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===step)));
+   $('#change').textContent=T(changes[step]);
+   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${caption}" viewBox="0 0 ${mobile?'510 584':'1020 292'}">
+      ${panel(step,plan,false)}
+      <path d="${mobile?'M23 292H487':'M510 11V281'}" stroke="#b6c9c1" stroke-width="1.6" stroke-dasharray="5 7"/>
+      <g transform="translate(${mobile?'0 292':'510 0'})">${panel(step,plan,true)}</g></svg>`;
    $('#stepText').textContent=caption;
-   const dots=$$('#patternGraph circle').map(dot=>[dot,$('#'+dot.dataset.edge)]);
+   const calls=$$('#patternGraph .call');
    return (fraction,still)=>{
-     for(const [dot,path] of dots){
-       const p=path.getPointAtLength(path.getTotalLength()*Math.min(1,fraction*2));
-       dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);
-       dot.setAttribute('opacity',still||fraction>.5?0:1);
-     }
+     const active=still?-1:Math.floor(fraction*5);
+     calls.forEach((call,i)=>call.classList.toggle('active',i%4===active));
    };
  });
- sizes.forEach((b,i)=>b.onclick=()=>{
-   count=Number(b.textContent);
-   choose(sizes,i);
-   seek(position);
- });
- steps.forEach((b,i)=>b.onclick=()=>seek(i));
+ modes.forEach((b,i)=>b.onclick=()=>seek(i));
  seek(1);
 
- // A package dependency and a public symbol are separate requirements.
- const probes=$$('.pathSteps button'),narrow=matchMedia('(max-width:760px)');
- let probe=0;
- function inspect(){
-   const mobile=narrow.matches;
-   const visible=probe!==1,declared=probe!==2,ok=visible&&declared;
-   const color=ok?teal:rust;
-   const [w,h]=mobile?[370,246]:[1020,210];
-   const [caller,contract,state]=mobile?[[185,37,171,47],[100,177,143,63],[275,177,139,63]]:
-       [[122,119,194,75],[487,119,229,82],[850,119,214,82]];
-   const [x,y,bw,bh]=mobile?[12,105,346,132]:[313,25,674,170];
-   let svg=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="14" stroke="#6d9489" stroke-width="1.8" stroke-dasharray="7 5" fill="#f6faf6"/>`;
-   svg+=text(x+bw/2,y+(mobile?25:30),'Tasks module',teal);
-   const path=mobile?(visible?'M185 64 Q184 82 100 89 L100 139l-5 -8m5 8 5 -8':'M185 64 Q187 82 275 89 L275 139l-5 -8m5 8 5 -8'):
-     (visible?'M224 119Q286 117 365 119l-11 -6m11 6-11 6':'M122 77 Q121 9 174 9 H847 Q850 9 850 72l-6 -11m6 11 6-11');
-   svg+=edge(path,color);
-   if(!ok)svg+=edge(mobile?(visible?'M93 99l14 12m-14 0 14-12':'M268 99l14 12m-14 0 14-12'):
-      (visible?'M304 110l18 18m-18 0 18-18':'M841 18l18 16m-18 0 18-16'),rust);
-   svg+=edge(mobile?'M176 177h24l-6 -4m6 4-6 4':'M610 119Q674 121 736 119l-10 -6m10 6-10 6',grey);
-   svg+=sketchBox(400,...caller,ink,'#fffefa',false,false)+text(caller[0],caller[1]+6,'Caller');
-   for(const [i,[a,b,u,v]] of [contract,state].entries()){
-     const active=i===(visible?0:1);
-     svg+=sketchBox(401+i,a,b,u,v,active?color:grey,active?(ok?'#def2e7':'#ffe7d8'):'#fffefa',active,false);
-     svg+=text(a,b-5,i?'task.state':'canCancel(id)')+text(a,b+18,i?'Private state':'Public query',active?color:grey,'minor');
-   }
-   const message=T([
-     'The caller declares Tasks and uses its public query. Only Tasks reads the state.',
-     'Declaring a dependency does not grant access to private state. Ask for the decision instead.',
-     'The query is public, but the caller never declared a dependency on Tasks.'
-   ][probe]);
-   $('#flowGraph').innerHTML=`<svg role="img" aria-label="${message}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
-   $('#trace').innerHTML=`<b class="${ok?'':'fail'}">${T(ok?'Pass':'Blocked')}</b><span>${message}</span>`;
-   choose(probes,probe);
+ // The receipt and the state change belong to the same owner. The coordinator
+ // can restart from its checkpoint without reading the owner's private state.
+ const states={
+   ship:['Ready','On hold','Shipped'],
+   pay:['Paid','Refunded'],
+   stock:['Reserved','Released'],
+   order:['Open','Closed']
+ };
+ let owners,saved,attempts,refunds,notice;
+ function reset(){
+   owners=Object.fromEntries(revised.map(key=>[key,{state:0,receipts:new Map()}]));
+   saved={run:'A',cursor:0,blocked:false};
+   attempts=refunds=0;
+   notice='First, ask Shipping to stop dispatch. A shipment may already have left.';
+   render();
  }
- probes.forEach((b,i)=>b.onclick=()=>{probe=i;inspect()});
- narrow.addEventListener('change',inspect);
- document.addEventListener('localechange',inspect);
- inspect();
+ function command(key,id,event){
+   const owner=owners[key];
+   if(key==='pay')attempts++;
+   if(owner.receipts.has(id))return owner.receipts.get(id);
+   const refused=owner.state!==0 || (key==='pay' && event==='reject');
+   if(!refused){
+     owner.state=1;
+     if(key==='pay')refunds++;
+   }
+   const reply=refused?'rejected':'confirmed';
+   owner.receipts.set(id,reply);
+   return event==='lost'?'unknown':reply;
+ }
+ function advance(event){
+   const p={...saved};
+   if(p.blocked||p.cursor===revised.length)return;
+   const key=revised[p.cursor];
+   if(event==='ship')owners.ship.state=2;
+   const reply=command(key,p.run+'/'+p.cursor,event);
+   if(reply==='unknown'){
+     notice='Payments committed the refund. The reply was lost. The coordinator crashed before saving progress.';
+   }else if(reply==='rejected'){
+     saved={...p,blocked:true};
+     notice=key==='ship'?'Shipping refused the hold. Route the order to returns. No refund was requested.':'Refund refused. The hold remains. Review whether to resume shipping before releasing anything.';
+   }else{
+     saved={...p,cursor:p.cursor+1};
+     notice={
+       ship:'Shipping confirmed the hold. Send a refund request and choose its outcome.',
+       pay:attempts>1?'The same key matched the saved receipt. No second refund. Inventory can now release the reservation.':'Refund confirmed. Inventory can now release the reservation.',
+       stock:'Inventory confirmed release. Only Orders may close the order.',
+       order:'All four modules confirmed. Cancellation complete.'
+     }[key];
+   }
+   render();
+ }
+ function render(){
+   const i=saved.cursor,done=i===revised.length;
+   $('#owners').innerHTML=revised.map((k,j)=>`<div class="${j===i?saved.blocked?'halt':'current':j<i?'ok':''}"><span>${j+1} · ${T(names[k])}</span><b>${T(states[k][owners[k].state])}</b></div>`).join('');
+   $('#cursor').textContent=saved.blocked?T('Coordinator · Blocked'):done?T('Coordinator · Complete'):T('Coordinator · Step {0} pending',i+1);
+   $('#count').textContent=T('Refund requests {0} · Refunds {1} total',attempts,refunds);
+   $('#detail').textContent=T(notice);
+   $('#receipt').textContent=attempts ? T('Refund key · {0}/1',saved.run) : '';
+   const actions=saved.blocked||done?[]:i===0?
+     [['send',verbs.ship],['ship','Ship before hold']]:
+     i===1?attempts?[['retry','Restart and retry']]:
+     [['lost','Refund, lose reply'],['send','Confirm refund'],['reject','Reject refund']]:
+     [['send',i===2?verbs.stock:'Close order']];
+   $('#actions').innerHTML=actions.map(([event,title])=>`<button data-event="${event}">${T(title)}</button>`).join('');
+ }
+ $('#resetRun').onclick=reset;
+ $('#actions').onclick=e=>{
+   if(!e.target.dataset.event)return;
+   advance(e.target.dataset.event);
+   ($('#actions button')||$('#resetRun')).focus({preventScroll:true});
+ };
+ document.addEventListener('localechange',render);
+ reset();
 })();
- const files=[{"name": "boundary.hpp", "code": "#pragma once\n#include <functional>\n#include <set>\n#include <string>\n#include <utility>\n\nnamespace boundaries {\n// Wire once inside the owning module. Export only the returned query.\ntemplate<class Load, class Policy>\nauto make_query(Load load, Policy policy) {\n    return [load = std::move(load), policy = std::move(policy)](const auto& key) -> bool {\n        return std::invoke(policy, std::invoke(load, key));\n    };\n}\n\n// Build-time check. Resolve ownership and visibility from package metadata.\nstruct Symbol {\n    std::string owner;\n    bool is_public;\n};\n\ninline bool allowed(const std::string& source, const Symbol& target,\n                    const std::set<std::string>& dependencies) {\n    if (source == target.owner) return true;\n    return target.is_public && dependencies.count(target.owner) != 0;\n}\n} // namespace boundaries\n\n// TODO: Bind load and policy in the owner; pass the same query to each caller.\n// auto query = boundaries::make_query(load, policy);\n// TODO: In CI, check every resolved import against the source's manifest.\n// if (!boundaries::allowed(source, symbol, manifest.at(source))) report(symbol);\n", "checks": {"11": "input", "24": "output"}}, {"name": "boundary.py", "code": "from collections.abc import Callable, Collection\nfrom dataclasses import dataclass\nfrom typing import TypeVar\n\nKey = TypeVar(\"Key\")\nState = TypeVar(\"State\")\n\n\ndef make_query(load: Callable[[Key], State],\n               policy: Callable[[State], bool]) -> Callable[[Key], bool]:\n    \"\"\"Wire once inside the owning module. Export only the returned query.\"\"\"\n    def decide(key: Key) -> bool:\n        return policy(load(key))\n    return decide\n\n\n# Build-time check. Resolve ownership and visibility from package metadata.\n@dataclass(frozen=True)\nclass Symbol:\n    owner: str\n    public: bool\n\n\ndef allowed(source: str, target: Symbol, dependencies: Collection[str]) -> bool:\n    if source == target.owner:\n        return True\n    return target.public and target.owner in dependencies\n\n\n# TODO: Bind load and policy in the owner; pass the same query to each caller.\n# query = make_query(load, policy)\n# TODO: In CI, check every resolved import against the source's manifest.\n# assert allowed(source, symbol, manifest[source])\n", "checks": {"12": "input", "26": "output"}}, {"name": "boundary.ts", "code": "// Wire once inside the owning module. Export only the returned query.\nexport function makeQuery<Key, State>(\n  load: (key: Key) => State,\n  policy: (state: State) => boolean,\n): (key: Key) => boolean {\n  return key => policy(load(key));\n}\n\n// Build-time check. Resolve ownership and visibility from package metadata.\nexport type SymbolRef = {\n  readonly owner: string;\n  readonly public: boolean;\n};\n\nexport function allowed(\n  source: string,\n  target: SymbolRef,\n  dependencies: ReadonlySet<string>,\n): boolean {\n  if (source === target.owner) return true;\n  return target.public && dependencies.has(target.owner);\n}\n\n// TODO: Bind load and policy in the owner; pass the same query to each caller.\n// const query = makeQuery(load, policy);\n// TODO: In CI, check every resolved import against the source's manifest.\n// if (!allowed(source, symbol, manifest[source])) report(symbol);\n", "checks": {"5": "input", "20": "output"}}];
+ const files=[{"name": "boundary.hpp", "code": "#pragma once\n#include <cstddef>\n#include <functional>\n#include <stdexcept>\n#include <string>\n#include <vector>\n\nnamespace boundaries {\nenum class Reply { confirmed, unknown, rejected };\n\nstruct Progress {\n    std::string run;\n    std::size_t cursor = 0;\n    bool blocked = false;\n};\n\n// Each command is a public operation on one state owner.\n// The owner must deduplicate (run, cursor) atomically with its own change.\nusing Command = std::function<Reply(const std::string&, std::size_t)>;\nusing Save = std::function<void(const Progress&)>;\n\n// Only the coordinator knows which owner runs next.\ninline Progress advance(Progress p, const std::vector<Command>& plan,\n                        const Save& save) {\n    if (p.cursor > plan.size()) throw std::out_of_range(\"invalid cursor\");\n    if (p.blocked || p.cursor == plan.size()) return p;\n\n    const auto& command = plan[p.cursor];\n    const auto reply = command(p.run, p.cursor);\n    if (reply == Reply::unknown) return p;  // Reuse the same operation key.\n\n    if (reply == Reply::confirmed) ++p.cursor;\n    else p.blocked = true;\n    save(p);\n    return p;\n}\n\n// TODO: Persist initial progress and pin the plan and inputs per run.\n// Under one writer per run, reload before each call, including after errors.\n// advance(store.load(run), plan_for(run), save);\n} // namespace boundaries\n", "checks": {"28": "input", "31": "output"}}, {"name": "boundary.py", "code": "\"\"\"One ordered workflow. Only its coordinator knows which owner runs next.\"\"\"\nfrom collections.abc import Callable, Sequence\nfrom dataclasses import dataclass\nfrom enum import Enum\n\n\nclass Reply(Enum):\n    CONFIRMED = 1\n    UNKNOWN = 2\n    REJECTED = 3\n\n\n@dataclass(frozen=True)\nclass Progress:\n    run: str\n    cursor: int = 0\n    blocked: bool = False\n\n\n# Every command is a public operation on one state owner.\n# The owner must deduplicate (run, cursor) atomically with its own change.\nCommand = Callable[[str, int], Reply]\n\n\ndef advance(p: Progress, plan: Sequence[Command],\n            save: Callable[[Progress], None]) -> Progress:\n    if not 0 <= p.cursor <= len(plan):\n        raise ValueError(\"invalid cursor\")\n    if p.blocked or p.cursor == len(plan):\n        return p\n\n    command = plan[p.cursor]\n    reply = command(p.run, p.cursor)\n    if reply is Reply.UNKNOWN:\n        return p  # Reconcile or retry with the same operation key.\n\n    if reply is Reply.CONFIRMED:\n        next_state = Progress(p.run, p.cursor + 1)\n    else:\n        next_state = Progress(p.run, p.cursor, blocked=True)\n    save(next_state)\n    return next_state\n\n\n# TODO: Persist an initial Progress and pin the plan and inputs per run.\n# Under one writer per run, reload before each call, including after errors.\n# advance(store.load(run), plan_for(run), store.save)\n", "checks": {"32": "input", "36": "output"}}, {"name": "boundary.ts", "code": "export type Reply = \"confirmed\" | \"unknown\" | \"rejected\";\nexport type Progress = Readonly<{\n  run: string;\n  cursor: number;\n  blocked: boolean;\n}>;\n\n// Each command is a public operation on one state owner.\n// The owner must deduplicate (run, cursor) atomically with its own change.\nexport type Command = (run: string, cursor: number) => Reply;\n\n// Only the coordinator knows which owner runs next.\nexport function advance(\n  p: Progress,\n  plan: readonly Command[],\n  save: (state: Progress) => void,\n): Progress {\n  if (!Number.isSafeInteger(p.cursor) || p.cursor < 0 || p.cursor > plan.length) {\n    throw new RangeError(\"invalid cursor\");\n  }\n  if (p.blocked || p.cursor === plan.length) return p;\n\n  const command = plan[p.cursor];\n  const reply = command(p.run, p.cursor);\n  if (reply === \"unknown\") return p; // Reuse the same operation key.\n\n  const next = reply === \"confirmed\"\n    ? { ...p, cursor: p.cursor + 1 }\n    : { ...p, blocked: true };\n  save(next);\n  return next;\n}\n\n// TODO: Persist initial progress and pin the plan and inputs per run.\n// Under one writer per run, reload before each call, including after errors.\n// advance(store.load(run), planFor(run), store.save.bind(store));\n", "checks": {"23": "input", "26": "output"}}];
 /* source.js */
 ;(()=>{
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

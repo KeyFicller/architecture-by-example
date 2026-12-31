@@ -1,32 +1,41 @@
 #pragma once
+#include <cstddef>
 #include <functional>
-#include <set>
+#include <stdexcept>
 #include <string>
-#include <utility>
+#include <vector>
 
 namespace boundaries {
-// Wire once inside the owning module. Export only the returned query.
-template<class Load, class Policy>
-auto make_query(Load load, Policy policy) {
-    return [load = std::move(load), policy = std::move(policy)](const auto& key) -> bool {
-        return std::invoke(policy, std::invoke(load, key));
-    };
-}
+enum class Reply { confirmed, unknown, rejected };
 
-// Build-time check. Resolve ownership and visibility from package metadata.
-struct Symbol {
-    std::string owner;
-    bool is_public;
+struct Progress {
+    std::string run;
+    std::size_t cursor = 0;
+    bool blocked = false;
 };
 
-inline bool allowed(const std::string& source, const Symbol& target,
-                    const std::set<std::string>& dependencies) {
-    if (source == target.owner) return true;
-    return target.is_public && dependencies.count(target.owner) != 0;
-}
-} // namespace boundaries
+// Each command is a public operation on one state owner.
+// The owner must deduplicate (run, cursor) atomically with its own change.
+using Command = std::function<Reply(const std::string&, std::size_t)>;
+using Save = std::function<void(const Progress&)>;
 
-// TODO: Bind load and policy in the owner; pass the same query to each caller.
-// auto query = boundaries::make_query(load, policy);
-// TODO: In CI, check every resolved import against the source's manifest.
-// if (!boundaries::allowed(source, symbol, manifest.at(source))) report(symbol);
+// Only the coordinator knows which owner runs next.
+inline Progress advance(Progress p, const std::vector<Command>& plan,
+                        const Save& save) {
+    if (p.cursor > plan.size()) throw std::out_of_range("invalid cursor");
+    if (p.blocked || p.cursor == plan.size()) return p;
+
+    const auto& command = plan[p.cursor];
+    const auto reply = command(p.run, p.cursor);
+    if (reply == Reply::unknown) return p;  // Reuse the same operation key.
+
+    if (reply == Reply::confirmed) ++p.cursor;
+    else p.blocked = true;
+    save(p);
+    return p;
+}
+
+// TODO: Persist initial progress and pin the plan and inputs per run.
+// Under one writer per run, reload before each call, including after errors.
+// advance(store.load(run), plan_for(run), save);
+} // namespace boundaries

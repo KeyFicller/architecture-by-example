@@ -1,1 +1,1 @@
-"""An owned decision and a check for cross-module references."""
+"""Module ownership and workflow orchestration."""

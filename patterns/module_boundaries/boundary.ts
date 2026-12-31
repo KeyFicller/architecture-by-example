@@ -1,27 +1,36 @@
-// Wire once inside the owning module. Export only the returned query.
-export function makeQuery<Key, State>(
-  load: (key: Key) => State,
-  policy: (state: State) => boolean,
-): (key: Key) => boolean {
-  return key => policy(load(key));
+export type Reply = "confirmed" | "unknown" | "rejected";
+export type Progress = Readonly<{
+  run: string;
+  cursor: number;
+  blocked: boolean;
+}>;
+
+// Each command is a public operation on one state owner.
+// The owner must deduplicate (run, cursor) atomically with its own change.
+export type Command = (run: string, cursor: number) => Reply;
+
+// Only the coordinator knows which owner runs next.
+export function advance(
+  p: Progress,
+  plan: readonly Command[],
+  save: (state: Progress) => void,
+): Progress {
+  if (!Number.isSafeInteger(p.cursor) || p.cursor < 0 || p.cursor > plan.length) {
+    throw new RangeError("invalid cursor");
+  }
+  if (p.blocked || p.cursor === plan.length) return p;
+
+  const command = plan[p.cursor];
+  const reply = command(p.run, p.cursor);
+  if (reply === "unknown") return p; // Reuse the same operation key.
+
+  const next = reply === "confirmed"
+    ? { ...p, cursor: p.cursor + 1 }
+    : { ...p, blocked: true };
+  save(next);
+  return next;
 }
 
-// Build-time check. Resolve ownership and visibility from package metadata.
-export type SymbolRef = {
-  readonly owner: string;
-  readonly public: boolean;
-};
-
-export function allowed(
-  source: string,
-  target: SymbolRef,
-  dependencies: ReadonlySet<string>,
-): boolean {
-  if (source === target.owner) return true;
-  return target.public && dependencies.has(target.owner);
-}
-
-// TODO: Bind load and policy in the owner; pass the same query to each caller.
-// const query = makeQuery(load, policy);
-// TODO: In CI, check every resolved import against the source's manifest.
-// if (!allowed(source, symbol, manifest[source])) report(symbol);
+// TODO: Persist initial progress and pin the plan and inputs per run.
+// Under one writer per run, reload before each call, including after errors.
+// advance(store.load(run), planFor(run), store.save.bind(store));

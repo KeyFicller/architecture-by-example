@@ -10,9 +10,9 @@ Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. 
 
 ### [01 · Module Boundaries](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-One policy change forces edits across a dozen modules.
+Why does reordering two steps force changes across multiple modules?
 
-[![After a single edit, duplicated decisions disagree while a shared query gives the same answer everywhere.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![Moving the refund ahead of stock release changes three modules in a call chain or one coordinator.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

@@ -10,9 +10,9 @@
 
 ### [01 · 模块边界](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-为什么改一个需求，要动十几个模块？
+为什么调换两步的顺序，要改好几个模块？
 
-[![同样只改一处，各入口独立判断时结果不一，调用同一公开接口时结果一致。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![把退款提前到释放库存之前，逐个调用要改三个模块，统一编排只需改一个。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

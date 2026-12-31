@@ -21,7 +21,7 @@ from book.build import CHAPTERS, PAGES, chapter_html, chapter_path, localize
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
-from patterns.module_boundaries.boundary import Symbol, allowed, make_query
+from patterns.module_boundaries.boundary import Progress, Reply, advance
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -180,26 +180,53 @@ class Guide(unittest.TestCase):
         loop.run_one()
         self.assertEqual(trace, ["B", "A"])
 
-    def test_decision_ownership(self):
-        states = {1: "queued", 2: "running", 3: "done"}
-        old = make_query(states.__getitem__, lambda state: state == "queued")
-        new = make_query(states.__getitem__, lambda state: state in {"queued", "running"})
-        for count in (3, 6, 12):
-            scattered = [new] + [old] * (count - 1)
-            shared = [new] * count
-            self.assertEqual(sum(query(2) for query in scattered), 1)
-            self.assertEqual(sum(query(2) for query in shared), count)
-            for query in scattered + shared:
-                self.assertTrue(query(1))
-                self.assertFalse(query(3))
+    def test_replay_after_lost_reply_or_failed_checkpoint(self):
+        saved = [Progress("r")]
+        effects, keys = [], set()
+        def owner(run, step):
+            if (run, step) not in keys:
+                keys.add((run, step))
+                effects.append(step)
+                if step == 1:
+                    return Reply.UNKNOWN
+            return Reply.CONFIRMED
+        plan = [owner] * 4
+        def crash(_):
+            raise OSError("failed checkpoint")
+        with self.assertRaises(OSError):
+            advance(saved[-1], plan, crash)
+        self.assertEqual(saved[-1].cursor, 0)
+        for expected in (1, 1, 2, 3, 4, 4):
+            advance(saved[-1], plan, saved.append)
+            self.assertEqual(saved[-1].cursor, expected)
+        self.assertEqual(effects, [0, 1, 2, 3])
+        self.assertEqual(len(saved), 5)
 
-    def test_module_boundary(self):
-        api, state = Symbol("tasks", True), Symbol("tasks", False)
-        self.assertTrue(allowed("tasks", state, set()))
-        self.assertTrue(allowed("api", api, {"tasks"}))
-        self.assertFalse(allowed("api", api, {"other"}))
-        self.assertFalse(allowed("api", state, {"tasks"}))
-        self.assertFalse(allowed("api", state, set()))
+    def test_coordinator_stops_on_rejection(self):
+        saved = [Progress("run")]
+        first = Mock(return_value=Reply.REJECTED)
+        later = Mock()
+        for _ in range(2):
+            advance(saved[-1], [first, later], saved.append)
+        first.assert_called_once_with("run", 0)
+        later.assert_not_called()
+        self.assertEqual(saved[-1], Progress("run", 0, True))
+
+    def test_reorder_preserves_owner_commands(self):
+        trace = []
+        def operation(name):
+            def run(_key, _step):
+                trace.append(name)
+                return Reply.CONFIRMED
+            return run
+        stop, release, refund, close = map(operation, ("stop", "release", "refund", "close"))
+        for name, plan in [("old", [stop, release, refund, close]),
+                           ("new", [stop, refund, release, close])]:
+            saved = [Progress(name)]
+            for _ in plan:
+                advance(saved[-1], plan, saved.append)
+        self.assertEqual(trace, ["stop", "release", "refund", "close",
+                                 "stop", "refund", "release", "close"])
 
     def test_change_pruning(self):
         merge = Mock(side_effect=max)
