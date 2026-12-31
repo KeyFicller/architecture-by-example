@@ -8,7 +8,7 @@
 
 输入变了，两个分支都重算了，汇合后的结果却和上次一样。**下游还要重算吗？**
 
-[![变更剪枝演示。下游原本可以复用结果，增加一条直达原始输入的依赖后，下游需要重算。](incremental/propagation.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/chapter-01.html?lang=zh-CN#design)
+[![变更剪枝演示。下游原本可以复用结果，增加一条直达原始输入的依赖后，下游需要重算。](https://keyficller.github.io/architecture-by-example/incremental/propagation.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/chapter-01.html?lang=zh-CN#design)
 
 **取决于下游读了什么。** 只读汇合结果，就能复用上次的计算。如果还直接读取原始输入，变化就会绕过汇合节点，下游仍得重算。
 

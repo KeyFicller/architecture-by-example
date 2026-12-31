@@ -8,7 +8,7 @@ When can a system safely **skip, move, defer, or refuse work**? Explore one deci
 
 An input changes, but the merge result stays the same. **Must the last node run again?**
 
-[![Change pruning in a dependency graph. The last node reuses its result until a direct edge connects it to the changed input.](incremental/propagation.gif)](https://keyficller.github.io/architecture-by-example/chapter-01.html?lang=en#design)
+[![Change pruning in a dependency graph. The last node reuses its result until a direct edge connects it to the changed input.](https://keyficller.github.io/architecture-by-example/incremental/propagation.gif)](https://keyficller.github.io/architecture-by-example/chapter-01.html?lang=en#design)
 
 If the last node reads only the merge result, it can reuse its cached value. Add a direct dependency on the original input and it must run again. **The same edit now has a second path.**
 
