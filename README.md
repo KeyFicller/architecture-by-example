@@ -10,9 +10,9 @@ Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. 
 
 ### [01 · Shopify · Modular Monolith](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-How can you change one part of a monolith without retesting everything?
+How can a team replace the tax engine without rewriting checkout?
 
-[![Moving a shop settings model out of Billing breaks the cycle. Checkout can then run without Billing.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![Trace a checkout through Delivery and Taxes, swap the tax engine, then repair a reference to a private model.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

@@ -10,9 +10,9 @@
 
 ### [01 · Shopify · 模块化单体](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-同一个应用里，怎样缩小一次改动的影响范围？
+换掉计税引擎，为什么不用改结账？
 
-[![把店铺设置模型移到基础包，消除循环依赖。不加载计费包，结账也能运行。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![追踪结账、配送和税费组件之间的调用，更换计税引擎，再修复一处绕过公开接口的引用。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
