@@ -9,6 +9,7 @@
 | [01 · 变更剪枝](https://keyficller.github.io/architecture-by-example/chapter-01.html?lang=zh-CN#design) | 重算到哪里可以停？ | 节点输出不变，重算就在这条路径上停止。 |
 | [02 · 工作窃取](https://keyficller.github.io/architecture-by-example/chapter-02.html?lang=zh-CN#design) | 任务还在排队，为什么有线程闲着？ | 让空闲线程从忙碌线程的队列中取走待执行的任务。 |
 | [03 · 事件循环](https://keyficller.github.io/architecture-by-example/chapter-03.html?lang=zh-CN#design) | 一个请求在等待，为什么整个程序都停了？ | 挂起等待中的请求，等 I/O 完成后再把后续步骤放回队列。 |
+| [04 · 有界队列](https://keyficller.github.io/architecture-by-example/chapter-04.html?lang=zh-CN#design) | 流量突然翻倍，怎样避免越忙越慢？ | 给队列设上限，满了就立即拒绝新请求。 |
 
 [![空闲线程接手两个短任务，整批任务提前完成。](scheduling/work-stealing.gif)](https://keyficller.github.io/architecture-by-example/chapter-02.html?lang=zh-CN#design)
 

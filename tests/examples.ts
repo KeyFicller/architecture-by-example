@@ -1,3 +1,4 @@
+import { BoundedQueue } from "../admission/bounded_queue.ts";
 import { Loop } from "../event_loop/loop.ts";
 import { Derived, Input } from "../incremental/evaluator.ts";
 import { ReadyQueues } from "../scheduling/work_stealing.ts";
@@ -71,5 +72,35 @@ Deno.test("wakeup queues a continuation exactly once", () => {
   loop.waitFor((notify) => notify(), () => trace.push("C"));
   if (trace.join("") !== "BA" || !loop.runOne() || trace.join("") !== "BAC") {
     throw new Error("Immediate event must still queue its callback");
+  }
+});
+
+Deno.test("admission preserves FIFO order across bursts and wraparound", () => {
+  const queue = new BoundedQueue<number>(4);
+  const completed: number[] = [];
+  const refused: number[] = [];
+  let next = 0;
+  for (const count of [4, 4, 4, 0]) {
+    for (let i = 0; i < count; i++) {
+      if (!queue.offer(next)) refused.push(next);
+      next++;
+    }
+    for (let i = 0; i < 2; i++) {
+      const request = queue.take();
+      if (!request.found) throw new Error("Unexpected empty queue");
+      completed.push(request.item);
+    }
+  }
+  if (
+    completed.join() !== "0,1,2,3,4,5,8,9" || refused.join() !== "6,7,10,11"
+  ) {
+    throw new Error("Wrong admission or service order");
+  }
+  if (queue.take().found) throw new Error("Backlog should be empty");
+  const single = new BoundedQueue<undefined>(1);
+  if (
+    !single.offer(undefined) || single.offer(undefined) || !single.take().found
+  ) {
+    throw new Error("An undefined item must still occupy a slot");
   }
 });

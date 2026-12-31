@@ -7,7 +7,7 @@ Each chapter starts with one engineering question. Show the decision in a diagra
 | Change | Source |
 | --- | --- |
 | Directory and chapter content | `index.html`, `chapter-*.html` |
-| Reference implementations | `incremental/evaluator.*`, `scheduling/work_stealing.*`, `event_loop/loop.*` |
+| Reference implementations | `incremental/evaluator.*`, `scheduling/work_stealing.*`, `event_loop/loop.*`, `admission/bounded_queue.*` |
 | Language switching and Simplified Chinese | `book/locale.js`, `book/zh-CN.json` |
 
 The directory and chapters are editable HTML. Keep [English](README.md) and [Simplified Chinese](README.zh-CN.md) chapter links in sync. The build refreshes the marked locale blocks and each chapter’s embedded file list. Edit the original source files for those sections.

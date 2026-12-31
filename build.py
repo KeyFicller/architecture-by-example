@@ -23,6 +23,7 @@ CHAPTERS = {
     "chapter-01": "incremental/evaluator",
     "chapter-02": "scheduling/work_stealing",
     "chapter-03": "event_loop/loop",
+    "chapter-04": "admission/bounded_queue",
 }
 
 

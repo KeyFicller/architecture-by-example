@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from admission.bounded_queue import BoundedQueue
 from build import CHAPTERS, chapter_html, localize
 from event_loop.loop import Loop
 from incremental.evaluator import Input, Derived
@@ -63,6 +64,36 @@ class Guide(unittest.TestCase):
                 path = urlsplit(url)
                 if path.path and not path.scheme:
                     self.assertTrue((ROOT / path.path).is_file(), url)
+
+    def test_bounded_queue(self):
+        queue = BoundedQueue[int](4)
+        ids = iter(range(12))
+        completed, refused = [], []
+        for count in (4, 4, 4, 0):
+            for _ in range(count):
+                request = next(ids)
+                if not queue.offer(request):
+                    refused.append(request)
+            completed.extend((queue.take(), queue.take()))
+        self.assertEqual(completed, [0, 1, 2, 3, 4, 5, 8, 9])
+        self.assertEqual(refused, [6, 7, 10, 11])
+        with self.assertRaises(Empty):
+            queue.take()
+        with self.assertRaises(ValueError):
+            BoundedQueue(0)
+
+    def test_last_queue_slot(self):
+        queue = BoundedQueue[int](1)
+        start = Barrier(2, timeout=5)
+
+        def offer(item):
+            start.wait()
+            return queue.offer(item)
+
+        with ThreadPoolExecutor(2) as workers:
+            results = list(workers.map(offer, (0, 1)))
+        self.assertEqual(sum(results), 1)
+        self.assertEqual(queue.take(), results.index(True))
 
     def test_wait_and_resume(self):
         loop = Loop()

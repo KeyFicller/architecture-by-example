@@ -107,7 +107,10 @@
     "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
     "Event loop": "事件循环",
     "03 · Asynchronous I/O": "03 · 异步 I/O",
-    "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？"
+    "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？",
+    "04 · Load management": "04 · 过载保护",
+    "Bounded queue": "有界队列",
+    "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？"
   },
   "chapter-03": {
     "Event Loop · Architecture by Example": "事件循环 · Architecture by Example",
@@ -141,6 +144,39 @@
     "At tick 4, the event queues A again. A still finishes at tick 5.": "时刻 4，I/O 完成，A 重新入队。它仍在时刻 5 完成。",
     "<strong>A waits for I/O from tick 1 to tick 4 in both runs.</strong> The event loop saves the rest of A as a callback. The thread runs B during that gap. A blocking call inside either callback would stall the loop again.": "<strong>两种情况下，A 都从时刻 1 等到时刻 4。</strong>事件循环把 A 剩下的工作保存为回调，线程就能趁这段时间处理 B。如果回调里又执行了阻塞调用，整个循环仍会停住。",
     "The wake callback puts the continuation at the back of the ready queue exactly once. Each turn runs one callback to completion.": "唤醒回调只负责把后续步骤放到就绪队列末尾，重复通知也只入队一次。事件循环每轮取出一个回调，执行到它返回。",
-    "Supply a nonblocking event source. Deliver callbacks on the loop thread and call <code>RunOne</code> once per turn. If it returns false, wait for an event.": "接入非阻塞事件源，让回调都在事件循环所在线程上执行。每轮调用一次 <code>RunOne</code>，返回 false 时等待下一个事件。"
+    "Supply a nonblocking event source. Deliver callbacks on the loop thread and call <code>RunOne</code> once per turn. If it returns false, wait for an event.": "接入非阻塞事件源，让回调都在事件循环所在线程上执行。每轮调用一次 <code>RunOne</code>，返回 false 时等待下一个事件。",
+    "04 · Bounded queue →": "04 · 有界队列 →"
+  },
+  "chapter-04": {
+    "Bounded Queue · Architecture by Example": "有界队列 · Architecture by Example",
+    "04 · Load management <i></i> Bounded queue": "04 · 过载保护 <i></i> 有界队列",
+    "How do you keep waits short when traffic doubles?": "流量突然翻倍，<span>怎样避免越忙越慢？</span>",
+    "A queue grows when arrivals outpace completions. <strong>Cap the queue and refuse excess requests immediately.</strong>": "请求来得比处理得快，队伍就会越排越长。<strong>给队列设上限，满了就立即拒绝新请求。</strong>",
+    "Two queues with equal processing capacity face the same burst": "同一波流量下，对比处理速度相同的无界队列和有界队列",
+    "How much waiting does the limit allow?": "队列上限怎么影响等待时间？",
+    "Check capacity before enqueueing": "入队前先检查容量",
+    "<b>Algorithm 4</b> Bounded Queue": "<b>算法 4</b> 有界队列",
+    "<b>Input</b> Request <var>x</var>": "<b>输入</b> 请求 <var>x</var>",
+    "<b>State</b> FIFO queue <var>Q</var> with capacity <var>K</var> &gt; 0": "<b>状态</b> 先进先出队列 <var>Q</var>，容量 <var>K</var> &gt; 0",
+    "Check the capacity limit": "查看容量检查",
+    "Take the oldest request": "查看如何取出队首请求",
+    "← 03 · Event loop": "← 03 · 事件循环",
+    "Back to diagram ↑": "回到图解 ↑",
+    "No limit": "不设上限",
+    "Limit of {0}": "上限 {0} 个",
+    "{0} in": "到达 {0}",
+    "{0} waiting": "排队 {0} 个",
+    "Empty": "已清空",
+    "{0} refused": "拒绝 {0} 个",
+    "{0} refused in all": "共拒绝 {0} 个",
+    "{0} done": "完成 {0}",
+    "Reject if full": "满时拒绝",
+    "Each round admits a batch, then processes the two oldest requests. <strong>With four slots, an accepted request finishes within two rounds.</strong> Both workers complete eight requests. The bounded queue refuses four that would otherwise still be waiting.": "每轮先接收请求，再处理排在最前面的 2 个。<strong>队列上限为 4 时，接收的请求最迟在下一轮结束前完成。</strong>两边都完成了 8 个请求。剩下 4 个，无界队列让它们继续等，有界队列直接拒绝。",
+    "Check and enqueue in one atomic operation. When the queue is full, return immediately so the caller can slow down or reject the request.": "把检查容量和入队合成一个原子操作。队列满时立即返回，由调用方决定减速还是拒绝请求。",
+    "The limit counts waiting requests. Process each request outside the queue. C++ and Python use a lock. TypeScript assumes a single event loop.": "上限只计算排队中的请求，取出后再处理。C++ 和 Python 使用锁，TypeScript 由同一个事件循环管理队列。",
+    "Traffic doubles from 2 to 4 per round. Each worker still finishes 2.": "流量从每轮 2 个翻倍到 4 个，两边每轮仍只能处理 2 个。",
+    "Two slots are free. Two requests get in and two are refused.": "队列只剩两个空位。接收 2 个，另外 2 个立即拒绝。",
+    "After this round, the backlogs take 3 rounds and 1 round to clear.": "本轮结束后，要清空积压，上面还需 3 轮，下面只需 1 轮。",
+    "The burst ends. Both have finished 8. Only the unlimited queue has work left.": "突发流量结束。两边累计各完成 8 个，只有无界队列还在积压。"
   }
 }

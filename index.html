@@ -22,9 +22,9 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;line-height:1.25}
 p{color:#425c55}
 main>p{margin:9px 0 28px;font-size:clamp(15px,1.5vw,18px)}
-.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .chapter{background:#fffefa;border:1px solid #cbdad0;border-radius:12px;overflow:hidden}
-.sketch{display:block;width:100%;padding:10px 3%;background:radial-gradient(#d7ded6 .9px,transparent 1px) 0 0/18px 18px;border-bottom:1px solid #d4ded6}
+.sketch{display:block;width:100%;padding:8px 3%;max-height:155px;background:radial-gradient(#d7ded6 .9px,transparent 1px) 0 0/18px 18px;border-bottom:1px solid #d4ded6}
 .caption{padding:18px 19px 20px}
 .tag{font-size:14px;color:#146454;font-weight:620}
 .title{margin:4px 0;justify-content:space-between;font-size:clamp(23px,2.4vw,30px);line-height:1.35;letter-spacing:-.035em}
@@ -33,7 +33,7 @@ main>p{margin:9px 0 28px;font-size:clamp(15px,1.5vw,18px)}
 a:hover .title{color:#0b6859}
 a:hover .arrow{color:#bc491b}
 :lang(zh-CN):is(.title,h1){letter-spacing:0}
-@media(max-width:875px){
+@media(max-width:730px){
  main{max-width:510px}
  .chapters{grid-template-columns:1fr;gap:16px}
  .sketch{max-height:156px;padding:6px 0}
@@ -106,6 +106,32 @@ a:hover .arrow{color:#bc491b}
 <h2 class="title"><span data-i18n>Event loop</span><span class="arrow" aria-hidden="true">→</span></h2>
 <p data-i18n>Why does one slow request stall the rest?</p>
 </div></a>
+<a class="chapter" href="chapter-04.html#design">
+<svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <defs>
+  <path id="request" d="M0 4Q0 0 4 0L31 1Q36 1 36 5L35 32Q35 36 31 36H4Q0 36 0 32Z"/>
+ </defs>
+ <path stroke="#8ca89e" d="M26 22Q163 20 338 22M26 72H338M125 93H338M125 143Q201 145 338 143"/>
+ <g stroke="#be561e" fill="#ffdfbc">
+  <use href="#request" x="44" y="29"/><use href="#request" x="94" y="29"/><use href="#request" x="144" y="29"/>
+  <use href="#request" x="194" y="29"/><use href="#request" x="244" y="29"/><use href="#request" x="294" y="29"/>
+  <use href="#request" x="244" y="100"/><use href="#request" x="294" y="100"/>
+ </g>
+ <g stroke="#98ada3" stroke-dasharray="5 4" stroke-width="1.6">
+  <use href="#request" x="144" y="100"/><use href="#request" x="194" y="100"/>
+ </g>
+ <path stroke="#c15224" d="M124 87l1 61 2 -57M23 102H86Q103 102 103 122Q103 144 79 144H59l10 -7m-10 7 10 6"/>
+ <path stroke="#326e5d" d="M342 47h30l-9 -6m9 6-9 6M342 118h30l-9 -6m9 6-9 6"/>
+ <g fill="#d8f2e5" stroke="#126653">
+  <use href="#request" x="387" y="29"/><use href="#request" x="387" y="100"/>
+  <path d="M395 47l8 7 12-15M395 118l8 7 12-15" fill="none"/>
+ </g>
+</svg>
+<div class="caption">
+<div class="tag" data-i18n>04 · Load management</div>
+<h2 class="title"><span data-i18n>Bounded queue</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>How do you keep waits short when traffic doubles?</p>
+</div></a>
 </div>
 </main>
 <script>
@@ -144,7 +170,10 @@ const translate = (() => {
     "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
     "Event loop": "事件循环",
     "03 · Asynchronous I/O": "03 · 异步 I/O",
-    "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？"
+    "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？",
+    "04 · Load management": "04 · 过载保护",
+    "Bounded queue": "有界队列",
+    "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？"
   }
 };
   const key = 'architecture-by-example.locale';
