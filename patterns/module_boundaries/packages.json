@@ -1,6 +1,8 @@
 {
-  "app": ["checkout", "pricing", "core"],
-  "checkout": ["pricing", "core"],
-  "pricing": ["core"],
-  "core": []
+  "app": ["checkout/buyer", "checkout/settings", "inventory", "shop"],
+  "checkout/buyer": ["inventory", "shop"],
+  "checkout/settings": ["forms", "shop"],
+  "inventory": ["shop"],
+  "forms": ["shop"],
+  "shop": []
 }

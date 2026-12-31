@@ -65,33 +65,32 @@ a:hover .arrow{color:#bc491b}
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
    <path stroke="#277966" opacity=".16" d="M1 0V7"/>
   </pattern>
-  <g id="callers">
-   <path d="M16 24Q17 18 24 19L90 20Q97 19 96 25L96 53Q94 59 89 58L22 57Q16 58 16 52Z M126 25Q125 18 132 18L200 20Q205 19 205 27L205 52Q206 58 198 57L131 58Q126 57 126 51Z"/>
-   <path d="M57 63Q59 74 75 88L63 85M75 88L74 77 M168 64Q165 75 147 87L151 76M147 87L159 86" fill="none"/>
+  <g id="branch">
+   <path d="M18 21Q18 15 25 15L78 16Q82 16 82 22L82 36Q82 43 75 43L24 42Q18 42 18 35Z"/>
+   <path d="M18 78Q18 72 25 72L78 73Q83 73 83 78L82 94Q82 101 75 100L24 99Q18 99 18 93Z"/>
+   <path d="M50 47V67l-5-6m5 6 6-6M50 105Q50 116 91 126l-6-8m6 8-10 3" fill="none"/>
   </g>
-  <path id="storage" d="M36 101Q36 94 43 94L179 93Q187 93 187 101L186 146Q187 153 178 152L43 151Q35 151 35 144Z"/>
+  <path id="base" d="M66 138Q66 131 73 131L130 131Q139 131 138 137L137 152Q137 158 130 158L73 157Q66 157 66 150Z"/>
  </defs>
- <g stroke="#b44a20" fill="#ffdfbe">
-   <use href="#callers"/>
-   <path d="M49 32L63 46M63 32L49 46M158 32L172 46M172 32L158 46"/>
+ <g stroke="#9baea1" fill="#eff3ee">
+  <use href="#branch"/><use href="#branch" transform="translate(204 0) scale(-1 1)"/>
+  <use href="#branch" transform="translate(450 0) scale(-1 1)"/>
  </g>
- <g stroke="#246b5c" fill="#d8efe1" transform="translate(238 0)">
-   <use href="#callers"/>
-   <path d="M47 39L54 46L67 31 M156 39L163 46L176 31" fill="none"/>
+ <g stroke="#b24b1d" fill="#ffdfbe">
+  <use href="#base"/>
+  <path d="M144 145H187Q201 145 201 130V39Q201 29 191 29l5-6m-5 6 6 6" fill="none"/>
  </g>
- <g fill="#fffef9" stroke="#40564f">
-   <use href="#storage"/><use href="#storage" x="238"/>
-   <path d="M220 83h20l-8-7m8 7-8 7" fill="none"/>
+ <path d="M218 84h24l-8-7m8 7-8 7" stroke="#40564f"/>
+ <g stroke="#246b5c" fill="#d8efe1" transform="translate(246 0)">
+  <use href="#branch"/><use href="#base"/>
+  <use href="#branch" fill="url(#hatch)"/>
  </g>
- <path d="M274 119V101Q274 95 282 95L415 94Q424 95 424 101V119Z" fill="#d8efe1" stroke="#246b5c"/>
- <path d="M274 119H424V94H274Z" fill="url(#hatch)"/>
- <path d="M86 111L138 110M83 117L141 105" stroke="#b44a20"/>
- <path d="M76 128h29v13H76ZM119 128h29v13h-29Z M314 128h29v13h-29ZM357 128h29v13h-29Z" stroke="#b44a20" fill="#ffdfbe"/>
+ <path d="M283 4H417Q441 4 440 20V37Q440 54 424 54H277Q254 54 255 33V21Q255 4 283 4Z" stroke-dasharray="4 6" stroke="#6d9584" stroke-width="1.4"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>01 · Shopify</div>
 <h2 class="title"><span data-i18n>Modular monolith</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why does one change touch a dozen modules?</p>
+<p data-i18n>Can checkout run without the merchant admin?</p>
 </div></a>
 <a class="chapter" href="patterns/work_stealing/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
@@ -216,7 +215,7 @@ const translate = (() => {
     "Paged allocation": "分页分配",
     "Why can allocation fail with enough free memory?": "内存明明够用，为什么还分配失败？",
     "Modular monolith": "模块化单体",
-    "Why does one change touch a dozen modules?": "为什么改一个需求，要动十几个模块？"
+    "Can checkout run without the merchant admin?": "拿掉商家后台，买家还能结账吗？"
   }
 };
   const key = 'architecture-by-example.locale';

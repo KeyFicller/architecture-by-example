@@ -37,8 +37,8 @@ PAGES = {**CHAPTERS, "skyframe": "patterns/change_pruning/evaluator"}
 LINKS = {
     "chapter-01": {
         "private": ("if (!ref.exported)", "if not ref.exported:", "if (!ref.exported)"),
-        "wire": ("auto tax = pricing::make_quote", "tax = make_quote", "const tax = makeQuote"),
-        "quote": ("taxes = tax(request)",) * 3,
+        "wire": ("refresh(admin::settings(shop))", "refresh(settings(shop))", "refresh(settings(shop))"),
+        "notify": ("notify(updated)",) * 3,
         "input": ("!deps.at(ref.source)", "ref.target not in deps", "!deps.get(ref.source)"),
         "output": ("return boot_and_test(", "if boot_and_test(", "return bootAndTest("),
     },
@@ -78,7 +78,7 @@ def chapter_path(name):
 
 # Optional multi-file samples, in reading order. Paths are relative to the chapter.
 SAMPLES = {
-    "chapter-01": ["app", "checkout/total", "pricing/api", "core/value", "packages.json", "boundary"]
+    "chapter-01": ["app", "checkout/buyer", "checkout/settings", "inventory", "forms", "shop", "packages.json", "boundary"]
 }
 
 

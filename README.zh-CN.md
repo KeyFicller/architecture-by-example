@@ -10,9 +10,9 @@
 
 ### [01 · Shopify · 模块化单体](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-为什么改一个需求，要动十几个模块？
+拿掉商家后台，买家还能结账吗？
 
-[![B 把总数改成分项存储。直接读字段的模块出错，只调用公开接口的模块不受影响。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![切断基础层指向业务的依赖，再拆分功能包。应用仍统一部署，买家结账可以单独测试。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

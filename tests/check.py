@@ -25,8 +25,7 @@ from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
 from patterns.module_boundaries.boundary import Reference, verify
 from patterns.module_boundaries.app import assemble
-from patterns.module_boundaries.core.value import Request
-from patterns.module_boundaries.checkout.total import total
+from patterns.module_boundaries.shop import Shop
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -185,37 +184,61 @@ class Guide(unittest.TestCase):
         loop.run_one()
         self.assertEqual(trace, ["B", "A"])
 
-    def test_quote_replacement(self):
-        request = Request(100, "A")
-        delivery = lambda _: 8
-        old = total(request, delivery, lambda q: q.amount // 10)
-        checkout = assemble(delivery, {"A": lambda n: n // 10, "B": lambda n: n // 5})
-        self.assertEqual(old, 118)
-        self.assertEqual(checkout(request), old)
-        self.assertEqual(checkout(Request(100, "B")), 128)
-        with self.assertRaises(KeyError):
-            checkout(Request(100, "missing"))
+    def test_app_connects_settings_to_shop(self):
+        titles = []
+        start, change = assemble(lambda shop, item: int((shop, item) == ("1", "a")), titles.append)
+        shop = Shop("1", "Before")
+        self.assertTrue(start(shop, "a"))
+        self.assertFalse(start(shop, "b"))
+        updated = change(shop, "After")
+        self.assertEqual(titles, ["After / Checkout"])
+        self.assertEqual(updated, Shop("1", "After"))
+        self.assertEqual(shop.name, "Before")
+        self.assertTrue(start(updated, "a"))
 
-    def test_pricing_runs_without_checkout(self):
+    def test_buyer_without_admin_in_all_languages(self):
         sample = ROOT / "patterns/module_boundaries"
         graph = json.loads((sample / "packages.json").read_text())
         def run(root, loaded):
-            self.assertEqual(loaded, {"pricing", "core"})
+            self.assertEqual(loaded, {"checkout/buyer", "inventory", "shop"})
             with tempfile.TemporaryDirectory() as sandbox:
+                dest = Path(sandbox) / "module_boundaries"
+                (dest / "checkout").mkdir(parents=True)
                 for pkg in loaded:
-                    dest = Path(sandbox) / "module_boundaries" / pkg
-                    dest.mkdir(parents=True)
-                    for source in (sample / pkg).glob("*.py"):
-                        shutil.copy(source, dest)
-                command = ("from module_boundaries.pricing.api import make_quote; "
-                           "from module_boundaries.core.value import Request; "
-                           "assert make_quote({'A': lambda n: n // 10})(Request(100, 'A')) == 10")
+                    for suffix in (".py", ".ts", ".hpp"):
+                        shutil.copy(sample / (pkg + suffix), dest / (pkg + suffix))
+                command = ("from module_boundaries.checkout.buyer import can_start; "
+                           "from module_boundaries.shop import Shop; "
+                           "assert can_start(Shop('1','Demo'), 'a', lambda *_: 1)")
                 subprocess.run([sys.executable, "-E", "-S", "-c", command],
                                cwd=sandbox, check=True)
+                (dest / "check.ts").write_text(
+                    'import {canStart} from "./checkout/buyer.ts";\n'
+                    'if (!canStart({id:"1", name:"Demo"}, "a", () => 1)) throw Error();')
+                subprocess.run(["deno", "run", "--no-config", "--check", "check.ts"],
+                               cwd=dest, check=True)
+                (dest / "check.cpp").write_text(
+                    '#include "checkout/buyer.hpp"\n'
+                    'int main() { return !buyer::can_start({"1", "Demo"}, "a", '
+                    '[](auto&, auto&) { return 1; }); }')
+                compiler = os.environ.get("CXX", "c++")
+                flags = shlex.split(os.environ.get("CXXFLAGS", ""))
+                if not any(f.startswith("-std=") for f in flags):
+                    flags.append("-std=c++14")
+                subprocess.run([compiler, *flags, "check.cpp", "-o", "check"], cwd=dest, check=True)
+                subprocess.run([str(dest / "check")], cwd=dest, check=True)
             return True
 
-        refs = [Reference("pricing", "core", True)]
-        self.assertEqual(verify("pricing", graph, refs, run), "pass")
+        refs = [Reference("checkout/buyer", "inventory", True),
+                Reference("checkout/buyer", "shop", True), Reference("inventory", "shop", True)]
+        self.assertEqual(verify("checkout/buyer", graph, refs, run), "pass")
+
+    def test_each_checkout_entry_has_its_own_closure(self):
+        graph = json.loads((ROOT / "patterns/module_boundaries/packages.json").read_text())
+        for entry, support in (("buyer", "inventory"), ("settings", "forms")):
+            root = "checkout/" + entry
+            self.assertEqual(verify(root, graph, [], lambda _, loaded:
+                                    loaded == {root, support, "shop"}), "pass")
 
     def test_boundary_direct_dependency(self):
         graph = {"app": {"api"}, "api": {"base"}, "base": set()}

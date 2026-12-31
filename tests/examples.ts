@@ -1,5 +1,4 @@
 import { assemble } from "../patterns/module_boundaries/app.ts";
-import { total } from "../patterns/module_boundaries/checkout/total.ts";
 import { verify } from "../patterns/module_boundaries/boundary.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
@@ -147,14 +146,13 @@ Deno.test("direct dependencies, private symbols and isolated boot", () => {
   if (verify("app", deps, [ref], () => false) !== "isolation") throw Error("startup");
 });
 
-Deno.test("tax engine replacement leaves checkout unchanged", () => {
-  const q = { amount: 100n, region: "A" };
-  const delivery = () => 8n;
-  const old = total(q, delivery, r => r.amount / 10n);
-  const run = assemble(delivery, new Map([
-    ["A", (n: bigint) => n / 10n], ["B", (n: bigint) => n / 5n],
-  ]));
-  if (old !== 118n || run(q) !== old || run({ ...q, region: "B" }) !== 128n) {
-    throw new Error("Quote contract changed");
-  }
+Deno.test("the application wires shop changes to the settings editor", () => {
+  const titles: string[] = [];
+  const shop = { id: "1", name: "Before" };
+  const app = assemble((id, item) => id === "1" && item === "a" ? 1 : 0,
+    title => titles.push(title));
+  if (!app.checkout(shop, "a") || app.checkout(shop, "b")) throw Error("stock");
+  const updated = app.changeName(shop, "After");
+  if (titles[0] !== "After / Checkout" || updated.id !== shop.id ||
+      shop.name !== "Before" || !app.checkout(updated, "a")) throw Error("wiring");
 });

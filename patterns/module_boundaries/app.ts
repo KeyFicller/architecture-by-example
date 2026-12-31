@@ -1,13 +1,12 @@
-import { total } from "./checkout/total.ts";
-import { makeQuote, type Quote, type Rule } from "./pricing/api.ts";
+import { canStart } from "./checkout/buyer.ts";
+import { settings } from "./checkout/settings.ts";
+import type { Lookup } from "./inventory.ts";
+import { rename, type Shop } from "./shop.ts";
 
-export function assemble(
-  delivery: Quote, rules: ReadonlyMap<string, Rule>,
-): Quote {
-  // Bind adapters at startup, outside the shared foundation.
-  const tax = makeQuote(rules);
-  return request => total(request, delivery, tax);
+export function assemble(lookup: Lookup, refresh: (title: string) => void) {
+  const notify = (shop: Shop) => refresh(settings(shop));
+  return {
+    changeName: (shop: Shop, name: string) => rename(shop, name, notify),
+    checkout: (shop: Shop, item: string) => canStart(shop, item, lookup),
+  };
 }
-
-// Supply your delivery adapter and region-specific rules here.
-// const checkout = assemble(delivery, rules);

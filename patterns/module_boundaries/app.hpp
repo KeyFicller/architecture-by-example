@@ -1,19 +1,28 @@
 #pragma once
-#include "checkout/total.hpp"
-#include "core/value.hpp"
-#include "pricing/api.hpp"
-#include <utility>
+#include "checkout/buyer.hpp"
+#include "checkout/settings.hpp"
+#include "inventory.hpp"
+#include "shop.hpp"
 
 namespace app {
-inline pricing::Quote assemble(pricing::Quote delivery, pricing::Rules rules) {
-    // Bind adapters at startup, outside the shared foundation.
-    auto tax = pricing::make_quote(std::move(rules));
-    return [delivery = std::move(delivery), tax = std::move(tax)]
-           (const core::Request& request) {
-        return checkout::total(request, delivery, tax);
+using identity::Shop;
+struct Application {
+    std::function<bool(const Shop&, const std::string&)> checkout;
+    std::function<Shop(const Shop&, const std::string&)> change_name;
+};
+
+inline Application assemble(inventory::Lookup lookup,
+                            std::function<void(std::string)> refresh) {
+    auto notify = [refresh](const Shop& shop) {
+        refresh(admin::settings(shop));
+    };
+    return {
+        [lookup](const Shop& shop, const std::string& item) {
+            return buyer::can_start(shop, item, lookup);
+        },
+        [notify](const Shop& shop, const std::string& name) {
+            return identity::rename(shop, name, notify);
+        }
     };
 }
-
-// Supply your delivery adapter and region-specific rules here.
-// auto run = app::assemble(delivery, rules);
 } // namespace app
