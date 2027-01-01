@@ -1,9 +1,6 @@
 """Embed translations and reference implementations in the offline guide."""
-import base64
-import io
 import json
 import re
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +18,7 @@ def localize(html, page):
 
 
 CHAPTERS = {
-    "chapter-01": "patterns/module_boundaries/boundary",
+    "chapter-01": "patterns/module_boundaries/module_boundaries",
     "chapter-02": "patterns/work_stealing/work_stealing",
     "chapter-03": "patterns/event_loop/loop",
     "chapter-04": "patterns/bounded_queue/bounded_queue",
@@ -78,23 +75,6 @@ def chapter_path(name):
     return (ROOT / PAGES[name]).with_name("index.html")
 
 
-# Optional multi-file samples, in reading order. Paths are relative to the chapter.
-SAMPLES = {
-    "chapter-01": ["contract", "adapter", "source", "app", "preview", "validate", "write",
-                   "packages.json", "impact", "boundary"]
-}
-
-
-def bundle(directory, parts):
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as archive:
-        license_file = {"name": "LICENSE", "code": (ROOT / "LICENSE").read_text(encoding="utf-8")}
-        for part in [*parts, license_file]:
-            info = zipfile.ZipInfo(directory + "/" + part["name"])
-            archive.writestr(info, part["code"].encode("utf-8"))
-    return base64.b64encode(buffer.getvalue()).decode("ascii")
-
-
 def chapter_html(name):
     source = PAGES[name]
     page = chapter_path(name)
@@ -107,23 +87,16 @@ def chapter_html(name):
     if set(re.findall(r'<a [^>]*data-check="(.*?)"', html)) != LINKS[name].keys():
         raise ValueError(f"Check the pseudocode links in {name}")
     for i, extension in enumerate(("hpp", "py", "ts")):
-        parts = []
-        for stem in SAMPLES.get(name, [Path(source).name]):
-            filename = stem if Path(stem).suffix else f"{stem}.{extension}"
-            code = (page.parent / filename).read_text(encoding="utf-8")
-            parts.append({"name": filename, "code": code, "checks": {}})
+        path = ROOT / f"{source}.{extension}"
+        code = path.read_text(encoding="utf-8")
+        lines = code.splitlines()
+        checks = {}
         for label, markers in LINKS[name].items():
-            rows = [(part, n) for part in parts for n, line in enumerate(part["code"].splitlines())
-                    if markers[i] in line]
-            if len(rows) != 1 or rows[0][1] in rows[0][0]["checks"]:
-                raise ValueError(f"{source}.{extension} needs one unique match for {label}")
-            part, line = rows[0]
-            part["checks"][line] = label
-        if len(parts) == 1:
-            files.append(parts[0])
-        else:
-            directory = page.parent.name
-            files.append({"name": directory, "parts": parts, "zip": bundle(directory, parts)})
+            rows = [n for n, line in enumerate(lines) if markers[i] in line]
+            if len(rows) != 1 or rows[0] in checks:
+                raise ValueError(f"{path} needs one unique match for {label}")
+            checks[rows[0]] = label
+        files.append({"name": path.name, "code": code, "checks": checks})
     start, rest = html.split(" const files=")
     _, end = rest.split("\n", 1)
     code = json.dumps(files).replace("</", r"<\/")

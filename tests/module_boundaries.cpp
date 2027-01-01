@@ -1,9 +1,4 @@
-#include "patterns/module_boundaries/app.hpp"
-#include "patterns/module_boundaries/boundary.hpp"
-#include "patterns/module_boundaries/impact.hpp"
-#include "patterns/module_boundaries/preview.hpp"
-#include "patterns/module_boundaries/validate.hpp"
-#include "patterns/module_boundaries/write.hpp"
+#include "patterns/module_boundaries/module_boundaries.hpp"
 #include <cassert>
 
 int main() {
@@ -17,11 +12,11 @@ int main() {
     assert(result == "abc");
 
     using namespace boundaries;
-    Graph model{{"preview", {"contract"}}, {"contract", {}},
-                {"adapter", {"contract", "source"}}, {"source", {}}};
+    auto model = packages();
+    assert(model.size() == 6);
     assert((impact(model, "source") == Packages{"source", "adapter"}));
     model["contract"].insert("adapter");
-    assert(impact(model, "source").size() == 4);
+    assert(impact(model, "source").size() == 6);
     Graph deps{{"app", {"api"}}, {"api", {"base"}}, {"base", {}}, {"unused", {}}};
     auto run = [](const std::string& root, const Packages& loaded) {
         return root == "app" && loaded == Packages{"app", "api", "base"};

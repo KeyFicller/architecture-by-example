@@ -1,9 +1,6 @@
-import { impact } from "../patterns/module_boundaries/impact.ts";
-import { preview } from "../patterns/module_boundaries/preview.ts";
-import { validate } from "../patterns/module_boundaries/validate.ts";
-import { write } from "../patterns/module_boundaries/write.ts";
-import { assemble } from "../patterns/module_boundaries/app.ts";
-import { verify } from "../patterns/module_boundaries/boundary.ts";
+import {
+  assemble, impact, packages, preview, validate, verify, write,
+} from "../patterns/module_boundaries/module_boundaries.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
@@ -160,12 +157,9 @@ Deno.test("the adapter preserves the contract, even across chunk boundaries", ()
 });
 
 Deno.test("a back edge expands the impact of a change", () => {
-  const deps = new Map([
-    ["preview", ["contract"]], ["contract", []],
-    ["adapter", ["contract", "source"]], ["source", []],
-  ]);
+  const deps = packages();
   const affected = impact(deps, "source");
   if (affected.size !== 2 || !affected.has("adapter")) throw Error("isolated");
-  deps.set("contract", ["adapter"]);
-  if (impact(deps, "source").size !== 4) throw Error("cycle");
+  deps.get("contract")!.add("adapter");
+  if (impact(deps, "source").size !== 6) throw Error("cycle");
 });

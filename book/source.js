@@ -3,9 +3,7 @@
  const languages=$$('#langs button');
  const view=$('#sourceView'),copy=$('#copyAll'),save=$('#saveAll');
  const links=$$('.algorithm [data-check]');
- let active,feedback,unit=0;
- const units=$$('#units button');
- const part=(i,n=unit)=>files[i].parts?.[n]??files[i];
+ let active,feedback;
  const keywords={
    cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
    python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
@@ -26,15 +24,7 @@
    return out+esc(line.slice(i));
  }
  function drawSource(index){
-   active=part(index);
-   units.forEach((button,i)=>{
-     button.textContent=part(index,i).name;
-     button.setAttribute('aria-pressed',String(i===unit));
-   });
-   if(files[index].zip){
-     $('#bundle').href='data:application/zip;base64,'+files[index].zip;
-     $('#bundle').download=files[index].name+'-'+languages[index].id+'.zip';
-   }
+   active=files[index];
    const language=languages[index].id;
    $$('[data-for]').forEach(note=>note.hidden=note.dataset.for!==language);
    const words=new Set(keywords[language].split(' '));
@@ -47,7 +37,8 @@
      const check=active.checks[i];
      const attr=check?' data-check="'+check+'"':'';
      const newline=i<lines.length-1?'\n':'';
-     return '<span class="line" data-number="'+(i+1)+'"'+attr+' style="--indent:'+indent+'ch">'+highlight(line,words)+newline+'</span>';
+     const divider=/^(?:\/\/ )?#{12} /.test(line)?' divider':'';
+     return '<span class="line'+divider+'" data-number="'+(i+1)+'"'+attr+' style="--indent:'+indent+'ch">'+highlight(line,words)+newline+'</span>';
    }).join('');
    save.download=active.name;
    save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(active.code);
@@ -67,11 +58,8 @@
    if(bottom>innerHeight-12)window.scrollBy(0,bottom-innerHeight+12);
  }
  function jump(index,check){
-   if(check&&files[index].parts)
-     unit=files[index].parts.findIndex(p=>Object.values(p.checks).includes(check));
-   if(active!==part(index))drawSource(index);
-   const anchor=check&&units.length&&innerHeight<870?$('#units'):$('#full-code');
-   anchor.scrollIntoView({block:'start'});
+   if(active!==files[index])drawSource(index);
+   $('#full-code').scrollIntoView({block:'start'});
    view.querySelector('.selected')?.classList.remove('selected');
    if(check){
      locate(check);
@@ -90,15 +78,8 @@
    if(location.hash!==link.hash)history.pushState(null,'',link.hash);
    route();
  }));
- units.forEach((button,i)=>button.onclick=()=>{
-   const index=languages.findIndex(b=>b.getAttribute('aria-pressed')==='true');
-   unit=i;
-   drawSource(index);
-   view.scrollTop=view.scrollLeft=0;
-   history.replaceState(null,'','#'+languages[index].id);
- });
  languages.forEach((button,index)=>button.onclick=()=>{
-   if(active===part(index))return;
+   if(active===files[index])return;
    const ratio=view.scrollTop/Math.max(1,view.scrollHeight-view.clientHeight);
    // Keep the selected operation in view when switching languages.
    const bounds=view.getBoundingClientRect();

@@ -1,8 +1,0 @@
-{
-  "preview": ["contract"],
-  "validate": ["contract"],
-  "write": ["contract"],
-  "contract": [],
-  "adapter": ["contract", "source"],
-  "source": []
-}
