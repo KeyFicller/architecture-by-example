@@ -3,45 +3,45 @@
 #options{display:flex;gap:3px;background:#eef3ef;border-radius:8px;padding:3px}
 #options button{border-radius:6px;padding:6px 15px;font-size:14px;min-width:48px;color:#40625a}
 #options [aria-pressed=true]{background:#19443d;color:#fff}
-.comparison{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);align-items:stretch}
 .comparison+.comparison{border-top:1px solid var(--line)}
-.drawing{display:grid;align-items:center;min-width:0;background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:9px}
+.drawing{display:grid;align-items:center;min-width:0;background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:0 12px 6px}
 .drawing svg{display:block;width:100%;max-height:166px}
 .drawing text{font:bold 23px var(--hand);text-anchor:middle}
 .drawing text.label{font-size:18px}
-.comparison .outcome{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding:16px 22px;gap:7px}
-.outcome h2{font-size:21px;margin:0;color:#a34117}
-.outcome.safe h2{color:var(--teal)}
-.outcome p{font-size:16px;line-height:1.58}
-#pattern figcaption{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:12px 19px;color:var(--sub);font-size:14px;border-top:1px solid var(--line)}
-#pattern .key{display:flex;gap:14px;margin-left:auto}
-#pattern .key span:before{content:"";display:inline-block;width:13px;height:10px;margin:0 5px 1px 0;vertical-align:middle;transform:rotate(-4deg);border:1.5px solid #ae451a;background:#ffdfc2;border-radius:3px}
-#pattern .key span+span:before{border-color:#176854;background:#dbf1e6}
 @media(prefers-reduced-motion:no-preference){
  .wave{animation:propagate .5s ease-out backwards;animation-delay:var(--delay)}
  @keyframes propagate{from{opacity:.18}to{opacity:1}}
  .dispatch{stroke-dasharray:1;animation:dispatch .52s ease-out backwards;animation-delay:var(--delay)}
  @keyframes dispatch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
-@media(max-width:980px){
- .outcome h2{font-size:18px}
- .outcome p{font-size:15px}
- .comparison .outcome{padding:14px}
- .drawing text{font-size:25px}
-}
+.flowTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 24px 4px}
+.flowTitle h2{font-size:18px;margin:0;letter-spacing:-.015em}
+.flowTitle strong{font-size:17px;white-space:nowrap}
+.flowTitle .edit{color:#a34117}
+#pattern .drawing .part{font:bold 21px var(--mono)}
+#pattern .drawing .action{font:bold 20px var(--hand)}
+#pattern figcaption{font-size:15px;text-align:center;padding:12px 19px;color:var(--sub);border-top:1px solid var(--line)}
+.answer code,#pattern figcaption code{font:600 .96em var(--mono)}
 @media(max-width:760px){
- .comparison{grid-template-columns:1fr}
- .comparison .outcome{border:0;padding:4px 15px 13px;gap:3px}
- .outcome h2{font-size:17px}
- .outcome p{font-size:14px;line-height:1.5}
- #pattern .choiceBar{padding:8px 12px;gap:9px;font-size:13px}
+ #pattern .choiceBar{justify-content:space-between;flex-wrap:wrap;padding:8px 12px;gap:9px;font-size:13px}
  #options button{padding:5px 10px;font-size:13px;min-width:40px}
- .drawing{padding:3px 4px}
- .drawing svg{max-height:138px}
- .drawing text{font-size:20px}
- .drawing text.label{font-size:16px}
- #pattern figcaption{font-size:12px;padding:9px 13px;gap:6px}
- #pattern .key{margin-left:0}
+ #pattern .flowTitle{padding:12px 10px 5px;align-items:baseline}
+ #pattern .flowTitle h2{font-size:14px;text-wrap:balance}
+ #pattern .flowTitle strong{font-size:13px}
+ #pattern .flowTitle strong:lang(en){white-space:normal;text-align:right;max-width:42%;text-wrap:balance}
+ #pattern .drawing{padding:0 3px 6px}
+ #pattern .drawing svg{max-height:151px}
+ #pattern .drawing text{font-size:18px}
+ #pattern .drawing .part{font-size:17px}
+ #pattern .drawing .action{font-size:17px}
+ #pattern figcaption{font-size:13px;text-align:left;padding:9px 13px}
+ #pattern #options:lang(en){flex:1}
+ #pattern #options button:lang(en){flex:1;white-space:nowrap;font-size:12px;padding-inline:7px}
+}
+@media(max-width:370px){
+ #pattern .choiceBar{flex-direction:column;align-items:flex-start;gap:2px}
+ #pattern #options{width:100%}
+ #pattern #options button{flex:1}
 }
 @media(max-width:360px){
  #options button{padding-inline:7px}

@@ -86,18 +86,21 @@ a:hover .arrow{color:#bc491b}
 </div></a>
 <a class="chapter" href="patterns/batch_loading/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
- <path stroke="#537469" fill="#f4f7f1" d="M34 15l92 1 -1 56 -91 -1z M35 99l91 1 -1 55 -92 1z"/>
- <path stroke="#a84415" fill="#ffdfbd" d="M335 16l92 -1 -1 57 -91 -1z"/>
- <path stroke="#a84415" d="M134 28q99 -2 193 0l-8 -5m8 5 -8 5 M134 44q91 2 193 0l-8 -5m8 5 -8 5 M134 60q93 -2 193 0l-8 -5m8 5 -8 5"/>
- <path stroke="#126c57" d="M134 112Q163 113 194 127Q164 144 134 143 M134 127h60 M265 128q31 -2 62 0l-9 -6m9 6 -9 6"/>
- <path stroke="#126c57" fill="#dff0e7" d="M196 110l67 -1 -1 37 -66 -1z M335 100l91 -1 1 56 -93 1z"/>
- <path fill="url(#hatch)" d="M196 110h66v35h-66z"/>
+ <g id="reads" stroke="#537469" fill="#f4f7f1">
+  <path d="M26 8l85 -1 1 19 -86 1z M26 34l86 -1 -1 20 -85 -1z M26 60l86 -1 -1 20 -85 -1z"/>
+ </g>
+ <use href="#reads" y="84"/>
+ <path stroke="#a84415" d="M119 17q104 -1 223 0l-8 -5m8 5 -8 5 M119 43q110 2 223 0l-8 -5m8 5 -8 5 M119 69q109 -2 223 0l-8 -5m8 5 -8 5"/>
+ <path stroke="#a84415" fill="#ffdfbd" d="M349 8l85 -1 1 19 -86 1z M349 34l86 -1 -1 20 -85 -1z M349 60l86 -1 -1 20 -85 -1z"/>
+ <path stroke="#537469" d="M119 101C153 101 159 116 188 116l-7 -4m7 4 -7 4 M119 127h69l-7 -4m7 4 -7 4 M119 153C153 153 159 138 188 138l-7 -4m7 4 -7 4"/>
+ <path stroke="#126c57" d="M271 127q33 -1 71 0l-8 -5m8 5 -8 5"/>
+ <path stroke="#126c57" fill="#dff0e7" d="M195 108l69 -1 -1 39 -68 1z M349 110l85 -1 1 35 -86 1z"/>
+ <path fill="url(#hatch)" d="M195 108h69v38h-69z M349 110h85v35h-85z"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>02 · Data access</div>
 <h2 class="title"><span data-i18n>Batch loading</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>How can independent modules share one request?</p>
+<p data-i18n>Can three independent reads share one request?</p>
 </div></a>
 <a class="chapter" href="patterns/event_loop/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -206,7 +209,7 @@ const translate = (() => {
     "Change propagation": "控制变更传播",
     "02 · Data access": "02 · 数据访问",
     "Batch loading": "批量读取",
-    "How can independent modules share one request?": "模块彼此独立，谁来合并它们的请求？",
+    "Can three independent reads share one request?": "三个模块各读一次，能只发一个请求吗？",
     "Why does one format change affect three callers?": "一处格式变化，为什么三个模块都得改？"
   }
 };

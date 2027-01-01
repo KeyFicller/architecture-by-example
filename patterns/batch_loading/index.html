@@ -397,51 +397,52 @@ p+p{margin-top:9px}
 #options{display:flex;gap:3px;background:#eef3ef;border-radius:8px;padding:3px}
 #options button{border-radius:6px;padding:6px 15px;font-size:14px;min-width:48px;color:#40625a}
 #options [aria-pressed=true]{background:#19443d;color:#fff}
-.comparison{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);align-items:stretch}
 .comparison+.comparison{border-top:1px solid var(--line)}
-.drawing{display:grid;align-items:center;min-width:0;background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:9px}
+.drawing{display:grid;align-items:center;min-width:0;background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:0 12px 6px}
 .drawing svg{display:block;width:100%;max-height:166px}
 .drawing text{font:bold 23px var(--hand);text-anchor:middle}
 .drawing text.label{font-size:18px}
-.comparison .outcome{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding:16px 22px;gap:7px}
-.outcome h2{font-size:21px;margin:0;color:#a34117}
-.outcome.safe h2{color:var(--teal)}
-.outcome p{font-size:16px;line-height:1.58}
-#pattern figcaption{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:12px 19px;color:var(--sub);font-size:14px;border-top:1px solid var(--line)}
-#pattern .key{display:flex;gap:14px;margin-left:auto}
-#pattern .key span:before{content:"";display:inline-block;width:13px;height:10px;margin:0 5px 1px 0;vertical-align:middle;transform:rotate(-4deg);border:1.5px solid #ae451a;background:#ffdfc2;border-radius:3px}
-#pattern .key span+span:before{border-color:#176854;background:#dbf1e6}
 @media(prefers-reduced-motion:no-preference){
  .wave{animation:propagate .5s ease-out backwards;animation-delay:var(--delay)}
  @keyframes propagate{from{opacity:.18}to{opacity:1}}
  .dispatch{stroke-dasharray:1;animation:dispatch .52s ease-out backwards;animation-delay:var(--delay)}
  @keyframes dispatch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
-@media(max-width:980px){
- .outcome h2{font-size:18px}
- .outcome p{font-size:15px}
- .comparison .outcome{padding:14px}
- .drawing text{font-size:25px}
-}
+.flowTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 24px 4px}
+.flowTitle h2{font-size:18px;margin:0;letter-spacing:-.015em}
+.flowTitle strong{font-size:17px;white-space:nowrap}
+.flowTitle .edit{color:#a34117}
+#pattern .drawing .part{font:bold 21px var(--mono)}
+#pattern .drawing .action{font:bold 20px var(--hand)}
+#pattern figcaption{font-size:15px;text-align:center;padding:12px 19px;color:var(--sub);border-top:1px solid var(--line)}
+.answer code,#pattern figcaption code{font:600 .96em var(--mono)}
 @media(max-width:760px){
- .comparison{grid-template-columns:1fr}
- .comparison .outcome{border:0;padding:4px 15px 13px;gap:3px}
- .outcome h2{font-size:17px}
- .outcome p{font-size:14px;line-height:1.5}
- #pattern .choiceBar{padding:8px 12px;gap:9px;font-size:13px}
+ #pattern .choiceBar{justify-content:space-between;flex-wrap:wrap;padding:8px 12px;gap:9px;font-size:13px}
  #options button{padding:5px 10px;font-size:13px;min-width:40px}
- .drawing{padding:3px 4px}
- .drawing svg{max-height:138px}
- .drawing text{font-size:20px}
- .drawing text.label{font-size:16px}
- #pattern figcaption{font-size:12px;padding:9px 13px;gap:6px}
- #pattern .key{margin-left:0}
+ #pattern .flowTitle{padding:12px 10px 5px;align-items:baseline}
+ #pattern .flowTitle h2{font-size:14px;text-wrap:balance}
+ #pattern .flowTitle strong{font-size:13px}
+ #pattern .flowTitle strong:lang(en){white-space:normal;text-align:right;max-width:42%;text-wrap:balance}
+ #pattern .drawing{padding:0 3px 6px}
+ #pattern .drawing svg{max-height:151px}
+ #pattern .drawing text{font-size:18px}
+ #pattern .drawing .part{font-size:17px}
+ #pattern .drawing .action{font-size:17px}
+ #pattern figcaption{font-size:13px;text-align:left;padding:9px 13px}
+ #pattern #options:lang(en){flex:1}
+ #pattern #options button:lang(en){flex:1;white-space:nowrap;font-size:12px;padding-inline:7px}
+}
+@media(max-width:370px){
+ #pattern .choiceBar{flex-direction:column;align-items:flex-start;gap:2px}
+ #pattern #options{width:100%}
+ #pattern #options button{flex:1}
 }
 @media(max-width:360px){
  #options button{padding-inline:7px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
+#pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
 </style>
 </head>
 <body id="top">
@@ -459,23 +460,23 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>02 · Data access <i></i> Batch loading</div>
-<h1 data-i18n>How can independent modules share one request?</h1>
-<p class="answer" data-i18n><strong>Each module asks for one key.</strong> A shared loader decides when to send the batch.</p>
+<h1 data-i18n>Can three independent reads share one request?</h1>
+<p class="answer" data-i18n>A and C both need key 1. B needs key 2. <strong>Modules choose what to read. The loader chooses when to send.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>C calls read</span>
+<div class="choiceBar"><span id="changeLabel" data-i18n>When does C read?</span>
 <div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Before dispatch</button><button data-i18n>After dispatch</button></div>
 </div>
 <div aria-live="polite">
 <div class="comparison">
+<div class="flowTitle"><h2 data-i18n>Each read sends a request immediately</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
-<div class="outcome"><h2></h2><p></p></div>
 </div>
 <div class="comparison">
+<div class="flowTitle"><h2 data-i18n>The loader collects reads before sending</h2><strong></strong></div>
 <div class="drawing"></div>
-<div class="outcome"><h2></h2><p></p></div>
 </div>
 </div>
-<figcaption data-i18n>One round includes every read registered since the last dispatch. The source must support bulk reads.</figcaption>
+<figcaption></figcaption>
 </figure>
 </section>
 <section id="principle">
@@ -488,7 +489,7 @@ p+p{margin-top:9px}
 <div id="viewGraph"></div>
 <figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
-<p class="hint" data-i18n>Share a loader only within one data source, permission scope and snapshot.</p>
+<p class="hint" data-i18n>The source must support bulk reads. Share a loader only within one permission scope and snapshot.</p>
 </section>
 <section id="mechanism">
 <h2 data-i18n>How long should the first caller wait?</h2>
@@ -583,18 +584,13 @@ const translate = (() => {
     "03 · Event loop →": "03 · 事件循环 →",
     "Source": "数据源",
     "Loader": "协调器",
-    "How can independent modules share one request?": "模块彼此独立，<span>谁来合并它们的请求？<\/span>",
-    "<strong>Each module asks for one key.<\/strong> A shared loader decides when to send the batch.": "<strong>模块各自决定读什么，协调器统一决定何时发。<\/strong>",
-    "C calls read": "C 何时登记？",
     "Before dispatch": "首批发出前",
     "After dispatch": "首批发出后",
-    "One round includes every read registered since the last dispatch. The source must support bulk reads.": "两次发送之间登记的读取属于同一轮。数据源需支持批量读取。",
     "What does read return before it has any data?": "还没发请求，read 能返回什么？",
     "<strong>A future.<\/strong> The caller can keep going. The loader fills in the value when the reply arrives.": "<strong>先返回一个 Future。<\/strong>调用方可以继续执行，等结果回来，协调器再填入值。",
     "1 · Register": "1 · 登记",
     "2 · Dispatch": "2 · 发出",
     "3 · Resolve": "3 · 回填",
-    "Share a loader only within one data source, permission scope and snapshot.": "只在数据源、权限和数据快照相同的范围内共享协调器。",
     "How long should the first caller wait?": "为了少发请求，先来的要等多久？",
     "A, B and C arrive at 0, 1 and 3 ms. Start a timer on the first read of each batch.": "A、B、C 分别在 0、1、3 毫秒到达。每批从第一笔读取开始计时。",
     "Send now": "立即发",
@@ -607,11 +603,6 @@ const translate = (() => {
     "One pending result per key, per round": "同一轮内，相同的键共享结果",
     "<b>Algorithm 1<\/b> Deferred batch loading": "<b>算法 1<\/b> 延迟发送与批量读取",
     "Share one <code>Loader<\/code> on a single thread. The application calls <code>flush<\/code> at the end of each round, before waiting for results.": "在同一线程里共享一个 <code>Loader<\/code>。应用在每轮结束时调用 <code>flush<\/code>，再等待结果。",
-    "Direct · 3 requests": "各自发送 · 3 个请求",
-    "Shared · 2 requests": "统一发送 · 2 个请求",
-    "Shared · 1 request": "统一发送 · 1 个请求",
-    "The loader has already sent keys 1 and 2. C needs a second request for 1.": "键 1 和 2 已经发出。C 晚了一步，只能在下一轮再读一次键 1。",
-    "The loader sees all three reads. It sends keys 1 and 2 together and shares the first result with A and C.": "协调器看到三次读取，只发一次请求。键 1 的结果由 A 和 C 共享。",
     "Callers": "调用方",
     "Idle": "空闲",
     "Three reads, two pending results. A and C wait on the same key. No request has left the loader.": "三次读取，只建两份待填结果。A 和 C 都等键 1。此时还没有发出请求。",
@@ -633,8 +624,21 @@ const translate = (() => {
     "Matching results to individual reads.": "如何把批量结果分给各个调用方。",
     "Batch lifecycle": "批次生命周期",
     "Wait before dispatch": "发送前等待时间",
-    "Each module reads once, yet the system fetches key 1 twice.": "每个模块都只读一次，系统却把键 1 读了两遍。",
-    "All three reads are registered. Send the pending keys.": "三个模块都已登记，点击 flush 发出待处理的键。"
+    "All three reads are registered. Send the pending keys.": "三个模块都已登记，点击 flush 发出待处理的键。",
+    "Can three independent reads share one request?": "三个模块各读一次，<span>能只发一个请求吗？<\/span>",
+    "A and C both need key 1. B needs key 2. <strong>Modules choose what to read. The loader chooses when to send.<\/strong>": "A 和 C 都要读键 1，B 要读键 2。<strong>模块决定读什么，协调器决定何时发。<\/strong>",
+    "When does C read?": "C 何时读取？",
+    "Each read sends a request immediately": "每个模块各自发送",
+    "The loader collects reads before sending": "协调器先收集，再合并发送",
+    "C arrives after the first request has left. The loader must fetch key 1 again.": "C 来晚了。第一批已经发出，协调器只能再读一次键 1。",
+    "A and C share the result for key 1. The loader sends keys 1 and 2 in one request.": "A 和 C 共享键 1 的结果。协调器把键 1 和键 2 放进同一个请求。",
+    "1 request": "数据源收到 1 个请求",
+    "{0} requests": "数据源收到 {0} 个请求",
+    "Fetch {0} and {1}": "一起读键 {0} 和 {1}",
+    "Fetch {0} again": "再读键 {0}",
+    "Fetch {0}": "读键 {0}",
+    "A, B and C send separate requests. Key 1 is fetched twice.": "A、B、C 各发一个请求，键 1 被读了两次。",
+    "The source must support bulk reads. Share a loader only within one permission scope and snapshot.": "数据源需支持批量读取。只有权限与数据快照相同的读取才能共享协调器。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -758,36 +762,64 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   }
 
   let late=0,step=0,wait=1;
+  // Keep callers fixed. Only reads registered before a dispatch can share a trip.
   function story(){
     choose('#options',late);
-    const small=narrow.matches,w=small?422:650,h=180,mid=small?202:302;
-    const x=small?58:92,box=small?108:150,src=w-(small?46:75),sw=small?82:130;
-    const start=x+box/2+4,end=src-sw/2-6,bw=small?106:151;
-    $$('.comparison').forEach((row,i)=>{
-      const color=i?green:rust;
-      let svg=sketchBox(10+i,src,90,sw,138,color,i?mint:peach,true)+text(src,90,T('Source'),color);
-      keys.forEach((k,j)=>{
-        const y=31+j*59,after=late&&j===2;
-        svg+=sketchBox(15+3*i+j,x,y,box,41,after?rust:gray,after?peach:paper,false)+
-          text(x,y,`${names[j]}  read(${k})`,after?rust:ink)+
-          arrow(start,y,i?mid-bw/2-5:end,i?48+j*42:y,after?rust:color,after?700:0);
+    const small=narrow.matches,w=small?460:960,h=172;
+    const x=small?62:135,mid=small?217:462,right=small?380:803;
+    const cw=small?111:206,bw=small?134:238,rw=small?146:256;
+    const y=i=>31+55*i, start=x+cw/2+5, end=right-rw/2-6;
+    const detail=late?
+      T('C arrives after the first request has left. The loader must fetch key 1 again.'):
+      T('A and C share the result for key 1. The loader sends keys 1 and 2 in one request.');
+    $('#pattern figcaption').textContent=detail;
+
+    $$('.comparison').forEach((row,shared)=>{
+      const rounds=!shared?[[0],[1],[2]]:late?[[0,1],[2]]:[[0,1,2]];
+      let svg='';
+      names.forEach((name,i)=>{
+        svg+=sketchBox(10+shared*3+i,x,y(i),cw,41,gray,paper,false)+
+          text(x,y(i),`${name} · read(${keys[i]})`);
       });
-      if(i){
-        svg+=sketchBox(24,mid,90,bw,132,green,mint,true)+text(mid,late?46:55,T('Loader'),green)
-          +text(mid,late?74:91,late?'1 → A':'1 → A, C',ink,'label')+text(mid,late?98:119,'2 → B',ink,'label');
-        if(late)svg+=text(mid,132,'1 → C',rust,'label');
-        const send=(y,label,c,d)=>arrow(mid+bw/2+4,y,end,y,c,d)+text((mid+bw/2+end)/2,y-16,label,c,'label');
-        svg+=send(late?70:91,'[1, 2]',green,370);
-        if(late)svg+=send(135,'[1]',rust,1000);
-      }
-      const title=!i?T('Direct · 3 requests'):late?T('Shared · 2 requests'):T('Shared · 1 request');
-      const body=!i?T('Each module reads once, yet the system fetches key 1 twice.'):
-        late?T('The loader has already sent keys 1 and 2. C needs a second request for 1.'):
-        T('The loader sees all three reads. It sends keys 1 and 2 together and shares the first result with A and C.');
-      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
-      row.querySelector('h2').textContent=title;
-      row.querySelector('p').textContent=body;
-      row.querySelector('.outcome').classList.toggle('safe',i===1);
+      if(shared)svg+=text(mid,late?16:36,T('Loader'),ink);
+      const sent=new Set();
+      rounds.forEach((members,i)=>{
+        const target=shared&&late?(i?135:60):y(members[0])+27.5*(members.length-1);
+        const ids=members.map(j=>keys[j]);
+        const batch=[...new Set(ids)];
+        const repeat=sent.has(batch[0]);
+        const color=shared&&!repeat?green:rust;
+        const delay=shared&&i?830:0;
+        if(shared){
+          members.forEach((j,k)=>{
+            const slot=target+19*(k-(members.length-1)/2);
+            svg+=arrow(start,y(j),mid-bw/2-5,slot,gray,delay);
+          });
+          svg+=sketchBox(24+i,mid,target,bw,late?53:66,gray,paper,false);
+          const pitch=small?37:60;
+          ids.forEach((key,j)=>{
+            const cx=mid+pitch*(j-(ids.length-1)/2);
+            const duplicate=ids.indexOf(key)!==j;
+            svg+=`<g class="wave" style="--delay:${delay+180+j*70}ms">`+
+              sketchBox(30+members[j],cx,target,small?29:43,small?30:36,duplicate?gray:green,duplicate?paper:mint,false)+
+              text(cx,target,key,duplicate?gray:green,'part');
+            if(duplicate)svg+=`<path d="M${cx-15} ${target+13} l30 -26" fill="none" stroke="${rust}" stroke-width="3" stroke-linecap="round"/>`;
+            svg+='</g>';
+          });
+        }
+        const label=batch.length>1?T('Fetch {0} and {1}',...batch):
+          repeat?T('Fetch {0} again',batch[0]):T('Fetch {0}',batch[0]);
+        batch.forEach(k=>sent.add(k));
+        const sendAt=delay+(shared?520:0);
+        svg+=arrow(shared?mid+bw/2+5:start,target,end,target,color,sendAt)+
+          `<g class="wave" data-request="${batch.join(',')}" style="--delay:${sendAt+230}ms">`+
+          sketchBox(50+shared*3+i,right,target,rw,42,color,color===green?mint:peach,true)+
+          text(right,target,label,color)+'</g>';
+      });
+      const count=rounds.length===1?T('1 request'):T('{0} requests',rounds.length);
+      row.querySelector('strong').textContent=count;
+      const description=shared?detail:T('A, B and C send separate requests. Key 1 is fetched twice.');
+      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
     });
   }
 

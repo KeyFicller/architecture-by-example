@@ -19,9 +19,9 @@ Why does one format change affect three callers?
 
 ### [02 · Batch Loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
-How can independent modules share one request?
+Can three independent reads share one request?
 
-[![Three independent modules register reads before or after dispatch.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
+[![Compare three separate requests with a shared batch.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
 </td>
 </tr>
