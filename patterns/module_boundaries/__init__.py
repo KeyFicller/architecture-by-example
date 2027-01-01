@@ -1,1 +1,1 @@
-"""Dependency, visibility and isolated execution checks for packages."""
+"""A caller-owned read contract and a chunk adapter."""

@@ -24,9 +24,7 @@ from patterns.batch_loading.batch_loading import load
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
-from patterns.module_boundaries.module_boundaries import (
-    Reference, assemble, impact, packages, preview, validate, verify, write,
-)
+from patterns.module_boundaries.module_boundaries import assemble, preview
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -209,100 +207,69 @@ class Guide(unittest.TestCase):
         loop.run_one()
         self.assertEqual(trace, ["B", "A"])
 
-    def test_app_isolates_the_native_result(self):
-        read = assemble(lambda key: [b"a", b"", key.encode()])
-        self.assertEqual(preview(read, "bc", 2), b"ab")
-        self.assertTrue(validate(read, "bc", lambda data: data == b"abc"))
-        results = []
-        write(read, "bc", results.append)
-        self.assertEqual(results, [b"abc"])
-        self.assertEqual(assemble(lambda _: [])("key"), b"")
+    def test_adapter_joins_chunks_in_order(self):
+        fetch = Mock(side_effect=[[b"a", b"", b"bc"], [], [b"\0", b"d"]])
+        read = assemble(fetch)
+        fetch.assert_not_called()
+        self.assertEqual(preview(read, "first", 2), b"ab")
+        fetch.assert_called_once_with("first")
+        self.assertEqual(read("empty"), b"")
+        self.assertEqual(read("last"), b"\0d")
 
-    def test_diagram_matches_sample(self):
-        html = chapter_path("chapter-01").read_text(encoding="utf-8")
+    def test_extension_points(self):
+        for chapter in ("chapter-01", "chapter-02"):
+            for ext in ("py", "ts", "hpp"):
+                path = ROOT / f"{PAGES[chapter]}.{ext}"
+                self.assertEqual(path.read_text().count("@to_implement"), 1, path)
+
+    def test_diagram_change_scope_and_cycle(self):
+        html = chapter_path("chapter-01").read_text()
         graph, _ = json.JSONDecoder().raw_decode(html.split("const stable=", 1)[1])
-        self.assertEqual({k: set(v) for k, v in graph.items()}, packages())
-
-    def test_change_scope_and_cycle(self):
-        graph = packages()
-        self.assertEqual(impact(graph, "source"), {"source", "adapter"})
-        self.assertEqual(impact(graph, "contract"), set(graph) - {"source"})
-        for leak in ("source", "adapter"):
-            graph["contract"] = {leak}
-            self.assertEqual(impact(graph, "source"), set(graph))
+        script = html[html.index("  function impact("):html.index("  function labels()")]
+        script += """
+            const graph = JSON.parse(Deno.args[0]);
+            const affected = id => [...impact(graph, id).keys()].sort();
+            const results = [affected("source"), affected("contract")];
+            graph.contract.push("adapter");
+            results.push(affected("source"));
+            console.log(JSON.stringify(results));
+        """
+        output = subprocess.check_output(["deno", "eval", script, json.dumps(graph)], text=True)
+        self.assertEqual(json.loads(output), [
+            ["adapter", "source"], sorted(set(graph) - {"source"}), sorted(graph)
+        ])
 
     def test_core_without_adapter_in_all_languages(self):
         sample = ROOT / "patterns/module_boundaries"
-        graph = packages()
-
-        def run(root, loaded):
-            self.assertEqual(loaded, {"preview", "contract"})
-            with tempfile.TemporaryDirectory() as sandbox:
-                dest = Path(sandbox) / "module_boundaries"
-                dest.mkdir()
-                # Keep the shared imports and only the sections in the declared closure.
-                for ext in ("py", "ts", "hpp"):
-                    filename = "module_boundaries." + ext
-                    code = (sample / filename).read_text()
-                    header, *sections = re.split(r"^(?:// )?#{12} (\w+)\.\w+\n", code, flags=re.M)
-                    parts = dict(zip(sections[::2], sections[1::2]))
-                    self.assertEqual(set(parts), set(graph) | {"app", "packages", "impact", "boundary"})
-                    isolated = header + "".join(body for name, body in parts.items() if name in loaded)
-                    (dest / filename).write_text(isolated)
-                command = ("from module_boundaries import preview; "
-                           "assert preview(lambda key: b'abc', 'k', 2) == b'ab'")
-                subprocess.run([sys.executable, "-E", "-S", "-c", command],
-                               cwd=dest, check=True)
-                (dest / "check.ts").write_text(
-                    'import {preview} from "./module_boundaries.ts";\n'
-                    'if (preview(() => new Uint8Array([1,2]), "k", 1).length !== 1) throw Error();')
-                subprocess.run(["deno", "run", "--no-config", "--check", "check.ts"],
-                               cwd=dest, check=True)
-                (dest / "check.cpp").write_text(
-                    '#include "module_boundaries.hpp"\n'
-                    'int main() { return core::preview([](const std::string&) { '
-                    'return "abc"; }, "k", 2) != "ab"; }')
-                compiler = os.environ.get("CXX", "c++")
-                flags = shlex.split(os.environ.get("CXXFLAGS", ""))
-                if not any(f.startswith("-std=") for f in flags):
-                    flags.append("-std=c++14")
-                subprocess.run([compiler, *flags, "check.cpp", "-o", "check"], cwd=dest, check=True)
-                subprocess.run([str(dest / "check")], cwd=dest, check=True)
-            return True
-
-        refs = [Reference("preview", "contract", True)]
-        self.assertEqual(verify("preview", graph, refs, run), "pass")
-
-    def test_contract_does_not_construct_the_adapter(self):
-        graph = packages()
-        for consumer in ("preview", "validate", "write"):
-            self.assertEqual(verify(consumer, graph, [], lambda _, loaded:
-                                    loaded == {consumer, "contract"}), "pass")
-        for target in ("adapter", "source"):
-            self.assertEqual(verify("preview", graph, [Reference("contract", target, True)],
-                                    lambda *_: True), "undeclared")
-
-    def test_boundary_direct_dependency(self):
-        graph = {"app": {"api"}, "api": {"base"}, "base": set()}
-        run = Mock()
-        self.assertEqual(verify("app", graph, [Reference("app", "base", True)], run),
-                         "undeclared")
-        self.assertEqual(verify("app", graph, [Reference("base", "app", True)], run),
-                         "undeclared")
-        self.assertEqual(verify("app", graph, [Reference("api", "base", False)], run),
-                         "private")
-        run.assert_not_called()
-
-    def test_boundary_isolation(self):
-        graph = {"app": {"api", "ui"}, "api": {"base"}, "ui": {"base"},
-                 "base": set(), "unused": set()}
-        refs = [Reference("base", "base", False), Reference("app", "api", True),
-                Reference("unused", "api", False)]
-        run = Mock(return_value=True)
-        self.assertEqual(verify("app", graph, refs, run), "pass")
-        run.assert_called_once_with("app", {"app", "api", "ui", "base"})
-        self.assertEqual(verify("base", graph, refs, lambda _, loaded: "ui" in loaded),
-                         "isolation")
+        with tempfile.TemporaryDirectory() as sandbox:
+            dest = Path(sandbox) / "module_boundaries"
+            dest.mkdir()
+            for ext in ("py", "ts", "hpp"):
+                filename = "module_boundaries." + ext
+                code = (sample / filename).read_text()
+                header, *sections = re.split(r"^(?:// )?#{12} (\w+)\.\w+\n", code, flags=re.M)
+                parts = dict(zip(sections[::2], sections[1::2]))
+                self.assertEqual(set(parts), {"core", "adapter"})
+                (dest / filename).write_text(header + parts["core"])
+            command = ("from module_boundaries import preview; "
+                       "assert preview(lambda key: b'abc', 'k', 2) == b'ab'")
+            subprocess.run([sys.executable, "-E", "-S", "-c", command],
+                           cwd=dest, check=True)
+            (dest / "check.ts").write_text(
+                'import {preview} from "./module_boundaries.ts";\n'
+                'if (preview(() => new Uint8Array([1,2]), "k", 1).length !== 1) throw Error();')
+            subprocess.run(["deno", "run", "--no-config", "--check", "check.ts"],
+                           cwd=dest, check=True)
+            (dest / "check.cpp").write_text(
+                '#include "module_boundaries.hpp"\n'
+                'int main() { return core::preview([](const std::string&) { '
+                'return "abc"; }, "k", 2) != "ab"; }')
+            compiler = os.environ.get("CXX", "c++")
+            flags = shlex.split(os.environ.get("CXXFLAGS", ""))
+            if not any(f.startswith("-std=") for f in flags):
+                flags.append("-std=c++14")
+            subprocess.run([compiler, *flags, "check.cpp", "-o", "check"], cwd=dest, check=True)
+            subprocess.run([str(dest / "check")], cwd=dest, check=True)
 
     def test_boundary_boot_in_fresh_process(self):
         # A dynamic import in startup code bypasses the reference list.
@@ -317,10 +284,9 @@ class Guide(unittest.TestCase):
                     return subprocess.run([sys.executable, "-E", "-S", "-c", "import " + root],
                                           cwd=sandbox, capture_output=True).returncode == 0
             self.assertTrue(run("base", {"base", "feature"}))
-            graph = {"base": set(), "feature": {"base"}}
-            self.assertEqual(verify("base", graph, [], run), "isolation")
+            self.assertFalse(run("base", {"base"}))
             (packages / "base.py").write_text("ready = True")
-            self.assertEqual(verify("base", graph, [], run), "pass")
+            self.assertTrue(run("base", {"base"}))
 
     def test_change_pruning(self):
         merge = Mock(side_effect=max)

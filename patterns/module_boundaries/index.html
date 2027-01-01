@@ -312,8 +312,7 @@ p+p{margin-top:9px}
 .pass{color:var(--teal)}
 .fail{color:#a43e15}
 #reason,#scopeText{font-size:16px}
-.algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
-.algorithm li.condition.deeper a,.algorithm li.deeper:not(.condition){padding-left:8.4em}
+.algorithm li.condition.nested a{padding-left:5.2em}
 #references a{font-size:15px;color:var(--teal);font-weight:600}
 #references a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9db5ad}
 #references h2{font-size:21px}
@@ -347,8 +346,7 @@ p+p{margin-top:9px}
  #exposure span{font-size:15px}
  #scopeText,#reason{font-size:14px}
  section+section,#principle{margin-top:23px;padding-top:19px}
- .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:4.2em}
- .algorithm li.condition.deeper a,.algorithm li.deeper:not(.condition){padding-left:5.1em}
+ .algorithm li.condition.nested a{padding-left:3.5em}
 }
 @media(max-width:400px){
  .answer{font-size:14px}
@@ -491,55 +489,20 @@ p+p{margin-top:9px}
 <p class="hint" data-i18n>This simulation checks explicit imports and startup. Also run the feature’s tests in isolation to catch dependencies first used after startup.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>Wire the implementation and trace its callers</h2>
-<p data-i18n>The adapter joins chunks. The entry point supplies it to callers.</p>
+<h2 data-i18n>The caller defines the interface</h2>
 <figure class="algorithm">
 <figcaption data-i18n><b>Algorithm 1</b> Dependency inversion</figcaption>
 <ol lang="en">
-<li><b>type</b> Read = Key → Bytes</li>
-<li><b>function</b> Adapt(fetch) → Read</li>
-<li class="condition input"><a href="#cpp-notify" data-check="notify"><span><b>return</b> λkey. Concat(fetch(key))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li><b>function</b> Assemble(fetch) → Read</li>
-<li class="condition input"><a href="#cpp-wire" data-check="wire"><span><b>return</b> Adapt(fetch)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-</ol>
-</figure>
-<p class="bridge" data-i18n>Reverse the dependency graph and visit each caller once. A visited set terminates the search even when the graph has a cycle.</p>
-<figure class="algorithm">
-<figcaption data-i18n><b>Algorithm 2</b> Change impact</figcaption>
-<ol lang="en">
-<li><b>function</b> Impact(D, changed)</li>
-<li class="nested">callers ← Map(default = ∅)</li>
-<li class="nested"><b>for each</b> (a → b) <b>in</b> D <b>do</b></li>
-<li class="condition input deep"><a href="#cpp-reverse" data-check="reverse"><span>callers[b] ← callers[b] ∪ {a}</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested">seen ← {changed}</li>
-<li class="nested">pending ← [changed]</li>
-<li class="nested"><b>while</b> pending ≠ [] <b>do</b></li>
-<li class="deep">v ← Pop(pending)</li>
-<li class="deep"><b>for each</b> u <b>in</b> callers[v] ∖ seen <b>do</b></li>
-<li class="condition input deeper"><a href="#cpp-visit" data-check="visit"><span>seen ← seen ∪ {u}</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="deeper">Push(pending, u)</li>
-<li class="nested"><b>return</b> seen</li>
-</ol>
-</figure>
-<p class="bridge" data-i18n>For isolation, follow dependencies forward. Reject undeclared references, then test with only the declared packages present.</p>
-<figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 3</b> Verify a package boundary</figcaption>
-<div class="signature"><div data-i18n><b>Input</b> Root package p, declared DAG D, resolved references R</div><div data-i18n><b>Output</b> First failure or success</div></div>
-<ol lang="en">
-<li><b>function</b> Verify(p, D, R)</li>
-<li class="nested">S ← {p} ∪ Reachable(D, p)</li>
-<li class="nested"><b>for each</b> (a, b, symbol) ∈ R <b>do</b></li>
-<li class="deep"><b>if</b> a ∉ S ∨ a = b <b>then continue</b></li>
-<li class="condition input deep"><a href="#cpp-input" data-check="input" title="See the direct dependency check" data-i18n="title"><span><b>if</b> b ∉ D[a] <b>then return</b> Undeclared</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition output deep"><a href="#cpp-private" data-check="private"><span><b>if</b> symbol ∉ Exports(b) <b>then return</b> Private</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition"><a href="#cpp-output" data-check="output" title="See the isolated test" data-i18n="title"><span><b>if not</b> BootAndTest(p, S) <b>then return</b> Isolation</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><b>return</b> Pass</li>
+<li class="condition input"><a href="#cpp-contract" data-check="contract"><span><b>type</b> Read = Key → Bytes</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Preview(read: Read, key, limit)</li>
+<li class="condition input nested"><a href="#cpp-caller" data-check="caller"><span><b>return</b> Prefix(read(key), limit)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition output"><a href="#cpp-wire" data-check="wire"><span><b>function</b> Assemble(fetch) → Read</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition output nested"><a href="#cpp-notify" data-check="notify"><span><b>return</b> λkey. Concat(fetch(key))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>Each divider marks a module. Pass a chunked reader to <code>assemble</code>. Try <code>impact(packages(), "source")</code> to trace the change.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -606,13 +569,8 @@ const translate = (() => {
     "Load by name": "按名称加载",
     "Inject at startup": "由入口注入",
     "This simulation checks explicit imports and startup. Also run the feature’s tests in isolation to catch dependencies first used after startup.": "模拟实验只检查显式引用和启动。还要在隔离环境里执行功能测试，才能发现启动后才用到的依赖。",
-    "Wire the implementation and trace its callers": "组装实现，反查影响范围",
+    "The caller defines the interface": "调用方定义接口",
     "<b>Algorithm 1<\/b> Dependency inversion": "<b>算法 1<\/b> 依赖倒置",
-    "Reverse the dependency graph and visit each caller once. A visited set terminates the search even when the graph has a cycle.": "把依赖图反过来，每个调用方只访问一次。即使有环，搜索也会结束。",
-    "<b>Algorithm 2<\/b> Change impact": "<b>算法 2<\/b> 变更影响范围",
-    "For isolation, follow dependencies forward. Reject undeclared references, then test with only the declared packages present.": "验证隔离时正向走。拒绝未声明的引用，再只用声明过的依赖启动测试。",
-    "<b>Algorithm 3<\/b> Verify a package boundary": "<b>算法 3<\/b> 验证包边界",
-    "Each divider marks a module. Pass a chunked reader to <code>assemble<\/code>. Try <code>impact(packages(), \"source\")<\/code> to trace the change.": "分隔线标出各个模块。把分块读取函数传给 <code>assemble<\/code>，用 <code>impact(packages(), \"source\")<\/code> 查看影响范围。",
     "Further reading": "参考资料",
     "Ports, adapters and testing the inside in isolation.": "端口、适配器与独立测试。",
     "Control flow and source dependencies can point in opposite directions.": "控制流与源码依赖可以指向相反的方向。",
@@ -638,10 +596,6 @@ const translate = (() => {
     "Loading the adapter by name hides the reference from the import checker. The missing module still breaks startup.": "按名称加载绕过了显式引用检查，却没有消除依赖。启动时仍然找不到适配器。",
     "The test supplies a reader directly. No adapter or source needs to be installed to test Preview.": "测试直接传入读取函数。即使没有安装适配器和数据源，预览也能独立运行。",
     "↑ Back to diagram": "↑ 回到图解",
-    "<b>Input<\/b> Root package p, declared DAG D, resolved references R": "<b>输入<\/b> 目标包 p、声明的有向无环依赖图 D、已解析的引用 R",
-    "<b>Output<\/b> First failure or success": "<b>输出<\/b> 首个失败原因或通过",
-    "See the direct dependency check": "查看直接依赖检查",
-    "See the isolated test": "查看隔离测试",
     "Change": "改动位置",
     "02 · Batch loading →": "02 · 批量读取 →",
     "Provider type": "实现中的类型",
@@ -651,7 +605,6 @@ const translate = (() => {
     "Which changes can the adapter absorb?": "哪些变化能被适配器挡住？",
     "Three callers expect a complete value. The backend starts returning chunks. Select a change to see which modules need review.": "三个调用方都要完整数据，底层改成了分块返回。",
     "Joining chunks preserves the contract at the cost of buffering the whole value. Streaming changes what callers must handle.": "拼接分块能保住接口，代价是缓存完整数据。若改成流式接口，调用方也要处理分块和中途失败。",
-    "The adapter joins chunks. The entry point supplies it to callers.": "适配器拼接分块，应用入口把它传给调用方。",
     "Caller": "调用方",
     "Interface": "接口",
     "Provider": "实现",
@@ -784,7 +737,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "module_boundaries.hpp", "code": "#pragma once\n#include <cstddef>\n#include <functional>\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\n// ############ contract.hpp\nnamespace core {\n// A successful read returns the complete value, including an empty one.\n// std::string carries raw bytes, including embedded nulls.\nusing Read = std::function<std::string(const std::string&)>;\n}\n\n// ############ preview.hpp\nnamespace core {\ninline std::string preview(const Read& read, const std::string& key, std::size_t limit) {\n    return read(key).substr(0, limit);\n}\n}\n\n// ############ validate.hpp\nnamespace core {\ntemplate<class Accept>\nbool validate(const Read& read, const std::string& key, Accept accept) {\n    return accept(read(key));\n}\n}\n\n// ############ write.hpp\nnamespace core {\ntemplate<class Sink>\nvoid write(const Read& read, const std::string& key, Sink sink) {\n    sink(read(key));\n}\n}\n\n// ############ source.hpp\nnamespace driver {\n// Supply the native driver here. Chunks arrive in order.\nusing Fetch = std::function<std::vector<std::string>(const std::string&)>;\n}\n\n// ############ adapter.hpp\nnamespace adapter {\ninline core::Read adapt(driver::Fetch fetch) {\n    return [fetch](const std::string& key) {\n        std::string value;\n        for (const auto& chunk : fetch(key)) value.append(chunk);\n        return value;\n    };\n}\n}\n\n// ############ app.hpp\nnamespace app {\ninline core::Read assemble(driver::Fetch fetch) {\n    // Bind at startup. Pass the resulting function to each consumer.\n    return adapter::adapt(fetch);\n}\n}\n\n// ############ packages.hpp\nnamespace boundaries {\nusing Packages = std::set<std::string>;\nusing Graph = std::map<std::string, Packages>;\n\ninline Graph packages() {\n    return {\n        {\"preview\", {\"contract\"}},\n        {\"validate\", {\"contract\"}},\n        {\"write\", {\"contract\"}},\n        {\"contract\", {}},\n        {\"adapter\", {\"contract\", \"source\"}},\n        {\"source\", {}},\n    };\n}\n}\n\n// ############ impact.hpp\nnamespace boundaries {\ninline Packages impact(const Graph& deps, const std::string& changed) {\n    Graph callers;\n    for (const auto& entry : deps) callers[entry.first] = {};\n    for (const auto& entry : deps)\n        for (const auto& target : entry.second)\n            callers.at(target).insert(entry.first);\n\n    Packages affected{changed};\n    std::vector<std::string> pending{changed};\n    while (!pending.empty()) {\n        const auto current = pending.back();\n        pending.pop_back();\n        for (const auto& caller : callers.at(current)) {\n            if (affected.insert(caller).second) pending.push_back(caller);\n        }\n    }\n    return affected;\n}\n}\n\n// ############ boundary.hpp\nnamespace boundaries {\nstruct Reference {\n    std::string source, target;\n    bool exported;  // Visibility of the symbol in the target package.\n};\nenum class Result { undeclared, private_symbol, isolation, pass };\n\n// Run after validating the package manifests form a DAG.\ntemplate<class BootAndTest>\nResult verify(const std::string& root, const Graph& deps,\n              const std::vector<Reference>& refs, BootAndTest boot_and_test) {\n    Packages loaded;\n    std::vector<std::string> pending{root};\n    while (!pending.empty()) {\n        const auto pkg = pending.back();\n        pending.pop_back();\n        if (!loaded.insert(pkg).second) continue;\n        const auto& direct = deps.at(pkg);\n        pending.insert(pending.end(), direct.begin(), direct.end());\n    }\n\n    for (const auto& ref : refs) {\n        if (!loaded.count(ref.source) || ref.source == ref.target) continue;\n        if (!deps.at(ref.source).count(ref.target)) return Result::undeclared;\n        if (!ref.exported) return Result::private_symbol;\n    }\n\n    return boot_and_test(root, loaded) ? Result::pass : Result::isolation;\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n} // namespace boundaries\n", "checks": {"127": "private", "59": "wire", "49": "notify", "87": "reverse", "95": "visit", "126": "input", "130": "output"}}, {"name": "module_boundaries.py", "code": "from collections.abc import Callable, Iterable, Mapping, Set\nfrom dataclasses import dataclass\n\n\n############ contract.py\n# A successful read returns the complete value, including an empty one.\nRead = Callable[[str], bytes]\n\n\n############ preview.py\ndef preview(read: Read, key: str, limit: int) -> bytes:\n    return read(key)[:max(0, limit)]\n\n\n############ validate.py\ndef validate(read: Read, key: str, accept: Callable[[bytes], bool]) -> bool:\n    return accept(read(key))\n\n\n############ write.py\ndef write(read: Read, key: str, sink: Callable[[bytes], None]) -> None:\n    sink(read(key))\n\n\n############ source.py\n# Supply the native driver here. Chunks arrive in order.\nFetch = Callable[[str], Iterable[bytes]]\n\n\n############ adapter.py\ndef adapt(fetch: Fetch) -> Read:\n    def read(key: str) -> bytes:\n        return b\"\".join(fetch(key))\n\n    return read\n\n\n############ app.py\ndef assemble(fetch: Fetch) -> Read:\n    # Bind at startup. Pass the resulting function to each consumer.\n    return adapt(fetch)\n\n\n############ packages.py\ndef packages() -> dict[str, set[str]]:\n    return {\n        \"preview\": {\"contract\"},\n        \"validate\": {\"contract\"},\n        \"write\": {\"contract\"},\n        \"contract\": set(),\n        \"adapter\": {\"contract\", \"source\"},\n        \"source\": set(),\n    }\n\n\n############ impact.py\ndef impact(deps: Mapping[str, Iterable[str]], changed: str) -> set[str]:\n    callers: dict[str, set[str]] = {name: set() for name in deps}\n    for caller, targets in deps.items():\n        for target in targets:\n            callers[target].add(caller)\n\n    affected = {changed}\n    pending = [changed]\n    while pending:\n        current = pending.pop()\n        for caller in callers[current]:\n            if caller not in affected:\n                affected.add(caller)\n                pending.append(caller)\n    return affected\n\n\n############ boundary.py\n@dataclass(frozen=True)\nclass Reference:\n    source: str\n    target: str\n    exported: bool  # Visibility of the symbol in the target package.\n\n\ndef verify(root: str, deps: Mapping[str, Set[str]], refs: Iterable[Reference],\n           boot_and_test: Callable[[str, Set[str]], bool]) -> str:\n    loaded: set[str] = set()\n    pending = [root]\n    while pending:\n        package = pending.pop()\n        if package not in loaded:\n            loaded.add(package)\n            pending.extend(deps[package])\n\n    for ref in refs:\n        if ref.source not in loaded or ref.source == ref.target:\n            continue\n        if ref.target not in deps[ref.source]:\n            return \"undeclared\"\n        if not ref.exported:\n            return \"private\"\n\n    return \"pass\" if boot_and_test(root, loaded) else \"isolation\"\n\n\n# Supply resolved references from your build tools. Run the callback in\n# a fresh process with only the listed packages and external libraries.\n", "checks": {"96": "private", "40": "wire", "32": "notify", "60": "reverse", "68": "visit", "94": "input", "99": "output"}}, {"name": "module_boundaries.ts", "code": "// ############ contract.ts\n// A successful read returns the complete value, including an empty one.\nexport type Read = (key: string) => Uint8Array;\n\n// ############ preview.ts\nexport function preview(read: Read, key: string, limit: number): Uint8Array {\n  return read(key).slice(0, Math.max(0, limit));\n}\n\n// ############ validate.ts\nexport function validate(read: Read, key: string, accept: (value: Uint8Array) => boolean): boolean {\n  return accept(read(key));\n}\n\n// ############ write.ts\nexport function write(read: Read, key: string, sink: (value: Uint8Array) => void): void {\n  sink(read(key));\n}\n\n// ############ source.ts\n// Supply the native driver here. Chunks arrive in order.\nexport type Fetch = (key: string) => Iterable<Uint8Array>;\n\n// ############ adapter.ts\nexport function adapt(fetch: Fetch): Read {\n  return (key) => {\n    const chunks = Array.from(fetch(key), chunk => chunk.slice());\n    const size = chunks.reduce((n, chunk) => n + chunk.length, 0);\n    const value = new Uint8Array(size);\n    let offset = 0;\n    for (const chunk of chunks) {\n      value.set(chunk, offset);\n      offset += chunk.length;\n    }\n    return value;\n  };\n}\n\n// ############ app.ts\nexport function assemble(fetch: Fetch): Read {\n  // Bind at startup. Pass the resulting function to each consumer.\n  return adapt(fetch);\n}\n\n// ############ packages.ts\nexport function packages(): Map<string, Set<string>> {\n  return new Map([\n    [\"preview\", new Set([\"contract\"])],\n    [\"validate\", new Set([\"contract\"])],\n    [\"write\", new Set([\"contract\"])],\n    [\"contract\", new Set<string>()],\n    [\"adapter\", new Set([\"contract\", \"source\"])],\n    [\"source\", new Set<string>()],\n  ]);\n}\n\n// ############ impact.ts\nexport function impact(deps: ReadonlyMap<string, Iterable<string>>, changed: string): Set<string> {\n  const callers = new Map<string, Set<string>>();\n  for (const name of deps.keys()) callers.set(name, new Set());\n  for (const [caller, targets] of deps) {\n    for (const target of targets) {\n      const users = callers.get(target);\n      if (!users) throw new Error(\"Unknown target \" + target);\n      users.add(caller);\n    }\n  }\n\n  if (!callers.has(changed)) throw new Error(\"Unknown module \" + changed);\n  const affected = new Set([changed]);\n  const pending = [changed];\n  while (pending.length) {\n    const current = pending.pop()!;\n    for (const caller of callers.get(current)!) {\n      if (affected.has(caller)) continue;\n      affected.add(caller);\n      pending.push(caller);\n    }\n  }\n  return affected;\n}\n\n// ############ boundary.ts\n// Run after validating the package manifests form a DAG.\nexport type Reference = {\n  source: string;\n  target: string;\n  exported: boolean; // Visibility of the symbol in the target package.\n};\n\nexport function verify(\n  root: string,\n  deps: ReadonlyMap<string, ReadonlySet<string>>,\n  refs: Iterable<Reference>,\n  bootAndTest: (root: string, loaded: ReadonlySet<string>) => boolean,\n): \"undeclared\" | \"private\" | \"isolation\" | \"pass\" {\n  const loaded = new Set<string>();\n  const pending = [root];\n  while (pending.length) {\n    const pkg = pending.pop()!;\n    if (loaded.has(pkg)) continue;\n    const direct = deps.get(pkg);\n    if (!direct) throw new Error(\"Missing manifest for \" + pkg);\n    loaded.add(pkg);\n    for (const target of direct) pending.push(target);\n  }\n\n  for (const ref of refs) {\n    if (!loaded.has(ref.source) || ref.source === ref.target) continue;\n    if (!deps.get(ref.source)!.has(ref.target)) return \"undeclared\";\n    if (!ref.exported) return \"private\";\n  }\n\n  return bootAndTest(root, loaded) ? \"pass\" : \"isolation\";\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n", "checks": {"110": "private", "41": "wire", "31": "notify", "64": "reverse", "75": "visit", "109": "input", "113": "output"}}];
+ const files=[{"name": "module_boundaries.hpp", "code": "#pragma once\n#include <cstddef>\n#include <functional>\n#include <string>\n#include <vector>\n\n// ############ core.hpp\nnamespace core {\nusing Read = std::function<std::string(const std::string&)>;\n\ninline std::string preview(const Read& read, const std::string& key, std::size_t limit) {\n    return read(key).substr(0, limit);\n}\n}\n\n// ############ adapter.hpp\n// @to_implement Fetch returns the chunks for one key in order.\nusing Fetch = std::function<std::vector<std::string>(const std::string&)>;\n\ninline core::Read assemble(Fetch fetch) {\n    return [fetch](const std::string& key) {\n        std::string value;\n        for (const auto& chunk : fetch(key)) value += chunk;\n        return value;\n    };\n}\n", "checks": {"8": "contract", "11": "caller", "19": "wire", "22": "notify"}}, {"name": "module_boundaries.py", "code": "from collections.abc import Callable, Iterable\n\n############ core.py\nRead = Callable[[str], bytes]\n\ndef preview(read: Read, key: str, limit: int) -> bytes:\n    return read(key)[:max(0, limit)]\n\n############ adapter.py\n# @to_implement Fetch yields the chunks for one key in order.\nFetch = Callable[[str], Iterable[bytes]]\n\ndef assemble(fetch: Fetch) -> Read:\n    return lambda key: b\"\".join(fetch(key))\n", "checks": {"3": "contract", "6": "caller", "12": "wire", "13": "notify"}}, {"name": "module_boundaries.ts", "code": "// ############ core.ts\nexport type Read = (key: string) => Uint8Array;\n\nexport function preview(read: Read, key: string, limit: number) {\n  return read(key).slice(0, Math.max(0, limit));\n}\n\n// ############ adapter.ts\n// @to_implement Fetch yields the chunks for one key in order.\ntype Fetch = (key: string) => Iterable<Uint8Array>;\n\nexport function assemble(fetch: Fetch): Read {\n  function* bytes(key: string) {\n    for (const chunk of fetch(key)) yield* chunk;\n  }\n  return key => Uint8Array.from(bytes(key));\n}\n", "checks": {"1": "contract", "4": "caller", "11": "wire", "15": "notify"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
   const stable={

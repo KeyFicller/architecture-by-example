@@ -1,7 +1,5 @@
 import { load } from "../patterns/batch_loading/batch_loading.ts";
-import {
-  assemble, impact, packages, preview, validate, verify, write,
-} from "../patterns/module_boundaries/module_boundaries.ts";
+import { assemble, preview } from "../patterns/module_boundaries/module_boundaries.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
@@ -134,35 +132,16 @@ Deno.test("a page table preserves order across scattered and contiguous frames",
   }
 });
 
-Deno.test("direct dependencies, private symbols and isolated boot", () => {
-  const deps = new Map([
-    ["app", new Set(["api"])], ["api", new Set(["base"])],
-    ["base", new Set<string>()], ["unused", new Set<string>()],
-  ]);
-  const run = (root: string, loaded: ReadonlySet<string>) =>
-    root === "app" && loaded.size === 3 && loaded.has("base") && !loaded.has("unused");
-  const ref = {source: "app", target: "api", exported: true};
-  if (verify("app", deps, [ref], run) !== "pass") throw Error("closure");
-  if (verify("app", deps, [{...ref, target: "base"}], run) !== "undeclared") throw Error("transitive");
-  if (verify("app", deps, [{...ref, exported: false}], run) !== "private") throw Error("private");
-  if (verify("app", deps, [ref], () => false) !== "isolation") throw Error("startup");
-});
-
-Deno.test("the adapter preserves the contract, even across chunk boundaries", () => {
-  const read = assemble(() => [new Uint8Array([1]), new Uint8Array([2, 3])]);
-  if (preview(read, "k", 2).join() !== "1,2") throw Error("preview");
-  if (!validate(read, "k", bytes => bytes.length === 3)) throw Error("validate");
-  const out: number[] = [];
-  write(read, "k", bytes => out.push(...bytes));
-  if (out.join() !== "1,2,3") throw Error("write");
-});
-
-Deno.test("a back edge expands the impact of a change", () => {
-  const deps = packages();
-  const affected = impact(deps, "source");
-  if (affected.size !== 2 || !affected.has("adapter")) throw Error("isolated");
-  deps.get("contract")!.add("adapter");
-  if (impact(deps, "source").size !== 6) throw Error("cycle");
+Deno.test("the adapter preserves chunks even if the source reuses a buffer", () => {
+  const read = assemble(function* (key) {
+    const buffer = new Uint8Array(1);
+    for (const c of key) {
+      buffer[0] = Number(c);
+      yield buffer;
+    }
+  });
+  if (read("123").join() !== "1,2,3" || read("").length) throw Error("chunk order");
+  if (preview(read, "123", 2).join() !== "1,2") throw Error("prefix");
 });
 
 Deno.test("deduplicate before splitting and restore the original slots", async () => {

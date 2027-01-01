@@ -37,13 +37,10 @@ PAGES = {
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
-        "private": ("if (!ref.exported)", "if not ref.exported:", "if (!ref.exported)"),
-        "wire": ("return adapter::adapt(fetch)", "return adapt(fetch)", "return adapt(fetch)"),
-        "notify": ("value.append(chunk)", 'return b"".join(fetch(key))', "value.set(chunk, offset)"),
-        "reverse": ("callers.at(target).insert", "callers[target].add", "users.add(caller)"),
-        "visit": ("affected.insert(caller)", "affected.add(caller)", "affected.add(caller)"),
-        "input": ("!deps.at(ref.source)", "ref.target not in deps", "!deps.get(ref.source)"),
-        "output": ("return boot_and_test(", "if boot_and_test(", "return bootAndTest("),
+        "contract": ("using Read =", "Read = Callable", "type Read ="),
+        "caller": ("return read(key)", "return read(key)", "return read(key)"),
+        "wire": ("core::Read assemble(", "def assemble(", "function assemble("),
+        "notify": ("value += chunk", 'b"".join(fetch(key))', "Uint8Array.from(bytes(key))"),
     },
     "skyframe": {
         "input": ("graph.at(dep).version !=", "if self.graph[dep].version !=", "!.version !== version"),
@@ -51,7 +48,7 @@ LINKS = {
     },
     "chapter-02": {
         "unique": ("seen.insert(key)", "dict.fromkeys(keys)", "new Set(keys)"),
-        "chunk": ("std::vector<K> batch(", "batch = unique[", "batch = unique.slice"),
+        "chunk": ("auto last = ", "batch = unique[", "batch = unique.slice"),
         "fetch": ("found.merge(fetch_many", "found.update(fetch_many", "await fetchMany"),
         "restore": ("auto it = found.find", "found.get(key)", "found.get(key)"),
     },
