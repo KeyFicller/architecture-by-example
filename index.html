@@ -104,18 +104,18 @@ a:hover .arrow{color:#bc491b}
 </div></a>
 <a class="chapter" href="patterns/event_loop/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
- <path stroke="#cbd8ce" stroke-dasharray="3 6" stroke-width="1.5" d="M24 15v139M103 15v139M263 15v139M343 15v139M428 15v139"/>
- <path stroke="#3d675d" fill="#e4efea" d="M34 31q-6 0 -6 7l1 31q0 7 6 7l57 -1q6 0 6 -7l-1 -31q0 -6 -6 -6Z M355 31q-6 0 -6 6l-1 33q0 6 6 6l64 -1q6 0 6 -6l-1 -32q0 -7 -6 -7Z"/>
- <path stroke="#126653" fill="#c9f2df" d="M116 31q-7 0 -7 7l-1 31q0 6 7 6l136 1q7 0 7 -7l-1 -32q0 -6 -7 -6Z"/>
- <path fill="url(#hatch)" d="M110 32H256V74H110Z"/>
- <rect x="269" y="31" width="67" height="44" rx="7" stroke="#91a69e" stroke-dasharray="5 6" stroke-width="1.7"/>
- <path stroke="#bb4d1c" d="M103 76q0 30 17 35l-3 -9m3 9-10 2 M330 112q14 -8 13 -34l-6 9m6 -9 6 9"/>
- <path stroke="#c15224" fill="#ffdfbe" d="M125 116q-7 0 -7 7l-1 20q0 6 7 6l201 -1q7 0 7 -6l-1 -19q0 -7 -6 -7Z"/>
+ <path stroke="#cbd8ce" stroke-dasharray="4 5" stroke-width="1.5" d="M27 14v141M126 14v141M230 14v141M330 14v141M432 14v141"/>
+ <path stroke="#a84415" fill="#ffdfbd" d="M32 29l193 -1 1 44 -194 1z M336 29l91 1 -1 43 -90 -1z"/>
+ <path stroke="#537469" fill="#f4f7f1" d="M236 29l87 -1 1 44 -88 1z M236 103l88 -1 -1 43 -87 1z"/>
+ <path stroke="#126c57" fill="#dff0e7" d="M32 103l89 -1 -1 43 -88 1z"/>
+ <path fill="url(#hatch)" d="M32 103h89v42H32z"/>
+ <path stroke="#91a69e" stroke-dasharray="5 5" stroke-width="1.8" d="M132 103l93 -1v43l-93 1z"/>
+ <path stroke="#126c57" d="M382 78q-148 20 -302 16l8 -5m-8 5 8 5"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>03 · Asynchronous I/O</div>
 <h2 class="title"><span data-i18n>Event loop</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why does one slow request stall the rest?</p>
+<p data-i18n>If only A needs data, why does B have to wait?</p>
 </div></a>
 <a class="chapter" href="patterns/bounded_queue/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -197,7 +197,7 @@ const translate = (() => {
     "Architecture patterns": "架构模式",
     "Event loop": "事件循环",
     "03 · Asynchronous I/O": "03 · 异步 I/O",
-    "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？",
+    "If only A needs data, why does B have to wait?": "A 在等数据，为什么 B 也得等？",
     "04 · Load management": "04 · 过载保护",
     "Bounded queue": "有界队列",
     "How do you keep waits short when traffic doubles?": "流量突然翻倍，怎样避免越忙越慢？",

@@ -1,25 +1,24 @@
+// ############ io.ts
 type Task = () => void;
+// @to_implement Start I/O without blocking. Deliver wake on the loop thread.
 type Start = (wake: Task) => void;
 
-// Deliver all callbacks on the loop thread.
+// ############ loop.ts
 export class Loop {
   private readonly ready: Task[] = [];
 
-  post(task: Task): void {
+  post(task: Task) {
     this.ready.push(task);
   }
 
-  waitFor(start: Start, resume: Task): void {
+  waitFor(start: Start, resume: Task) {
     let pending: Task | undefined = resume;
-
-    const wake = () => {
+    start(() => {
       if (!pending) return;
       const task = pending;
       pending = undefined;
       this.post(task);
-    };
-
-    start(wake);
+    });
   }
 
   runOne(): boolean {
@@ -29,10 +28,3 @@ export class Loop {
     return true;
   }
 }
-
-// TODO: Supply a nonblocking start(wake) and the remaining work.
-// const loop = new Loop();
-// loop.post(() => loop.waitFor(start, resume));
-// loop.post(other);
-// On each host turn, deliver events and call loop.runOne().
-// If it returns false, wait for an event before trying again.

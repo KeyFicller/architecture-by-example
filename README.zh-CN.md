@@ -30,9 +30,9 @@
 
 ### [03 · 事件循环](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
-一个请求等 I/O，整个线程都被占住。
+A 在等数据，为什么 B 也得等？
 
-[![A 等待 I/O 时，线程先执行 B。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
+[![同一条线程上，对比阻塞调用和事件循环中 B 的完成时间。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

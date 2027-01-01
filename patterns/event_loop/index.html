@@ -115,8 +115,8 @@ button:enabled:hover,a:hover{filter:brightness(.82)}
 :focus-visible{outline:3px solid #db7a42;outline-offset:3px}
 figure,h1,h2,p,pre{margin:0}
 header{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line)}
-.top,.brand,nav,footer,.tag,#figResult,.dagControls,.dagControls button,.toolbar,#langs,.actions{display:flex;align-items:center}
-.top,footer,#figResult,.toolbar{justify-content:space-between}
+.top,.brand,nav,footer,.tag,.toolbar,#langs,.actions{display:flex;align-items:center}
+.top,footer,.toolbar{justify-content:space-between}
 .top{max-width:1160px;width:92%;margin:auto;height:62px}
 .brand{gap:10px;font-size:17px;font-weight:700;letter-spacing:-.5px}
 .brand svg{width:30px;height:32px}
@@ -131,18 +131,7 @@ p{font-size:17px;line-height:1.72;color:#384e49;max-width:860px;text-wrap:pretty
 .answer{font-size:clamp(17px,1.45vw,20px);margin-bottom:24px;max-width:none}
 strong{color:var(--teal);font-weight:640}
 #pattern{background:#fffefa;border:1px solid #cfdbd1;border-radius:12px;overflow:hidden}
-#patternGraph{background:radial-gradient(#d7ded6 .9px,transparent 1px) 0 0/18px 18px,#fffef9;padding:10px 7px}
-#patternGraph svg{display:block;width:100%;max-height:318px}
-#patternGraph text{pointer-events:none;font:400 22px var(--hand);text-anchor:middle}
-#patternGraph .result{font-size:20px;font-weight:bold}
-#patternGraph .label{font-size:17px}
-#patternGraph .stop{font-size:18px}
-#figResult{position:relative;padding:16px 22px 14px;gap:14px;border-top:1px solid var(--line);color:#28463e;font-size:17px}
-.dagControls{flex:none;gap:7px}
-.dagControls button{width:39px;height:39px;border-radius:7px;border:1px solid #d1dcd6;justify-content:center;gap:7px}
 .icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#dagPlay{width:112px;font-weight:600;font-size:15px;border:0;color:white;background:#19443d}
-#dagPrev svg{transform:rotate(180deg)}
 section+section{margin-top:44px;border-top:1px solid var(--line);padding-top:34px}
 h2{font-size:29px;line-height:1.28;letter-spacing:-.035em;margin-bottom:12px;font-weight:660}
 #rule .algorithm{max-width:810px;margin:23px auto 0;border-block:2px solid #223532;color:#182727;font:18px/1.65 var(--hand);background:#fffefa}
@@ -178,11 +167,10 @@ h2{font-size:29px;line-height:1.28;letter-spacing:-.035em;margin-bottom:12px;fon
 footer{padding:28px 0 40px;margin-top:55px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 @media(min-width:761px) and (max-height:790px){
  .top{height:53px}#design{padding-top:21px}h1{font-size:38px;margin:9px 0}
- .answer{margin-bottom:17px}#patternGraph{padding-block:4px}
+ .answer{margin-bottom:17px}
 }
 @media(max-width:900px){
  .top{height:57px}nav{gap:14px}
- #figResult{font-size:15px;padding:12px 15px}
 }
 @media(max-width:760px){
  html{scroll-padding-top:92px}
@@ -192,10 +180,6 @@ footer{padding:28px 0 40px;margin-top:55px;border-top:1px solid var(--line);colo
  #design{padding-top:18px}.tag{font-size:13px;gap:10px}
  h1{font-size:clamp(28px,6vw,35px);margin:8px 0 10px}
  .answer,p{font-size:15px;line-height:1.56}.answer{margin-bottom:15px}
- #patternGraph{padding:4px 0}#patternGraph svg{max-height:clamp(325px,46vh,420px)}
- #patternGraph text{font-size:20px}
- #figResult{flex-direction:column;gap:7px;text-align:center;padding:10px 12px 12px}
- #stepText{display:grid;align-items:center;min-height:3em}
  section+section{padding-top:24px;margin-top:28px}h2{font-size:24px}
  .toolbar{padding:10px;gap:10px}#langs,.actions{font-size:13px}
  #langs button,.actions>*{padding-inline:9px}
@@ -211,19 +195,6 @@ nav a[aria-current]{color:var(--teal);text-shadow:0 0 .45px currentColor}
 nav a[aria-current]::after{content:"";position:absolute;inset:auto 0 0;height:2px;border-radius:2px;background:currentColor}
 h1,h2{text-wrap:balance}
 #pattern{position:relative}
-#stepText{font-size:16px;text-wrap:pretty;line-height:1.5}
-#stages{display:flex;position:absolute;top:-2px;left:0;width:100%;gap:3px}
-#stages i{height:3px;flex:1;background:#e1e8e3;position:relative;overflow:hidden}
-#stages .past{background:#83ad9f}
-#stages .now{background:#b2d7cc}
-#stages .now::after{content:"";position:absolute;inset:0;background:#176c59;transform-origin:left;transform:scaleX(var(--part,0))}
-#stepNo{font:500 13px/1.5 var(--mono);color:#48655e;white-space:nowrap;margin-right:6px;font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:no-preference){
- #patternGraph .arrival{animation:arrival .24s ease-out}
- .drawStop{animation:drawStop .42s ease-out}
- @keyframes drawStop{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
- @keyframes arrival{from{opacity:.58}to{opacity:1}}
-}
 .algorithm li.condition a{padding:.07em .85em .07em 3.6em;display:flex;align-items:center;justify-content:space-between;gap:.5em;min-height:2em}
 .algorithm li.condition::before{top:.42em;pointer-events:none}
 .algorithm li.output{color:#883913;background:#fdf0e6}
@@ -235,20 +206,16 @@ h1,h2{text-wrap:balance}
 .source{--gutter:4.4em}
 #sourceView .line{display:block;min-height:1.7em;position:relative;padding-left:calc(var(--gutter) + var(--indent));text-indent:calc(-1 * var(--indent));padding-right:1.2em}
 #sourceView .line::before{content:attr(data-number);position:absolute;left:0;text-indent:0;text-align:right;width:calc(var(--gutter) - 1.65em);color:#788881;font-size:.87em;line-height:1.95;user-select:none}
-#sourceView .line[data-check="wake"]{background:#ecf4ef;box-shadow:inset 3px 0 #31816c}
-#sourceView .line[data-check="run"]{background:#fdf0e6;box-shadow:inset 3px 0 #c75c24}
+#sourceView .line[data-check="input"]{background:#ecf4ef;box-shadow:inset 3px 0 #31816c}
+#sourceView .line[data-check="output"]{background:#fdf0e6;box-shadow:inset 3px 0 #c75c24}
 #sourceView .line[data-check]::before{font-weight:650;color:#344f45}
 #sourceView .com{color:#526e62}
+#sourceView .divider{background:#eff5ef}
+#sourceView .divider .com{color:#17584d;font-weight:650}
 #sourceView .fn{color:#065957}
 #sourceView .num{color:#a14123}
 #sourceView:focus-visible{outline-offset:-3px}
-@media(max-width:900px){
- #stepText{font-size:15px}
- #stepNo{font-size:12px;margin-right:3px}
-}
 @media(max-width:760px){
- #patternGraph .result{font-size:18px}
- #patternGraph .label,#patternGraph .stop{font-size:15px}
  .algorithm li.condition a{padding:.23em .6em .23em 2.25em;min-height:2.6em}
  .algorithm li.condition::before{top:50%;transform:translateY(-50%)}
  .algorithm .toCode span{display:none}
@@ -260,7 +227,6 @@ h1,h2{text-wrap:balance}
 @media(max-width:365px){
  .algorithm li.condition a{padding-left:1.97em;font-size:.92em;gap:.12em}
  .algorithm .toCode .icon{width:12px}
- #stepText{font-size:14px}
 }
 @media(max-width:570px){
  nav a{padding-block:2px}
@@ -275,25 +241,7 @@ h1,h2{text-wrap:balance}
  #design{padding-top:10px}
  h1{font-size:26px;margin:5px 0 7px}
  .answer{font-size:14px;line-height:1.5;margin-bottom:10px}
- #patternGraph svg{max-height:clamp(292px,46svh,328px)}
- #figResult{padding:7px 8px 9px;gap:4px}
- #stepText{font-size:14px}
-}
-#patternGraph .axis{font-size:16px;fill:#54665e}
-#patternGraph .lane{font-size:21px;font-weight:700}
-#patternGraph .task{font-size:20px;font-weight:700}
-#patternGraph .small{font-size:17px}
-#patternGraph .end{font-size:18px;text-anchor:start}
-.algorithm li.condition a{padding-left:5.2em}
-@media(max-width:760px){
- #patternGraph .lane{font-size:17px;text-anchor:start;paint-order:stroke;stroke:#fffef9;stroke-width:5px}
- #patternGraph .axis,#patternGraph .task,#patternGraph .end{font-size:15px}
- #patternGraph .small{font-size:14px}
- .algorithm li.condition a{padding-left:3.5em}
-}
-@media(max-width:365px){
- .algorithm li.condition a{padding-left:3em}
- #rule .algorithm{font-size:13px}
+
 }
 #locale{display:flex;align-items:center;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #locale button{border-radius:4px;min-width:35px;padding:5px 4px;color:var(--sub,#636861)}
@@ -311,8 +259,6 @@ h1,h2{text-wrap:balance}
  .brand{font-size:14px;gap:5px}
  #locale button{min-width:32px}
 }
-:lang(zh-CN) h1 span{white-space:nowrap}
-@media(max-width:580px){footer{flex-wrap:wrap;gap:12px}footer a[href="#design"]{order:3;width:100%;text-align:center}}
 /* reader.css */
 #principle{margin-top:24px;padding-top:0;border:0}
 .choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
@@ -336,80 +282,266 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
+#design{padding-top:22px}
+#design h1{font-size:clamp(32px,3.4vw,44px);margin:9px 0}
+#design h1:lang(en){font-size:clamp(28px,3vw,39px)}
+#design h1 span{display:inline-block}
+#design h1:lang(zh-CN){word-break:keep-all;text-wrap:wrap}
+.answer{max-width:100%;font-size:18px;margin-bottom:18px}
+#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
+#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
+#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
+.viewBar{display:flex;align-items:center;gap:3px}
+.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
+.viewBar button:hover{background:#f2f6f3}
+.viewBar [aria-pressed=true]{background:#e0efe7;color:#0d5949}
+.hint{margin-top:8px;color:var(--sub);font-size:14px;max-width:none}
+section+section,#principle{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
+section>p,#principle p,#full-code p{max-width:none}
+.lead{margin-bottom:15px}
+p+p{margin-top:9px}
+#views,#probe,#lab{border:1px solid #cfdbd1;border-radius:11px;background:#fffefa;overflow:hidden}
+.viewBar{justify-content:center;border-bottom:1px solid var(--line);padding:8px}
+#viewGraph svg{max-height:322px}
+#viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
+#probe>div:last-child,#lab>div:last-child{padding:16px 20px}
+#reason,#scopeText{font-size:16px}
+.algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
+#references a{font-size:15px;color:var(--teal);font-weight:600}
+#references a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9db5ad}
+#references h2{font-size:21px}
+#references p{font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+ .route{animation:stroke .4s ease-out both}
+ @keyframes stroke{from{opacity:.25}to{opacity:1}}
+}
+@media(max-width:820px){
+ .top{justify-content:space-between;height:auto;min-height:54px;flex-wrap:wrap;padding:8px 0;gap:4px}
+ .top nav{order:3;width:100%;margin:0;justify-content:space-around;gap:4px;font-size:13px}
+ html{scroll-padding-top:96px}
+}
+@media(max-width:760px){
+ #design{padding-top:13px}
+ #design h1,#design h1:lang(en){font-size:clamp(24px,6vw,31px);margin:6px 0}
+ .answer{font-size:15px;margin-bottom:13px}
+ #viewGraph{padding:1px}
+ #viewGraph svg{max-height:clamp(210px,31vh,285px)}
+ #viewGraph text{font-size:19px}
+ #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
+ .hint{font-size:12px}
+ .viewBar{width:100%}
+ .viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
+ .viewBar button:lang(en){font-size:12px}
+ .viewBar{padding:6px}
+ #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
+ #scopeText,#reason{font-size:14px}
+ section+section,#principle{margin-top:23px;padding-top:19px}
+ .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:4.2em}
+}
+@media(max-width:400px){
+ .answer{font-size:14px}
+ .top nav{font-size:12px;gap:1px}
+ .viewBar button:lang(en){font-size:11px}
+}
+@media(max-width:760px) and (max-height:740px){
+ #design{padding-top:9px}
+ #design h1{font-size:24px;line-height:1.22}
+ #design .answer{font-size:14px;line-height:1.45;margin-bottom:9px}
+}
+@media(max-width:365px){
+ #design h1{font-size:23px}
+}
+#references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
+
+#rule .algorithm li.condition:not(.deep) a{padding-left:5.2em}
+@media(max-width:760px){
+ #rule .algorithm li.condition:not(.deep) a{padding-left:3.5em}
+}
+#viewText{min-height:0}
+#viewGraph svg{max-height:218px}
+#viewGraph .label{font-size:18px}
+#timing{display:flex;gap:8px;margin-bottom:12px}
+#timing div{flex:1;background:#edf4ef;padding:10px 2px;border-radius:6px;text-align:center;font-size:14px;color:var(--sub)}
+#timing strong{display:block;font:700 25px/1.4 var(--hand)}
+#timing .delay{background:#fff0df}
+#timing .delay strong{color:#a34117}
+.labBar,.lineup,.lineup div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.labBar{padding:12px 20px;border-bottom:1px solid var(--line)}
+.labBar button{border-radius:7px;padding:7px 14px;font-size:15px;font-weight:600;border:1px solid #b2c7bc}
+#wake{background:#19443d;color:#fff}
+#reset{margin-left:auto}
+.lineup{min-height:45px}
+.lineup>span{width:110px;color:var(--sub)}
+.lineup div{font:600 19px var(--hand)}
+.lineup b{min-width:48px;text-align:center;background:#eff1ec;padding:4px 10px;border-radius:6px}
+#done b{background:#e1f0e6;color:var(--teal)}
+#reason{margin-top:10px;color:var(--sub)}
+@media(max-width:760px){
+ #timing{gap:5px}
+ #timing div{font-size:12px}
+ #timing strong{font-size:20px}
+ .labBar{padding:10px 8px;gap:5px}
+ .labBar button{font-size:13px;padding:7px 9px}
+ .labBar button:lang(en){font-size:12px;padding-inline:6px}
+ .lineup>span{width:92px}
+ .lineup b{min-width:38px}
+ #viewGraph .label{font-size:16px}
+}
+
+@media(max-width:760px){
+ #pattern .drawing .segment{font-size:16px}
+ #pattern .drawing .action{font-size:16px}
+ #pattern #options:lang(en){flex:none}
+ #pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0;max-width:none}
+}
+/* comparison.css */
+#pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
+.choiceBar>span{color:var(--sub)}
+#options{display:flex;gap:3px;background:#eef3ef;border-radius:8px;padding:3px}
+#options button{border-radius:6px;padding:6px 15px;font-size:14px;min-width:48px;color:#40625a}
+#options [aria-pressed=true]{background:#19443d;color:#fff}
+.comparison+.comparison{border-top:1px solid var(--line)}
+.drawing{display:grid;align-items:center;min-width:0;background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:0 12px 6px}
+.drawing svg{display:block;width:100%;max-height:166px}
+.drawing text{font:bold 23px var(--hand);text-anchor:middle}
+.drawing text.label{font-size:18px}
+@media(prefers-reduced-motion:no-preference){
+ .wave{animation:propagate .5s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes propagate{from{opacity:.18}to{opacity:1}}
+ .dispatch{stroke-dasharray:1;animation:dispatch .52s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes dispatch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+.flowTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 24px 4px}
+.flowTitle h2{font-size:18px;margin:0;letter-spacing:-.015em}
+.flowTitle strong{font-size:17px;white-space:nowrap}
+.flowTitle .edit{color:#a34117}
+#pattern .drawing .part{font:bold 21px var(--mono)}
+#pattern .drawing .action{font:bold 20px var(--hand)}
+#pattern figcaption{font-size:15px;text-align:center;padding:12px 19px;color:var(--sub);border-top:1px solid var(--line)}
+.answer code,#pattern figcaption code{font:600 .96em var(--mono)}
+@media(max-width:760px){
+ #pattern .choiceBar{justify-content:space-between;flex-wrap:wrap;padding:8px 12px;gap:9px;font-size:13px}
+ #options button{padding:5px 10px;font-size:13px;min-width:40px}
+ #pattern .flowTitle{padding:12px 10px 5px;align-items:baseline}
+ #pattern .flowTitle h2{font-size:14px;text-wrap:balance}
+ #pattern .flowTitle strong{font-size:13px}
+ #pattern .flowTitle strong:lang(en){white-space:normal;text-align:right;max-width:42%;text-wrap:balance}
+ #pattern .drawing{padding:0 3px 6px}
+ #pattern .drawing svg{max-height:151px}
+ #pattern .drawing text{font-size:18px}
+ #pattern .drawing .part{font-size:17px}
+ #pattern .drawing .action{font-size:17px}
+ #pattern figcaption{font-size:13px;text-align:left;padding:9px 13px}
+ #pattern #options:lang(en){flex:1}
+ #pattern #options button:lang(en){flex:1;white-space:nowrap;font-size:12px;padding-inline:7px}
+}
+@media(max-width:370px){
+ #pattern .choiceBar{flex-direction:column;align-items:flex-start;gap:2px}
+ #pattern #options{width:100%}
+ #pattern #options button{flex:1}
+}
+@media(max-width:360px){
+ #options button{padding-inline:7px}
+ #pattern .choiceBar{gap:6px;padding-inline:8px}
+}
+/* END comparison.css */
+#pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
 </style>
 </head>
 <body id="top">
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="jump" viewBox="0 0 24 24"><path d="M5 5l14 14m0-12v12H7"/></symbol>
-<symbol id="restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6L3 9m0-6v6h6"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3v18l16-9z"/></symbol>
-<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
-<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
 </defs></svg>
 
 <header>
 <div class="top">
 <a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
-<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Diagram</a><a href="#principle" data-i18n>Design</a><a href="#rule" data-i18n>Algorithm</a><a href="#full-code" data-i18n>Code</a></nav>
+<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Problem</a><a href="#principle" data-i18n>Design</a><a href="#mechanism" data-i18n>Costs</a><a href="#experiment" data-i18n>Test</a><a href="#rule" data-i18n>Logic</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
 <div class="tag" data-i18n>03 · Asynchronous I/O <i></i> Event loop</div>
-<h1 data-i18n>Why does one slow request stall the rest?</h1>
-<p class="answer" data-i18n>A blocking call ties up the only thread. <strong>Suspend the request and let the thread run other work.</strong></p>
-<figure id="pattern" aria-label="Two requests on one thread, with and without an event loop" data-i18n="aria-label">
-<div id="patternGraph"></div>
-<figcaption id="figResult">
-<span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-<span id="stepText" aria-live="polite"></span>
-<div class="dagControls" role="group" aria-label="Playback" data-i18n="aria-label">
-<span id="stepNo" aria-hidden="true"></span>
-<button id="dagPrev" aria-label="Previous step" title="Previous step" data-i18n="aria-label title"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
-<button id="dagPlay"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-i18n>Play</span></button>
-<button id="dagNext" aria-label="Next step" title="Next step" data-i18n="aria-label title"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+<h1 data-i18n>If only A needs data, why does B have to wait?</h1>
+<p class="answer" data-i18n>One thread. B is ready when A starts I/O. <strong>While A waits, the thread can run B.</strong></p>
+<figure id="pattern">
+<div class="choiceBar"><span id="changeLabel" data-i18n>A’s I/O time</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button>4 ms</button><button>8 ms</button></div>
 </div>
-</figcaption>
+<div aria-live="polite">
+<div class="comparison">
+<div class="flowTitle"><h2 data-i18n>Blocking · B waits for A to finish</h2><strong class="edit"></strong></div>
+<div class="drawing"></div>
+</div>
+<div class="comparison">
+<div class="flowTitle"><h2 data-i18n>Event loop · B runs while A waits</h2><strong></strong></div>
+<div class="drawing"></div>
+</div>
+</div>
+<figcaption></figcaption>
 </figure>
 </section>
 <section id="principle">
-<div class="choice">
-<h2 id="choice-title" data-i18n>B’s callback</h2>
-<div class="options" role="group" aria-labelledby="choice-title">
-<button aria-pressed="true" data-i18n>2 ticks</button>
-<button aria-pressed="false" data-i18n>4 ticks</button>
+<h2 data-i18n>Who remembers where A left off?</h2>
+<p class="lead" data-i18n>A registers its next step when it starts I/O. <strong>When the data arrives, that step goes back into the ready queue.</strong></p>
+<figure id="views">
+<div class="viewBar" role="group" aria-label="Event loop stages" data-i18n="aria-label">
+<button data-i18n>1 · Yield</button><button data-i18n>2 · Run B</button><button data-i18n>3 · Wake A</button><button data-i18n>4 · Resume A</button>
+</div>
+<div id="viewGraph"></div>
+<figcaption id="viewText" aria-live="polite"></figcaption>
+</figure>
+</section>
+<section id="mechanism">
+<h2 data-i18n>What if B is still running when the data arrives?</h2>
+<p class="lead" data-i18n>A’s data arrives at 4 ms. B runs one uninterrupted callback.</p>
+<div id="probe">
+<div class="viewBar" role="group" aria-label="B’s callback duration" data-i18n="aria-label">
+<button data-i18n>B runs for 2 ms</button><button data-i18n>B runs for 6 ms</button>
+</div>
+<div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
+</div>
+<p class="hint" data-i18n>A callback runs until it returns. Split long computations into shorter steps or move them to a worker.</p>
+</section>
+<section id="experiment">
+<h2 data-i18n>Does waking A run it immediately?</h2>
+<p class="lead" data-i18n>B is already queued. Signal that A’s data is ready, then run one task at a time.</p>
+<div id="lab">
+<div class="labBar">
+<button id="wake" data-i18n>Signal I/O completion</button>
+<button id="run" data-i18n>Run next</button>
+<button id="reset" data-i18n>Reset</button>
+</div>
+<div aria-live="polite">
+<div class="lineup"><span data-i18n>Ready queue</span><div id="queue"></div></div>
+<div class="lineup"><span data-i18n>Completed</span><div id="done"></div></div>
+<p id="reason"></p>
 </div>
 </div>
-<p data-i18n><strong>A still finishes at tick 5.</strong> B uses two of the three ticks A spends waiting for I/O. The thread is idle for one tick.</p>
-<p hidden data-i18n><strong>I/O completes at tick 4, but A finishes at tick 6.</strong> B holds the thread until tick 5. The loop cannot interrupt a running callback.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>A wakeup queues the next step</h2>
-<p data-i18n>The wake callback puts the continuation at the back of the ready queue exactly once. Each turn runs one callback to completion.</p>
-<figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 3</b> Event Loop</figcaption>
-<div class="signature"><div data-i18n><b>Input</b> Nonblocking operation <var>start</var> and continuation <var>resume</var></div><div data-i18n><b>State</b> FIFO ready queue <var>Q</var></div></div>
+<h2 data-i18n>Wake once, run in queue order</h2>
+<figure class="algorithm">
+<figcaption data-i18n><b>Algorithm 1</b> Event loop</figcaption>
 <ol lang="en">
-<li><b>procedure</b> <span class="op">Suspend</span>(<var>start</var>, <var>resume</var>)</li>
-<li class="condition input"><a href="#cpp-wake" data-check="wake" title="Enqueue the continuation" data-i18n="title"><span><var>wake</var> ← <span class="op">Once</span>(λ → <span class="op">Enqueue</span>(<var>Q</var>, <var>resume</var>))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><var>start</var>(<var>wake</var>)</li>
-<li><b>end procedure</b></li>
-<li><b>procedure</b> <span class="op">RunOne</span>()</li>
-<li class="nested"><b>if</b> <var>Q</var> = ∅ <b>then return</b> <b>false</b></li>
-<li class="nested"><var>task</var> ← <span class="op">Dequeue</span>(<var>Q</var>)</li>
-<li class="condition output"><a href="#cpp-run" data-check="run" title="Run one ready callback" data-i18n="title"><span><var>task</var>()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><b>return</b> <b>true</b></li>
-<li><b>end procedure</b></li>
+<li><b>state</b> ready ← Queue()</li>
+<li><b>function</b> Post(task)</li>
+<li class="condition input"><a href="#cpp-post" data-check="post"><span>ready.PushBack(task)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> WaitFor(start, resume)</li>
+<li class="condition input"><a href="#cpp-wake" data-check="wake"><span>wake ← Once(λ(). Post(resume))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition input"><a href="#cpp-start" data-check="start"><span>start(wake)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> RunOne()</li>
+<li class="nested"><b>if</b> ready.Empty() <b>then return</b> false</li>
+<li class="nested">task ← ready.PopFront()</li>
+<li class="condition output"><a href="#cpp-run" data-check="run"><span>task()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>return</b> true</li>
 </ol>
 </figure>
-<p class="system" data-i18n><a href="https://nginx.org/en/docs/dev/development_guide.html#event_loop" target="_blank" rel="noopener">NGINX</a>　A worker processes I/O and timer events before draining its posted events. A handler that blocks delays the rest of that worker’s queue.</p>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-for="cpp" data-i18n><a href="https://eel.is/c++draft/support.coroutine" target="_blank" rel="noopener"><code>std::coroutine_handle</code></a> can resume a coroutine. The host still needs to deliver I/O events. Keep this loop alive until all callbacks finish on its thread.</p>
-<p data-for="python" hidden data-i18n>In an <a href="https://docs.python.org/3/library/asyncio-task.html" target="_blank" rel="noopener"><code>asyncio</code></a> application, use <code>await</code> for nonblocking I/O. The model below exposes the ready queue and runs one callback at a time.</p>
-<p data-for="typescript" hidden data-i18n>Use <code>await</code> or <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then" target="_blank" rel="noopener"><code>Promise.then</code></a> for asynchronous work. The runtime schedules the continuation as a microtask. This model shows only the ready queue.</p>
+<p class="lead" data-i18n>Deliver events on the loop thread. Run one task per turn and wait for events when the queue is empty. Keep the loop alive until all callbacks return.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -418,8 +550,13 @@ h1,h2{text-wrap:balance}
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
 </div>
 </section>
+<aside id="references">
+<h2 data-i18n>Further reading</h2>
+<p><a href="https://nginx.org/en/docs/dev/development_guide.html#event_loop">NGINX · Event loop</a> · <span data-i18n>How a worker handles I/O, timers and posted events.</span></p>
+<p><a href="https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.call_soon">asyncio · call_soon</a> · <span data-i18n>Scheduling callbacks in registration order.</span></p>
+</aside>
 </main>
-<footer><a href="../batch_loading/index.html#design" data-i18n>← 02 · Batch loading</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="../bounded_queue/index.html#design" data-i18n>04 · Bounded queue →</a></footer>
+<footer><a href="../batch_loading/index.html#design" data-i18n>← 02 · Batch loading</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../bounded_queue/index.html#design" data-i18n>04 · Bounded queue →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -446,50 +583,82 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
+    "Problem": "问题",
+    "Costs": "取舍",
+    "Test": "验证",
+    "Logic": "算法",
     "Event Loop · Architecture by Example": "事件循环 · Architecture by Example",
+    "Event loop stages": "事件循环的执行步骤",
+    "B’s callback duration": "B 的回调耗时",
     "03 · Asynchronous I/O <i><\/i> Event loop": "03 · 异步 I/O <i><\/i> 事件循环",
-    "Why does one slow request stall the rest?": "一个请求在等待，<span>为什么整个程序都停了？<\/span>",
-    "A blocking call ties up the only thread. <strong>Suspend the request and let the thread run other work.<\/strong>": "阻塞调用占住了唯一的线程。<strong>挂起等待中的请求，让线程先处理其他请求。<\/strong>",
-    "Two requests on one thread, with and without an event loop": "同一条线程处理两个请求，对比阻塞调用和事件循环",
-    "A wakeup queues the next step": "唤醒时入队，轮到时执行",
-    "<b>Algorithm 3<\/b> Event Loop": "<b>算法 3<\/b> 事件循环",
-    "<b>Input<\/b> Nonblocking operation <var>start<\/var> and continuation <var>resume<\/var>": "<b>输入<\/b> 非阻塞操作 <var>start<\/var> 和后续步骤 <var>resume<\/var>",
-    "<b>State<\/b> FIFO ready queue <var>Q<\/var>": "<b>状态<\/b> 先进先出的就绪队列 <var>Q<\/var>",
-    "Enqueue the continuation": "将后续步骤放回就绪队列",
-    "Run one ready callback": "执行一个就绪回调",
-    "Back to diagram ↑": "回到图解 ↑",
-    "Ticks": "时间",
-    "Blocking": "阻塞调用",
-    "Event loop": "事件循环",
-    "Thread blocked": "线程阻塞",
-    "B has to wait": "B 只能等",
-    "B finishes {0} ticks earlier": "B 提前 {0} 格完成",
-    "Idle": "空闲",
-    "Done": "完成",
-    "Wake at 4": "时刻 4 唤醒",
-    "Resume A": "恢复 A",
-    "A waits for I/O": "A 等待 I/O",
-    "B is ready at tick 1. A blocking call makes it wait until tick 5.": "B 在时刻 1 就能运行，但阻塞调用让它等到了时刻 5。",
-    "A yields the thread. B runs while A waits for I/O.": "A 让出线程。趁 A 等待 I/O，线程先执行 B。",
-    "B finishes at tick 3. The loop can sleep until the I/O completes.": "时刻 3，B 已完成。没有就绪任务，事件循环可以休眠。",
-    "At tick 4, the event queues A again. A still finishes at tick 5.": "时刻 4，I/O 完成，A 重新入队。它仍在时刻 5 完成。",
-    "The wake callback puts the continuation at the back of the ready queue exactly once. Each turn runs one callback to completion.": "唤醒回调只负责把后续步骤放到就绪队列末尾，重复通知也只入队一次。事件循环每轮取出一个回调，执行到它返回。",
+    "If only A needs data, why does B have to wait?": "A 在等数据，<span>为什么 B 也得等？<\/span>",
+    "One thread. B is ready when A starts I/O. <strong>While A waits, the thread can run B.<\/strong>": "只有一条线程。A 发起 I/O 时，B 已就绪。<strong>A 等数据，线程先执行 B。<\/strong>",
+    "A’s I/O time": "A 等数据的时间",
+    "Blocking · B waits for A to finish": "阻塞调用 · B 要等 A 做完",
+    "Event loop · B runs while A waits": "事件循环 · 趁 A 等待，先执行 B",
+    "Who remembers where A left off?": "A 让出线程后，谁记得接下来要做什么？",
+    "A registers its next step when it starts I/O. <strong>When the data arrives, that step goes back into the ready queue.<\/strong>": "A 发起非阻塞 I/O 时，先登记下一步要做的事。<strong>数据到达后，把这一步放回就绪队列。<\/strong>",
+    "1 · Yield": "1 · 让出",
+    "2 · Run B": "2 · 执行 B",
+    "3 · Wake A": "3 · 唤醒 A",
+    "4 · Resume A": "4 · 恢复 A",
+    "What if B is still running when the data arrives?": "数据到了，B 还没做完呢？",
+    "A’s data arrives at 4 ms. B runs one uninterrupted callback.": "这次 A 的数据在第 4 毫秒到达。B 在一个回调里连续执行，中途不让出线程。",
+    "B runs for 2 ms": "B 执行 2 ms",
+    "B runs for 6 ms": "B 执行 6 ms",
+    "A callback runs until it returns. Split long computations into shorter steps or move them to a worker.": "事件循环无法抢占正在执行的回调。长计算可以拆成短步骤，或交给其他工作线程。",
+    "Does waking A run it immediately?": "唤醒 A，它就会立刻执行吗？",
+    "B is already queued. Signal that A’s data is ready, then run one task at a time.": "B 已在队首。先通知 A 的数据到了，再逐个执行队列里的任务。",
+    "Signal I/O completion": "通知数据已到",
+    "Run next": "执行下一项",
+    "Reset": "重来",
+    "Ready queue": "就绪队列",
+    "Completed": "已完成",
+    "Wake once, run in queue order": "只入队一次，按顺序执行",
+    "<b>Algorithm 1<\/b> Event loop": "<b>算法 1<\/b> 事件循环",
+    "Deliver events on the loop thread. Run one task per turn and wait for events when the queue is empty. Keep the loop alive until all callbacks return.": "在事件循环所在的线程上投递事件。每轮执行一个任务，队列为空时等待事件。所有回调结束前，保持循环实例存活。",
+    "Further reading": "参考资料",
+    "How a worker handles I/O, timers and posted events.": "工作进程如何处理 I/O、定时器和排队的事件。",
+    "Scheduling callbacks in registration order.": "按登记顺序调度回调。",
+    "← 02 · Batch loading": "← 02 · 批量读取",
+    "↑ Back to diagram": "↑ 回到图解",
     "04 · Bounded queue →": "04 · 有界队列 →",
-    "B’s callback": "B 的回调耗时",
-    "2 ticks": "2 格",
-    "4 ticks": "4 格",
-    "<strong>A still finishes at tick 5.<\/strong> B uses two of the three ticks A spends waiting for I/O. The thread is idle for one tick.": "<strong>A 仍在时刻 5 完成。<\/strong>A 等待 I/O 的 3 格时间里，B 用掉 2 格，线程还空闲 1 格。",
-    "<strong>I/O completes at tick 4, but A finishes at tick 6.<\/strong> B holds the thread until tick 5. The loop cannot interrupt a running callback.": "<strong>I/O 在时刻 4 完成，A 却要到时刻 6 才完成。<\/strong>B 占用线程直到时刻 5，事件循环无法抢占正在执行的回调。",
-    "<a href=\"https://eel.is/c++draft/support.coroutine\" target=\"_blank\" rel=\"noopener\"><code>std::coroutine_handle<\/code><\/a> can resume a coroutine. The host still needs to deliver I/O events. Keep this loop alive until all callbacks finish on its thread.": "<a href=\"https://eel.is/c++draft/support.coroutine\" target=\"_blank\" rel=\"noopener\"><code>std::coroutine_handle<\/code><\/a> 可以恢复协程。I/O 事件仍由宿主投递。所有回调都在循环线程上执行，循环的生命周期要覆盖这些回调。",
-    "In an <a href=\"https://docs.python.org/3/library/asyncio-task.html\" target=\"_blank\" rel=\"noopener\"><code>asyncio<\/code><\/a> application, use <code>await<\/code> for nonblocking I/O. The model below exposes the ready queue and runs one callback at a time.": "在 <a href=\"https://docs.python.org/3/library/asyncio-task.html\" target=\"_blank\" rel=\"noopener\"><code>asyncio<\/code><\/a> 中，直接用 <code>await<\/code> 等待异步 I/O。下面把就绪队列展开，每次取出一个回调执行。",
-    "Use <code>await<\/code> or <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then\" target=\"_blank\" rel=\"noopener\"><code>Promise.then<\/code><\/a> for asynchronous work. The runtime schedules the continuation as a microtask. This model shows only the ready queue.": "异步操作用 <code>await<\/code> 或 <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then\" target=\"_blank\" rel=\"noopener\"><code>Promise.then<\/code><\/a>，运行时会把后续步骤排入微任务队列。下面只模拟就绪队列。",
-    "B runs for four ticks without yielding the thread.": "B 连续执行 4 格，中途不让出线程。",
-    "I/O finishes at tick 4. B still has one tick left.": "I/O 在时刻 4 完成。B 还要再运行 1 格。",
-    "B returns at tick 5. Only then can A resume.": "时刻 5，B 返回，A 才能恢复执行。",
+    "A waits for data": "A 等数据",
+    "Idle": "空闲",
     "Blocked": "阻塞",
-    "Ready at 4": "时刻 4 就绪",
-    "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　A worker processes I/O and timer events before draining its posted events. A handler that blocks delays the rest of that worker’s queue.": "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　工作进程先处理 I/O 和定时器事件，再处理排队的事件。一个处理函数阻塞，同一工作进程里后面的事件就得等。",
-    "← 02 · Batch loading": "← 02 · 批量读取"
+    "Run A": "A 收尾",
+    "Run B": "执行 B",
+    "B finishes at {0} ms": "B 在 {0} ms 时完成",
+    "B runs immediately. A resumes when its data arrives.": "B 立即执行，数据到达后再恢复 A。",
+    "B cannot start until A finishes.": "A 做完后，B 才能开始。",
+    "A finishes at {0} ms either way. With the event loop, B finishes {1} ms earlier.": "A 的完成时间都是 {0} ms。事件循环让 B 提前 {1} ms 完成。",
+    "Empty": "空",
+    "Waiting": "等数据",
+    "Free": "已让出",
+    "Data ready": "数据已到",
+    "Resume A": "恢复 A",
+    "A starts I/O and registers a wake callback. The thread is free to take B.": "A 发起 I/O，登记唤醒回调后就返回。线程可以取出 B。",
+    "The loop takes B from the queue. A is still waiting for data and uses no thread time.": "事件循环取出 B 执行。A 还在等数据，但不占用线程。",
+    "B has finished. The I/O callback puts the rest of A at the back of the queue.": "B 已完成。数据到达，唤醒回调把 A 剩下的工作放到队尾。",
+    "The loop takes A from the queue and runs its remaining work on the same thread.": "轮到 A，事件循环取出它的后续步骤，仍由同一条线程执行。",
+    "I/O": "I/O",
+    "Thread": "线程",
+    "Save next step": "登记下一步",
+    "Take B": "取出 B",
+    "Enqueue A": "A 入队",
+    "Take A": "取出 A",
+    "Data arrives": "数据到达",
+    "A resumes": "A 恢复执行",
+    "Extra wait": "额外等待",
+    "B holds the thread until 6 ms. A waits another 2 ms even though the data is ready.": "B 到第 6 毫秒才交还线程。数据已经到了，A 还得多等 2 毫秒。",
+    "B finishes at 2 ms. The thread is free when A’s data arrives.": "B 在第 2 毫秒结束。数据到达时，线程已经空闲。",
+    "A is waiting for I/O. B can run now.": "A 在等数据，B 随时可以执行。",
+    "A joins the queue behind B. Waking A does not run it.": "A 排在 B 后面。唤醒只让 A 入队。",
+    "A is now ready. Run the next task to resume it.": "A 已就绪。执行下一项即可恢复 A。",
+    "That notification was already handled. A cannot enter the queue twice.": "这次通知已经处理过，A 不会重复入队。",
+    "B finished first. A resumed once, on the same thread.": "B 先完成，A 在同一条线程上恢复了一次。",
+    "No task is ready. The loop can sleep until the data arrives.": "队列空了。事件循环可以休眠，等数据到达。",
+    "B has finished. A is next.": "B 已完成，下一项是 A。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -560,8 +729,7 @@ const translate = (() => {
 </script>
 <script>
 "use strict";
-const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), on=(q,fn)=>$(q).onclick=fn;
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q));
 // A fixed stroke per node keeps the drawing still as the trace advances.
 function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   let seed = 53 + index * 719;
@@ -599,203 +767,157 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
-/* playback.js */
-// Each chapter draws one frame and returns its optional animation function.
-// A trace can end with either a static result or an animated final step.
-function playDiagram(times, draw) {
-  const stages = $$('#stages i');
-  const end = stages.length - 1;
-  const narrow = matchMedia('(max-width:760px)');
-  const options = $$('.options button');
-  let step = 0, alternate = false, playing = false, elapsed = 0;
-  let frame, last, animate, drawnStep = -1;
-
-  function move() {
-    const still = reduce || (!playing && !elapsed);
-    const fraction = still || !times[step] ? 1 : elapsed / times[step];
-    stages[step].style.setProperty('--part', fraction);
-    animate?.(fraction, still);
-  }
-
-  function render() {
-    animate = draw(step, alternate, narrow.matches, drawnStep !== step);
-    drawnStep = step;
-    $('#stepNo').textContent = (step + 1) + ' / ' + stages.length;
-    stages.forEach((bar, i) => bar.className = i === step ? 'now' : i < step ? 'past' : '');
-    const focus = document.activeElement;
-    $('#dagPrev').disabled = step === 0;
-    $('#dagNext').disabled = step === end;
-    if (focus?.disabled && focus.closest('.dagControls')) $('#dagPlay').focus({preventScroll:true});
-    const replay = step === end && !playing && !elapsed;
-    $('#dagPlay span').textContent = translate(playing ? 'Pause' : replay ? 'Replay' : step || elapsed ? 'Resume' : 'Play');
-    $('#dagPlay use').setAttribute('href', playing ? '#pause' : replay ? '#restart' : '#play');
-    move();
-  }
-
-  function tick(time) {
-    elapsed += Math.max(0, time - last);
-    last = time;
-    if (elapsed >= times[step]) {
-      elapsed = 0;
-      if (step === end) playing = false;
-      else {
-        step++;
-        playing = Boolean(times[step]);
-      }
-      render();
-    } else move();
-    if (playing) frame = requestAnimationFrame(tick);
-  }
-
-  function seek(index, play = false, offset = 0) {
-    cancelAnimationFrame(frame);
-    step = index;
-    elapsed = offset;
-    playing = play;
-    render();
-    last = performance.now();
-    if (playing) frame = requestAnimationFrame(tick);
-  }
-
-  on('#dagPlay', () => seek(step === end && !playing && !elapsed ? 0 : step, !playing, elapsed));
-  on('#dagPrev', () => seek(step - 1));
-  on('#dagNext', () => seek(step + 1));
-  $('.dagControls').addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    const target = {ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: end}[e.key];
-    if (target === undefined) return;
-    e.preventDefault();
-    if (target >= 0 && target <= end) seek(target);
-  });
-
-  // Compare outcomes immediately. Replay then follows the selected path.
-  options.forEach((button, index) => button.onclick = () => {
-    alternate = index === 1;
-    options.forEach((option, i) => option.setAttribute('aria-pressed', String(index === i)));
-    $$('#principle p').forEach((p, i) => p.hidden = index !== i);
-    seek(end);
-    const top = $('#pattern').getBoundingClientRect().top;
-    const header = $('header').offsetHeight;
-    const bottom = $('#principle').getBoundingClientRect().bottom;
-    const delta = Math.min(top - header - 8, Math.max(0, bottom - innerHeight + 12));
-    if (delta) window.scrollBy(0, delta);
-  });
-  narrow.addEventListener('change', render);
-  document.addEventListener('localechange', render);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && playing) seek(step, false, elapsed);
-  });
-  render();
-  return seek;
-}
-/* END playback.js */
-
+ const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n// ############ io.hpp\nusing Task = std::function<void()>;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nusing Start = std::function<void(Task wake)>;\n\n// ############ loop.hpp\nclass Loop {\npublic:\n    using Task = event_loop::Task;\n    using Start = event_loop::Start;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    void wait_for(Start start, Task resume) {\n        auto pending = std::make_shared<Task>(std::move(resume));\n        start([this, pending] {\n            if (*pending) post(std::exchange(*pending, Task{}));\n        });\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n}\n", "checks": {"19": "post", "24": "start", "25": "wake", "33": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\n############ io.py\nTask = Callable[[], None]\n# @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nStart = Callable[[Task], None]\n\n############ loop.py\nclass Loop:\n    def __init__(self):\n        self._ready = deque()\n\n    def post(self, task: Task):\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task):\n        pending: Task | None = resume\n\n        def wake():\n            nonlocal pending\n            if pending is not None:\n                task, pending = pending, None\n                self.post(task)\n\n        start(wake)\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n", "checks": {"14": "post", "25": "start", "23": "wake", "31": "run"}}, {"name": "loop.ts", "code": "// ############ io.ts\ntype Task = () => void;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\ntype Start = (wake: Task) => void;\n\n// ############ loop.ts\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task) {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task) {\n    let pending: Task | undefined = resume;\n    start(() => {\n      if (!pending) return;\n      const task = pending;\n      pending = undefined;\n      this.post(task);\n    });\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n", "checks": {"10": "post", "15": "start", "19": "wake", "26": "run"}}];
 ;(()=>{
- const standard=[
-   'B is ready at tick 1. A blocking call makes it wait until tick 5.',
-   'A yields the thread. B runs while A waits for I/O.',
-   'B finishes at tick 3. The loop can sleep until the I/O completes.',
-   'At tick 4, the event queues A again. A still finishes at tick 5.'
- ];
- const times=[3000,3200,2700];
- playDiagram(times,(step,alternate,mobile,fresh)=>{
-   const captions=alternate?[
-     standard[0],
-     'B runs for four ticks without yielding the thread.',
-     'I/O finishes at tick 4. B still has one tick left.',
-     'B returns at tick 5. Only then can A resume.'
-   ]:standard;
-   const W=mobile?370:1020,H=mobile?380:318;
-   const left=mobile?14:155,right=W-(mobile?14:29);
-   // The same single thread, I/O latency and work in both schedules.
-   const wait=1, wake=4, finish=wake+1, duration=alternate?4:2;
-   const early=wait+duration, late=finish+duration;
-   const resume=Math.max(early,wake),done=resume+1;
-   const unit=(right-left)/late,x=t=>left+unit*t;
-   const axis=mobile?33:37,top=mobile?99:87,bottom=mobile?231:203;
-   const low=mobile?321:283, height=mobile?46:56;
-   const green='#0b7058',orange='#b64816',ink='#254c43';
-   const text=(cx,cy,s,cls='note',c=ink)=>`<text x="${cx}" y="${cy}" class="${cls}" fill="${c}">${s}</text>`;
-   const pen=(d,c,w=2,dash='')=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash||'none'}"/>`;
-   const block=(id,start,end,y,label,kind,focus=false,h=height)=>{
-     const [stroke,fill,fg]={
-       a:['#3d675d','#e4efea',ink], b:[green,'#c9f2df','#075541'],
-       io:['#c25525','#ffe3c7','#97360f'], future:['#9aafa6','#fcfcf8','#6a8178']
-     }[kind];
-     const mid=x((start+end)/2);
-     return sketchBox(id,mid,y,(end-start)*unit-(mobile?6:10),h,stroke,fill,kind!=='future',focus)
-       +text(mid,y+(mobile?5:7),label,'task',fg);
-   };
-   const lane=(y,s)=>text(mobile?left:74,mobile?y-height/2-11:y+7,translate(s),'lane');
-   let html=pen(`M${left} ${axis}Q${W/2} ${axis-2} ${right} ${axis}`,'#93aca0',1.4);
-   if(!mobile)html+=text(74,axis-9,translate('Ticks'),'axis');
-   for(let t=0;t<=late;t++){
-     html+=pen(`M${x(t)} ${axis}v${bottom+height/2-axis+10}`,'#d4ded7',1.3,'3 6');
-     html+=text(x(t),axis-10,t,'axis');
-   }
-   html+=lane(top,'Blocking')+lane(bottom,'Event loop');
-   html+=block(0,0,wait,top,'A','a')+
-     block(1,wait,wake,top,translate(mobile&&alternate?'Blocked':'Thread blocked'),'io',step===0)+
-     block(2,wake,finish,top,'A','a')+block(3,finish,late,top,'B','b');
-   if(step===0){
-     const y=top+height/2+(mobile?28:25);
-     html+=pen(`M${x(wait)} ${y-5}v10m0 -5H${x(finish)-4}l-8 -5m8 5-8 5`,orange);
-     html+=text(x((wait+finish)/2),y-7,translate('B has to wait'),'small',orange);
-   }else{
-     const y=top+height/2+(mobile?28:25);
-     html+=pen(`M${x(early)} ${y-5}v10m0 -5H${right}m0 -5v10`,green);
-     html+=text(x((early+late)/2),y-8,translate('B finishes {0} ticks earlier',late-early),'small',green);
-   }
-   html+=block(4,0,wait,bottom,'A','a');
-   html+='<g id="available">'+block(5,wait,early,bottom,'B','b',step===1);
-   const idleY=bottom-height/2;
-   if(early<wake){
-     html+=`<rect x="${x(early)+4}" y="${idleY}" width="${(wake-early)*unit-8}" height="${height}" rx="7" stroke="#96aaa2" fill="#fcfcf8" stroke-dasharray="5 5" stroke-width="1.6"/>`;
-     html+=text(x((early+wake)/2),bottom+5,translate('Idle'),'small','#647e75');
-   }
-   html+='</g>';
-   html+=block(6,resume,done,bottom,'A',step===3?'a':'future',step===3);
-   if(step===3){
-     const y=bottom;
-     html+=pen(`M${x(done)+5} ${y}l6 6 10 -14`,green,2.6);
-     html+=text(x(done)+29,y+5,translate('Done'),'end',green);
-   }
-   const w=mobile?38:43;
-   const down=x(wait),up=x(wake),edge=bottom+height/2+4;
-   html+='<g id="route">'+pen(`M${down} ${edge}v${low-edge-w/2-3}m-5 -8l5 8 5 -8`,orange,2);
-   const run=x(resume);
-   if(alternate)html+=pen(`M${up} ${low-w/2} H${run}`,orange,2,'4 4');
-   const path=`M${run} ${low-w/2}Q${run+1} ${(low+edge)/2} ${run} ${edge}`;
-   html+=pen(path,orange,2,step<3?'4 4':'')+pen(`M${run-5} ${edge+8}l5 -8 5 8`,orange);
-   html+=text(up+10,low+5,translate(alternate?'Ready at 4':step<3?'Wake at 4':'Resume A'),'end',orange)+'</g>';
-   html+='<g id="waiting">'+block(7,wait,wake,low,translate(alternate&&mobile?'I/O':'A waits for I/O'),'io',step===0,w)+'</g>';
-   html+=`<circle id="signal" r="6" fill="${orange}" stroke="#fff" stroke-width="2"/>`;
-   html+=`<g id="cursor"><path d="M0 ${idleY-5}v12 M0 ${idleY+height-7}v12" stroke="${green}" stroke-width="2.4" stroke-linecap="round"/><circle cy="${idleY-5}" r="4" fill="${green}"/></g>`;
-   html+=`<path id="time" d="M-10 ${axis-4}q12 -2 20 0l-17 2" stroke="${green}" stroke-width="2" fill="none"/>`;
-   $('#patternGraph').innerHTML=`<svg role="img" aria-label="${translate(captions[step])}" viewBox="0 0 ${W} ${H}">${html}</svg>`;
-   const waiting=$('#waiting'),available=$('#available'),route=$('#route');
-   const cursor=$('#cursor'),time=$('#time'),signal=$('#signal');
-   const animate=f=>{
-     const ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t)};
-     const lift=step===0?ease((f-.26)/.64):1;
-     waiting.setAttribute('transform',`translate(0 ${(bottom-low)*(1-lift)})`);
-     route.setAttribute('opacity',ease((lift-.72)/.28));
-     available.setAttribute('opacity',ease((lift-.33)/.6));
-     const tick=step===0?wait:step===1?wait+(Math.min(early,wake)-wait)*f:step===2?Math.min(early,wake)+Math.abs(wake-early)*Math.min(1,f/.7):done;
-     cursor.setAttribute('transform',`translate(${x(tick)} 0)`);
-     cursor.setAttribute('opacity',step===0||step===3?0:1);
-     time.setAttribute('transform',`translate(${x(tick)} 0)`);
-     const arrival=ease((f-.7)/.28);
-     signal.setAttribute('opacity',step===2&&(alternate||f>.69)?1:0);
-     signal.setAttribute('cx',up+(run-up)*Math.min(1,f/.7));
-     signal.setAttribute('cy',low-w/2+(edge-low+w/2)*arrival);
-   };
-   $('#stepText').textContent=translate(captions[step]);
-   return (fraction,still)=>animate(still?(step===0?1:0):fraction);
- });
-})();
+  const T=translate, narrow=matchMedia('(max-width:760px)');
+  const ink='#294d43',gray='#61766e',green='#126651',rust='#ab4214';
+  const paper='#fffefa',mint='#ddf2e5',peach='#ffdfc2';
+  const choose=(group,i)=>$$(group+' button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  const bind=(group,fn)=>$$(group+' button').forEach((b,i)=>b.onclick=()=>fn(i));
+  const text=(x,y,v,c=ink,cls='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="${c}" class="${cls}">${v}</text>`;
+  let wait=0,stage=0,longTask=1;
 
- const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n\n// All callbacks run on the loop thread. The loop must outlive them.\nclass Loop {\npublic:\n    using Task = std::function<void()>;\n    using Start = std::function<void(Task)>;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    void wait_for(Start start, Task resume) {\n        // Copies of the same wake callback share one continuation.\n        auto pending = std::make_shared<Task>(std::move(resume));\n        start([this, pending] {\n            if (!*pending) return;\n            post(std::exchange(*pending, Task{}));\n        });\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n\n} // namespace event_loop\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// event_loop::Loop loop;\n// loop.post([&] { loop.wait_for(start, resume); });\n// loop.post(other);\n// On each host turn, deliver events and call loop.run_one().\n// If it returns false, wait for an event before trying again.\n", "checks": {"23": "wake", "31": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\nTask = Callable[[], None]\nStart = Callable[[Task], None]\n\n\nclass Loop:\n    \"\"\"Deliver all callbacks on the loop thread.\"\"\"\n\n    def __init__(self) -> None:\n        self._ready: deque[Task] = deque()\n\n    def post(self, task: Task) -> None:\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> None:\n        pending: Task | None = resume\n\n        def wake() -> None:\n            nonlocal pending\n            if pending is None:\n                return\n            task, pending = pending, None\n            self.post(task)\n\n        start(wake)\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n\n\n# TODO: Supply a nonblocking start(wake) and the remaining work.\n# loop = Loop()\n# loop.post(lambda: loop.wait_for(start, resume))\n# loop.post(other)\n# On each host turn, deliver events and call loop.run_one().\n# If it returns False, wait for an event before trying again.\n", "checks": {"24": "wake", "32": "run"}}, {"name": "loop.ts", "code": "type Task = () => void;\ntype Start = (wake: Task) => void;\n\n// Deliver all callbacks on the loop thread.\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task): void {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task): void {\n    let pending: Task | undefined = resume;\n\n    const wake = () => {\n      if (!pending) return;\n      const task = pending;\n      pending = undefined;\n      this.post(task);\n    };\n\n    start(wake);\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n\n// TODO: Supply a nonblocking start(wake) and the remaining work.\n// const loop = new Loop();\n// loop.post(() => loop.waitFor(start, resume));\n// loop.post(other);\n// On each host turn, deliver events and call loop.runOne().\n// If it returns false, wait for an event before trying again.\n", "checks": {"18": "wake", "27": "run"}}];
+  // Both rows start at the instant A issues I/O and B becomes ready.
+  function schedule(io,b,blocking){
+    const finishA=2;
+    const bStart=blocking?io+finishA:0;
+    const aStart=blocking?io:Math.max(io,b);
+    return {bStart,bEnd:bStart+b,aStart,aEnd:aStart+finishA};
+  }
+
+  function story(){
+    choose('#options',wait);
+    const io=[4,8][wait],b=2;
+    const small=narrow.matches,w=small?460:960,h=156,pad=small?30:48;
+    const x=t=>pad+(w-2*pad)*t/12;
+    const rows=[schedule(io,b,true),schedule(io,b,false)];
+    $$('.comparison').forEach((row,i)=>{
+      const {aStart,aEnd,bStart,bEnd}=rows[i];
+      const color=i?green:rust;
+      let svg='';
+      for(let t=0;t<=12;t+=2){
+        const mark=t===bEnd;
+        svg+=`<path d="M${x(t)} 51V119" stroke="${mark?color:'#bccac3'}" stroke-width="1.5" stroke-dasharray="4 5"/>`+
+          text(x(t),133,t===12?'12 ms':t,mark?color:gray,'action');
+      }
+      svg+=`<path d="M${x(0)} 49v-8H${x(io)}v8" stroke="${gray}" stroke-width="2" fill="none" stroke-linecap="round"/>`+
+        text((x(0)+x(io))/2,21,T('A waits for data'),gray,'action');
+      function block(role,n,start,end,name,c,fill,lit){
+        const mid=(x(start)+x(end))/2,width=x(end)-x(start)-(small?6:8);
+        svg+=`<g class="wave" data-block="${role}" data-start="${start}" data-end="${end}" style="--delay:${start*65}ms">`+
+          sketchBox(10*i+n,mid,81,width,49,c,fill,lit,lit)+text(mid,81,name,c,'segment')+'</g>';
+      }
+      if(i)block('idle',1,bEnd,io,T('Idle'),gray,paper,false);
+      else block('blocked',1,0,io,T('Blocked'),rust,peach,true);
+      block('A',2,aStart,aEnd,T('Run A'),ink,'#eef2ed',false);
+      block('B',3,bStart,bEnd,T('Run B'),color,i?mint:peach,true);
+      const title=T('B finishes at {0} ms',bEnd);
+      const desc=i?T('B runs immediately. A resumes when its data arrives.'):
+        T('B cannot start until A finishes.');
+      row.querySelector('strong').textContent=title;
+      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${desc} ${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+    });
+    $('#pattern figcaption').textContent=T('A finishes at {0} ms either way. With the event loop, B finishes {1} ms earlier.',rows[0].aEnd,rows[0].bEnd-rows[1].bEnd);
+  }
+
+  function views(){
+    choose('#views',stage);
+    const small=narrow.matches,w=small?432:870,h=190;
+    const mid=w/2,gap=small?145:295,bw=small?127:211;
+    const xs=[mid-gap,mid,mid+gap],y=97;
+    const idle=T('Idle'),empty=T('Empty');
+    const states=[
+      [T('Waiting'),'B',T('Free')],
+      [T('Waiting'),empty,T('Run B')],
+      [T('Data ready'),T('Resume A'),idle],
+      [T('Data ready'),empty,T('Run A')]
+    ];
+    const detail=[
+      T('A starts I/O and registers a wake callback. The thread is free to take B.'),
+      T('The loop takes B from the queue. A is still waiting for data and uses no thread time.'),
+      T('B has finished. The I/O callback puts the rest of A at the back of the queue.'),
+      T('The loop takes A from the queue and runs its remaining work on the same thread.')
+    ][stage];
+    let svg='';
+    const from=[-1,1,0,1][stage],dest=from+1;
+    [T('I/O'),T('Ready queue'),T('Thread')].forEach((name,i)=>{
+      const active=i===dest, c=active?green:gray;
+      svg+=text(xs[i],32,name,ink)+sketchBox(30+i,xs[i],y,bw,67,c,active?mint:paper,active)
+        +text(xs[i],y,states[stage][i],c);
+    });
+    if(stage===0)svg+=text(xs[0],157,T('Save next step'),green,'label');
+    if(from>=0){
+      const start=xs[from]+bw/2+3,end=xs[dest]-bw/2-3;
+      svg+=`<path d="M${start} ${y}H${end}l-6 -5m6 5 -6 5" class="dispatch" pathLength="1" stroke="${green}" fill="none" stroke-width="2.4" stroke-linecap="round"/>`;
+      svg+=text((xs[from]+xs[dest])/2,157,[null,T('Take B'),T('Enqueue A'),T('Take A')][stage],green,'label');
+    }
+    $('#viewGraph').innerHTML=`<svg role="img" aria-label="${detail}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+    $('#viewText').textContent=detail;
+  }
+
+  function probe(){
+    choose('#probe',longTask);
+    const io=4,b=[2,6][longTask];
+    const {aStart}=schedule(io,b,false);
+    const values=[io,aStart,aStart-io];
+    $('#timing').innerHTML=[T('Data arrives'),T('A resumes'),T('Extra wait')].map((label,i)=>
+      `<div class="${i===2&&longTask?'delay':''}">${label}<strong>${values[i]} ms</strong></div>`).join('');
+    $('#scopeText').textContent=longTask?
+      T('B holds the thread until 6 ms. A waits another 2 ms even though the data is ready.'):
+      T('B finishes at 2 ms. The thread is free when A’s data arrives.');
+  }
+
+  let ready,done,pending,message;
+  function reset(){
+    ready=['B'];
+    done=[];
+    pending='A';
+    message=()=>T('A is waiting for I/O. B can run now.');
+    lab();
+  }
+  function wake(){
+    if(pending){
+      ready.push(pending);
+      pending=null;
+      message=ready.length===2?
+        ()=>T('A joins the queue behind B. Waking A does not run it.'):
+        ()=>T('A is now ready. Run the next task to resume it.');
+    }else{
+      message=()=>T('That notification was already handled. A cannot enter the queue twice.');
+    }
+    lab();
+  }
+  function runOne(){
+    if(!ready.length)return;
+    const task=ready.shift();
+    done.push(task);
+    message=task==='A'?
+      ()=>T('B finished first. A resumed once, on the same thread.'):
+      pending?()=>T('No task is ready. The loop can sleep until the data arrives.'):
+        ()=>T('B has finished. A is next.');
+    lab();
+  }
+  function lab(){
+    function list(tasks){
+      return tasks.length?tasks.map(id=>'<b>'+id+'</b>').join(' → '):T('Empty');
+    }
+    $('#queue').innerHTML=list(ready);
+    $('#done').innerHTML=list(done);
+    $('#run').disabled=!ready.length;
+    $('#reason').textContent=message();
+  }
+  bind('#options',i=>{wait=i;story()});
+  bind('#views',i=>{stage=i;views()});
+  bind('#probe',i=>{longTask=i;probe()});
+  $('#wake').onclick=wake;
+  $('#run').onclick=runOne;
+  $('#reset').onclick=reset;
+  function render(){story();views();probe();lab()}
+  narrow.addEventListener('change',render);
+  document.addEventListener('localechange',render);
+  reset();
+  render();
+})();
 /* source.js */
 ;(()=>{
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

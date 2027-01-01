@@ -57,6 +57,8 @@ LINKS = {
         "steal": ("claim(peer,", "[peer].popleft()", '.claim("front")'),
     },
     "chapter-03": {
+        "post": ("ready.push_back", "self._ready.append", "this.ready.push"),
+        "start": ("start([this", "start(wake)", "start(() =>"),
         "wake": ("post(std::exchange", "self.post(task)", "this.post(task)"),
         "run": ("    task();", "    task()", "    task();"),
     },

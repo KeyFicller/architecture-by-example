@@ -5,23 +5,25 @@
 #include <utility>
 
 namespace event_loop {
+// ############ io.hpp
+using Task = std::function<void()>;
+// @to_implement Start I/O without blocking. Deliver wake on the loop thread.
+using Start = std::function<void(Task wake)>;
 
-// All callbacks run on the loop thread. The loop must outlive them.
+// ############ loop.hpp
 class Loop {
 public:
-    using Task = std::function<void()>;
-    using Start = std::function<void(Task)>;
+    using Task = event_loop::Task;
+    using Start = event_loop::Start;
 
     void post(Task task) {
         ready.push_back(std::move(task));
     }
 
     void wait_for(Start start, Task resume) {
-        // Copies of the same wake callback share one continuation.
         auto pending = std::make_shared<Task>(std::move(resume));
         start([this, pending] {
-            if (!*pending) return;
-            post(std::exchange(*pending, Task{}));
+            if (*pending) post(std::exchange(*pending, Task{}));
         });
     }
 
@@ -36,12 +38,4 @@ public:
 private:
     std::deque<Task> ready;
 };
-
-} // namespace event_loop
-
-// TODO: Supply a nonblocking start(wake) and the remaining work.
-// event_loop::Loop loop;
-// loop.post([&] { loop.wait_for(start, resume); });
-// loop.post(other);
-// On each host turn, deliver events and call loop.run_one().
-// If it returns false, wait for an event before trying again.
+}

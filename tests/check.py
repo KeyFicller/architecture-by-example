@@ -206,6 +206,23 @@ class Guide(unittest.TestCase):
         self.assertEqual(sum(results), 1)
         self.assertEqual(queue.take(), results.index(True))
 
+    def test_event_loop_timeline(self):
+        html = chapter_path("chapter-03").read_text()
+        script = html[html.index("  function schedule("):html.index("  function story()")]
+        script += """
+            const cases = [[4, 2, true], [4, 2, false], [8, 2, true], [8, 2, false], [4, 6, false]];
+            console.log(JSON.stringify(cases.map(args => {
+                const {aStart, aEnd, bStart, bEnd} = schedule(...args);
+                return [aStart, aEnd, bStart, bEnd];
+            })));
+        """
+        output = subprocess.check_output(["deno", "eval", script], text=True)
+        self.assertEqual(json.loads(output), [
+            [4, 6, 6, 8], [4, 6, 0, 2],
+            [8, 10, 10, 12], [8, 10, 0, 2],
+            [6, 8, 0, 6],  # The loop cannot preempt B when I/O completes at 4.
+        ])
+
     def test_wait_and_resume(self):
         loop = Loop()
         events, trace = [], []
@@ -248,7 +265,7 @@ class Guide(unittest.TestCase):
             self.assertEqual(run(lambda _: parts, "k", 2), preview(lambda _: b"abc", "k", 2))
 
     def test_extension_points(self):
-        for chapter in ("chapter-01", "chapter-02"):
+        for chapter in ("chapter-01", "chapter-02", "chapter-03"):
             for ext in ("py", "ts", "hpp"):
                 path = ROOT / f"{PAGES[chapter]}.{ext}"
                 self.assertEqual(path.read_text().count("@to_implement"), 1, path)

@@ -30,9 +30,9 @@ Can three independent reads share one request?
 
 ### [03 · Event Loop](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 
-One request waiting for I/O stalls other requests on the same thread.
+If only A needs data, why does B have to wait?
 
-[![Request B runs while A waits for I/O on a single thread.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
+[![Compare when B finishes on one thread with a blocking call and an event loop.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

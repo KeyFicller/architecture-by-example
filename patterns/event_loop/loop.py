@@ -1,28 +1,27 @@
 from collections import deque
 from collections.abc import Callable
 
+############ io.py
 Task = Callable[[], None]
+# @to_implement Start I/O without blocking. Deliver wake on the loop thread.
 Start = Callable[[Task], None]
 
-
+############ loop.py
 class Loop:
-    """Deliver all callbacks on the loop thread."""
+    def __init__(self):
+        self._ready = deque()
 
-    def __init__(self) -> None:
-        self._ready: deque[Task] = deque()
-
-    def post(self, task: Task) -> None:
+    def post(self, task: Task):
         self._ready.append(task)
 
-    def wait_for(self, start: Start, resume: Task) -> None:
+    def wait_for(self, start: Start, resume: Task):
         pending: Task | None = resume
 
-        def wake() -> None:
+        def wake():
             nonlocal pending
-            if pending is None:
-                return
-            task, pending = pending, None
-            self.post(task)
+            if pending is not None:
+                task, pending = pending, None
+                self.post(task)
 
         start(wake)
 
@@ -32,11 +31,3 @@ class Loop:
         task = self._ready.popleft()
         task()
         return True
-
-
-# TODO: Supply a nonblocking start(wake) and the remaining work.
-# loop = Loop()
-# loop.post(lambda: loop.wait_for(start, resume))
-# loop.post(other)
-# On each host turn, deliver events and call loop.run_one().
-# If it returns False, wait for an event before trying again.
