@@ -131,9 +131,6 @@ p{font-size:17px;line-height:1.72;color:#384e49;max-width:860px;text-wrap:pretty
 .answer{font-size:clamp(17px,1.45vw,20px);margin-bottom:24px;max-width:none}
 strong{color:var(--teal);font-weight:640}
 #pattern{background:#fffefa;border:1px solid #cfdbd1;border-radius:12px;overflow:hidden}
-#patternGraph{background:radial-gradient(#d7ded6 .9px,transparent 1px) 0 0/18px 18px,#fffef9;padding:10px 7px}
-#patternGraph svg{display:block;width:100%;max-height:318px}
-#patternGraph text{pointer-events:none;font:400 22px var(--hand);text-anchor:middle}
 .icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 section+section{margin-top:44px;border-top:1px solid var(--line);padding-top:34px}
 h2{font-size:29px;line-height:1.28;letter-spacing:-.035em;margin-bottom:12px;font-weight:660}
@@ -170,7 +167,7 @@ h2{font-size:29px;line-height:1.28;letter-spacing:-.035em;margin-bottom:12px;fon
 footer{padding:28px 0 40px;margin-top:55px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 @media(min-width:761px) and (max-height:790px){
  .top{height:53px}#design{padding-top:21px}h1{font-size:38px;margin:9px 0}
- .answer{margin-bottom:17px}#patternGraph{padding-block:4px}
+ .answer{margin-bottom:17px}
 }
 @media(max-width:900px){
  .top{height:57px}nav{gap:14px}
@@ -183,8 +180,6 @@ footer{padding:28px 0 40px;margin-top:55px;border-top:1px solid var(--line);colo
  #design{padding-top:18px}.tag{font-size:13px;gap:10px}
  h1{font-size:clamp(28px,6vw,35px);margin:8px 0 10px}
  .answer,p{font-size:15px;line-height:1.56}.answer{margin-bottom:15px}
- #patternGraph{padding:4px 0}#patternGraph svg{max-height:clamp(325px,46vh,420px)}
- #patternGraph text{font-size:20px}
  section+section{padding-top:24px;margin-top:28px}h2{font-size:24px}
  .toolbar{padding:10px;gap:10px}#langs,.actions{font-size:13px}
  #langs button,.actions>*{padding-inline:9px}
@@ -293,55 +288,30 @@ h1,h2{text-wrap:balance}
 #design h1 span{display:inline-block}
 #design h1:lang(zh-CN){word-break:keep-all;text-wrap:wrap}
 .answer{max-width:100%;font-size:18px;margin-bottom:18px}
-#patternGraph,#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
-#patternGraph svg,#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
-#patternGraph text,#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
-#patternGraph .annotation,#viewGraph .annotation{font-size:17px;paint-order:stroke;stroke:#fffefa;stroke-width:7px;stroke-linejoin:round}
-.scenario,.key,.actionsRow,#pattern figcaption,.meter,.viewBar,#steps,#checks,#exposure{display:flex;align-items:center;gap:10px}
-.scenario{padding:12px 21px;border-bottom:1px solid var(--line);font-size:16px}
-.scenario span{font-size:14px;color:var(--sub);margin-right:6px}
-.scenario b{font-weight:620}
-.scenario b:last-child{color:#a43e15}
-.scenario svg{width:44px;stroke:#b14819;fill:none;stroke-width:2.2;stroke-linecap:round}
-.board{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);min-height:350px}
-.note{border-left:1px solid var(--line);padding:23px;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
-.meter{align-items:baseline;color:var(--sub);font-size:14px}
-#count{font:700 35px/1.25 var(--hand);color:#a4401b;white-space:nowrap}
-#pattern:has(#steps button:last-child[aria-pressed=true]) #count{color:var(--teal)}
-.note h2{margin:18px 0 9px;font-size:21px}
-.note p{font-size:16px;line-height:1.65}
-.actionsRow button{font-weight:600;border-radius:7px;padding:9px 12px;line-height:1.5}
-#next{flex:1;background:#174b40;color:#fff}
-#prev{border:1px solid #b8cec5;color:var(--teal)}
-#pattern figcaption{justify-content:space-between;flex-wrap:wrap}
-#pattern figcaption{padding:12px 15px;border-top:1px solid var(--line)}
-.key{gap:16px;color:#425851;font-size:13px}
-.key span:before{content:"";display:inline-block;width:13px;height:10px;margin:0 5px 1px 0;vertical-align:middle;transform:rotate(-4deg);border:1.5px solid #ae451a;background:#ffddbc;border-radius:3px}
-.key span:nth-child(2):before{border-color:var(--teal);background:#dcf2e5}
-.key span:last-child:before{border-color:#607771;background:#f8f9f5}
-#steps,.viewBar{gap:3px}
-#steps button,.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
-#steps button:hover,.viewBar button:hover{background:#f2f6f3}
-#steps [aria-pressed=true],.viewBar [aria-pressed=true],#steps [aria-pressed=true]:hover,.viewBar [aria-pressed=true]:hover{background:#e0efe7;color:#0d5949}
+#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
+#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
+#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
+.viewBar{display:flex;align-items:center;gap:3px}
+.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
+.viewBar button:hover{background:#f2f6f3}
+.viewBar [aria-pressed=true]{background:#e0efe7;color:#0d5949}
 .hint{margin-top:8px;color:var(--sub);font-size:14px;max-width:none}
 section+section,#principle{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
 section>p,#principle p,#full-code p{max-width:none}
 .lead{margin-bottom:15px}
-h3{font-size:21px;line-height:1.4;margin:22px 0 7px}
 p+p{margin-top:9px}
 #views,#probe,#lab{border:1px solid #cfdbd1;border-radius:11px;background:#fffefa;overflow:hidden}
 .viewBar{justify-content:center;border-bottom:1px solid var(--line);padding:8px}
-#viewGraph svg{max-height:322px}
+#viewGraph svg{max-height:290px}
 #viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
 #probe>div:last-child,#lab>div:last-child{padding:16px 20px}
-#exposure,#checks{flex-wrap:wrap;margin-bottom:10px}
+#exposure,#checks{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 #exposure span{border:1px solid #ccd8d2;border-radius:6px;font:600 17px var(--hand);color:#607771;padding:6px 12px}
 #exposure .lit{color:#8c3611;border-color:#d2926c;background:#fff0df}
-#checks{gap:18px;font-weight:650}
+#checks{display:flex;align-items:center;gap:18px;font-weight:650}
 .pass{color:var(--teal)}
 .fail{color:#a43e15}
 #reason,#scopeText{font-size:16px}
-#rule .bridge{margin:24px auto 0;max-width:810px}
 .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
 .algorithm li.condition.deeper a,.algorithm li.deeper:not(.condition){padding-left:8.4em}
 #references a{font-size:15px;color:var(--teal);font-weight:600}
@@ -349,17 +319,8 @@ p+p{margin-top:9px}
 #references h2{font-size:21px}
 #references p{font-size:15px}
 @media(prefers-reduced-motion:no-preference){
- .spread{animation:reveal .38s ease-out backwards;animation-delay:var(--delay)}
- @keyframes reveal{from{opacity:.14}to{opacity:1}}
  .route{animation:stroke .4s ease-out both}
  @keyframes stroke{from{opacity:.25}to{opacity:1}}
-}
-@media(max-width:980px){
- .note{padding:16px}
- .note h2{font-size:19px}
- .note p{font-size:15px}
- #pattern figcaption{justify-content:center}
- #steps button{font-size:13px;padding-inline:8px}
 }
 @media(max-width:820px){
  .top{justify-content:space-between;height:auto;min-height:54px;flex-wrap:wrap;padding:8px 0;gap:4px}
@@ -370,29 +331,16 @@ p+p{margin-top:9px}
  #design{padding-top:13px}
  #design h1,#design h1:lang(en){font-size:clamp(24px,6vw,31px);margin:6px 0}
  .answer{font-size:15px;margin-bottom:13px}
- .board{display:flex;flex-direction:column}
- #patternGraph,#viewGraph{padding:1px}
- #patternGraph svg,#viewGraph svg{max-height:clamp(210px,31vh,285px)}
- #patternGraph text,#viewGraph text{font-size:19px}
- #patternGraph .annotation,#viewGraph .annotation{font-size:15px}
- .scenario{justify-content:center;padding:9px;gap:8px;font-size:14px}
- .scenario span{font-size:13px;margin-right:3px}
- .scenario svg{width:33px}
- .note{border-left:0;border-top:1px solid var(--line);padding:11px 14px;gap:10px}
- .meter{font-size:13px;gap:7px}
- #count{font-size:25px}
- .note h2{margin:4px 0;font-size:18px}
- #explanation{min-height:4.5em}
+ #viewGraph{padding:1px}
+ #viewGraph svg{max-height:clamp(210px,31vh,285px)}
+ #viewGraph text{font-size:19px}
  #exposure{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
  #exposure span{padding:4px 1px}
  #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
- .note p{font-size:14px;line-height:1.5}
- .actionsRow button{font-size:14px;padding:8px 11px}
- #pattern figcaption{padding:9px 5px;gap:6px}
- .hint,.key{font-size:12px}
- #steps,.viewBar{width:100%}
- #steps button,.viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
- #steps button:lang(en),.viewBar button:lang(en){font-size:12px}
+ .hint{font-size:12px}
+ .viewBar{width:100%}
+ .viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
+ .viewBar button:lang(en){font-size:12px}
  .viewBar{padding:6px}
  #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
  #exposure,#checks{gap:6px 10px}
@@ -404,34 +352,75 @@ p+p{margin-top:9px}
 }
 @media(max-width:400px){
  .answer{font-size:14px}
- #explanation:lang(en){min-height:6em}
  .top nav{font-size:12px;gap:1px}
- .key{gap:9px}
- .scenario{gap:5px}
- .scenario span{font-size:12px}
- .scenario svg{width:25px}
- #steps button:lang(en),.viewBar button:lang(en){font-size:11px}
+ .viewBar button:lang(en){font-size:11px}
 }
 @media(max-width:760px) and (max-height:740px){
  #design{padding-top:9px}
  #design h1{font-size:24px;line-height:1.22}
  #design .answer{font-size:14px;line-height:1.45;margin-bottom:9px}
- .scenario{padding-block:6px}
- .note{gap:7px;padding-block:8px}
- .note h2{font-size:17px}
- #count{font-size:22px}
- #patternGraph svg{max-height:clamp(177px,27vh,222px)}
- #patternGraph text{font-size:21px}
- #patternGraph .annotation{font-size:16px}
- #patternGraph .annotation:lang(en){font-size:15px}
 }
 @media(max-width:365px){
  #design h1{font-size:23px}
  #exposure span{font-size:14px}
  #exposure{column-gap:5px}
- #steps button:lang(en){font-size:11px}
 }
 #references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
+/* comparison.css */
+#pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
+.choiceBar>span{color:var(--sub)}
+#options{display:flex;gap:3px;background:#eef3ef;border-radius:8px;padding:3px}
+#options button{border-radius:6px;padding:6px 15px;font-size:14px;min-width:48px;color:#40625a}
+#options [aria-pressed=true]{background:#19443d;color:#fff}
+.comparison{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);align-items:stretch}
+.comparison+.comparison{border-top:1px solid var(--line)}
+.drawing{display:grid;align-items:center;min-width:0;background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:9px}
+.drawing svg{display:block;width:100%;max-height:166px}
+.drawing text{font:bold 23px var(--hand);text-anchor:middle}
+.drawing text.label{font-size:18px}
+.comparison .outcome{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding:16px 22px;gap:7px}
+.outcome h2{font-size:21px;margin:0;color:#a34117}
+.outcome.safe h2{color:var(--teal)}
+.outcome p{font-size:16px;line-height:1.58}
+#pattern figcaption{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:12px 19px;color:var(--sub);font-size:14px;border-top:1px solid var(--line)}
+#pattern .key{display:flex;gap:14px;margin-left:auto}
+#pattern .key span:before{content:"";display:inline-block;width:13px;height:10px;margin:0 5px 1px 0;vertical-align:middle;transform:rotate(-4deg);border:1.5px solid #ae451a;background:#ffdfc2;border-radius:3px}
+#pattern .key span+span:before{border-color:#176854;background:#dbf1e6}
+@media(prefers-reduced-motion:no-preference){
+ .wave{animation:propagate .5s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes propagate{from{opacity:.18}to{opacity:1}}
+ .dispatch{stroke-dasharray:1;animation:dispatch .52s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes dispatch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+@media(max-width:980px){
+ .outcome h2{font-size:18px}
+ .outcome p{font-size:15px}
+ .comparison .outcome{padding:14px}
+ .drawing text{font-size:25px}
+}
+@media(max-width:760px){
+ .comparison{grid-template-columns:1fr}
+ .comparison .outcome{border:0;padding:4px 15px 13px;gap:3px}
+ .outcome h2{font-size:17px}
+ .outcome p{font-size:14px;line-height:1.5}
+ #pattern .choiceBar{padding:8px 12px;gap:9px;font-size:13px}
+ #options button{padding:5px 10px;font-size:13px;min-width:40px}
+ .drawing{padding:3px 4px}
+ .drawing svg{max-height:138px}
+ .drawing text{font-size:20px}
+ .drawing text.label{font-size:16px}
+ #pattern figcaption{font-size:12px;padding:9px 13px;gap:6px}
+ #pattern .key{margin-left:0}
+}
+@media(max-width:360px){
+ #options button{padding-inline:7px}
+ #pattern .choiceBar{gap:6px;padding-inline:8px}
+}
+/* END comparison.css */
+@media(max-width:760px){
+ #views .viewBar{flex-wrap:wrap;gap:2px}
+ #views .viewBar button{flex:auto;padding:6px 3px;font-size:12px}
+}
 </style>
 </head>
 <body id="top">
@@ -449,51 +438,46 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>01 · Module boundaries <i></i> Change propagation</div>
-<h1 data-i18n>Why does one change ripple through the system?</h1>
-<p class="answer" data-i18n><strong>Let callers define what they need.</strong> An adapter translates the source format, keeping changes local.</p>
+<h1 data-i18n>Why must callers change when an implementation changes?</h1>
+<p class="answer" data-i18n><strong>Let the caller define the interface.</strong> The provider adapts to it.</p>
 <figure id="pattern">
-<div class="scenario"><span data-i18n>Change</span><b data-i18n>One block</b><svg aria-hidden="true" viewBox="0 0 48 18"><path d="M2 10Q23 8 45 9m-9-7 9 7-10 7"/></svg><b data-i18n>Chunks</b></div>
-<div class="board">
-<div id="patternGraph"></div>
-<div class="note">
-<div id="result" aria-live="polite" aria-atomic="true">
-<div class="meter"><strong id="count"></strong><span data-i18n>modules to check</span></div>
-<h2 id="finding"></h2>
-<p id="explanation"></p>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Change</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Provider type</button><button data-i18n>Contract</button></div>
 </div>
-<div class="actionsRow"><button id="prev" data-i18n="aria-label" aria-label="Previous step">←</button><button id="next"></button></div>
+<div aria-live="polite">
+<div class="comparison">
+<div class="drawing"></div>
+<div class="outcome"><h2></h2><p></p></div>
+</div>
+<div class="comparison">
+<div class="drawing"></div>
+<div class="outcome"><h2></h2><p></p></div>
 </div>
 </div>
-<figcaption>
-<div class="key"><span data-i18n>Changed</span><span data-i18n>May be affected</span><span data-i18n>Outside this path</span></div>
-<div id="steps" role="group" aria-label="Design steps" data-i18n="aria-label"><button data-i18n>1 · Exposed type</button><button data-i18n>2 · Hidden cycle</button><button data-i18n>3 · Inversion</button></div>
-</figcaption>
+<figcaption><span data-i18n>Follow the arrows for dependencies. Trace them backward for potential impact.</span><div class="key"><span data-i18n>Changed</span><span data-i18n>May be affected</span></div></figcaption>
 </figure>
-<p class="hint" data-i18n>Arrows point to dependencies. Follow them backward from the change to see which modules may need review. The count covers only the six modules shown. Check startup wiring separately.</p>
 </section>
 <section id="principle">
-<h2 data-i18n>Who calls whom? Who knows about whom?</h2>
-<p class="lead" data-i18n>Preview still reads from the source. The key is <strong>which side owns the interface</strong>. A function supplied at startup lets preview call a concrete adapter without importing it.</p>
+<h2 data-i18n>How can a caller use code it never imports?</h2>
+<p class="lead" data-i18n>The application supplies an adapter at startup. <strong>Calls go to the adapter. Code depends on the interface.</strong></p>
 <figure id="views">
 <div class="viewBar" role="group" aria-label="Architecture views" data-i18n="aria-label">
-<button data-i18n>Code dependencies</button><button data-i18n>Runtime calls</button><button data-i18n>Ownership</button><button data-i18n>Deployment</button>
+<button data-i18n>Code dependencies</button><button data-i18n>Runtime calls</button><button data-i18n>Cycle</button><button data-i18n>Ownership</button><button data-i18n>Deployment</button>
 </div>
 <div id="viewGraph"></div>
 <figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="mechanism">
-<h2 data-i18n>What actually stops a change?</h2>
-<p class="lead" data-i18n>A contract includes behavior. Hide the chunk format only if the adapter can still deliver every byte in order.</p>
+<h2 data-i18n>Which changes can the adapter absorb?</h2>
+<p class="lead" data-i18n>Three callers expect a complete value. The backend starts returning chunks. Select a change to see which modules need review.</p>
 <div id="probe">
 <div class="viewBar" role="group" aria-label="Change to test" data-i18n="aria-label">
 <button data-i18n>Internal algorithm</button><button data-i18n>Source format</button><button data-i18n>Public contract</button>
 </div>
 <div aria-live="polite"><div id="exposure"></div><p id="scopeText"></p></div>
 </div>
-<h3 data-i18n>When should the contract change?</h3>
-<p data-i18n>Joining chunks keeps the interface stable but requires memory for the whole result. If callers need the first chunk immediately, expose a stream and define cancellation and partial failure. That changes the contract for every caller.</p>
-<p data-i18n>Keep a boundary where parts change independently. If the two sides always change together, a direct call may be easier to maintain.</p>
+<p class="hint" data-i18n>Joining chunks preserves the contract at the cost of buffering the whole value. Streaming changes what callers must handle.</p>
 </section>
 <section id="experiment">
 <h2 data-i18n>Can the core run without the adapter?</h2>
@@ -508,7 +492,7 @@ p+p{margin-top:9px}
 </section>
 <section id="rule">
 <h2 data-i18n>Wire the implementation and trace its callers</h2>
-<p data-i18n>The entry point owns the choice of adapter. The contract owns only the shape and meaning of a read.</p>
+<p data-i18n>The adapter joins chunks. The entry point supplies it to callers.</p>
 <figure class="algorithm">
 <figcaption data-i18n><b>Algorithm 1</b> Dependency inversion</figcaption>
 <ol lang="en">
@@ -607,28 +591,15 @@ const translate = (() => {
     "Test": "验证",
     "Logic": "算法",
     "01 · Module boundaries <i><\/i> Change propagation": "01 · 模块边界 <i><\/i> 控制变更传播",
-    "One block": "整块返回",
-    "modules to check": "个模块需要检查",
     "Changed": "改动处",
     "May be affected": "可能受影响",
-    "Outside this path": "未波及",
-    "1 · Exposed type": "1 · 暴露类型",
-    "2 · Hidden cycle": "2 · 隐藏的环",
-    "3 · Inversion": "3 · 依赖倒置",
-    "Arrows point to dependencies. Follow them backward from the change to see which modules may need review. The count covers only the six modules shown. Check startup wiring separately.": "箭头指向被依赖的模块。从改动处逆着箭头走，找出可能受影响的模块。这里只统计图中的六个模块，应用入口的组装代码要单独检查。",
-    "Who calls whom? Who knows about whom?": "谁调用谁，谁又必须知道谁？",
-    "Preview still reads from the source. The key is <strong>which side owns the interface<\/strong>. A function supplied at startup lets preview call a concrete adapter without importing it.": "预览仍然要读数据。关键在于<strong>谁有权决定接口长什么样<\/strong>。应用启动时传入一个读取函数，预览就能调用适配器，而无需引用它的代码。",
-    "Code dependencies": "代码依赖",
+    "Code dependencies": "源码依赖",
     "Runtime calls": "运行调用",
-    "Ownership": "团队分工",
-    "Deployment": "部署单元",
-    "What actually stops a change?": "变化到底在哪里停下？",
+    "Ownership": "分工",
+    "Deployment": "部署",
     "Internal algorithm": "内部算法",
     "Source format": "底层格式",
     "Public contract": "公开契约",
-    "When should the contract change?": "什么时候反而应该改接口？",
-    "Joining chunks keeps the interface stable but requires memory for the whole result. If callers need the first chunk immediately, expose a stream and define cancellation and partial failure. That changes the contract for every caller.": "合并分块保住了旧接口，代价是内存必须容得下完整结果。如果上层需要收到第一块就开始处理，就该改成流式接口，明确取消和中途失败的语义。此时所有调用方都要重新检查。",
-    "Keep a boundary where parts change independently. If the two sides always change together, a direct call may be easier to maintain.": "在变化节奏不同的地方划边界。如果两端总是一起变，直接调用通常更容易维护。",
     "Can the core run without the adapter?": "拿掉适配器，核心还能运行吗？",
     "Load only Preview and the contract. Supply a test reader. Change how the contract initializes and compare a static check with an isolated startup.": "只加载预览和读取契约，传入测试用的读取函数。切换契约的初始化方式，对照静态检查和隔离启动的结果。",
     "Direct import": "直接引用适配器",
@@ -636,7 +607,6 @@ const translate = (() => {
     "Inject at startup": "由入口注入",
     "This simulation checks explicit imports and startup. Also run the feature’s tests in isolation to catch dependencies first used after startup.": "模拟实验只检查显式引用和启动。还要在隔离环境里执行功能测试，才能发现启动后才用到的依赖。",
     "Wire the implementation and trace its callers": "组装实现，反查影响范围",
-    "The entry point owns the choice of adapter. The contract owns only the shape and meaning of a read.": "应用入口选择具体适配器。读取契约只定义输入、输出和行为。",
     "<b>Algorithm 1<\/b> Dependency inversion": "<b>算法 1<\/b> 依赖倒置",
     "Reverse the dependency graph and visit each caller once. A visited set terminates the search even when the graph has a cycle.": "把依赖图反过来，每个调用方只访问一次。即使有环，搜索也会结束。",
     "<b>Algorithm 2<\/b> Change impact": "<b>算法 2<\/b> 变更影响范围",
@@ -650,25 +620,13 @@ const translate = (() => {
     "Preview": "预览",
     "Validate": "校验",
     "Export": "导出",
-    "Read contract": "读取契约",
+    "Read contract": "读取接口",
     "Adapter": "适配器",
     "Data source": "数据源",
     "Core team": "核心团队",
     "Integration team": "接入团队",
     "One release": "一个部署单元",
-    "Creates adapter": "创建适配器",
-    "Implements": "实现契约",
     "Calls": "调用",
-    "Core team and integration team": "核心团队与接入团队",
-    "The interface leaks a type": "有接口，仍然全部受影响",
-    "Hide the type →": "隐藏底层类型 →",
-    "The cycle keeps the path open": "藏住了类型，依赖还在",
-    "Wire at startup →": "交给应用入口组装 →",
-    "Only the adapter needs to translate": "变化停在适配器",
-    "<strong>Dependency inversion.<\/strong> Preview and the adapter both import the contract. The more stable code does not import the more volatile driver.": "<strong>依赖倒置。<\/strong>预览和适配器都依赖读取契约。让易变的接入代码依赖稳定的约定，避免稳定的核心反过来依赖驱动。",
-    "<strong>Preview still calls the adapter.<\/strong> At runtime the supplied function reads from the source. A call can cross a boundary without creating an import in the same direction.": "<strong>预览仍然会调用适配器。<\/strong>运行时，传入的函数去读取数据源。调用可以向下走，代码依赖却可以指向上层定义的契约。",
-    "<strong>Ownership follows responsibility.<\/strong> One team defines what a read means. Another maintains the driver and its translation. Either team can own multiple packages.": "<strong>按职责分工。<\/strong>核心团队定义读取语义，接入团队维护驱动和转换逻辑。一个团队可以负责多个独立的包。",
-    "<strong>One modular monolith.<\/strong> These packages can be tested separately and released together. Calls stay local, but a rollback affects the whole application.": "<strong>这就是一种模块化单体。<\/strong>在一个应用内约束包之间的依赖，各自测试，一起发布。调用留在进程内，但回滚也要以整个应用为单位。",
     "A private algorithm changes. If behavior and cost guarantees hold, start with the source’s own tests.": "只改内部算法，外部行为和性能承诺都不变。先验证数据源本身。",
     "The source returns chunks. Check the source and the adapter that joins them, then verify the original read contract.": "底层换成分块返回。检查数据源和适配器，确认拼接后的结果仍满足读取契约。",
     "The contract now promises a stream. Revisit all three callers and the adapter. The source already supplies chunks.": "读取契约改成返回数据流。三个调用方和适配器都要检查。数据源本来就能提供分块。",
@@ -684,17 +642,40 @@ const translate = (() => {
     "<b>Output<\/b> First failure or success": "<b>输出<\/b> 首个失败原因或通过",
     "See the direct dependency check": "查看直接依赖检查",
     "See the isolated test": "查看隔离测试",
-    "<strong>Let callers define what they need.<\/strong> An adapter translates the source format, keeping changes local.": "让<strong>上层定义需要的数据<\/strong>，由适配器负责转换。只要约定不变，底层换了格式，上层仍然照常读取。",
-    "Change": "数据源变更",
-    "Chunks": "分块返回",
-    "The contract returns a type defined by the source. All three callers must now check how they read it.": "上层约定的返回值是数据源定义的类型。整块变分块，三个调用方都得检查原来的读法是否还有效。",
-    "The contract promises bytes but creates its own adapter. Each imports the other. The change can still travel around the cycle.": "契约改成返回完整字节，却自己创建默认适配器。两边互相引用，底层变化仍能沿环传回来。",
-    "The app supplies the adapter. It joins the chunks. The contract imports neither the adapter nor the source.": "应用入口传入适配器，由它拼好分块。契约不再引用适配器或数据源，三个调用方都不用改。",
-    "Trace the call ↓": "追踪运行时调用 ↓",
-    "Source type": "返回底层类型",
-    "Why does one change ripple through the system?": "为什么换个底层实现，<span>上层也要跟着改？<\/span>",
-    "A contract includes behavior. Hide the chunk format only if the adapter can still deliver every byte in order.": "信息隐藏有个前提。适配器可以隐藏分块格式，但仍须保证返回完整数据，且字节顺序不变。",
-    "02 · Batch loading →": "02 · 批量读取 →"
+    "Change": "改动位置",
+    "02 · Batch loading →": "02 · 批量读取 →",
+    "Provider type": "实现中的类型",
+    "How can a caller use code it never imports?": "不引用实现，怎么调用它？",
+    "The application supplies an adapter at startup. <strong>Calls go to the adapter. Code depends on the interface.<\/strong>": "应用启动时传入适配器。<strong>运行时调用适配器，写代码时只依赖接口。<\/strong>",
+    "Cycle": "依赖环",
+    "Which changes can the adapter absorb?": "哪些变化能被适配器挡住？",
+    "Three callers expect a complete value. The backend starts returning chunks. Select a change to see which modules need review.": "三个调用方都要完整数据，底层改成了分块返回。",
+    "Joining chunks preserves the contract at the cost of buffering the whole value. Streaming changes what callers must handle.": "拼接分块能保住接口，代价是缓存完整数据。若改成流式接口，调用方也要处理分块和中途失败。",
+    "The adapter joins chunks. The entry point supplies it to callers.": "适配器拼接分块，应用入口把它传给调用方。",
+    "Caller": "调用方",
+    "Interface": "接口",
+    "Provider": "实现",
+    "Callers must adapt": "调用方受影响",
+    "Both sides depend on it": "两端都受影响",
+    "The change reaches the caller": "变化传到调用方",
+    "The change stops here": "变化止于实现",
+    "Uses": "使用",
+    "Backend": "底层实现",
+    "Both the caller and the adapter depend on the interface. Only the adapter imports the backend.": "调用方和适配器都依赖接口。只有适配器需要引用底层实现。",
+    "At runtime the caller invokes the supplied adapter, which calls the backend.": "运行时，调用方执行传入的适配器，由它调用底层实现。",
+    "If the interface creates a default adapter, the two depend on each other. Move that choice to startup.": "如果接口自己创建默认适配器，两者就会相互依赖。把选择实现的责任交给应用入口。",
+    "The core team defines the behavior. The integration team adapts the backend to it.": "核心团队约定需要的行为，接入团队负责适配底层实现。",
+    "These modules can be tested separately and released together as a modular monolith.": "模块可以各自测试、一起发布。这是一种模块化单体。",
+    "<strong>Let the caller define the interface.<\/strong> The provider adapts to it.": "<strong>调用方定义接口，具体实现去适配。<\/strong>",
+    "The interface exposes a provider type. Replacing that type changes the interface.": "接口引用实现定义的类型。类型一换，接口也变。",
+    "The provider converts its own types. The caller sees the same interface.": "类型转换留在实现内部，调用方看到的接口不变。",
+    "Follow the arrows for dependencies. Trace them backward for potential impact.": "顺着箭头看依赖，逆着箭头看影响。",
+    "Callers must check their use of the changed interface.": "调用方要按新约定调整用法。",
+    "A breaking change reaches both callers and providers.": "调用方和实现都得遵守新约定。",
+    "Uses type": "引用类型",
+    "Conforms": "遵守",
+    "Why must callers change when an implementation changes?": "为什么换个实现，<span>调用方也得改？<\/span>",
+    "Contract": "接口约定"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -804,7 +785,6 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
 }
 
  const files=[{"name": "module_boundaries.hpp", "code": "#pragma once\n#include <cstddef>\n#include <functional>\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\n// ############ contract.hpp\nnamespace core {\n// A successful read returns the complete value, including an empty one.\n// std::string carries raw bytes, including embedded nulls.\nusing Read = std::function<std::string(const std::string&)>;\n}\n\n// ############ preview.hpp\nnamespace core {\ninline std::string preview(const Read& read, const std::string& key, std::size_t limit) {\n    return read(key).substr(0, limit);\n}\n}\n\n// ############ validate.hpp\nnamespace core {\ntemplate<class Accept>\nbool validate(const Read& read, const std::string& key, Accept accept) {\n    return accept(read(key));\n}\n}\n\n// ############ write.hpp\nnamespace core {\ntemplate<class Sink>\nvoid write(const Read& read, const std::string& key, Sink sink) {\n    sink(read(key));\n}\n}\n\n// ############ source.hpp\nnamespace driver {\n// Supply the native driver here. Chunks arrive in order.\nusing Fetch = std::function<std::vector<std::string>(const std::string&)>;\n}\n\n// ############ adapter.hpp\nnamespace adapter {\ninline core::Read adapt(driver::Fetch fetch) {\n    return [fetch](const std::string& key) {\n        std::string value;\n        for (const auto& chunk : fetch(key)) value.append(chunk);\n        return value;\n    };\n}\n}\n\n// ############ app.hpp\nnamespace app {\ninline core::Read assemble(driver::Fetch fetch) {\n    // Bind at startup. Pass the resulting function to each consumer.\n    return adapter::adapt(fetch);\n}\n}\n\n// ############ packages.hpp\nnamespace boundaries {\nusing Packages = std::set<std::string>;\nusing Graph = std::map<std::string, Packages>;\n\ninline Graph packages() {\n    return {\n        {\"preview\", {\"contract\"}},\n        {\"validate\", {\"contract\"}},\n        {\"write\", {\"contract\"}},\n        {\"contract\", {}},\n        {\"adapter\", {\"contract\", \"source\"}},\n        {\"source\", {}},\n    };\n}\n}\n\n// ############ impact.hpp\nnamespace boundaries {\ninline Packages impact(const Graph& deps, const std::string& changed) {\n    Graph callers;\n    for (const auto& entry : deps) callers[entry.first] = {};\n    for (const auto& entry : deps)\n        for (const auto& target : entry.second)\n            callers.at(target).insert(entry.first);\n\n    Packages affected{changed};\n    std::vector<std::string> pending{changed};\n    while (!pending.empty()) {\n        const auto current = pending.back();\n        pending.pop_back();\n        for (const auto& caller : callers.at(current)) {\n            if (affected.insert(caller).second) pending.push_back(caller);\n        }\n    }\n    return affected;\n}\n}\n\n// ############ boundary.hpp\nnamespace boundaries {\nstruct Reference {\n    std::string source, target;\n    bool exported;  // Visibility of the symbol in the target package.\n};\nenum class Result { undeclared, private_symbol, isolation, pass };\n\n// Run after validating the package manifests form a DAG.\ntemplate<class BootAndTest>\nResult verify(const std::string& root, const Graph& deps,\n              const std::vector<Reference>& refs, BootAndTest boot_and_test) {\n    Packages loaded;\n    std::vector<std::string> pending{root};\n    while (!pending.empty()) {\n        const auto pkg = pending.back();\n        pending.pop_back();\n        if (!loaded.insert(pkg).second) continue;\n        const auto& direct = deps.at(pkg);\n        pending.insert(pending.end(), direct.begin(), direct.end());\n    }\n\n    for (const auto& ref : refs) {\n        if (!loaded.count(ref.source) || ref.source == ref.target) continue;\n        if (!deps.at(ref.source).count(ref.target)) return Result::undeclared;\n        if (!ref.exported) return Result::private_symbol;\n    }\n\n    return boot_and_test(root, loaded) ? Result::pass : Result::isolation;\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n} // namespace boundaries\n", "checks": {"127": "private", "59": "wire", "49": "notify", "87": "reverse", "95": "visit", "126": "input", "130": "output"}}, {"name": "module_boundaries.py", "code": "from collections.abc import Callable, Iterable, Mapping, Set\nfrom dataclasses import dataclass\n\n\n############ contract.py\n# A successful read returns the complete value, including an empty one.\nRead = Callable[[str], bytes]\n\n\n############ preview.py\ndef preview(read: Read, key: str, limit: int) -> bytes:\n    return read(key)[:max(0, limit)]\n\n\n############ validate.py\ndef validate(read: Read, key: str, accept: Callable[[bytes], bool]) -> bool:\n    return accept(read(key))\n\n\n############ write.py\ndef write(read: Read, key: str, sink: Callable[[bytes], None]) -> None:\n    sink(read(key))\n\n\n############ source.py\n# Supply the native driver here. Chunks arrive in order.\nFetch = Callable[[str], Iterable[bytes]]\n\n\n############ adapter.py\ndef adapt(fetch: Fetch) -> Read:\n    def read(key: str) -> bytes:\n        return b\"\".join(fetch(key))\n\n    return read\n\n\n############ app.py\ndef assemble(fetch: Fetch) -> Read:\n    # Bind at startup. Pass the resulting function to each consumer.\n    return adapt(fetch)\n\n\n############ packages.py\ndef packages() -> dict[str, set[str]]:\n    return {\n        \"preview\": {\"contract\"},\n        \"validate\": {\"contract\"},\n        \"write\": {\"contract\"},\n        \"contract\": set(),\n        \"adapter\": {\"contract\", \"source\"},\n        \"source\": set(),\n    }\n\n\n############ impact.py\ndef impact(deps: Mapping[str, Iterable[str]], changed: str) -> set[str]:\n    callers: dict[str, set[str]] = {name: set() for name in deps}\n    for caller, targets in deps.items():\n        for target in targets:\n            callers[target].add(caller)\n\n    affected = {changed}\n    pending = [changed]\n    while pending:\n        current = pending.pop()\n        for caller in callers[current]:\n            if caller not in affected:\n                affected.add(caller)\n                pending.append(caller)\n    return affected\n\n\n############ boundary.py\n@dataclass(frozen=True)\nclass Reference:\n    source: str\n    target: str\n    exported: bool  # Visibility of the symbol in the target package.\n\n\ndef verify(root: str, deps: Mapping[str, Set[str]], refs: Iterable[Reference],\n           boot_and_test: Callable[[str, Set[str]], bool]) -> str:\n    loaded: set[str] = set()\n    pending = [root]\n    while pending:\n        package = pending.pop()\n        if package not in loaded:\n            loaded.add(package)\n            pending.extend(deps[package])\n\n    for ref in refs:\n        if ref.source not in loaded or ref.source == ref.target:\n            continue\n        if ref.target not in deps[ref.source]:\n            return \"undeclared\"\n        if not ref.exported:\n            return \"private\"\n\n    return \"pass\" if boot_and_test(root, loaded) else \"isolation\"\n\n\n# Supply resolved references from your build tools. Run the callback in\n# a fresh process with only the listed packages and external libraries.\n", "checks": {"96": "private", "40": "wire", "32": "notify", "60": "reverse", "68": "visit", "94": "input", "99": "output"}}, {"name": "module_boundaries.ts", "code": "// ############ contract.ts\n// A successful read returns the complete value, including an empty one.\nexport type Read = (key: string) => Uint8Array;\n\n// ############ preview.ts\nexport function preview(read: Read, key: string, limit: number): Uint8Array {\n  return read(key).slice(0, Math.max(0, limit));\n}\n\n// ############ validate.ts\nexport function validate(read: Read, key: string, accept: (value: Uint8Array) => boolean): boolean {\n  return accept(read(key));\n}\n\n// ############ write.ts\nexport function write(read: Read, key: string, sink: (value: Uint8Array) => void): void {\n  sink(read(key));\n}\n\n// ############ source.ts\n// Supply the native driver here. Chunks arrive in order.\nexport type Fetch = (key: string) => Iterable<Uint8Array>;\n\n// ############ adapter.ts\nexport function adapt(fetch: Fetch): Read {\n  return (key) => {\n    const chunks = Array.from(fetch(key), chunk => chunk.slice());\n    const size = chunks.reduce((n, chunk) => n + chunk.length, 0);\n    const value = new Uint8Array(size);\n    let offset = 0;\n    for (const chunk of chunks) {\n      value.set(chunk, offset);\n      offset += chunk.length;\n    }\n    return value;\n  };\n}\n\n// ############ app.ts\nexport function assemble(fetch: Fetch): Read {\n  // Bind at startup. Pass the resulting function to each consumer.\n  return adapt(fetch);\n}\n\n// ############ packages.ts\nexport function packages(): Map<string, Set<string>> {\n  return new Map([\n    [\"preview\", new Set([\"contract\"])],\n    [\"validate\", new Set([\"contract\"])],\n    [\"write\", new Set([\"contract\"])],\n    [\"contract\", new Set<string>()],\n    [\"adapter\", new Set([\"contract\", \"source\"])],\n    [\"source\", new Set<string>()],\n  ]);\n}\n\n// ############ impact.ts\nexport function impact(deps: ReadonlyMap<string, Iterable<string>>, changed: string): Set<string> {\n  const callers = new Map<string, Set<string>>();\n  for (const name of deps.keys()) callers.set(name, new Set());\n  for (const [caller, targets] of deps) {\n    for (const target of targets) {\n      const users = callers.get(target);\n      if (!users) throw new Error(\"Unknown target \" + target);\n      users.add(caller);\n    }\n  }\n\n  if (!callers.has(changed)) throw new Error(\"Unknown module \" + changed);\n  const affected = new Set([changed]);\n  const pending = [changed];\n  while (pending.length) {\n    const current = pending.pop()!;\n    for (const caller of callers.get(current)!) {\n      if (affected.has(caller)) continue;\n      affected.add(caller);\n      pending.push(caller);\n    }\n  }\n  return affected;\n}\n\n// ############ boundary.ts\n// Run after validating the package manifests form a DAG.\nexport type Reference = {\n  source: string;\n  target: string;\n  exported: boolean; // Visibility of the symbol in the target package.\n};\n\nexport function verify(\n  root: string,\n  deps: ReadonlyMap<string, ReadonlySet<string>>,\n  refs: Iterable<Reference>,\n  bootAndTest: (root: string, loaded: ReadonlySet<string>) => boolean,\n): \"undeclared\" | \"private\" | \"isolation\" | \"pass\" {\n  const loaded = new Set<string>();\n  const pending = [root];\n  while (pending.length) {\n    const pkg = pending.pop()!;\n    if (loaded.has(pkg)) continue;\n    const direct = deps.get(pkg);\n    if (!direct) throw new Error(\"Missing manifest for \" + pkg);\n    loaded.add(pkg);\n    for (const target of direct) pending.push(target);\n  }\n\n  for (const ref of refs) {\n    if (!loaded.has(ref.source) || ref.source === ref.target) continue;\n    if (!deps.get(ref.source)!.has(ref.target)) return \"undeclared\";\n    if (!ref.exported) return \"private\";\n  }\n\n  return bootAndTest(root, loaded) ? \"pass\" : \"isolation\";\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n", "checks": {"110": "private", "41": "wire", "31": "notify", "64": "reverse", "75": "visit", "109": "input", "113": "output"}}];
-// Each earlier design adds one outgoing reference from the contract.
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
   const stable={
@@ -825,14 +805,10 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     "source": []
   };
   const ids=Object.keys(stable);
-  const consumers=['preview','validate','write'];
-  let stage=0, lens=0, change=1, startup=1;
+  let lens=0, change=1, startup=1;
 
-  function design(i){
-    return i===2?stable:{...stable,contract:[i===0?'source':'adapter']};
-  }
   function impact(graph,root){
-    const callers=Object.fromEntries(ids.map(id=>[id,[]]));
+    const callers=Object.fromEntries(Object.keys(graph).map(id=>[id,[]]));
     for(const [id,deps] of Object.entries(graph)){
       for(const dep of deps)callers[dep].push(id);
     }
@@ -846,116 +822,105 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     return {preview:T('Preview'),validate:T('Validate'),write:T('Export'),
       contract:T('Read contract'),adapter:T('Adapter'),source:T('Data source')};
   }
-  function graph(target,mode){
-    const mobile=narrow.matches, hero=mode===-1, calls=mode===1, teams=mode===2, deploy=mode===3;
-    const deps=hero?design(stage):stable;
-    const depth=impact(deps,'source'), names=labels();
-    const w=mobile?410:660, h=mobile?299:368, mid=w/2;
-    const top=mobile?51:60, center=mobile?145:177, bottom=mobile?249:303;
-    const gap=mobile?132:210, base=mobile?108:156, bh=mobile?41:51;
-    const pos={
-      preview:[mid-gap,top],validate:[mid,top],write:[mid+gap,top],
-      contract:[mid,center],adapter:[mid-base,bottom],source:[mid+base,bottom]
-    };
-    const teal='#136651',gray='#607771',rust='#ae451a',blue='#3e6492';
-    const text=(x,y,v,c,cls='node')=>`<text x="${x}" y="${y}" fill="${c}" class="${cls}">${v}</text>`;
-    const line=(d,c,cls='',size=2.4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${size}" class="${cls}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    let svg='';
-    function box(y,height,caption,color){
-      svg+=`<rect x="7" y="${y}" width="${w-14}" height="${height}" rx="14" stroke="${color}" stroke-width="1.8" stroke-dasharray="7 5" fill="${color}" fill-opacity=".035"/>`;
-      svg+=text(mid,y+5,caption,color,'annotation');
-    }
-    if(teams){
-      box(14,center+bh/2-2,T('Core team'),teal);
-      box(bottom-bh/2-16,bh+29,T('Integration team'),blue);
-    }
-    if(deploy)box(14,h-24,T('One release'),teal);
-
-    const width=id=>id==='contract'?(mobile?151:204):consumers.includes(id)?(mobile?111:167):(mobile?134:190);
-    const paths=[];
-    function edge(from,to){
-      paths.push(names[from]+' → '+names[to]);
-      const [x,y]=pos[from], [X,Y]=pos[to];
-      const bad=from==='contract';
-      const color=bad?rust:calls?blue:hero&&!depth.has(from)?'#9aaca3':teal;
-      const pad=bh/2+5;
-      let sx=x,sy=y+pad,ex=X,ey=Y-pad;
-      if(Y===y){
-        sx+=width(from)/2+4; ex-=width(to)/2+5;
-        svg+=line(`M${sx} ${y}Q${mid} ${y-3} ${ex} ${y}m-8 -6l8 6-8 6`,color,calls?'route':'');
-        return;
-      }
-      const up=Y<y;
-      if(consumers.includes(from)&&!calls)ex+=Math.sign(x-mid)*width(to)*.33;
-      if(up){
-        sy=y-pad;ey=Y+pad;ex-=width(to)*.18;sx+=mobile?31:47;
-      }else if(bad){
-        const side=to==='source'?1:-1;
-        sx+=side*width(from)*.42;
-        ex+=side*(mobile?12:13);
-      }
-      const v=(sy+ey)/2;
-      svg+=line(`M${sx} ${sy}C${sx} ${v+3} ${ex} ${v-3} ${ex} ${ey}`,color,bad||calls?'route':'',bad?3:2.3);
-      const tip=up?8:-8;
-      svg+=line(`M${ex-6} ${ey+tip}l6 ${-tip} 6 ${tip}`,color);
-    }
-    if(calls){
-      edge('preview','adapter');edge('adapter','source');
-    }else{
-      for(const id of ids)for(const dep of deps[id])edge(id,dep);
-    }
-    if(hero&&stage<2){
-      const label=stage===0?T('Source type'):T('Creates adapter');
-      svg+=text(stage===0?w*.787:w*.18,(center+bottom)/2+4,label,rust,'annotation');
-    }
-    if(!hero&&mode===0){
-      svg+=text(mid*.42,(center+bottom)/2+4,T('Implements'),teal,'annotation');
-    }
-    if(calls)svg+=text(mid*.41,center+6,T('Calls'),blue,'annotation');
-    ids.forEach((id,i)=>{
-      const [x,y]=pos[id];
-      const changed=hero&&id==='source',affected=hero&&depth.has(id);
-      const dim=calls&&!['preview','adapter','source'].includes(id)||hero&&!affected;
-      const cool=calls||teams&&i>=4;
-      const stroke=changed?rust:dim?gray:cool?blue:teal;
-      const fill=changed?'#ffddbc':dim?'#f8f9f5':cool?'#e5eef9':'#dcf2e5';
-      const animation=affected&&!changed?`class="spread" style="--delay:${depth.get(id)*105}ms"`:'';
-      svg+=`<g ${animation} data-module="${id}" data-impact="${affected}">`+
-        sketchBox((hero?10:30)+i,x,y,width(id),bh,stroke,fill,!dim,changed)+
-        text(x,y+(mobile?6:7),names[id],stroke)+'</g>';
-    });
-    const desc=teams?T('Core team and integration team'):deploy?T('One release'):paths.join(', ');
-    $(target).innerHTML=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
-    return depth;
-  }
-
   function select(parent,value){
     $$(parent+' button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===value)));
   }
+  // Keep the roles fixed. Flip only the dependency between the interface and the implementation.
+  let edit=0;
   function story(){
-    const depth=graph('#patternGraph',-1);
-    select('#steps',stage);
-    const [heading,description,action]=[
-      [T('The interface leaks a type'),T('The contract returns a type defined by the source. All three callers must now check how they read it.'),T('Hide the type →')],
-      [T('The cycle keeps the path open'),T('The contract promises bytes but creates its own adapter. Each imports the other. The change can still travel around the cycle.'),T('Wire at startup →')],
-      [T('Only the adapter needs to translate'),T('The app supplies the adapter. It joins the chunks. The contract imports neither the adapter nor the source.'),T('Trace the call ↓')]
-    ][stage];
-    $('#count').textContent=depth.size+' / '+ids.length;
-    $('#finding').textContent=heading;
-    $('#explanation').textContent=description;
-    $('#next').textContent=action;
-    $('#prev').disabled=stage===0;
+    select('#options',edit);
+    const small=narrow.matches, w=small?426:650, h=small?124:166, y=h*.56;
+    const centers=[w*.152,w*.5,w*.848], wide=small?111:157, bh=small?46:57;
+    const names=[T('Caller'),T('Interface'),T('Provider')];
+    const rust='#ad461b', green='#126651', gray='#4c675f';
+    const root=edit?'api':'provider', roles=['caller','api','provider'];
+    const stories=edit?[
+      [T('Callers must adapt'),T('Callers must check their use of the changed interface.')],
+      [T('Both sides depend on it'),T('A breaking change reaches both callers and providers.')]
+    ]:[
+      [T('The change reaches the caller'),T('The interface exposes a provider type. Replacing that type changes the interface.')],
+      [T('The change stops here'),T('The provider converts its own types. The caller sees the same interface.')]
+    ];
+    $$('.comparison').forEach((row,i)=>{
+      const graph=i?{caller:['api'],api:[],provider:['api']}:{caller:['api'],api:['provider'],provider:[]};
+      const reach=impact(graph,root);
+      const label=(x,y,str,c,klass='')=>`<text x="${x}" y="${y}" fill="${c}" class="${klass}" dominant-baseline="central">${str}</text>`;
+      let svg='';
+      for(const [j,role] of roles.entries()){
+        const x=centers[j],changed=role===root, affected=reach.has(role);
+        const stroke=changed?rust:affected?green:gray;
+        const fill=changed?'#ffdfc2':affected?'#dbf1e6':'#f8faf6';
+        const wave=affected?`class="wave" style="--delay:${reach.get(role)*230}ms"`:'';
+        svg+=`<g ${wave} data-role="${role}" data-affected="${affected}">`+
+          sketchBox(10+4*i+j,x,y,wide,bh,stroke,fill,affected,changed)+label(x,y,names[j],stroke)+'</g>';
+        for(const target of graph[role]){
+          const end=centers[roles.indexOf(target)], direction=Math.sign(end-x);
+          const a=x+(wide/2+5)*direction,b=end-(wide/2+6)*direction;
+          const c=j===0?gray:i?green:rust;
+          const caption=j===0?T('Uses'):i?T('Conforms'):T('Uses type');
+          svg+=`<path d="M${a} ${y} Q${(a+b)/2} ${y-3} ${b} ${y} l${-8*direction} -6 m${8*direction} 6 l${-8*direction} 6" stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+          svg+=label((a+b)/2,y-bh/2-12,caption,c,'label');
+        }
+      }
+      const [title,body]=stories[i];
+      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+      row.querySelector('h2').textContent=title;
+      row.querySelector('p').textContent=body;
+      row.querySelector('.outcome').classList.toggle('safe',!reach.has('caller'));
+    });
   }
+  // The adapter is the implementation of the interface. It delegates to a replaceable backend.
   function views(){
     select('#views',lens);
-    graph('#viewGraph',lens);
-    $('#viewText').innerHTML=[
-      T('<strong>Dependency inversion.</strong> Preview and the adapter both import the contract. The more stable code does not import the more volatile driver.'),
-      T('<strong>Preview still calls the adapter.</strong> At runtime the supplied function reads from the source. A call can cross a boundary without creating an import in the same direction.'),
-      T('<strong>Ownership follows responsibility.</strong> One team defines what a read means. Another maintains the driver and its translation. Either team can own multiple packages.'),
-      T('<strong>One modular monolith.</strong> These packages can be tested separately and released together. Calls stay local, but a rollback affects the whole application.')
+    const small=narrow.matches,w=small?416:760,h=small?246:268;
+    const bw=small?127:184,bh=small?42:49;
+    const left=w*.215,right=w-left,top=small?54:57,bottom=h-top;
+    const green='#126651',gray='#74867e',blue='#3e6492',rust='#ad461b';
+    const cycle=lens===2, calls=lens===1, teams=lens===3;
+    const nodes=[
+      [left,top,T('Caller')],[right,top,T('Interface')],
+      [left,bottom,T('Backend')],[right,bottom,T('Adapter')]
+    ];
+    const label=(x,y,s,c)=>`<text x="${x}" y="${y}" fill="${c}" dominant-baseline="central">${s}</text>`;
+    let svg='';
+    function group(y,height,name,color){
+      svg+=`<rect x="6" y="${y}" width="${w-12}" height="${height}" rx="14" stroke="${color}" stroke-width="1.7" stroke-dasharray="7 5" fill="${color}" fill-opacity=".03"/>`+label(w/2,y+3,name,color);
+    }
+    if(teams){
+      group(16,h/2-36,T('Core team'),green);
+      group(h/2+22,h/2-32,T('Integration team'),blue);
+    }
+    if(lens===4)group(16,h-26,T('One release'),green);
+    function edge(a,b,color,offset=0){
+      const [x,y]=nodes[a],[u,v]=nodes[b],dx=u-x,dy=v-y;
+      const t=Math.min((bw/2+6)/Math.abs(dx),(bh/2+6)/Math.abs(dy));
+      const sx=x+dx*t+offset,sy=y+dy*t,ex=u-dx*t+offset,ey=v-dy*t;
+      const angle=Math.atan2(dy,dx)*180/Math.PI;
+      svg+=`<g class="route" stroke="${color}" fill="none" stroke-linecap="round" stroke-width="2.6"><path d="M${sx} ${sy} Q${(sx+ex)/2+2} ${(sy+ey)/2-2} ${ex} ${ey}"/><path d="M-9 -6 L0 0 -9 6" transform="translate(${ex} ${ey}) rotate(${angle})"/></g>`;
+    }
+    if(calls)edge(0,3,blue);
+    else{
+      edge(0,1,green);
+      edge(3,1,green,cycle?-17:0);
+      if(cycle)edge(1,3,rust,17);
+    }
+    edge(3,2,calls||teams?blue:green);
+    nodes.forEach(([x,y,name],j)=>{
+      const faded=calls&&j===1,c=faded?gray:cycle&&j===1?rust:calls||teams&&j>1?blue:green;
+      const fill=faded?'#f8faf6':c===blue?'#e5eef9':c===rust?'#ffdfc2':'#dcf2e5';
+      svg+=sketchBox(30+j,x,y,bw,bh,c,fill,!faded)+label(x,y,name,c);
+    });
+    const detail=[
+      T('Both the caller and the adapter depend on the interface. Only the adapter imports the backend.'),
+      T('At runtime the caller invokes the supplied adapter, which calls the backend.'),
+      T('If the interface creates a default adapter, the two depend on each other. Move that choice to startup.'),
+      T('The core team defines the behavior. The integration team adapts the backend to it.'),
+      T('These modules can be tested separately and released together as a modular monolith.')
     ][lens];
+    $('#viewGraph').innerHTML=`<svg role="img" aria-label="${detail}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+    $('#viewText').textContent=detail;
   }
+
   function probe(){
     select('#probe',change);
     const affected=change===0?new Set(['source']):impact(stable,change===1?'source':'contract');
@@ -981,19 +946,10 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       T('The test supplies a reader directly. No adapter or source needs to be installed to test Preview.')
     ][startup];
   }
-  const go=i=>{stage=i;story()};
-  $('#next').onclick=()=>{
-    if(stage<2){go(stage+1);return}
-    lens=1;
-    views();
-    location.hash='principle';
-    $$('#views button')[lens].focus({preventScroll:true});
-  };
-  $('#prev').onclick=()=>go(Math.max(0,stage-1));
   function bind(group,activate){
     $$(group+' button').forEach((button,i)=>button.onclick=()=>activate(i));
   }
-  bind('#steps',go);
+  bind('#options',i=>{edit=i;story()});
   bind('#views',i=>{lens=i;views()});
   bind('#probe',i=>{change=i;probe()});
   bind('#lab',i=>{startup=i;verify()});

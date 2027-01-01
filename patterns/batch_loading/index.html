@@ -131,9 +131,6 @@ p{font-size:17px;line-height:1.72;color:#384e49;max-width:860px;text-wrap:pretty
 .answer{font-size:clamp(17px,1.45vw,20px);margin-bottom:24px;max-width:none}
 strong{color:var(--teal);font-weight:640}
 #pattern{background:#fffefa;border:1px solid #cfdbd1;border-radius:12px;overflow:hidden}
-#patternGraph{background:radial-gradient(#d7ded6 .9px,transparent 1px) 0 0/18px 18px,#fffef9;padding:10px 7px}
-#patternGraph svg{display:block;width:100%;max-height:318px}
-#patternGraph text{pointer-events:none;font:400 22px var(--hand);text-anchor:middle}
 .icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 section+section{margin-top:44px;border-top:1px solid var(--line);padding-top:34px}
 h2{font-size:29px;line-height:1.28;letter-spacing:-.035em;margin-bottom:12px;font-weight:660}
@@ -170,7 +167,7 @@ h2{font-size:29px;line-height:1.28;letter-spacing:-.035em;margin-bottom:12px;fon
 footer{padding:28px 0 40px;margin-top:55px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 @media(min-width:761px) and (max-height:790px){
  .top{height:53px}#design{padding-top:21px}h1{font-size:38px;margin:9px 0}
- .answer{margin-bottom:17px}#patternGraph{padding-block:4px}
+ .answer{margin-bottom:17px}
 }
 @media(max-width:900px){
  .top{height:57px}nav{gap:14px}
@@ -183,8 +180,6 @@ footer{padding:28px 0 40px;margin-top:55px;border-top:1px solid var(--line);colo
  #design{padding-top:18px}.tag{font-size:13px;gap:10px}
  h1{font-size:clamp(28px,6vw,35px);margin:8px 0 10px}
  .answer,p{font-size:15px;line-height:1.56}.answer{margin-bottom:15px}
- #patternGraph{padding:4px 0}#patternGraph svg{max-height:clamp(325px,46vh,420px)}
- #patternGraph text{font-size:20px}
  section+section{padding-top:24px;margin-top:28px}h2{font-size:24px}
  .toolbar{padding:10px;gap:10px}#langs,.actions{font-size:13px}
  #langs button,.actions>*{padding-inline:9px}
@@ -293,40 +288,17 @@ h1,h2{text-wrap:balance}
 #design h1 span{display:inline-block}
 #design h1:lang(zh-CN){word-break:keep-all;text-wrap:wrap}
 .answer{max-width:100%;font-size:18px;margin-bottom:18px}
-#patternGraph,#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
-#patternGraph svg,#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
-#patternGraph text,#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
-#patternGraph .annotation,#viewGraph .annotation{font-size:17px;paint-order:stroke;stroke:#fffefa;stroke-width:7px;stroke-linejoin:round}
-.scenario,.key,.actionsRow,#pattern figcaption,.meter,.viewBar,#steps,#checks{display:flex;align-items:center;gap:10px}
-.scenario{padding:12px 21px;border-bottom:1px solid var(--line);font-size:16px}
-.scenario span{font-size:14px;color:var(--sub);margin-right:6px}
-.scenario b{font-weight:620}
-.scenario b:last-child{color:#a43e15}
-.scenario svg{width:44px;stroke:#b14819;fill:none;stroke-width:2.2;stroke-linecap:round}
-.board{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);min-height:350px}
-.note{border-left:1px solid var(--line);padding:23px;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
-.meter{align-items:baseline;color:var(--sub);font-size:14px}
-#count{font:700 35px/1.25 var(--hand);color:#a4401b;white-space:nowrap}
-#pattern:has(#steps button:last-child[aria-pressed=true]) #count{color:var(--teal)}
-.note h2{margin:18px 0 9px;font-size:21px}
-.note p{font-size:16px;line-height:1.65}
-.actionsRow button{font-weight:600;border-radius:7px;padding:9px 12px;line-height:1.5}
-#next{flex:1;background:#174b40;color:#fff}
-#prev{border:1px solid #b8cec5;color:var(--teal)}
-#pattern figcaption{justify-content:space-between;flex-wrap:wrap}
-#pattern figcaption{padding:12px 15px;border-top:1px solid var(--line)}
-.key{gap:16px;color:#425851;font-size:13px}
-.key span:before{content:"";display:inline-block;width:13px;height:10px;margin:0 5px 1px 0;vertical-align:middle;transform:rotate(-4deg);border:1.5px solid #ae451a;background:#ffddbc;border-radius:3px}
-.key span:last-child:before{border-color:var(--teal);background:#dcf2e5}
-#steps,.viewBar{gap:3px}
-#steps button,.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
-#steps button:hover,.viewBar button:hover{background:#f2f6f3}
-#steps [aria-pressed=true],.viewBar [aria-pressed=true],#steps [aria-pressed=true]:hover,.viewBar [aria-pressed=true]:hover{background:#e0efe7;color:#0d5949}
+#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
+#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
+#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
+.viewBar{display:flex;align-items:center;gap:3px}
+.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
+.viewBar button:hover{background:#f2f6f3}
+.viewBar [aria-pressed=true]{background:#e0efe7;color:#0d5949}
 .hint{margin-top:8px;color:var(--sub);font-size:14px;max-width:none}
 section+section,#principle{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
 section>p,#principle p,#full-code p{max-width:none}
 .lead{margin-bottom:15px}
-h3{font-size:21px;line-height:1.4;margin:22px 0 7px}
 p+p{margin-top:9px}
 #views,#probe,#lab{border:1px solid #cfdbd1;border-radius:11px;background:#fffefa;overflow:hidden}
 .viewBar{justify-content:center;border-bottom:1px solid var(--line);padding:8px}
@@ -334,7 +306,7 @@ p+p{margin-top:9px}
 #viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
 #probe>div:last-child,#lab>div:last-child{padding:16px 20px}
 #checks{flex-wrap:wrap;margin-bottom:10px}
-#checks{gap:18px;font-weight:650}
+#checks{display:flex;align-items:center;gap:18px;font-weight:650}
 #reason,#scopeText{font-size:16px}
 .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
 #references a{font-size:15px;color:var(--teal);font-weight:600}
@@ -342,17 +314,8 @@ p+p{margin-top:9px}
 #references h2{font-size:21px}
 #references p{font-size:15px}
 @media(prefers-reduced-motion:no-preference){
- .spread{animation:reveal .38s ease-out backwards;animation-delay:var(--delay)}
- @keyframes reveal{from{opacity:.14}to{opacity:1}}
  .route{animation:stroke .4s ease-out both}
  @keyframes stroke{from{opacity:.25}to{opacity:1}}
-}
-@media(max-width:980px){
- .note{padding:16px}
- .note h2{font-size:19px}
- .note p{font-size:15px}
- #pattern figcaption{justify-content:center}
- #steps button{font-size:13px;padding-inline:8px}
 }
 @media(max-width:820px){
  .top{justify-content:space-between;height:auto;min-height:54px;flex-wrap:wrap;padding:8px 0;gap:4px}
@@ -363,27 +326,14 @@ p+p{margin-top:9px}
  #design{padding-top:13px}
  #design h1,#design h1:lang(en){font-size:clamp(24px,6vw,31px);margin:6px 0}
  .answer{font-size:15px;margin-bottom:13px}
- .board{display:flex;flex-direction:column}
- #patternGraph,#viewGraph{padding:1px}
- #patternGraph svg,#viewGraph svg{max-height:clamp(210px,31vh,285px)}
- #patternGraph text,#viewGraph text{font-size:19px}
- #patternGraph .annotation,#viewGraph .annotation{font-size:15px}
- .scenario{justify-content:center;padding:9px;gap:8px;font-size:14px}
- .scenario span{font-size:13px;margin-right:3px}
- .scenario svg{width:33px}
- .note{border-left:0;border-top:1px solid var(--line);padding:11px 14px;gap:10px}
- .meter{font-size:13px;gap:7px}
- #count{font-size:25px}
- .note h2{margin:4px 0;font-size:18px}
- #explanation{min-height:4.5em}
+ #viewGraph{padding:1px}
+ #viewGraph svg{max-height:clamp(210px,31vh,285px)}
+ #viewGraph text{font-size:19px}
  #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
- .note p{font-size:14px;line-height:1.5}
- .actionsRow button{font-size:14px;padding:8px 11px}
- #pattern figcaption{padding:9px 5px;gap:6px}
- .hint,.key{font-size:12px}
- #steps,.viewBar{width:100%}
- #steps button,.viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
- #steps button:lang(en),.viewBar button:lang(en){font-size:12px}
+ .hint{font-size:12px}
+ .viewBar{width:100%}
+ .viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
+ .viewBar button:lang(en){font-size:12px}
  .viewBar{padding:6px}
  #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
  #checks{gap:6px 10px}
@@ -393,41 +343,24 @@ p+p{margin-top:9px}
 }
 @media(max-width:400px){
  .answer{font-size:14px}
- #explanation:lang(en){min-height:6em}
  .top nav{font-size:12px;gap:1px}
- .key{gap:9px}
- .scenario{gap:5px}
- .scenario span{font-size:12px}
- .scenario svg{width:25px}
- #steps button:lang(en),.viewBar button:lang(en){font-size:11px}
+ .viewBar button:lang(en){font-size:11px}
 }
 @media(max-width:760px) and (max-height:740px){
  #design{padding-top:9px}
  #design h1{font-size:24px;line-height:1.22}
  #design .answer{font-size:14px;line-height:1.45;margin-bottom:9px}
- .scenario{padding-block:6px}
- .note{gap:7px;padding-block:8px}
- .note h2{font-size:17px}
- #count{font-size:22px}
- #patternGraph svg{max-height:clamp(177px,27vh,222px)}
- #patternGraph text{font-size:21px}
- #patternGraph .annotation{font-size:16px}
- #patternGraph .annotation:lang(en){font-size:15px}
 }
 @media(max-width:365px){
  #design h1{font-size:23px}
- #steps button:lang(en){font-size:11px}
 }
 #references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
 
-#sum{font:600 23px/1.2 var(--hand)}
 #rule .algorithm li.condition:not(.deep) a{padding-left:5.2em}
 @media(max-width:760px){
- #sum{font-size:19px}
  #rule .algorithm li.condition:not(.deep) a{padding-left:3.5em}
 }
-#patternGraph .query{font-size:18px}
-#patternGraph svg,#viewGraph svg{overflow:visible}
+#viewGraph svg{overflow:visible}
 #log,.controls,.stats{display:flex;flex-wrap:wrap;gap:12px}
 .controls{padding:15px 20px;border-bottom:1px solid var(--line)}
 .controls label,.stats>div{flex:1;display:grid;gap:4px;font-size:14px;color:var(--sub)}
@@ -439,7 +372,6 @@ p+p{margin-top:9px}
 #lab:has(button:last-child[aria-pressed=true]) #log code{background:#e1f0e6;color:var(--teal)}
 #checks{color:var(--ink)}
 @media(max-width:760px){
- #patternGraph .query{font-size:16px}
  #viewGraph text{font-size:18px}
  .controls{padding:10px 12px}
  .controls label,.stats>div{font-size:12px;min-width:0}
@@ -448,8 +380,58 @@ p+p{margin-top:9px}
  .controls label:last-child{flex:1.6}
  .controls select{padding:5px 0}
  #viewText{min-height:96px}
- .scenario{white-space:nowrap}
 }
+/* comparison.css */
+#pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
+.choiceBar>span{color:var(--sub)}
+#options{display:flex;gap:3px;background:#eef3ef;border-radius:8px;padding:3px}
+#options button{border-radius:6px;padding:6px 15px;font-size:14px;min-width:48px;color:#40625a}
+#options [aria-pressed=true]{background:#19443d;color:#fff}
+.comparison{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);align-items:stretch}
+.comparison+.comparison{border-top:1px solid var(--line)}
+.drawing{display:grid;align-items:center;min-width:0;background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:9px}
+.drawing svg{display:block;width:100%;max-height:166px}
+.drawing text{font:bold 23px var(--hand);text-anchor:middle}
+.drawing text.label{font-size:18px}
+.comparison .outcome{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding:16px 22px;gap:7px}
+.outcome h2{font-size:21px;margin:0;color:#a34117}
+.outcome.safe h2{color:var(--teal)}
+.outcome p{font-size:16px;line-height:1.58}
+#pattern figcaption{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:12px 19px;color:var(--sub);font-size:14px;border-top:1px solid var(--line)}
+#pattern .key{display:flex;gap:14px;margin-left:auto}
+#pattern .key span:before{content:"";display:inline-block;width:13px;height:10px;margin:0 5px 1px 0;vertical-align:middle;transform:rotate(-4deg);border:1.5px solid #ae451a;background:#ffdfc2;border-radius:3px}
+#pattern .key span+span:before{border-color:#176854;background:#dbf1e6}
+@media(prefers-reduced-motion:no-preference){
+ .wave{animation:propagate .5s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes propagate{from{opacity:.18}to{opacity:1}}
+ .dispatch{stroke-dasharray:1;animation:dispatch .52s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes dispatch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+@media(max-width:980px){
+ .outcome h2{font-size:18px}
+ .outcome p{font-size:15px}
+ .comparison .outcome{padding:14px}
+ .drawing text{font-size:25px}
+}
+@media(max-width:760px){
+ .comparison{grid-template-columns:1fr}
+ .comparison .outcome{border:0;padding:4px 15px 13px;gap:3px}
+ .outcome h2{font-size:17px}
+ .outcome p{font-size:14px;line-height:1.5}
+ #pattern .choiceBar{padding:8px 12px;gap:9px;font-size:13px}
+ #options button{padding:5px 10px;font-size:13px;min-width:40px}
+ .drawing{padding:3px 4px}
+ .drawing svg{max-height:138px}
+ .drawing text{font-size:20px}
+ .drawing text.label{font-size:16px}
+ #pattern figcaption{font-size:12px;padding:9px 13px;gap:6px}
+ #pattern .key{margin-left:0}
+}
+@media(max-width:360px){
+ #options button{padding-inline:7px}
+ #pattern .choiceBar{gap:6px;padding-inline:8px}
+}
+/* END comparison.css */
 </style>
 </head>
 <body id="top">
@@ -467,71 +449,67 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>02 · Data access <i></i> Batch loading</div>
-<h1 data-i18n>Why do six rows trigger seven queries?</h1>
-<p class="answer" data-i18n><strong>Let the list decide when to fetch.</strong> Each row supplies an ID. A batch loader collects the IDs, reads the details together and fills each row.</p>
+<h1 data-i18n>Can many reads share one request?</h1>
+<p class="answer" data-i18n><strong>Collect first, send once.</strong> One loader can see what individual callers cannot.</p>
 <figure id="pattern">
-<div class="scenario"><span data-i18n>Same input</span><b data-i18n>6 rows</b><svg aria-hidden="true" viewBox="0 0 48 18"><path d="M2 10Q23 8 45 9m-9-7 9 7-10 7"/></svg><b data-i18n>4 distinct IDs</b></div>
-<div class="board">
-<div id="patternGraph"></div>
-<div class="note">
-<div id="result" aria-live="polite" aria-atomic="true">
-<div class="meter"><b id="sum"></b><strong id="count"></strong><span data-i18n>queries in total</span></div>
-<h2 id="finding"></h2>
-<p id="explanation"></p>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Independent reads</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button>2</button><button>4</button><button>8</button></div>
 </div>
-<div class="actionsRow"><button id="prev" data-i18n="aria-label" aria-label="Previous step">←</button><button id="next"></button></div>
-</div></div>
-<figcaption>
-<div class="key"><span data-i18n>Single read</span><span data-i18n>Batch read</span></div>
-<div id="steps" role="group" aria-label="Query strategy" data-i18n="aria-label"><button data-i18n>1 · Serial</button><button data-i18n>2 · Parallel</button><button data-i18n>3 · Batch</button></div>
-</figcaption>
+<div aria-live="polite">
+<div class="comparison">
+<div class="drawing"></div>
+<div class="outcome"><h2></h2><p></p></div>
+</div>
+<div class="comparison">
+<div class="drawing"></div>
+<div class="outcome"><h2></h2><p></p></div>
+</div>
+</div>
+<figcaption><span data-i18n>Requires a bulk read that can accept all the keys at once.</span></figcaption>
 </figure>
-<p class="hint" data-i18n>Count one list query plus all detail queries. With one lookup per row and no cache, N rows cost N + 1 queries.</p>
 </section>
 <section id="principle">
-<h2 data-i18n>Four IDs go out. How do six rows come back?</h2>
-<p class="lead" data-i18n>Keep the original IDs. The data source can return records in any order, and some may be missing. <strong>Match by ID, then walk the original list.</strong></p>
+<h2 data-i18n>How do you preserve each caller’s result?</h2>
+<p class="lead" data-i18n><strong>Deduplicate keys, preserve positions.</strong> Match each result to its original slots by key.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-label="Trace a key" data-i18n="aria-label">
-<button data-i18n>Repeated · 7</button><button data-i18n>Reordered · 5</button><button data-i18n>Missing · 9</button>
+<button data-i18n>Repeated</button><button data-i18n>Reordered</button><button data-i18n>Missing</button>
 </div>
 <div id="viewGraph"></div>
 <figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
-<h3 data-i18n>Who can see all the reads?</h3>
-<p data-i18n>The list owns order. The loader owns grouping. The data source owns the bulk read. If rows request details independently, collect their IDs in a request-scoped loader before waiting for any result. Waiting after each ID shrinks the batch back to one.</p>
-<p data-i18n>Only combine reads that share a data source, permissions and a consistent view of the data. A failed query must surface as an error. A missing ID leaves one slot empty.</p>
+<p class="hint" data-i18n>Only group independent reads with the same source, permissions and data snapshot. Report a failed batch separately from a missing key.</p>
 </section>
 <section id="mechanism">
 <h2 data-i18n>Why put a limit on a batch?</h2>
-<p class="lead" data-i18n>Larger batches cut round trips. They also increase the size of each response. Change the batch limit and the fields returned.</p>
+<p class="lead" data-i18n>Larger batches reduce round trips but increase the size of each response.</p>
 <div id="probe">
 <div class="controls">
-<label><span data-i18n>Rows</span><select id="rows"><option>10</option><option selected>100</option><option>1000</option></select></label>
-<label><span data-i18n>IDs per batch</span><select id="limit"><option>1</option><option>10</option><option selected>50</option><option>100</option><option>1000</option></select></label>
-<label><span data-i18n>Detail fields</span><select id="fields"><option value="1024" data-i18n>All · 1 KiB</option><option value="64" data-i18n>Needed · 64 B</option></select></label>
+<label><span data-i18n>Distinct keys</span><select id="rows"><option>10</option><option selected>100</option><option>1000</option></select></label>
+<label><span data-i18n>Batch limit</span><select id="limit"><option>1</option><option>10</option><option selected>50</option><option>100</option><option>1000</option></select></label>
+<label><span data-i18n>Value size</span><select id="fields"><option value="1024">1 KiB</option><option value="64">64 B</option></select></label>
 </div>
 <div aria-live="polite"><div class="stats">
-<div><span data-i18n>Total queries</span><strong id="trips"></strong></div>
+<div><span data-i18n>Requests</span><strong id="trips"></strong></div>
 <div><span data-i18n>Largest batch</span><strong id="peak"></strong></div>
-<div><span data-i18n>All details</span><strong id="bytes"></strong></div>
+<div><span data-i18n>Total payload</span><strong id="bytes"></strong></div>
 </div><p id="scopeText"></p></div>
 </div>
-<p class="hint" data-i18n>Model with distinct IDs, one result per ID, and sequential batches. Sizes count detail values only. The final list still needs space for every result.</p>
+<p class="hint" data-i18n>One value per key. Sizes exclude protocol overhead.</p>
 </section>
 <section id="experiment">
-<h2 data-i18n>Does one call really mean one query?</h2>
-<p class="lead" data-i18n>Call the same <code>load</code> function once for the original six rows. Swap the implementation and count reads at the data source.</p>
+<h2 data-i18n>How many requests does one call send?</h2>
+<p class="lead" data-i18n>Pass <code>[1, 2, 1, 3]</code> to <code>load</code> once. Inspect the simulated backend log.</p>
 <div id="lab">
 <div class="viewBar" role="group" aria-label="Read implementation" data-i18n="aria-label">
-<button data-i18n>Loop inside</button><button data-i18n>2 IDs per batch</button><button data-i18n>One batch</button>
+<button data-i18n>Loop inside</button><button data-i18n>Two per batch</button><button data-i18n>One batch</button>
 </div>
 <div aria-live="polite"><div id="log" lang="en"></div><div id="checks"></div><p id="reason"></p></div>
 </div>
-<p class="hint" data-i18n>Simulated source. For a real integration test, count statements or remote calls below the adapter and check the output order too.</p>
+<p class="hint" data-i18n>The N + 1 case adds one initial request to discover the N keys. Count it separately.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>Deduplicate the reads. Keep every row.</h2>
+<h2 data-i18n>Collect, split and restore</h2>
 <figure class="algorithm">
 <figcaption data-i18n><b>Algorithm 1</b> Bounded batch loading</figcaption>
 <ol lang="en">
@@ -547,7 +525,7 @@ p+p{margin-top:9px}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p data-i18n>Supply a bulk read that returns a map keyed by ID. Omit missing IDs and reserve the empty result for them.</p>
+<p data-i18n>Supply a bulk read that returns a map. Omit absent keys.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -595,85 +573,62 @@ const translate = (() => {
     "Logic": "算法",
     "Batch loading · Architecture by Example": "批量读取 · Architecture by Example",
     "02 · Data access <i><\/i> Batch loading": "02 · 数据访问 <i><\/i> 批量读取",
-    "Why do six rows trigger seven queries?": "读一份 6 行的列表，<span>为什么要查 7 次？<\/span>",
-    "<strong>Let the list decide when to fetch.<\/strong> Each row supplies an ID. A batch loader collects the IDs, reads the details together and fills each row.": "<strong>把查询从行里移到列表层。<\/strong>每行只提供 ID，由批量读取器统一查明细，再把结果填回各行。",
-    "Same input": "同一份输入",
-    "6 rows": "6 行数据",
-    "4 distinct IDs": "4 个不同的 ID",
-    "queries in total": "次查询",
-    "Single read": "单条读取",
-    "Batch read": "批量读取",
-    "Query strategy": "查询策略",
-    "1 · Serial": "1 · 逐行查",
-    "2 · Parallel": "2 · 并发查",
-    "3 · Batch": "3 · 批量查",
-    "Count one list query plus all detail queries. With one lookup per row and no cache, N rows cost N + 1 queries.": "总数包含 1 次列表查询和所有明细查询。没有缓存时，每行再查一次，N 行就要查 N + 1 次。",
-    "Four IDs go out. How do six rows come back?": "只查 4 个 ID，怎么填回 6 行？",
-    "Keep the original IDs. The data source can return records in any order, and some may be missing. <strong>Match by ID, then walk the original list.<\/strong>": "保留原始 ID 列表。数据源可能打乱顺序，也可能少返回一条。<strong>先按 ID 建索引，再按原顺序回填。<\/strong>",
     "Trace a key": "追踪一个 ID",
-    "Repeated · 7": "重复 · 7",
-    "Reordered · 5": "乱序 · 5",
-    "Missing · 9": "缺失 · 9",
-    "Who can see all the reads?": "谁能看见整批需求？",
-    "The list owns order. The loader owns grouping. The data source owns the bulk read. If rows request details independently, collect their IDs in a request-scoped loader before waiting for any result. Waiting after each ID shrinks the batch back to one.": "列表层保留行顺序，读取器负责分组，数据源提供批量接口。如果每行都要独立发起读取，就在同一次请求内共用读取器，先登记所有 ID，再等待结果。逐行等待会把每一批缩回一行。",
-    "Only combine reads that share a data source, permissions and a consistent view of the data. A failed query must surface as an error. A missing ID leaves one slot empty.": "只合并数据源、权限和读视图一致的查询。查不到某个 ID，保留对应的空位。整批查询失败，向调用方报告错误。",
     "Why put a limit on a batch?": "既然能合并，为什么还要分批？",
-    "Larger batches cut round trips. They also increase the size of each response. Change the batch limit and the fields returned.": "一批查得越多，往返越少，单次响应也越大。试试改变每批的 ID 上限，再对比只取所需字段的效果。",
-    "Rows": "列表行数",
-    "IDs per batch": "每批上限",
-    "Detail fields": "明细字段",
-    "All · 1 KiB": "全部 · 1 KiB",
-    "Needed · 64 B": "按需 · 64 B",
-    "Total queries": "总查询次数",
     "Largest batch": "最大单批响应",
-    "All details": "明细传输总量",
-    "Model with distinct IDs, one result per ID, and sequential batches. Sizes count detail values only. The final list still needs space for every result.": "模型假设 ID 各不相同，均有结果，逐批执行。字节数只算明细内容。最终列表仍需容纳全部结果。",
-    "Does one call really mean one query?": "调用一次，就只查一次吗？",
-    "Call the same <code>load<\/code> function once for the original six rows. Swap the implementation and count reads at the data source.": "对开头的 6 行数据调用一次 <code>load<\/code>。切换内部实现，在数据源一侧记录实际收到的明细查询。",
     "Read implementation": "读取方式",
     "Loop inside": "内部循环",
-    "2 IDs per batch": "每批 2 个",
     "One batch": "一次查完",
-    "Simulated source. For a real integration test, count statements or remote calls below the adapter and check the output order too.": "这里使用模拟数据源。实际测试时，在适配器下方统计查询语句或远程调用，同时断言输出顺序。",
-    "Deduplicate the reads. Keep every row.": "去重的是查询，保留的是每一行",
     "<b>Algorithm 1<\/b> Bounded batch loading": "<b>算法 1<\/b> 分批读取与回填",
-    "Supply a bulk read that returns a map keyed by ID. Omit missing IDs and reserve the empty result for them.": "接入一个按 ID 返回映射的批量查询函数。缺失的 ID 从映射中省略，回填时用空值表示缺失。",
     "Further reading": "参考资料",
     "Collecting parent keys for a second query.": "收集主键，统一查询关联记录。",
     "Restoring order and missing results.": "恢复顺序，处理缺失的结果。",
     "← 01 · Change propagation": "← 01 · 控制变更传播",
     "↑ Back to diagram": "↑ 回到图解",
     "03 · Event loop →": "03 · 事件循环 →",
-    "One at a time": "依次发出",
-    "All at once": "同时发出",
-    "Collect, then read": "汇总后发出",
-    "List IDs": "列表 ID",
     "Source": "数据源",
-    "Get {0}": "查 {0}",
     "Loader": "批量读取器",
-    "1 read": "查 1 次",
-    "Each row starts a query": "每行自己查一次",
-    "One query lists six IDs. Each row asks for details on its own, so IDs 7 and 2 both get read twice.": "查完列表，每行再查一次明细。单看每行都只查一次，合起来看，ID 7 和 2 都查了两遍。",
-    "Run in parallel →": "改成并发查 →",
-    "Six reads still reach the source": "可以少等，查询没少",
-    "The six waits can overlap, but the source still handles six detail queries. Each row still decides when to read.": "6 次等待可以重叠，但发起查询的仍是每一行。数据源照样收到 6 次明细查询。",
-    "Group the reads →": "交给列表统一查 →",
-    "One list, one detail query": "列表查一次，明细查一次",
-    "The loader sees all six IDs. It sends four distinct IDs in one query and shares the results across rows.": "读取器看到了全部 6 行。它把 4 个不同的 ID 放进同一次明细查询，再让重复的行共用结果。",
-    "Trace the results ↓": "看结果怎么填回去 ↓",
-    "IDs": "原 ID",
     "Reply": "返回",
-    "Values": "填回",
-    "No 9": "缺 9",
-    "<strong>One lookup fills two rows.<\/strong> ID 7 appears in rows 1 and 3. Its value, 70, belongs in both.": "<strong>查一次，填两行。<\/strong>第 1 行和第 3 行都需要 ID 7，一份结果 70 填回两个位置。",
-    "<strong>The first reply belongs last.<\/strong> The source returns ID 5 first. Its value, 50, goes in row 6.": "<strong>最先返回的结果，填到最后。<\/strong>数据源先返回 ID 5，它的值 50 应该放在第 6 行。",
-    "<strong>Leave row 4 empty.<\/strong> ID 9 is absent. Removing its slot would shift the two results after it.": "<strong>第 4 行留空。<\/strong>数据源没返回 ID 9。删掉这个位置，后面的两行就都错位了。",
-    "1 list query + {0} detail queries. Grouping cuts calls. Selecting fewer fields cuts bytes.": "列表查 1 次，明细查 {0} 次。合并查询减少往返，少取字段减少传输量。",
-    "One list query and one detail query. A higher limit saves no more calls.": "列表和明细各查 1 次。继续提高上限也省不下查询了。",
-    "{0} detail queries": "明细查询 {0} 次",
-    "A loop behind a single method still sends one query per row.": "即使上层只调用一次，方法内部逐行查询，后端依然要处理 6 次请求。",
-    "Four distinct IDs fit in two batches of two. The row order stays the same.": "4 个不同的 ID，每批最多查 2 个。分两批执行，回填顺序不变。",
-    "One bulk query serves all six rows. The missing ID still occupies the fourth slot.": "一次批量查询就够了。即使只返回 3 条记录，也要保留 6 个位置，第 4 行留空。"
+    "Values": "回填",
+    "Independent reads": "独立读取次数",
+    "How do you preserve each caller’s result?": "请求合并了，结果怎么分？",
+    "Repeated": "重复",
+    "Reordered": "乱序",
+    "Missing": "缺失",
+    "Only group independent reads with the same source, permissions and data snapshot. Report a failed batch separately from a missing key.": "只合并数据源、权限和读视图一致的独立读取。缺少一个键就留空，整批失败则报错。",
+    "Larger batches reduce round trips but increase the size of each response.": "批次越大，往返越少，单次响应也越大。",
+    "Distinct keys": "不同键数",
+    "Batch limit": "每批上限",
+    "Value size": "每项大小",
+    "Requests": "请求次数",
+    "Total payload": "总数据量",
+    "One value per key. Sizes exclude protocol overhead.": "假设每个键对应一份结果，忽略协议开销。",
+    "The N + 1 case adds one initial request to discover the N keys. Count it separately.": "常见的 N + 1 问题还包括最初获取键列表的那一次请求。",
+    "Collect, split and restore": "去重、分批、回填",
+    "Supply a bulk read that returns a map. Omit absent keys.": "接入一个返回键值映射的批量读取函数，省略未找到的键。",
+    "{0} reads": "{0} 次读取",
+    "Batch": "合并",
+    "Batch · 1 request": "批量 · 1 个请求",
+    "Parallel · {0} requests": "并发 · {0} 个请求",
+    "Keys": "输入键",
+    "No 2": "缺 2",
+    "Key 1 was read once. Its value fills both positions.": "键 1 只查一次，结果 10 填回两个位置。",
+    "Key 3 arrived first but belongs last.": "键 3 最先返回，却要填在最后。",
+    "Key 2 is missing. Keep its slot so the remaining results stay aligned.": "键 2 没有结果，保留空位，后面的结果才不会错位。",
+    "Requests · {0}": "{0} 个请求",
+    "A loop inside the method still sends a request for each key.": "方法内部逐个发请求，键 1 被查了两次。",
+    "Three distinct keys split into two batches. Order is preserved.": "三个不同的键分两批查，回填顺序不变。",
+    "One request returns two records and fills four slots.": "一次请求，返回两条记录，保留四个位置。",
+    "Two per batch": "每批两个",
+    "<strong>Collect first, send once.<\/strong> One loader can see what individual callers cannot.": "<strong>先收集，再发送。<\/strong>由共享的读取器合并请求。",
+    "Sending at the same time overlaps the waits. Each read still sends a request.": "等待可以重叠，请求仍逐个发出。",
+    "One request carries all the keys. Each caller still gets its own result.": "所有键一起发，结果再分给各个调用方。",
+    "Requires a bulk read that can accept all the keys at once.": "前提是数据源支持一次读完所有键。",
+    "<strong>Deduplicate keys, preserve positions.<\/strong> Match each result to its original slots by key.": "<strong>键去重，位置保留。<\/strong>按键查结果，按原顺序回填。",
+    "Last batch size · {0}. The total payload stays the same.": "最后一批有 {0} 个键。只改每批上限，总数据量不变。",
+    "How many requests does one call send?": "调用一次，后端收到几个请求？",
+    "Pass <code>[1, 2, 1, 3]<\/code> to <code>load<\/code> once. Inspect the simulated backend log.": "把 <code>[1, 2, 1, 3]<\/code> 传给 <code>load<\/code>。切换实现，观察模拟后端的请求记录。",
+    "Can many reads share one request?": "多次读取，<span>能只发一个请求吗？<\/span>"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -785,82 +740,62 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  const files=[{"name": "batch_loading.hpp", "code": "#pragma once\n#include <algorithm>\n#include <cstddef>\n#include <functional>\n#include <optional>\n#include <stdexcept>\n#include <unordered_map>\n#include <unordered_set>\n#include <vector>\n\n// ############ contract.hpp\nnamespace batching {\n// Bind one access scope. Omit absent keys and throw on failure.\ntemplate<class K, class V>\nusing FetchMany = std::function<\n    std::unordered_map<K, V>(const std::vector<K>&)>;\n}\n\n// ############ loader.hpp\nnamespace batching {\ntemplate<class K, class V>\nstd::vector<std::optional<V>> load(\n    const std::vector<K>& keys, std::size_t limit, const FetchMany<K, V>& fetch_many) {\n    if (!limit) throw std::invalid_argument(\"limit must be positive\");\n\n    std::unordered_set<K> seen;\n    std::vector<K> unique;\n    for (const auto& key : keys)\n        if (seen.insert(key).second) unique.push_back(key);\n\n    std::unordered_map<K, V> found;\n    for (std::size_t start = 0; start < unique.size();) {\n        auto end = start + std::min(limit, unique.size() - start);\n        std::vector<K> batch(unique.begin() + start, unique.begin() + end);\n        found.merge(fetch_many(batch));\n        start = end;\n    }\n\n    std::vector<std::optional<V>> result;\n    for (const auto& key : keys) {\n        auto it = found.find(key);\n        if (it == found.end()) result.emplace_back(std::nullopt);\n        else result.emplace_back(it->second);\n    }\n    return result;\n}\n}\n", "checks": {"28": "unique", "33": "chunk", "34": "fetch", "40": "restore"}}, {"name": "batch_loading.py", "code": "from collections.abc import Callable, Mapping, Sequence\nfrom typing import Optional, TypeVar\n\n############ contract.py\nK = TypeVar(\"K\")\nV = TypeVar(\"V\")\n# Bind one access scope. Omit absent keys and raise on failure.\nFetchMany = Callable[[Sequence[K]], Mapping[K, V]]\n\n\n############ loader.py\ndef load(keys: Sequence[K], limit: int, fetch_many: FetchMany[K, V]) -> list[Optional[V]]:\n    if limit < 1:\n        raise ValueError(\"limit must be positive\")\n\n    unique = list(dict.fromkeys(keys))\n    found: dict[K, V] = {}\n    for start in range(0, len(unique), limit):\n        batch = unique[start:start + limit]\n        found.update(fetch_many(batch))\n\n    return [found.get(key) for key in keys]\n", "checks": {"15": "unique", "18": "chunk", "19": "fetch", "21": "restore"}}, {"name": "batch_loading.ts", "code": "// ############ contract.ts\n// Bind one access scope. Omit absent keys and reject on failure.\nexport type FetchMany<K, V> = (keys: readonly K[]) => Promise<ReadonlyMap<K, V>>;\n\n// ############ loader.ts\nexport async function load<K, V>(\n  keys: readonly K[], limit: number, fetchMany: FetchMany<K, V>,\n): Promise<(V | undefined)[]> {\n  if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError(\"Invalid limit\");\n\n  const unique = [...new Set(keys)];\n  const found = new Map<K, V>();\n  for (let start = 0; start < unique.length; start += limit) {\n    const batch = unique.slice(start, start + limit);\n    const rows = await fetchMany(batch);\n    for (const [key, value] of rows) found.set(key, value);\n  }\n\n  return keys.map(key => found.get(key));\n}\n", "checks": {"10": "unique", "13": "chunk", "14": "fetch", "18": "restore"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
-  const keys=[7,2,7,9,2,5];
-  const records=new Map([[5,50],[2,20],[7,70]]);
+  const keys=[1,2,1,3];
+  const records=new Map([[3,30],[1,10]]);
   const unique=[...new Set(keys)];
   const ink='#294d43', gray='#61766e', green='#146650', rust='#ad461b';
   const paper='#fffefa', mint='#dcf2e5', peach='#ffe0c2';
-  let stage=0, trace=0, mode=0;
+  let trace=0, mode=0;
   const choose=(group,i)=>$$(group+' button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
   const bind=(group,fn)=>$$(group+' button').forEach((b,i)=>b.onclick=()=>fn(i));
   const text=(x,y,v,c=ink,cls='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="${c}" class="${cls}">${v}</text>`;
   const path=(d,c,t=2)=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const arrow=(x,y,end,color)=>path(`M${x} ${y} Q${(x+end)/2} ${y-2} ${end} ${y} l-8 -5 m8 5 -8 5`,color,2.3);
   function show(id,w,h,svg,label){
     $(id).innerHTML=`<svg role="img" aria-label="${label}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
   }
 
-  // Only the dispatch strategy changes. Keep the rows and source in place.
+  let volume=1;
   function story(){
-    const small=narrow.matches, w=small?410:660, h=small?265:352;
-    const left=small?52:86, right=w-left, mid=w/2, cy=h/2+13;
-    const pitch=small?36:48, bw=small?57:87, bh=small?26:34;
-    const row=i=>cy+(i-2.5)*pitch;
-    const x1=left+bw/2+6, x2=right-bw/2-5;
-    const batch=stage===2;
-    const header=[T('One at a time'),T('All at once'),T('Collect, then read')][stage];
-    let svg=text(left,small?20:25,T('List IDs'))+text(mid,small?20:25,header,batch?green:rust)+text(right,small?20:25,T('Source'));
-    svg+=sketchBox(1,right,cy,bw,6*pitch-5,gray,'#f0f5f0',false);
-    const dest=batch?[cy]:keys.map((_,i)=>row(i));
-    dest.forEach(y=>{
-      const col=batch?green:rust;
-      svg+=path(`M${x2+6} ${y} H${right}`,col)+`<circle cx="${right}" cy="${y}" r="6" fill="${col}"/>`;
-    });
-    const pad=small?43:60;
-    keys.forEach((k,i)=>{
-      const y=row(i);
-      svg+=sketchBox(2+i,left,y,bw,bh,gray,paper,false)+text(left,y,k);
-      if(batch){
-        svg+=path(`M${x1} ${y} C${x1+pad} ${y} ${mid-pad-26} ${cy} ${mid-25} ${cy}`,green);
-      }else{
-        const x=stage===1?mid:x1+pad+(x2-x1-2*pad)*i/5;
-        svg+=`<g class="spread" style="--delay:${stage?0:i*145}ms">`+arrow(x1,y,x2,rust)+
-          sketchBox(10+i,x,y,small?55:76,bh,rust,peach,true)+text(x,y,T('Get {0}',k),rust,'query')+'</g>';
+    choose('#options',volume);
+    const n=[2,4,8][volume];
+    const small=narrow.matches,w=small?426:650,h=small?147:184,cy=h/2;
+    const x=small?66:100,mid=w/2,right=w-x,bw=small?109:150;
+    const span=h-60,start=x+bw/2+5,end=right-bw/2-7;
+    const lineY=i=>cy+span*((i+.5)/n-.5);
+    const stroke=(d,c,delay=0)=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="dispatch" style="--delay:${delay}ms"/>`;
+    $$('.comparison').forEach((row,i)=>{
+      const c=i?green:rust;
+      const send=(a,y)=>stroke(`M${a} ${y} Q${(a+end)/2} ${y-2} ${end} ${y} l-7 -4 m7 4 -7 4`,c,i?360:0);
+      const bw2=small?73:108;
+      let svg=sketchBox(10+i,x,cy,bw,span+27,gray,paper,false)+text(x,cy,T('{0} reads',n))+
+        sketchBox(12+i,right,cy,bw,span+27,c,i?mint:peach,true)+text(right,cy,T('Source'),c);
+      for(let j=0;j<n;j++){
+        const y=lineY(j);
+        if(i)svg+=stroke(`M${start} ${y} C${start+25} ${y} ${mid-bw2/2-30} ${cy} ${mid-bw2/2} ${cy}`,green);
+        else svg+=send(start,y);
       }
+      if(i)svg+=sketchBox(16,mid,cy,bw2,small?48:58,green,mint,true)+text(mid,cy,T('Batch'),green)+send(mid+bw2/2+5,cy);
+      const title=i?T('Batch · 1 request'):T('Parallel · {0} requests',n);
+      const body=i?T('One request carries all the keys. Each caller still gets its own result.'):
+        T('Sending at the same time overlaps the waits. Each read still sends a request.');
+      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+      row.querySelector('h2').textContent=title;
+      row.querySelector('p').textContent=body;
+      row.querySelector('.outcome').classList.toggle('safe',i===1);
     });
-    if(batch){
-      const width=small?110:165, boxX=mid-(small?9:15);
-      svg+=sketchBox(18,boxX,cy,width,pitch*2.65,green,mint,true,true);
-      svg+=text(boxX,cy-pitch*.6,T('Loader'),green);
-      svg+=text(boxX,cy+pitch*.5,unique.join('  '),green);
-      svg+='<g class="route">'+arrow(boxX+width/2+5,cy,x2,green)+text((boxX+width/2+x2)/2,cy-17,T('1 read'),green,'query')+'</g>';
-    }
-    const [heading,detail,action]=[
-      [T('Each row starts a query'),T('One query lists six IDs. Each row asks for details on its own, so IDs 7 and 2 both get read twice.'),T('Run in parallel →')],
-      [T('Six reads still reach the source'),T('The six waits can overlap, but the source still handles six detail queries. Each row still decides when to read.'),T('Group the reads →')],
-      [T('One list, one detail query'),T('The loader sees all six IDs. It sends four distinct IDs in one query and shares the results across rows.'),T('Trace the results ↓')]
-    ][stage];
-    show('#patternGraph',w,h,svg,detail);
-    $('#sum').textContent='1 + '+dest.length+' =';
-    $('#count').textContent=1+dest.length;
-    $('#finding').textContent=heading;
-    $('#explanation').textContent=detail;
-    $('#next').textContent=action;
-    $('#prev').disabled=stage===0;
-    choose('#steps',stage);
   }
 
   // Track one ID through the unordered reply and back to its original slots.
   function views(){
     const small=narrow.matches, w=small?410:880,h=small?256:298;
-    const start=small?79:172, pitch=(w-start-10)/6, mid=(w+start-10)/2;
+    const start=small?79:172, pitch=(w-start-10)/keys.length, mid=(w+start-10)/2;
     const top=small?34:39, center=h/2, bottom=h-top, bh=small?33:42;
-    const key=[7,5,9][trace], missing=!records.has(key), color=missing?rust:green;
+    const key=[1,3,2][trace], missing=!records.has(key), color=missing?rust:green;
     const col=i=>start+(i+.5)*pitch;
-    const replies=[...records.keys()], cell=i=>mid+(i-(missing?1.5:1)) * pitch * (missing?1.48:1.56);
-    const ix=replies.indexOf(key), target=cell(missing?3:ix);
+    const replies=[...records.keys()], cell=i=>mid+(i-(missing?1:.5))*pitch*1.29;
+    const ix=replies.indexOf(key), target=cell(missing?2:ix);
     let svg='';
-    [T('IDs'),T('Reply'),T('Values')].forEach((v,i)=>{
+    [T('Keys'),T('Reply'),T('Values')].forEach((v,i)=>{
       svg+=text(start/2,[top,center,bottom][i],v,gray);
     });
     function node(id,x,y,bw,label,lit){
@@ -875,15 +810,15 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       }
       svg+=node(40+i,x,top,pitch*.76,k,lit)+node(50+i,x,bottom,pitch*.76,records.get(k)??'—',lit);
     });
-    replies.forEach((k,i)=>svg+=node(60+i,cell(i),center,pitch*1.33,k+' : '+records.get(k),k===key));
+    replies.forEach((k,i)=>svg+=node(60+i,cell(i),center,pitch*1.12,k+' : '+records.get(k),k===key));
     if(missing){
-      svg+=`<rect x="${target-pitch*.64}" y="${center-bh/2}" width="${pitch*1.28}" height="${bh}" rx="7" fill="${paper}" stroke="${rust}" stroke-width="2" stroke-dasharray="4 4"/>`;
-      svg+=text(target,center,T('No 9'),rust);
+      svg+=`<rect x="${target-pitch*.56}" y="${center-bh/2}" width="${pitch*1.12}" height="${bh}" rx="7" fill="${paper}" stroke="${rust}" stroke-width="2" stroke-dasharray="4 4"/>`;
+      svg+=text(target,center,T('No 2'),rust);
     }
     const detail=[
-      T('<strong>One lookup fills two rows.</strong> ID 7 appears in rows 1 and 3. Its value, 70, belongs in both.'),
-      T('<strong>The first reply belongs last.</strong> The source returns ID 5 first. Its value, 50, goes in row 6.'),
-      T('<strong>Leave row 4 empty.</strong> ID 9 is absent. Removing its slot would shift the two results after it.')
+      T('Key 1 was read once. Its value fills both positions.'),
+      T('Key 3 arrived first but belongs last.'),
+      T('Key 2 is missing. Keep its slot so the remaining results stay aligned.')
     ][trace];
     show('#viewGraph',w,h,svg,detail.replace(/<[^>]*>/g,''));
     $('#viewText').innerHTML=detail;
@@ -894,11 +829,10 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   function probe(){
     const n=Number($('#rows').value),limit=Number($('#limit').value),fields=Number($('#fields').value);
     const batches=Math.ceil(n/limit);
-    $('#trips').textContent=1+batches;
+    $('#trips').textContent=batches;
     $('#peak').textContent=size(Math.min(n,limit)*fields);
     $('#bytes').textContent=size(n*fields);
-    $('#scopeText').textContent=T('1 list query + {0} detail queries. Grouping cuts calls. Selecting fewer fields cuts bytes.',batches);
-    if(batches===1)$('#scopeText').textContent=T('One list query and one detail query. A higher limit saves no more calls.');
+    $('#scopeText').textContent=T('Last batch size · {0}. The total payload stays the same.',n-(batches-1)*limit);
   }
 
   function lab(){
@@ -907,29 +841,23 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       calls.push(ids);
       return [...records].filter(([k])=>ids.includes(k));
     }
-    const found=new Map(), input=mode===0?keys:unique,limit=[1,2,4][mode];
+    const found=new Map(), input=mode===0?keys:unique,limit=[1,2,unique.length][mode];
     for(let start=0;start<input.length;start+=limit){
       for(const [k,v] of fetchMany(input.slice(start,start+limit)))found.set(k,v);
     }
     const result=keys.map(k=>found.get(k)??'—');
     $('#log').innerHTML=calls.map(ids=>'<code>read('+ids.join(', ')+')</code>').join('');
-    $('#checks').textContent=T('{0} detail queries',calls.length)+' → '+result.join(' · ');
+    $('#checks').textContent=T('Requests · {0}',calls.length)+' → '+result.join(' · ');
     $('#reason').textContent=[
-      T('A loop behind a single method still sends one query per row.'),
-      T('Four distinct IDs fit in two batches of two. The row order stays the same.'),
-      T('One bulk query serves all six rows. The missing ID still occupies the fourth slot.')
+      T('A loop inside the method still sends a request for each key.'),
+      T('Three distinct keys split into two batches. Order is preserved.'),
+      T('One request returns two records and fills four slots.')
     ][mode];
     choose('#lab',mode);
   }
-  bind('#steps',i=>{stage=i;story()});
+  bind('#options',i=>{volume=i;story()});
   bind('#views',i=>{trace=i;views()});
   bind('#lab',i=>{mode=i;lab()});
-  $('#prev').onclick=()=>{stage=Math.max(0,stage-1);story()};
-  $('#next').onclick=()=>{
-    if(stage<2){stage++;story();return}
-    trace=0;views();location.hash='principle';
-    $('#views button').focus({preventScroll:true});
-  };
   $('#probe').onchange=probe;
   function render(){story();views();probe();lab()}
   narrow.addEventListener('change',render);

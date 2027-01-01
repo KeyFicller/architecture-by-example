@@ -66,40 +66,34 @@ a:hover .arrow{color:#bc491b}
    <path stroke="#277966" opacity=".16" d="M1 0V7"/>
   </pattern>
  </defs>
- <g stroke="#80968c" fill="#f7f9f7">
-  <path d="M86 38 Q86 60 184 70l-10-7m10 7-10 3 M230 38v30l-6-7m6 7 6-7 M374 38Q374 60 276 70l10-7m-10 7 10 3" fill="none"/>
-  <path d="M38 10h96v28H38z M182 10h96v28h-96z M326 10h96v28h-96z M165 70h130v30H165z"/>
+ <g stroke="#537469" fill="#f4f7f1">
+  <path d="M23 24l91 -1 1 39 -92 1z M184 23l92 1 -1 39 -92 -1z M23 108l92 -1 -1 39 -91 1z M184 107l91 1 1 39 -91 -1z"/>
+  <path fill="none" d="M121 44Q148 42 177 43l-9 -6m9 6 -9 7 M121 128Q148 126 177 127l-9 -6m9 6 -9 7"/>
  </g>
- <g stroke="#126c57" fill="#cceadb">
-  <path d="M71 129l119 1v29H71z"/>
-  <path d="M135 128Q139 110 192 101l-10 -4m10 4-8 7 M191 144h77l-9 -7m9 7-9 7" fill="none"/>
- </g>
- <path d="M268 129l119 1v29H268z" stroke="#b24b1d" fill="#ffdfbe"/>
- <path d="M71 129l119 1v29H71z" fill="url(#hatch)"/>
+ <path stroke="#a84415" fill="#ffdfbd" d="M345 23l91 1 -1 39 -91 -1z M345 108l91 -1 -1 39 -91 1z"/>
+ <path stroke="#b24b1d" d="M282 43q29 -2 56 0l-10 -7m10 7 -10 7"/>
+ <path stroke="#126c57" stroke-width="3" d="M338 128q-26 -2 -56 0l10 -7m-10 7 10 7"/>
+ <path fill="url(#hatch)" d="M24 24h90v38H24z M185 24h90v38h-90z"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>01 · Module boundaries</div>
 <h2 class="title"><span data-i18n>Change propagation</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why does changing one implementation affect its callers?</p>
+<p data-i18n>Why must callers change when an implementation changes?</p>
 </div></a>
 <a class="chapter" href="patterns/batch_loading/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
- <path stroke="#366b5e" d="M86 25C169 27 128 83 193 84 M86 65Q126 62 193 84 M86 105Q126 108 193 84 M86 145C169 144 128 83 193 84 M266 85Q319 82 363 85l-11 -7m11 7 -11 7"/>
- <path stroke="#356657" fill="#dff0e7" d="M198 43Q190 43 190 51L189 121Q189 128 198 128L257 127Q265 127 265 121L266 49Q266 42 258 42Z"/>
- <path fill="url(#hatch)" d="M192 45H264V126H192Z"/>
- <path stroke="#356657" d="M211 68l33 1 M211 84h32 M210 101l34 -1"/>
- <path stroke="#a84415" fill="#ffe1c3" d="M371 55q27 -19 59 0v60q-26 18 -59 0Z"/>
- <ellipse cx="400" cy="55" rx="29" ry="10" stroke="#a84415" fill="#ffe1c3"/>
- <path stroke="#a84415" d="M371 83q25 18 59 -1"/>
- <path stroke="#537469" fill="#f3f7ee" d="M35 13q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
- <path stroke="#537469" fill="#f3f7ee" d="M35 53q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
- <path stroke="#537469" fill="#f3f7ee" d="M35 93q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
- <path stroke="#537469" fill="#f3f7ee" d="M35 133q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
+
+ <path stroke="#537469" fill="#f4f7f1" d="M34 15l92 1 -1 56 -91 -1z M35 99l91 1 -1 55 -92 1z"/>
+ <path stroke="#a84415" fill="#ffdfbd" d="M335 16l92 -1 -1 57 -91 -1z"/>
+ <path stroke="#a84415" d="M134 28q99 -2 193 0l-8 -5m8 5 -8 5 M134 44q91 2 193 0l-8 -5m8 5 -8 5 M134 60q93 -2 193 0l-8 -5m8 5 -8 5"/>
+ <path stroke="#126c57" d="M134 112Q163 113 194 127Q164 144 134 143 M134 127h60 M265 128q31 -2 62 0l-9 -6m9 6 -9 6"/>
+ <path stroke="#126c57" fill="#dff0e7" d="M196 110l67 -1 -1 37 -66 -1z M335 100l91 -1 1 56 -93 1z"/>
+ <path fill="url(#hatch)" d="M196 110h66v35h-66z"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>02 · Data access</div>
 <h2 class="title"><span data-i18n>Batch loading</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why do six rows trigger seven queries?</p>
+<p data-i18n>Can many reads share one request?</p>
 </div></a>
 <a class="chapter" href="patterns/event_loop/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -206,10 +200,10 @@ const translate = (() => {
     "Explore recurring software design problems through interactive diagrams. Change one architectural decision, trace its effects, and see where the trade-offs appear.": "从常见的工程难题出发，用交互图拆解软件架构。改变一个设计决策，观察它的影响，理解背后的取舍。",
     "01 · Module boundaries": "01 · 模块边界",
     "Change propagation": "控制变更传播",
-    "Why does changing one implementation affect its callers?": "为什么换个底层实现，上层也要跟着改？",
     "02 · Data access": "02 · 数据访问",
     "Batch loading": "批量读取",
-    "Why do six rows trigger seven queries?": "读一份 6 行的列表，为什么要查 7 次？"
+    "Why must callers change when an implementation changes?": "为什么换个实现，调用方也得改？",
+    "Can many reads share one request?": "多次读取，能只发一个请求吗？"
   }
 };
   const key = 'architecture-by-example.locale';

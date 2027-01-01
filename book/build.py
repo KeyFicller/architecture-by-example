@@ -90,8 +90,8 @@ def chapter_html(name):
     page = chapter_path(name)
     html = localize(page.read_text(encoding="utf-8"), name)
     files = []
-    for asset in ("reader.css", "playback.js", "source.js"):
-        if asset == "playback.js" and "/* playback.js */" not in html:
+    for asset in ("reader.css", "comparison.css", "playback.js", "source.js"):
+        if asset in ("comparison.css", "playback.js") and f"/* {asset} */" not in html:
             continue
         html = embed(html, asset, (ROOT / "book" / asset).read_text(encoding="utf-8"))
     if set(re.findall(r'<a [^>]*data-check="(.*?)"', html)) != LINKS[name].keys():

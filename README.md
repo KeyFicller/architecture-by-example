@@ -10,18 +10,18 @@ Explore recurring software design problems through interactive diagrams. Change 
 
 ### [01 · Change Propagation](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-Why does changing one implementation affect its callers?
+Why must callers change when an implementation changes?
 
-[![A source format changes. Invert the dependency to contain its impact.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![Reverse one dependency and trace the impact.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [02 · Batch Loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
-Why do six rows trigger seven queries?
+Can many reads share one request?
 
-[![Compare serial, parallel and batched reads of the same six rows.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
+[![Compare request counts with parallel and batched reads.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
 </td>
 </tr>
