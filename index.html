@@ -82,20 +82,24 @@ a:hover .arrow{color:#bc491b}
 <h2 class="title"><span data-i18n>Change propagation</span><span class="arrow" aria-hidden="true">→</span></h2>
 <p data-i18n>Why does changing one implementation affect its callers?</p>
 </div></a>
-<a class="chapter" href="patterns/work_stealing/index.html#design">
-<svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
- <path stroke="#cbd8ce" stroke-dasharray="3 6" stroke-width="1.5" d="M26 15v141M108 15v141M190 15v141M272 15v141M354 15v141M436 15v141"/>
- <path stroke="#366b5e" fill="#dbede5" d="M37 24Q32 24 32 30L31 58Q31 65 38 65L259 64Q266 64 266 58L265 29Q265 23 258 23Z"/>
- <path fill="url(#hatch)" d="M33 25H264V63H33Z"/>
- <path stroke="#c15224" fill="#ffdfbe" d="M283 24Q278 24 278 30L277 58Q277 65 284 65L343 64Q348 64 348 58L347 29Q347 23 340 23Z M366 24Q359 24 359 31L360 58Q360 64 367 64L424 65Q430 65 430 58L431 30Q431 23 424 23Z"/>
- <path stroke="#8a9f94" fill="#f1f4ef" d="M37 106Q32 106 32 112L31 141Q31 148 38 148L97 147Q102 147 102 141L101 111Q101 105 94 105Z"/>
- <rect x="113" y="106" width="317" height="41" rx="7" stroke="#91a69e" stroke-dasharray="5 7" stroke-width="1.7"/>
- <path stroke="#c15224" d="M395 70C386 107 173 65 149 111l-3 -12m3 12 12 -5 M395 72C370 104 175 66 150 109"/>
+<a class="chapter" href="patterns/batch_loading/index.html#design">
+<svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <path stroke="#366b5e" d="M86 25C169 27 128 83 193 84 M86 65Q126 62 193 84 M86 105Q126 108 193 84 M86 145C169 144 128 83 193 84 M266 85Q319 82 363 85l-11 -7m11 7 -11 7"/>
+ <path stroke="#356657" fill="#dff0e7" d="M198 43Q190 43 190 51L189 121Q189 128 198 128L257 127Q265 127 265 121L266 49Q266 42 258 42Z"/>
+ <path fill="url(#hatch)" d="M192 45H264V126H192Z"/>
+ <path stroke="#356657" d="M211 68l33 1 M211 84h32 M210 101l34 -1"/>
+ <path stroke="#a84415" fill="#ffe1c3" d="M371 55q27 -19 59 0v60q-26 18 -59 0Z"/>
+ <ellipse cx="400" cy="55" rx="29" ry="10" stroke="#a84415" fill="#ffe1c3"/>
+ <path stroke="#a84415" d="M371 83q25 18 59 -1"/>
+ <path stroke="#537469" fill="#f3f7ee" d="M35 13q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
+ <path stroke="#537469" fill="#f3f7ee" d="M35 53q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
+ <path stroke="#537469" fill="#f3f7ee" d="M35 93q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
+ <path stroke="#537469" fill="#f3f7ee" d="M35 133q-6 0 -6 6v13q0 6 6 6l45 -1q6 0 6 -6v-13q0 -6 -6 -6Z"/>
 </svg>
 <div class="caption">
-<div class="tag" data-i18n>02 · Task scheduling</div>
-<h2 class="title"><span data-i18n>Work stealing</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why are workers idle while tasks wait?</p>
+<div class="tag" data-i18n>02 · Data access</div>
+<h2 class="title"><span data-i18n>Batch loading</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>Why do six rows trigger seven queries?</p>
 </div></a>
 <a class="chapter" href="patterns/event_loop/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -190,9 +194,6 @@ const translate = (() => {
     "Download": "下载",
     "Source code": "源代码",
     "Architecture patterns": "架构模式",
-    "02 · Task scheduling": "02 · 任务调度",
-    "Work stealing": "工作窃取",
-    "Why are workers idle while tasks wait?": "任务还在排队，为什么有线程闲着？",
     "Event loop": "事件循环",
     "03 · Asynchronous I/O": "03 · 异步 I/O",
     "Why does one slow request stall the rest?": "一个请求在等待，为什么整个程序都停了？",
@@ -205,7 +206,10 @@ const translate = (() => {
     "Explore recurring software design problems through interactive diagrams. Change one architectural decision, trace its effects, and see where the trade-offs appear.": "从常见的工程难题出发，用交互图拆解软件架构。改变一个设计决策，观察它的影响，理解背后的取舍。",
     "01 · Module boundaries": "01 · 模块边界",
     "Change propagation": "控制变更传播",
-    "Why does changing one implementation affect its callers?": "为什么换个底层实现，上层也要跟着改？"
+    "Why does changing one implementation affect its callers?": "为什么换个底层实现，上层也要跟着改？",
+    "02 · Data access": "02 · 数据访问",
+    "Batch loading": "批量读取",
+    "Why do six rows trigger seven queries?": "读一份 6 行的列表，为什么要查 7 次？"
   }
 };
   const key = 'architecture-by-example.locale';

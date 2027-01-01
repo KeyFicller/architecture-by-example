@@ -17,11 +17,11 @@
 </td>
 <td width="50%" valign="top">
 
-### [02 · 工作窃取](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=zh-CN#design)
+### [02 · 批量读取](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=zh-CN#design)
 
-有的线程闲着，别的队列里却有独立任务在等。
+读一份 6 行的列表，为什么要查 7 次？
 
-[![空闲线程从忙碌线程的队列中取走两个短任务。](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=zh-CN#design)
+[![比较同一份列表逐行、并发和批量读取的查询次数。](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=zh-CN#design)
 
 </td>
 </tr>

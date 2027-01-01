@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from book.build import CHAPTERS, PAGES, chapter_html, chapter_path, localize
+from patterns.batch_loading.batch_loading import load
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
@@ -83,6 +84,30 @@ class Guide(unittest.TestCase):
                 path = urlsplit(url)
                 if path.path and not path.scheme:
                     self.assertTrue((ROOT / path.path).is_file(), url)
+
+    def test_batch_loading(self):
+        keys = [7, 2, 7, 9, 2, 5]
+        for limit, batches in [(2, [[7, 2], [9, 5]]), (3, [[7, 2, 9], [5]]), (10, [[7, 2, 9, 5]])]:
+            calls = []
+
+            def fetch(ids):
+                calls.append(ids)
+                return {k: k * 10 for k in reversed(ids) if k != 9}
+
+            self.assertEqual(load(keys, limit, fetch), [70, 20, 70, None, 20, 50])
+            self.assertEqual(calls, batches)
+
+    def test_batch_edges(self):
+        fetch = Mock(side_effect=RuntimeError("source failed"))
+        self.assertEqual(load([], 1, fetch), [])
+        for invalid in (0, -1):
+            with self.assertRaises(ValueError):
+                load([1], invalid, fetch)
+        fetch.assert_not_called()
+        with self.assertRaisesRegex(RuntimeError, "source failed"):
+            load([0, 1], 1, fetch)
+        fetch.assert_called_once_with([0])
+        self.assertEqual(load([0, 2, 2], 1, lambda ids: {0: 0} if 0 in ids else {}), [0, None, None])
 
     def test_page_table(self):
         for layout in ([1, 3, 5, 7], [1, 2, 3, 4]):

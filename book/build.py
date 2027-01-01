@@ -19,7 +19,7 @@ def localize(html, page):
 
 CHAPTERS = {
     "chapter-01": "patterns/module_boundaries/module_boundaries",
-    "chapter-02": "patterns/work_stealing/work_stealing",
+    "chapter-02": "patterns/batch_loading/batch_loading",
     "chapter-03": "patterns/event_loop/loop",
     "chapter-04": "patterns/bounded_queue/bounded_queue",
     "chapter-05": "patterns/paged_allocation/page_pool",
@@ -27,7 +27,11 @@ CHAPTERS = {
 
 
 # Keep standalone guides buildable when their chapter slot changes.
-PAGES = {**CHAPTERS, "skyframe": "patterns/change_pruning/evaluator"}
+PAGES = {
+    **CHAPTERS,
+    "skyframe": "patterns/change_pruning/evaluator",
+    "work-stealing": "patterns/work_stealing/work_stealing",
+}
 
 
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
@@ -46,6 +50,12 @@ LINKS = {
         "output": ("!added && !equal", "            elif not self.equal", "      } else if (!this.equal"),
     },
     "chapter-02": {
+        "unique": ("seen.insert(key)", "dict.fromkeys(keys)", "new Set(keys)"),
+        "chunk": ("std::vector<K> batch(", "batch = unique[", "batch = unique.slice"),
+        "fetch": ("found.merge(fetch_many", "found.update(fetch_many", "await fetchMany"),
+        "restore": ("auto it = found.find", "found.get(key)", "found.get(key)"),
+    },
+    "work-stealing": {
         "local": ("claim(queues.at", "[worker].pop()", '.claim("back")'),
         "steal": ("claim(peer,", "[peer].popleft()", '.claim("front")'),
     },

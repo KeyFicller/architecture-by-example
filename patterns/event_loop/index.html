@@ -419,7 +419,7 @@ h1,h2{text-wrap:balance}
 </div>
 </section>
 </main>
-<footer><a href="../work_stealing/index.html#design" data-i18n>← 02 · Work stealing</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="../bounded_queue/index.html#design" data-i18n>04 · Bounded queue →</a></footer>
+<footer><a href="../batch_loading/index.html#design" data-i18n>← 02 · Batch loading</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="../bounded_queue/index.html#design" data-i18n>04 · Bounded queue →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -457,7 +457,6 @@ const translate = (() => {
     "<b>State<\/b> FIFO ready queue <var>Q<\/var>": "<b>状态<\/b> 先进先出的就绪队列 <var>Q<\/var>",
     "Enqueue the continuation": "将后续步骤放回就绪队列",
     "Run one ready callback": "执行一个就绪回调",
-    "← 02 · Work stealing": "← 02 · 工作窃取",
     "Back to diagram ↑": "回到图解 ↑",
     "Ticks": "时间",
     "Blocking": "阻塞调用",
@@ -489,7 +488,8 @@ const translate = (() => {
     "B returns at tick 5. Only then can A resume.": "时刻 5，B 返回，A 才能恢复执行。",
     "Blocked": "阻塞",
     "Ready at 4": "时刻 4 就绪",
-    "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　A worker processes I/O and timer events before draining its posted events. A handler that blocks delays the rest of that worker’s queue.": "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　工作进程先处理 I/O 和定时器事件，再处理排队的事件。一个处理函数阻塞，同一工作进程里后面的事件就得等。"
+    "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　A worker processes I/O and timer events before draining its posted events. A handler that blocks delays the rest of that worker’s queue.": "<a href=\"https://nginx.org/en/docs/dev/development_guide.html#event_loop\" target=\"_blank\" rel=\"noopener\">NGINX<\/a>　工作进程先处理 I/O 和定时器事件，再处理排队的事件。一个处理函数阻塞，同一工作进程里后面的事件就得等。",
+    "← 02 · Batch loading": "← 02 · 批量读取"
   }
 };
   const key = 'architecture-by-example.locale';

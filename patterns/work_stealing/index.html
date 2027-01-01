@@ -364,7 +364,7 @@ h1,h2{text-wrap:balance}
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>02 · Task scheduling <i></i> Work stealing</div>
+<div class="tag" data-i18n>Task scheduling <i></i> Work stealing</div>
 <h1 data-i18n>Why are workers idle while tasks wait?</h1>
 <p class="answer" data-i18n>Ready tasks can pile up behind a busy worker. <strong>Let idle workers steal from other queues.</strong></p>
 <figure id="pattern" aria-label="Two workers sharing a batch of independent tasks" data-i18n="aria-label">
@@ -452,7 +452,6 @@ const translate = (() => {
     "Download": "下载",
     "Source code": "源代码",
     "Work Stealing · Architecture by Example": "工作窃取 · Architecture by Example",
-    "02 · Task scheduling <i><\/i> Work stealing": "02 · 任务调度 <i><\/i> 工作窃取",
     "Why are workers idle while tasks wait?": "任务还在排队，<span>为什么有线程闲着？<\/span>",
     "Ready tasks can pile up behind a busy worker. <strong>Let idle workers steal from other queues.<\/strong>": "每个线程都有自己的任务队列。<strong>空闲线程可以从其他队列取任务。<\/strong>",
     "Two workers sharing a batch of independent tasks": "两个线程如何分担一批相互独立的任务",
@@ -502,7 +501,8 @@ const translate = (() => {
     "Two ticks of work remain inside the running task.": "剩下的 2 格工作仍在执行中的任务里。",
     "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。",
     "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio<\/a>　The scheduler described by Tokio tries to steal half a queue at once. Taking a batch can save repeated trips to the same queue.": "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio<\/a>　图里每次取一个任务。Tokio 的调度器尝试一次取走对方队列中一半的任务，减少反复访问同一队列的开销。",
-    "← 01 · Change propagation": "← 01 · 控制变更传播"
+    "← 01 · Change propagation": "← 01 · 控制变更传播",
+    "Task scheduling <i><\/i> Work stealing": "任务调度 <i><\/i> 工作窃取"
   }
 };
   const key = 'architecture-by-example.locale';

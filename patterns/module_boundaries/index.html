@@ -574,7 +574,7 @@ p+p{margin-top:9px}
 </p>
 </aside>
 </main>
-<footer><a href="#design" data-i18n>↑ Back to diagram</a><a href="../work_stealing/index.html#design" data-i18n>02 · Work stealing →</a></footer>
+<footer><a href="#design" data-i18n>↑ Back to diagram</a><a href="../batch_loading/index.html#design" data-i18n>02 · Batch loading →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -680,7 +680,6 @@ const translate = (() => {
     "Loading the adapter by name hides the reference from the import checker. The missing module still breaks startup.": "按名称加载绕过了显式引用检查，却没有消除依赖。启动时仍然找不到适配器。",
     "The test supplies a reader directly. No adapter or source needs to be installed to test Preview.": "测试直接传入读取函数。即使没有安装适配器和数据源，预览也能独立运行。",
     "↑ Back to diagram": "↑ 回到图解",
-    "02 · Work stealing →": "02 · 工作窃取 →",
     "<b>Input<\/b> Root package p, declared DAG D, resolved references R": "<b>输入<\/b> 目标包 p、声明的有向无环依赖图 D、已解析的引用 R",
     "<b>Output<\/b> First failure or success": "<b>输出<\/b> 首个失败原因或通过",
     "See the direct dependency check": "查看直接依赖检查",
@@ -694,7 +693,8 @@ const translate = (() => {
     "Trace the call ↓": "追踪运行时调用 ↓",
     "Source type": "返回底层类型",
     "Why does one change ripple through the system?": "为什么换个底层实现，<span>上层也要跟着改？<\/span>",
-    "A contract includes behavior. Hide the chunk format only if the adapter can still deliver every byte in order.": "信息隐藏有个前提。适配器可以隐藏分块格式，但仍须保证返回完整数据，且字节顺序不变。"
+    "A contract includes behavior. Hide the chunk format only if the adapter can still deliver every byte in order.": "信息隐藏有个前提。适配器可以隐藏分块格式，但仍须保证返回完整数据，且字节顺序不变。",
+    "02 · Batch loading →": "02 · 批量读取 →"
   }
 };
   const key = 'architecture-by-example.locale';

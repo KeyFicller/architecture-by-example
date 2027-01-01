@@ -17,11 +17,11 @@ Why does changing one implementation affect its callers?
 </td>
 <td width="50%" valign="top">
 
-### [02 · Work Stealing](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=en#design)
+### [02 · Batch Loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
-One worker is idle while independent tasks wait in another worker’s queue.
+Why do six rows trigger seven queries?
 
-[![An idle worker takes two ready tasks from a busy worker.](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/work_stealing/index.html?lang=en#design)
+[![Compare serial, parallel and batched reads of the same six rows.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
 </td>
 </tr>

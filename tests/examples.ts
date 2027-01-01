@@ -1,3 +1,4 @@
+import { load } from "../patterns/batch_loading/batch_loading.ts";
 import {
   assemble, impact, packages, preview, validate, verify, write,
 } from "../patterns/module_boundaries/module_boundaries.ts";
@@ -162,4 +163,22 @@ Deno.test("a back edge expands the impact of a change", () => {
   if (affected.size !== 2 || !affected.has("adapter")) throw Error("isolated");
   deps.get("contract")!.add("adapter");
   if (impact(deps, "source").size !== 6) throw Error("cycle");
+});
+
+Deno.test("deduplicate before splitting and restore the original slots", async () => {
+  const calls: number[][] = [];
+  const fetch = async (keys: readonly number[]) => {
+    calls.push([...keys]);
+    return new Map([...keys].reverse().filter(k => k !== 9).map(k => [k, k * 10]));
+  };
+  await load([], 2, fetch);
+  const values = await load([7, 2, 7, 9, 2, 5], 2, fetch);
+  if (JSON.stringify(calls) !== "[[7,2],[9,5]]") throw Error("batch plan");
+  if (values.join() !== "70,20,70,,20,50" || values[3] !== undefined) throw Error("slots");
+  try {
+    await load([1], 0, fetch);
+    throw Error("accepted zero batch size");
+  } catch (err) {
+    if (!(err instanceof RangeError)) throw err;
+  }
 });
