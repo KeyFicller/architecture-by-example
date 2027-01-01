@@ -1,3 +1,7 @@
+import { impact } from "../patterns/module_boundaries/impact.ts";
+import { preview } from "../patterns/module_boundaries/preview.ts";
+import { validate } from "../patterns/module_boundaries/validate.ts";
+import { write } from "../patterns/module_boundaries/write.ts";
 import { assemble } from "../patterns/module_boundaries/app.ts";
 import { verify } from "../patterns/module_boundaries/boundary.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
@@ -146,13 +150,22 @@ Deno.test("direct dependencies, private symbols and isolated boot", () => {
   if (verify("app", deps, [ref], () => false) !== "isolation") throw Error("startup");
 });
 
-Deno.test("the application wires shop changes to the settings editor", () => {
-  const titles: string[] = [];
-  const shop = { id: "1", name: "Before" };
-  const app = assemble((id, item) => id === "1" && item === "a" ? 1 : 0,
-    title => titles.push(title));
-  if (!app.checkout(shop, "a") || app.checkout(shop, "b")) throw Error("stock");
-  const updated = app.changeName(shop, "After");
-  if (titles[0] !== "After / Checkout" || updated.id !== shop.id ||
-      shop.name !== "Before" || !app.checkout(updated, "a")) throw Error("wiring");
+Deno.test("the adapter preserves the contract, even across chunk boundaries", () => {
+  const read = assemble(() => [new Uint8Array([1]), new Uint8Array([2, 3])]);
+  if (preview(read, "k", 2).join() !== "1,2") throw Error("preview");
+  if (!validate(read, "k", bytes => bytes.length === 3)) throw Error("validate");
+  const out: number[] = [];
+  write(read, "k", bytes => out.push(...bytes));
+  if (out.join() !== "1,2,3") throw Error("write");
+});
+
+Deno.test("a back edge expands the impact of a change", () => {
+  const deps = new Map([
+    ["preview", ["contract"]], ["contract", []],
+    ["adapter", ["contract", "source"]], ["source", []],
+  ]);
+  const affected = impact(deps, "source");
+  if (affected.size !== 2 || !affected.has("adapter")) throw Error("isolated");
+  deps.set("contract", ["adapter"]);
+  if (impact(deps, "source").size !== 4) throw Error("cycle");
 });

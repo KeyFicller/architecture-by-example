@@ -1,22 +1,27 @@
 #include "patterns/module_boundaries/app.hpp"
 #include "patterns/module_boundaries/boundary.hpp"
+#include "patterns/module_boundaries/impact.hpp"
+#include "patterns/module_boundaries/preview.hpp"
+#include "patterns/module_boundaries/validate.hpp"
+#include "patterns/module_boundaries/write.hpp"
 #include <cassert>
 
 int main() {
-    std::string title;
-    auto features = app::assemble(
-        [](const std::string& id, const std::string& item) {
-            return id == "1" && item == "a" ? 1 : 0;
-        },
-        [&](std::string value) { title = value; });
-    const identity::Shop shop{"1", "Before"};
-    assert(features.checkout(shop, "a"));
-    assert(!features.checkout(shop, "b"));
-    const auto updated = features.change_name(shop, "After");
-    assert(title == "After / Checkout" && updated.id == shop.id);
-    assert(shop.name == "Before" && features.checkout(updated, "a"));
+    auto read = app::assemble([](const std::string& key) {
+        return std::vector<std::string>{"a", "", key};
+    });
+    assert(core::preview(read, "bc", 2) == "ab");
+    assert(core::validate(read, "bc", [](const std::string& s) { return s == "abc"; }));
+    std::string result;
+    core::write(read, "bc", [&](std::string value) { result = value; });
+    assert(result == "abc");
 
     using namespace boundaries;
+    Graph model{{"preview", {"contract"}}, {"contract", {}},
+                {"adapter", {"contract", "source"}}, {"source", {}}};
+    assert((impact(model, "source") == Packages{"source", "adapter"}));
+    model["contract"].insert("adapter");
+    assert(impact(model, "source").size() == 4);
     Graph deps{{"app", {"api"}}, {"api", {"base"}}, {"base", {}}, {"unused", {}}};
     auto run = [](const std::string& root, const Packages& loaded) {
         return root == "app" && loaded == Packages{"app", "api", "base"};

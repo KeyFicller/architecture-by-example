@@ -1,8 +1,8 @@
 {
-  "app": ["checkout/buyer", "checkout/settings", "inventory", "shop"],
-  "checkout/buyer": ["inventory", "shop"],
-  "checkout/settings": ["forms", "shop"],
-  "inventory": ["shop"],
-  "forms": ["shop"],
-  "shop": []
+  "preview": ["contract"],
+  "validate": ["contract"],
+  "write": ["contract"],
+  "contract": [],
+  "adapter": ["contract", "source"],
+  "source": []
 }

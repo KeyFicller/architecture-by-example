@@ -25,7 +25,10 @@ from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
 from patterns.module_boundaries.boundary import Reference, verify
 from patterns.module_boundaries.app import assemble
-from patterns.module_boundaries.shop import Shop
+from patterns.module_boundaries.impact import impact
+from patterns.module_boundaries.preview import preview
+from patterns.module_boundaries.validate import validate
+from patterns.module_boundaries.write import write
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -184,43 +187,48 @@ class Guide(unittest.TestCase):
         loop.run_one()
         self.assertEqual(trace, ["B", "A"])
 
-    def test_app_connects_settings_to_shop(self):
-        titles = []
-        start, change = assemble(lambda shop, item: int((shop, item) == ("1", "a")), titles.append)
-        shop = Shop("1", "Before")
-        self.assertTrue(start(shop, "a"))
-        self.assertFalse(start(shop, "b"))
-        updated = change(shop, "After")
-        self.assertEqual(titles, ["After / Checkout"])
-        self.assertEqual(updated, Shop("1", "After"))
-        self.assertEqual(shop.name, "Before")
-        self.assertTrue(start(updated, "a"))
+    def test_app_isolates_the_native_result(self):
+        read = assemble(lambda key: [b"a", b"", key.encode()])
+        self.assertEqual(preview(read, "bc", 2), b"ab")
+        self.assertTrue(validate(read, "bc", lambda data: data == b"abc"))
+        results = []
+        write(read, "bc", results.append)
+        self.assertEqual(results, [b"abc"])
+        self.assertEqual(assemble(lambda _: [])("key"), b"")
 
-    def test_buyer_without_admin_in_all_languages(self):
+    def test_change_scope_and_cycle(self):
+        graph = json.loads((ROOT / "patterns/module_boundaries/packages.json").read_text())
+        self.assertEqual(impact(graph, "source"), {"source", "adapter"})
+        self.assertEqual(impact(graph, "contract"), set(graph) - {"source"})
+        for leak in ("source", "adapter"):
+            graph["contract"] = [leak]
+            self.assertEqual(impact(graph, "source"), set(graph))
+
+    def test_core_without_adapter_in_all_languages(self):
         sample = ROOT / "patterns/module_boundaries"
         graph = json.loads((sample / "packages.json").read_text())
+
         def run(root, loaded):
-            self.assertEqual(loaded, {"checkout/buyer", "inventory", "shop"})
+            self.assertEqual(loaded, {"preview", "contract"})
             with tempfile.TemporaryDirectory() as sandbox:
                 dest = Path(sandbox) / "module_boundaries"
-                (dest / "checkout").mkdir(parents=True)
+                dest.mkdir()
                 for pkg in loaded:
                     for suffix in (".py", ".ts", ".hpp"):
                         shutil.copy(sample / (pkg + suffix), dest / (pkg + suffix))
-                command = ("from module_boundaries.checkout.buyer import can_start; "
-                           "from module_boundaries.shop import Shop; "
-                           "assert can_start(Shop('1','Demo'), 'a', lambda *_: 1)")
+                command = ("from module_boundaries.preview import preview; "
+                           "assert preview(lambda key: b'abc', 'k', 2) == b'ab'")
                 subprocess.run([sys.executable, "-E", "-S", "-c", command],
                                cwd=sandbox, check=True)
                 (dest / "check.ts").write_text(
-                    'import {canStart} from "./checkout/buyer.ts";\n'
-                    'if (!canStart({id:"1", name:"Demo"}, "a", () => 1)) throw Error();')
+                    'import {preview} from "./preview.ts";\n'
+                    'if (preview(() => new Uint8Array([1,2]), "k", 1).length !== 1) throw Error();')
                 subprocess.run(["deno", "run", "--no-config", "--check", "check.ts"],
                                cwd=dest, check=True)
                 (dest / "check.cpp").write_text(
-                    '#include "checkout/buyer.hpp"\n'
-                    'int main() { return !buyer::can_start({"1", "Demo"}, "a", '
-                    '[](auto&, auto&) { return 1; }); }')
+                    '#include "preview.hpp"\n'
+                    'int main() { return core::preview([](const std::string&) { '
+                    'return "abc"; }, "k", 2) != "ab"; }')
                 compiler = os.environ.get("CXX", "c++")
                 flags = shlex.split(os.environ.get("CXXFLAGS", ""))
                 if not any(f.startswith("-std=") for f in flags):
@@ -229,41 +237,17 @@ class Guide(unittest.TestCase):
                 subprocess.run([str(dest / "check")], cwd=dest, check=True)
             return True
 
-        refs = [Reference("checkout/buyer", "inventory", True),
-                Reference("checkout/buyer", "shop", True), Reference("inventory", "shop", True)]
-        self.assertEqual(verify("checkout/buyer", graph, refs, run), "pass")
+        refs = [Reference("preview", "contract", True)]
+        self.assertEqual(verify("preview", graph, refs, run), "pass")
 
-    def test_checkout_with_and_without_shared_initialization(self):
-        # Keep the feature code identical. Only change what the entry point loads.
-        sample = ROOT / "patterns/module_boundaries"
-        with tempfile.TemporaryDirectory() as sandbox:
-            dest = Path(sandbox) / "module_boundaries"
-            (dest / "checkout").mkdir(parents=True)
-            for name in ("checkout/buyer.py", "checkout/settings.py", "inventory.py", "shop.py"):
-                shutil.copy(sample / name, dest / name)
-
-            def boot(shared):
-                entry = "import module_boundaries.checkout.buyer"
-                if shared:
-                    entry += "\nimport module_boundaries.checkout.settings"
-                return subprocess.run([sys.executable, "-E", "-S", "-c", entry],
-                                      cwd=sandbox, capture_output=True, text=True)
-
-            combined = boot(shared=True)
-            self.assertNotEqual(combined.returncode, 0)
-            self.assertIn("No module named 'module_boundaries.forms'", combined.stderr)
-            isolated = boot(shared=False)
-            self.assertEqual(isolated.returncode, 0, isolated.stderr)
-            shutil.copy(sample / "forms.py", dest)
-            restored = boot(shared=True)
-            self.assertEqual(restored.returncode, 0, restored.stderr)
-
-    def test_each_checkout_entry_has_its_own_closure(self):
+    def test_contract_does_not_construct_the_adapter(self):
         graph = json.loads((ROOT / "patterns/module_boundaries/packages.json").read_text())
-        for entry, support in (("buyer", "inventory"), ("settings", "forms")):
-            root = "checkout/" + entry
-            self.assertEqual(verify(root, graph, [], lambda _, loaded:
-                                    loaded == {root, support, "shop"}), "pass")
+        for consumer in ("preview", "validate", "write"):
+            self.assertEqual(verify(consumer, graph, [], lambda _, loaded:
+                                    loaded == {consumer, "contract"}), "pass")
+        for target in ("adapter", "source"):
+            self.assertEqual(verify("preview", graph, [Reference("contract", target, True)],
+                                    lambda *_: True), "undeclared")
 
     def test_boundary_direct_dependency(self):
         graph = {"app": {"api"}, "api": {"base"}, "base": set()}

@@ -2,17 +2,17 @@
 
 **[Interactive guide →](https://keyficller.github.io/architecture-by-example/?lang=en)** · [简体中文](README.zh-CN.md)
 
-Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. Each chapter uses an interactive diagram to show how a design solves an engineering problem and what it costs.
+Explore recurring software design problems through interactive diagrams. Change one architectural decision, trace its effects, and see where the trade-offs appear.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### [01 · Shopify · Modular Monolith](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+### [01 · Change Propagation](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-Why retest the whole system for one change?
+Why does changing one implementation affect its callers?
 
-[![Compare a catalog change across a coupled monolith, a modular monolith and microservices.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![A source format changes. Invert the dependency to contain its impact.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

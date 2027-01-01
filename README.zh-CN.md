@@ -2,17 +2,17 @@
 
 **[在线体验 →](https://keyficller.github.io/architecture-by-example/?lang=zh-CN)** · [English](README.md)
 
-剖析 Shopify、NGINX、vLLM 等主流软件的架构设计。每章从一个工程问题出发，用交互图展示关键机制，解释设计取舍。
+从常见的工程难题出发，用交互图拆解软件架构。改变一个设计决策，观察它的影响，理解背后的取舍。
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### [01 · Shopify · 模块化单体](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+### [01 · 控制变更传播](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-只改一个模块，为什么要重测整个系统？
+为什么换个底层实现，上层也要跟着改？
 
-[![同样修改商品目录，对比紧耦合单体、模块化单体和微服务的影响范围与部署边界。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![数据源改变返回格式，观察依赖倒置如何缩小影响范围。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

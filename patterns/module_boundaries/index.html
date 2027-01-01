@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n>Shopify · Modular Monolith · Architecture by Example</title>
+<title data-i18n>Controlling change propagation · Architecture by Example</title>
 <style>
 /* Fallback for systems without Comic Sans MS.
 Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
@@ -244,7 +244,7 @@ h1,h2{text-wrap:balance}
  #design{padding-top:10px}
  h1{font-size:26px;margin:5px 0 7px}
  .answer{font-size:14px;line-height:1.5;margin-bottom:10px}
- #patternGraph svg{max-height:clamp(292px,46svh,328px)}
+
 }
 #locale{display:flex;align-items:center;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #locale button{border-radius:4px;min-width:35px;padding:5px 4px;color:var(--sub,#636861)}
@@ -285,258 +285,156 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
-.files,#units,.progress,.stepper,.controls,#results{display:flex;align-items:center;gap:10px}
-.files,.progress{justify-content:space-between}
-#pattern{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}
-#patternGraph{display:grid;align-items:center;padding:10px 5px}
-#patternGraph svg{max-height:380px;min-width:0}
-#patternGraph .node{font:bold 21px var(--hand)}
-#patternGraph .small{font:600 17px var(--hand);paint-order:stroke;stroke:#fffef9;stroke-width:6px;stroke-linejoin:round}
-#patternGraph .band{font:bold 17px var(--hand)}
-@media(prefers-reduced-motion:no-preference){
- #pattern[data-step="3"] .package,#pattern[data-step="4"] .package{animation:reveal .38s ease-out both;transform-box:fill-box;transform-origin:center}
- @keyframes reveal{from{opacity:.3;transform:scaleX(.88)}}
-}
-.note{display:flex;flex-direction:column;gap:16px;justify-content:space-between;padding:24px;border-left:1px solid var(--line)}
-.progress{color:var(--sub);font-size:14px}
-#step{font-weight:600;font-variant-numeric:tabular-nums}
-#restart{white-space:nowrap;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
-#restart:disabled{visibility:hidden}
-.note h3{font-size:23px;line-height:1.32;margin:0 0 10px}
+#design{padding-top:22px}
+#design h1{font-size:clamp(32px,3.4vw,44px);margin:9px 0}
+#design h1:lang(en){font-size:clamp(28px,3vw,39px)}
+#design h1 span{display:inline-block}
+#design h1:lang(zh-CN){word-break:keep-all;text-wrap:wrap}
+.answer{max-width:100%;font-size:18px;margin-bottom:18px}
+#patternGraph,#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
+#patternGraph svg,#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
+#patternGraph text,#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
+#patternGraph .annotation,#viewGraph .annotation{font-size:17px;paint-order:stroke;stroke:#fffefa;stroke-width:7px;stroke-linejoin:round}
+.scenario,.key,.actionsRow,#pattern figcaption,.meter,.viewBar,#steps,.files,#units,#checks,#exposure{display:flex;align-items:center;gap:10px}
+.scenario{padding:12px 21px;border-bottom:1px solid var(--line);font-size:16px}
+.scenario span{font-size:14px;color:var(--sub);margin-right:6px}
+.scenario b{font-weight:620}
+.scenario b:last-child{color:#a43e15}
+.scenario svg{width:44px;stroke:#b14819;fill:none;stroke-width:2.2;stroke-linecap:round}
+.board{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);min-height:350px}
+.note{border-left:1px solid var(--line);padding:23px;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+.meter{align-items:baseline;color:var(--sub);font-size:14px}
+#count{font:700 35px/1.25 var(--hand);color:#a4401b;white-space:nowrap}
+#pattern:has(#steps button:last-child[aria-pressed=true]) #count{color:var(--teal)}
+.note h2{margin:18px 0 9px;font-size:21px}
 .note p{font-size:16px;line-height:1.65}
-.note strong{color:inherit;background:linear-gradient(transparent 54%,#fae0bf 54%)}
-.fail{color:#a53915}
+.actionsRow button{font-weight:600;border-radius:7px;padding:9px 12px;line-height:1.5}
+#next{flex:1;background:#174b40;color:#fff}
+#prev{border:1px solid #b8cec5;color:var(--teal)}
+#pattern figcaption,.files{justify-content:space-between;flex-wrap:wrap}
+#pattern figcaption{padding:12px 15px;border-top:1px solid var(--line)}
+.key{gap:16px;color:#425851;font-size:13px}
+.key span:before{content:"";display:inline-block;width:13px;height:10px;margin:0 5px 1px 0;vertical-align:middle;transform:rotate(-4deg);border:1.5px solid #ae451a;background:#ffddbc;border-radius:3px}
+.key span:nth-child(2):before{border-color:var(--teal);background:#dcf2e5}
+.key span:last-child:before{border-color:#607771;background:#f8f9f5}
+#steps,.viewBar{gap:3px}
+#steps button,.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
+#steps button:hover,.viewBar button:hover{background:#f2f6f3}
+#steps [aria-pressed=true],.viewBar [aria-pressed=true],#steps [aria-pressed=true]:hover,.viewBar [aria-pressed=true]:hover{background:#e0efe7;color:#0d5949}
+.hint{margin-top:8px;color:var(--sub);font-size:14px;max-width:none}
+section+section,#principle{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
+section>p,#principle p,#full-code p{max-width:none}
+.lead{margin-bottom:15px}
+h3{font-size:21px;line-height:1.4;margin:22px 0 7px}
+p+p{margin-top:9px}
+#views,#probe,#lab{border:1px solid #cfdbd1;border-radius:11px;background:#fffefa;overflow:hidden}
+.viewBar{justify-content:center;border-bottom:1px solid var(--line);padding:8px}
+#viewGraph svg{max-height:322px}
+#viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
+#probe>div:last-child,#lab>div:last-child{padding:16px 20px}
+#exposure,#checks{flex-wrap:wrap;margin-bottom:10px}
+#exposure span{border:1px solid #ccd8d2;border-radius:6px;font:600 17px var(--hand);color:#607771;padding:6px 12px}
+#exposure .lit{color:#8c3611;border-color:#d2926c;background:#fff0df}
+#checks{gap:18px;font-weight:650}
 .pass{color:var(--teal)}
-.stepper button,.controls select{border:1px solid #acc6bc;border-radius:7px;padding:9px 10px;font:600 15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif}
-#prev{min-width:44px;color:var(--teal);font-size:18px;line-height:1.2}
-#nextStep{flex:1;background:#19483f;border-color:#19483f;color:white}
-#prev:disabled{display:none}
-#pattern[data-step="4"] #prev{font-size:14px;padding-inline:8px;min-height:41px}
-#pattern[data-step="4"] #nextStep:lang(en){font-size:13px;padding-inline:3px}
-#principle:focus{outline:none}
-.stepper button{min-height:42px}
-.model{font-size:14px;color:var(--sub);margin-top:9px;max-width:none}
+.fail{color:#a43e15}
+#reason,#scopeText{font-size:16px}
+#rule .bridge{margin:24px auto 0;max-width:810px}
+.algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
+.algorithm li.condition.deeper a,.algorithm li.deeper:not(.condition){padding-left:8.4em}
+#units{gap:2px;flex-wrap:wrap;font:13px/1.6 var(--mono);scroll-margin-top:98px}
+#units button{padding:5px 8px;border-radius:5px}
+#units [aria-pressed=true]{background:#19443d;color:white}
+.files{margin:16px 0 7px}
+#bundle,#references a{font-size:15px;color:var(--teal);font-weight:600}
+#references a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9db5ad}
+#references h2{font-size:21px}
+#references p{font-size:15px}
 @media(prefers-reduced-motion:no-preference){
- .flow{animation:flow .52s ease-out both}
- @keyframes flow{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
-}
-#principle,#rule,#full-code{border-top:1px solid var(--line);padding-top:28px;margin-top:34px}
-#principle p,#full-code>p,#rule>p,#experiment p{max-width:none}
-#principle a,#experiment a,#rule .origin a{color:var(--teal);text-decoration:underline;text-decoration-color:#8ab6a9;text-underline-offset:3px}
-.lead{margin-bottom:16px}
-.after{margin:24px 0 8px;font-size:22px;line-height:1.4}
-.choiceText{margin-top:9px}
-#lab{border-block:1px solid var(--line);padding:16px 0}
-.controls,#results{flex-wrap:wrap}
-.controls label{display:flex;align-items:center;gap:9px;cursor:pointer}
-.controls select{background:#fffefa;color:var(--ink);padding:6px 9px}
-.controls select{max-width:100%}
-.controls label:last-child{margin-left:14px}
-#results{margin:14px 0 3px;gap:8px 24px;font-weight:650}
-#reason{font-size:15px}
-.files{padding:0;margin:18px 0 9px;flex-wrap:wrap}
-#units{gap:2px;flex-wrap:wrap;font:13px/1.6 var(--mono);scroll-margin-top:96px}
-#units button{padding:5px 8px;border-radius:5px}#units [aria-pressed=true]{background:#19443d;color:white}
-#bundle{font-size:14px;color:var(--teal);font-weight:600}
-.algorithm li.condition a{padding-left:5.2em}
-.algorithm li.deep:not(.condition),.algorithm li.deep a{padding-left:6.8em}
-#sourceView .line[data-check=wire]{background:#ecf4ef}
-#sourceView .line[data-check=notify],#sourceView .line[data-check=private]{background:#fdf0e6}
-#rule .bridge{margin:27px auto 0;max-width:810px}
-@media(min-width:761px){
- .answer{margin-bottom:18px}
- #design{padding-top:21px}
- h1{margin-block:10px;font-size:clamp(36px,3.7vw,44px)}
- #pattern{min-height:355px}
+ .spread{animation:reveal .38s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes reveal{from{opacity:.14}to{opacity:1}}
+ .route{animation:stroke .4s ease-out both}
+ @keyframes stroke{from{opacity:.25}to{opacity:1}}
 }
 @media(max-width:980px){
- .note{padding:17px;gap:12px}
- .note h3{font-size:20px}
+ .note{padding:16px}
+ .note h2{font-size:19px}
  .note p{font-size:15px}
+ #pattern figcaption{justify-content:center}
+ #steps button{font-size:13px;padding-inline:8px}
 }
-@media(max-width:760px){
- #pattern{display:flex;flex-direction:column}
- #patternGraph{padding:3px}
- #patternGraph svg{max-height:285px}
- #patternGraph .node{font-size:19px}
- #patternGraph .small,#patternGraph .band{font-size:15px}
- .note{border-left:none;border-top:1px solid var(--line);padding:12px 15px;gap:9px}
- .note>div[aria-live]{min-height:102px}
- .note h3{font-size:19px;margin-bottom:5px}
- .note p{font-size:14px;line-height:1.55}
- .progress{font-size:13px}
- .stepper button{font-size:14px}
- .controls label:last-child{margin-left:0}
- .controls label{flex-wrap:wrap}
- .controls,#results{font-size:14px}
- #principle,#rule,#full-code{margin-top:22px;padding-top:20px}
- .algorithm li.condition a{padding-left:3.1em}
- .algorithm li.deep:not(.condition),.algorithm li.deep a{padding-left:4.2em}
- #units{font-size:12px}
-}
-@media(max-width:490px){
- .answer{font-size:14px}
- .note>div[aria-live]{min-height:98px}
- .note>div[aria-live]:lang(en){min-height:118px}
-}
-#overview{overflow:hidden;border:1px solid #c9d7ce;border-radius:12px;background:#fffefa}
-.mapToolbar,#overview figcaption,#views{display:flex;align-items:center}
-.mapToolbar,#overview figcaption{justify-content:space-between;gap:16px;padding:11px 20px}
-.mapToolbar{border-bottom:1px solid var(--line)}
-#views{border-radius:8px;gap:3px;background:#edf2ed;padding:3px}
-#views button,#advanceView{font-size:15px;line-height:1.4;padding:7px 17px;border-radius:6px;font-weight:600;color:#37534b}
-#views button[aria-pressed="true"]{color:#fff;background:#174b40}
-#views button[aria-pressed=false]:hover{background:#daebe1}
-#mapQuestion{font-size:16px;line-height:1.45;font-weight:600;color:#233f39;text-align:right}
-#systemMap{background:radial-gradient(#d9e1d9 .9px,transparent 1px) 0 0/18px 18px,#fffefa;padding:3px 6px}
-#systemMap svg{display:block;width:100%;max-height:clamp(330px,48vh,415px)}
-#systemMap text{font:600 20px var(--hand);text-anchor:middle;pointer-events:none}
-#systemMap .boundary{font-size:18px;font-weight:bold;paint-order:stroke;stroke:#fffefa;stroke-width:7px;stroke-linejoin:round}
-#systemMap .tier{font-size:17px;fill:#48665c}
-#systemMap [role=button]{cursor:pointer;outline:none}
-#systemMap [role=button]:hover .focusRing{stroke:#406a61;stroke-width:1.7;stroke-dasharray:4 4}
-#systemMap [role=button]:focus-visible .focusRing{stroke:#bd4b1b;stroke-width:2.4}
-#systemMap [role=button]:hover text{fill:#143f35}
-#systemMap .muted{opacity:.43}
-#overview figcaption{border-top:1px solid var(--line);min-height:73px}
-#mapSummary{font-size:16px;line-height:1.55;color:#243d37}
-#advanceView{flex:none;border:1px solid #94b7a9;color:var(--teal);font-size:14px;white-space:nowrap}
-#advanceView:hover{background:#e4f1eb}
-#experiment{margin-top:30px;padding-top:26px}
-#experiment .lead{margin-bottom:18px}
-
-
-#design h1:lang(en){font-size:clamp(31px,3.4vw,41px)}
-@media(prefers-reduced-motion:no-preference){
- #systemMap .route{animation:flow .36s ease-out backwards;animation-delay:var(--wait,0s)}
-}
-@media(max-width:950px){
- .mapToolbar,#overview figcaption{padding:10px 13px;gap:10px}
- #views button{font-size:14px;padding:8px 12px}
- #mapSummary,#mapQuestion{font-size:15px}
-}
-@media(max-width:760px){
- #systemMap{padding:2px 0}
- #systemMap svg{max-height:385px}
- #systemMap text{font-size:15px}
- #systemMap .boundary{font-size:15px;stroke-width:5px}
- #systemMap .tier{font-size:14px}
- .mapToolbar{flex-direction:column;padding:8px;gap:7px}
- #views{width:100%;gap:2px}
- #views button{padding:7px 3px;flex:1}
- #mapSummary,#advanceView,#mapQuestion{font-size:14px}
- #overview figcaption{flex-wrap:wrap;min-height:0;gap:6px;padding:10px 12px}
- #advanceView{padding:5px 9px;margin-left:auto;font-size:13px}
- #design h1:lang(en){font-size:clamp(25px,6vw,32px)}
- .model{font-size:12px}
- #experiment{margin-top:23px;padding-top:19px}
- .after{font-size:21px}
- #experiment .lead{margin-bottom:12px}
-}
-@media(max-width:490px){
- #views button{font-size:13px}
- #views button:lang(en){font-size:12px}
- #systemMap svg{max-height:352px}
- #design h1{font-size:clamp(23px,6.6vw,30px)}
-}
-#full-code .slice{margin-bottom:8px}
-#systemMap .muted[role=button]{opacity:.68}
-#systemMap .muted[role=button]:is(:hover,:focus-visible){opacity:1}
 @media(max-width:820px){
  .top{justify-content:space-between;height:auto;min-height:54px;flex-wrap:wrap;padding:8px 0;gap:4px}
  .top nav{order:3;width:100%;margin:0;justify-content:space-around;gap:4px;font-size:13px}
- html{scroll-padding-top:100px}
-}
-@media(max-width:370px){
- .top nav:lang(en){font-size:11px;gap:2px}
- .note>div[aria-live]:lang(zh-CN){min-height:118px}
- #views button:lang(en){font-size:11.5px;padding-inline:1px}
-}
-@media(max-width:540px){
- #design h1:lang(zh-CN){line-break:strict}
-}
-/* Each column keeps the same coordinates. The outer frames are deployable units. */
-#comparison{border:1px solid #c7d7ce;border-radius:12px;overflow:hidden;background:#fffefa}
-.changeBar,#changes,.key,#layouts button{display:flex;align-items:center}
-.changeBar{gap:10px;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
-#changes{gap:4px;font-size:15px}
-#changes span{margin-right:6px;color:var(--sub)}
-#changes button{padding:5px 14px;border-radius:6px;color:#445b53;font-weight:600}
-#changes button[aria-pressed=true]{background:#174b40;color:white}
-#changes button[aria-pressed=false]{background:#edf2ed}
-.key{gap:18px;font-size:14px;color:#425b53}
-.key span:before{display:inline-block;content:"";width:13px;height:10px;vertical-align:middle;margin:0 6px 2px 0;border-radius:3px;border:1.6px solid #ac461b;background:#ffddba;transform:rotate(-4deg)}
-.key span+span:before{background:#ccebdc;border-color:#12624f;transform:rotate(4deg)}
-#layouts{display:grid;grid-template-columns:repeat(3,1fr);background:radial-gradient(#d8e1da .8px,transparent 1px) 0 0/19px 19px}
-#layouts button{position:relative;flex-direction:column;min-width:0;padding:12px 8px;gap:1px;font-size:15px;color:var(--sub);border-right:1px solid var(--line)}
-#layouts button:last-child{border:0}
-#layouts button:focus-visible{outline-offset:-5px}
-#layouts button:hover{filter:none;background-color:#edf5ef66}
-#layouts button[aria-pressed=true]{background-color:#e2f2e957;box-shadow:inset 0 3px #176756}
-#layouts b{color:var(--ink);font-size:19px;line-height:1.45}
-#layouts button[aria-pressed=true] b{color:var(--teal)}
-.mini{display:block;width:100%;margin:3px 0}
-.mini svg{display:block;width:100%;max-height:clamp(192px,27vh,244px);overflow:visible}
-.mini text{font:bold 17px var(--hand);text-anchor:middle}
-.scope{font-weight:650;color:#213e39;font-size:17px}
-#insight{align-content:center;border-top:1px solid var(--line);padding:13px 19px;font-size:16px;line-height:1.6;color:#263f38;min-height:78px}
-#insight strong{margin-right:.35em}
-#design .answer{max-width:1000px;font-size:clamp(16px,1.47vw,19px)}
-#design .model{margin-top:8px}
-#design h1 span{display:inline-block}
-#experiment:focus,#mechanism:focus{outline:none}
-#mechanism .lead{max-width:none}
-@media(prefers-reduced-motion:no-preference){
- .mini .affected{animation:markImpact .35s ease-out backwards;animation-delay:var(--delay)}
- @keyframes markImpact{from{opacity:.22}to{opacity:1}}
-}
-@media(max-width:960px){
- #layouts b{font-size:17px}
- #layouts button{font-size:14px;padding-inline:5px}
- .scope{font-size:15px}
- .key{gap:10px;font-size:13px}
- #insight{font-size:15px}
+ html{scroll-padding-top:96px}
 }
 @media(max-width:760px){
- #design .answer{font-size:15px;line-height:1.6}
- #design h1{font-size:clamp(24px,6.3vw,32px)}
- #design h1:lang(zh-CN){word-break:keep-all;text-wrap:balance}
- .changeBar{padding:9px 12px;flex-wrap:wrap;gap:7px}
- #changes{font-size:14px}
- #changes button{padding:5px 10px}
- .key{font-size:12px}
- #layouts{grid-template-columns:1fr;position:relative;--height:212px;padding:8px 0}
- #layouts button{border:0;padding:8px 5px 8px 13px;width:46%;min-height:calc(var(--height)/3);align-items:flex-start;position:static;text-align:left}
- #layouts button[aria-pressed=true]{box-shadow:inset 3px 0 #176756;background:#e5f3ea}
- #layouts b{font-size:15px}
- #layouts button,.scope{font-size:13px;line-height:1.45}
- .mini{display:none;position:absolute;right:1%;top:50%;transform:translateY(-50%);width:52%;margin:0;pointer-events:none}
- #layouts button[aria-pressed=true] .mini{display:block}
- .mini svg{max-height:225px}
- .mini text{font-size:18px}
- #insight{font-size:14px;padding:10px 12px;min-height:84px}
+ #design{padding-top:13px}
+ #design h1,#design h1:lang(en){font-size:clamp(24px,6vw,31px);margin:6px 0}
+ .answer{font-size:15px;margin-bottom:13px}
+ .board{display:flex;flex-direction:column}
+ #patternGraph,#viewGraph{padding:1px}
+ #patternGraph svg,#viewGraph svg{max-height:clamp(210px,31vh,285px)}
+ #patternGraph text,#viewGraph text{font-size:19px}
+ #patternGraph .annotation,#viewGraph .annotation{font-size:15px}
+ .scenario{justify-content:center;padding:9px;gap:8px;font-size:14px}
+ .scenario span{font-size:13px;margin-right:3px}
+ .scenario svg{width:33px}
+ .note{border-left:0;border-top:1px solid var(--line);padding:11px 14px;gap:10px}
+ .meter{font-size:13px;gap:7px}
+ #count{font-size:25px}
+ .note h2{margin:4px 0;font-size:18px}
+ #explanation{min-height:4.5em}
+ #exposure{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+ #exposure span{padding:4px 1px}
+ #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
+ .note p{font-size:14px;line-height:1.5}
+ .actionsRow button{font-size:14px;padding:8px 11px}
+ #pattern figcaption{padding:9px 5px;gap:6px}
+ .hint,.key{font-size:12px}
+ #steps,.viewBar{width:100%}
+ #steps button,.viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
+ #steps button:lang(en),.viewBar button:lang(en){font-size:12px}
+ .viewBar{padding:6px}
+ #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
+ #exposure,#checks{gap:6px 10px}
+ #exposure span{font-size:15px}
+ #scopeText,#reason{font-size:14px}
+ section+section,#principle{margin-top:23px;padding-top:19px}
+ .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:4.2em}
+ .algorithm li.condition.deeper a,.algorithm li.deeper:not(.condition){padding-left:5.1em}
+ #units{font-size:12px}
 }
-@media(max-width:490px){
- .changeBar{justify-content:center;padding:8px}
- #layouts{grid-template-columns:repeat(3,1fr);padding:0}
- #layouts button{padding:7px 1px 9px;align-items:center;width:auto;min-height:0;text-align:center}
- #layouts button[aria-pressed=true]{box-shadow:inset 0 3px #176756;background:linear-gradient(#e5f3ea 0 42px,transparent 42px)}
- #layouts b{font-size:14px;line-height:1.35;display:flex;align-items:center;justify-content:center;height:38px;margin-bottom:clamp(188px,53vw,232px)}
- #layouts b:lang(en){font-size:13px}
- .mini{top:45px;width:98%;right:1%;height:clamp(188px,53vw,232px);transform:none}
- .mini svg{height:100%;max-height:none}
- .mini text{font-size:18px}
- #layouts button,.scope{font-size:12px}
- #layouts button:lang(en){font-size:11px}
- #layouts button:lang(en) span:last-child{line-height:1.4}
+@media(max-width:400px){
+ .answer{font-size:14px}
+ #explanation:lang(en){min-height:6em}
+ .top nav{font-size:12px;gap:1px}
+ .key{gap:9px}
+ .scenario{gap:5px}
+ .scenario span{font-size:12px}
+ .scenario svg{width:25px}
+ #steps button:lang(en),.viewBar button:lang(en){font-size:11px}
 }
-@media(max-width:370px){
- #layouts b{font-size:13px}
- #changes{font-size:13px}
- #changes button{padding-inline:7px}
- #design .answer{font-size:14px}
- #design h1:lang(zh-CN){font-size:22px}
+@media(max-width:760px) and (max-height:740px){
+ #design{padding-top:9px}
+ #design h1{font-size:24px;line-height:1.22}
+ #design .answer{font-size:14px;line-height:1.45;margin-bottom:9px}
+ .scenario{padding-block:6px}
+ .note{gap:7px;padding-block:8px}
+ .note h2{font-size:17px}
+ #count{font-size:22px}
+ #patternGraph svg{max-height:clamp(177px,27vh,222px)}
+ #patternGraph text{font-size:21px}
+ #patternGraph .annotation{font-size:16px}
+ #patternGraph .annotation:lang(en){font-size:15px}
 }
+@media(max-width:365px){
+ #design h1{font-size:23px}
+ #exposure span{font-size:14px}
+ #exposure{column-gap:5px}
+ #steps button:lang(en){font-size:11px}
+}
+#references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
 </style>
 </head>
 <body id="top">
@@ -548,123 +446,103 @@ h1,h2{text-wrap:balance}
 <div class="top">
 <a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
-<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Map</a><a href="#principle" data-i18n>Boundaries</a><a href="#mechanism" data-i18n>Lab</a><a href="#experiment" data-i18n>Checks</a><a href="#rule" data-i18n>Logic</a><a href="#full-code" data-i18n>Code</a></nav>
+<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Problem</a><a href="#principle" data-i18n>Design</a><a href="#mechanism" data-i18n>Costs</a><a href="#experiment" data-i18n>Test</a><a href="#rule" data-i18n>Logic</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>01 · Shopify <i></i> Modular monolith</div>
-<h1 data-i18n>Why retest the whole system for one change?</h1>
-<p class="answer" data-i18n>Shopify’s goal was to <strong>test packages separately and deploy them together.</strong> Packages declare their dependencies so teams can trace who relies on changed code.</p>
-<figure id="comparison">
-<div class="changeBar">
-<div id="changes" role="group" aria-label="Change an interface" data-i18n="aria-label">
-<span data-i18n>Change</span>
-<button data-change="catalog" aria-pressed="true" data-i18n>Catalog</button>
-<button data-change="shop" aria-pressed="false" data-i18n>Shared shop data</button>
-</div>
-<div class="key"><span data-i18n>Changed</span><span data-i18n>May be affected</span></div>
-</div>
-<div id="layouts" role="group" aria-label="Compare architectures" data-i18n="aria-label">
-<button aria-pressed="false"><b data-i18n>Coupled monolith</b><span class="mini"></span><span class="scope"></span><span data-i18n>One deployment</span></button>
-<button aria-pressed="true"><b data-i18n>Modular monolith</b><span class="mini"></span><span class="scope"></span><span data-i18n>One deployment</span></button>
-<button aria-pressed="false"><b data-i18n>Microservices</b><span class="mini"></span><span class="scope"></span><span data-i18n>Five deployments</span></button>
-</div>
-<figcaption id="insight" aria-live="polite" aria-atomic="true"></figcaption>
-</figure>
-<p class="model" data-i18n>In this model, arrows point to dependencies. To plan regression tests, also check shared data and runtime calls.</p>
-</section>
-<section id="principle" tabindex="-1">
-<h2 data-i18n>What did Shopify actually split?</h2>
-<p class="lead" data-i18n>Shopify’s <a href="https://shopify.engineering/shopify-monolith">2020 retrospective</a> described over 2.8 million lines of Ruby. How could a team change one feature without understanding it all? Shopify grouped code into <strong>components by business domain</strong> and split those into <strong>packages by what runs together</strong>. The application assembles them at startup.</p>
-<figure id="overview">
-<div class="mapToolbar">
-<div id="views" role="group" aria-label="Architecture view" data-i18n="aria-label">
-<button data-i18n>Organization</button>
-<button data-i18n>Dependencies</button>
-<button data-i18n>Deployment</button>
-</div>
-<span id="mapQuestion"></span>
-</div>
-<div id="systemMap"></div>
-<figcaption>
-<p id="mapSummary" aria-live="polite"></p>
-<button id="advanceView"></button>
-</figcaption>
-</figure>
-<p class="model" data-i18n>The full model shows ten packages. Select a lower package to trace its callers or a feature to see what it loads.</p>
-<h3 class="after" data-i18n>Why keep a single deployment?</h3>
-<p data-i18n>Shopify wanted to <a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity">reduce the code a team had to understand</a> without operating a separate service for each component. Checkout can call Inventory in the same process. Splitting them into services would put a network call on that path and require coordinating API versions.</p>
-<p class="choiceText" data-i18n><strong>The trade-off is release independence.</strong> A team can change and test inventory on its own, but releasing or rolling it back still means deploying a version of the whole application. An independent service would give that team its own release schedule.</p>
-</section>
-<section id="mechanism" tabindex="-1">
-<h2 data-i18n>Can buyers check out without the admin forms?</h2>
-<p class="lead" data-i18n>Read the graph in the other direction. Start from checkout and follow its dependencies. Buyers read the saved settings. Do they need the form that edits them?</p>
+<div class="tag" data-i18n>01 · Module boundaries <i></i> Change propagation</div>
+<h1 data-i18n>Why does one change ripple through the system?</h1>
+<p class="answer" data-i18n><strong>Let callers define what they need.</strong> An adapter translates the source format, keeping changes local.</p>
 <figure id="pattern">
+<div class="scenario"><span data-i18n>Change</span><b data-i18n>One block</b><svg aria-hidden="true" viewBox="0 0 48 18"><path d="M2 10Q23 8 45 9m-9-7 9 7-10 7"/></svg><b data-i18n>Chunks</b></div>
+<div class="board">
 <div id="patternGraph"></div>
-<figcaption class="note">
-<div class="progress"><span id="step"></span><button id="restart" data-i18n>Start over</button></div>
-<div aria-live="polite" aria-atomic="true">
-<h3 id="question"></h3>
-<p id="why"></p>
+<div class="note">
+<div id="result" aria-live="polite" aria-atomic="true">
+<div class="meter"><strong id="count"></strong><span data-i18n>modules to check</span></div>
+<h2 id="finding"></h2>
+<p id="explanation"></p>
 </div>
-<div class="stepper">
-<button id="prev">←</button>
-<button id="nextStep"></button>
+<div class="actionsRow"><button id="prev" data-i18n="aria-label" aria-label="Previous step">←</button><button id="next"></button></div>
 </div>
+</div>
+<figcaption>
+<div class="key"><span data-i18n>Changed</span><span data-i18n>May be affected</span><span data-i18n>Outside this path</span></div>
+<div id="steps" role="group" aria-label="Design steps" data-i18n="aria-label"><button data-i18n>1 · Exposed type</button><button data-i18n>2 · Hidden cycle</button><button data-i18n>3 · Inversion</button></div>
 </figcaption>
 </figure>
-<p class="model" data-i18n>Teaching model based on Shopify’s Checkouts example. Arrows show key dependencies. The failure is simulated.</p>
+<p class="hint" data-i18n>Arrows point to dependencies. Follow them backward from the change to see which modules may need review. The count covers only the six modules shown. Check startup wiring separately.</p>
 </section>
-<section id="experiment" tabindex="-1">
-<h2 data-i18n>Can a clean dependency graph still fail at startup?</h2>
-<p class="lead" data-i18n>Keep the forms out of the test. Switch Shop from importing forms directly to loading them by name. Which check still catches the dependency?</p>
+<section id="principle">
+<h2 data-i18n>Who calls whom? Who knows about whom?</h2>
+<p class="lead" data-i18n>Preview still reads from the source. The key is <strong>which side owns the interface</strong>. A function supplied at startup lets preview call a concrete adapter without importing it.</p>
+<figure id="views">
+<div class="viewBar" role="group" aria-label="Architecture views" data-i18n="aria-label">
+<button data-i18n>Code dependencies</button><button data-i18n>Runtime calls</button><button data-i18n>Ownership</button><button data-i18n>Deployment</button>
+</div>
+<div id="viewGraph"></div>
+<figcaption id="viewText" aria-live="polite"></figcaption>
+</figure>
+</section>
+<section id="mechanism">
+<h2 data-i18n>What actually stops a change?</h2>
+<p class="lead" data-i18n>A contract includes behavior. Hide the chunk format only if the adapter can still deliver every byte in order.</p>
+<div id="probe">
+<div class="viewBar" role="group" aria-label="Change to test" data-i18n="aria-label">
+<button data-i18n>Internal algorithm</button><button data-i18n>Source format</button><button data-i18n>Public contract</button>
+</div>
+<div aria-live="polite"><div id="exposure"></div><p id="scopeText"></p></div>
+</div>
+<h3 data-i18n>When should the contract change?</h3>
+<p data-i18n>Joining chunks keeps the interface stable but requires memory for the whole result. If callers need the first chunk immediately, expose a stream and define cancellation and partial failure. That changes the contract for every caller.</p>
+<p data-i18n>Keep a boundary where parts change independently. If the two sides always change together, a direct call may be easier to maintain.</p>
+</section>
+<section id="experiment">
+<h2 data-i18n>Can the core run without the adapter?</h2>
+<p class="lead" data-i18n>Load only Preview and the contract. Supply a test reader. Change how the contract initializes and compare a static check with an isolated startup.</p>
 <div id="lab">
-<div class="controls">
-<label for="remove" data-i18n>Leave out</label>
-<select id="remove">
-<option value="forms" data-i18n>Admin forms</option>
-<option value="stock" data-i18n>Inventory</option>
-<option value="shop" data-i18n>Shop identity</option>
-</select>
-<label for="startup"><span data-i18n>Shop initialization</span>
-<select id="startup">
-<option value="none" data-i18n>Skip forms</option>
-<option value="direct" data-i18n>Import forms directly</option>
-<option value="dynamic" data-i18n>Load forms by name</option>
-</select></label>
+<div class="viewBar" role="group" aria-label="How the contract initializes" data-i18n="aria-label">
+<button data-i18n>Direct import</button><button data-i18n>Load by name</button><button data-i18n>Inject at startup</button>
 </div>
-<div aria-live="polite" aria-atomic="true">
-<div id="results"></div>
-<p id="reason"></p>
+<div aria-live="polite"><div id="checks"></div><p id="reason"></p></div>
 </div>
-</div>
-<h3 class="after" data-i18n>How Shopify caught new dependencies</h3>
-<p data-i18n>Shopify used <a href="https://shopify.engineering/a-packwerk-retrospective">Packwerk</a> to check code against declared package dependencies. Teams could record existing violations and block new ones. Even a public API can introduce a forbidden dependency.</p>
-<p class="choiceText" data-i18n>Shopify used Checkouts to explain why <a href="https://shopify.engineering/a-packwerk-retrospective">a domain can contain several packages</a>. The team tested isolation on <strong>Platform Essentials</strong>, a base package intended to have no dependencies.</p>
-<p class="choiceText" data-i18n>Packwerk reported zero violations. Startup still failed because initializers loaded business code. Moving that setup into the relevant engines fixed startup. Isolated tests exposed more dependencies. It took months to get one package passing in CI.</p>
+<p class="hint" data-i18n>This simulation checks explicit imports and startup. Also run the feature’s tests in isolation to catch dependencies first used after startup.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>How does a shop notify a feature it never imports?</h2>
-<p class="origin" data-i18n>Shopify found <a href="https://shopify.engineering/shopify-monolith">cycles even between public APIs</a>. In the model, moving one call out of Shop breaks the cycle.</p>
-<p class="choiceText" data-i18n>The application connects both sides at startup. Shop calls a supplied function. Only the application knows that the function refreshes the settings page. The trade-off is that readers must look at the wiring to find the receiver.</p>
-<figure class="algorithm" aria-labelledby="wire-title">
-<figcaption id="wire-title" data-i18n><b>Algorithm 1</b> Invert a dependency</figcaption>
+<h2 data-i18n>Wire the implementation and trace its callers</h2>
+<p data-i18n>The entry point owns the choice of adapter. The contract owns only the shape and meaning of a read.</p>
+<figure class="algorithm">
+<figcaption data-i18n><b>Algorithm 1</b> Dependency inversion</figcaption>
 <ol lang="en">
-<li><b>function</b> Assemble(lookup, refresh)</li>
-<li class="condition input"><a href="#cpp-wire" data-check="wire"><span>notify ← λshop. refresh(Settings(shop))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested">change ← λs, name. Rename(s, name, notify)</li>
-<li class="nested">checkout ← λs, item. CanStart(s, item, lookup)</li>
-<li class="nested"><b>return</b> (checkout, change)</li>
-<li><b>function</b> Rename(shop, name, notify)</li>
-<li class="nested">updated ← Shop(shop.id, name)</li>
-<li class="condition output"><a href="#cpp-notify" data-check="notify"><span>notify(updated)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><b>return</b> updated</li>
+<li><b>type</b> Read = Key → Bytes</li>
+<li><b>function</b> Adapt(fetch) → Read</li>
+<li class="condition input"><a href="#cpp-notify" data-check="notify"><span><b>return</b> λkey. Concat(fetch(key))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Assemble(fetch) → Read</li>
+<li class="condition input"><a href="#cpp-wire" data-check="wire"><span><b>return</b> Adapt(fetch)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 </ol>
 </figure>
-<p class="bridge" data-i18n>Start with the buyer package. Follow its declared dependencies to Inventory and Shop. Check direct references, then boot with only those three packages. An attempt to load admin forms must fail.</p>
+<p class="bridge" data-i18n>Reverse the dependency graph and visit each caller once. A visited set terminates the search even when the graph has a cycle.</p>
+<figure class="algorithm">
+<figcaption data-i18n><b>Algorithm 2</b> Change impact</figcaption>
+<ol lang="en">
+<li><b>function</b> Impact(D, changed)</li>
+<li class="nested">callers ← Map(default = ∅)</li>
+<li class="nested"><b>for each</b> (a → b) <b>in</b> D <b>do</b></li>
+<li class="condition input deep"><a href="#cpp-reverse" data-check="reverse"><span>callers[b] ← callers[b] ∪ {a}</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested">seen ← {changed}</li>
+<li class="nested">pending ← [changed]</li>
+<li class="nested"><b>while</b> pending ≠ [] <b>do</b></li>
+<li class="deep">v ← Pop(pending)</li>
+<li class="deep"><b>for each</b> u <b>in</b> callers[v] ∖ seen <b>do</b></li>
+<li class="condition input deeper"><a href="#cpp-visit" data-check="visit"><span>seen ← seen ∪ {u}</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="deeper">Push(pending, u)</li>
+<li class="nested"><b>return</b> seen</li>
+</ol>
+</figure>
+<p class="bridge" data-i18n>For isolation, follow dependencies forward. Reject undeclared references, then test with only the declared packages present.</p>
 <figure class="algorithm" aria-labelledby="algorithm-title">
-<figcaption id="algorithm-title" data-i18n><b>Algorithm 2</b> Verify a package boundary</figcaption>
+<figcaption id="algorithm-title" data-i18n><b>Algorithm 3</b> Verify a package boundary</figcaption>
 <div class="signature"><div data-i18n><b>Input</b> Root package p, declared DAG D, resolved references R</div><div data-i18n><b>Output</b> First failure or success</div></div>
 <ol lang="en">
 <li><b>function</b> Verify(p, D, R)</li>
@@ -680,10 +558,9 @@ h1,h2{text-wrap:balance}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p class="slice" data-i18n>This sample implements the checkout side of the map, up to the stock check. At startup, <code>app</code> connects inventory lookups to buyer checkout and shop changes to the settings UI.</p>
-
-<p data-i18n>To test buyer checkout in isolation, load only <code>checkout/buyer</code>, <code>inventory</code> and <code>shop</code>. Supply a stock lookup and UI refresh callback. The checker expects an acyclic manifest, resolved references and an isolated test runner.</p>
-<div class="files"><div id="units" role="group" aria-label="Project files" data-i18n="aria-label"><button></button><button></button><button></button><button></button><button></button><button></button><button></button><button></button></div>
+<p data-i18n>Supply a driver that yields ordered chunks. Pass it to <code>assemble</code> and give the resulting reader to each caller. The six packages in <code>packages.json</code> match the final diagram.</p>
+<p data-i18n>Use <code>impact</code> to trace changes. For <code>boundary</code>, supply a validated acyclic graph, resolved references and a test runner that loads only the specified packages.</p>
+<div class="files"><div id="units" role="group" aria-label="Project files" data-i18n="aria-label"><button></button><button></button><button></button><button></button><button></button><button></button><button></button><button></button><button></button><button></button></div>
 <a id="bundle" download data-i18n>Download project ↓</a></div>
 <div class="source">
 <div class="toolbar">
@@ -693,6 +570,15 @@ h1,h2{text-wrap:balance}
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
 </div>
 </section>
+<aside id="references">
+<h2 data-i18n>Further reading</h2>
+<p><a href="https://alistair.cockburn.us/hexagonal-architecture">Hexagonal Architecture</a> · <span data-i18n>Ports, adapters and testing the inside in isolation.</span>
+</p>
+<p><a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">The Clean Architecture</a> · <span data-i18n>Control flow and source dependencies can point in opposite directions.</span>
+</p>
+<p><a href="https://shopify.engineering/a-packwerk-retrospective">Shopify · A Packwerk Retrospective</a> · <span data-i18n>How isolated startup exposed dependencies missed by static analysis.</span>
+</p>
+</aside>
 </main>
 <footer><a href="#design" data-i18n>↑ Back to diagram</a><a href="../work_stealing/index.html#design" data-i18n>02 · Work stealing →</a></footer>
 <script>
@@ -721,143 +607,103 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
+    "Controlling change propagation · Architecture by Example": "控制变更传播 · Architecture by Example",
+    "Problem": "问题",
+    "Costs": "取舍",
+    "Test": "验证",
+    "Logic": "算法",
+    "01 · Module boundaries <i><\/i> Change propagation": "01 · 模块边界 <i><\/i> 控制变更传播",
+    "One block": "整块返回",
+    "modules to check": "个模块需要检查",
+    "Changed": "改动处",
+    "May be affected": "可能受影响",
+    "Outside this path": "未波及",
+    "1 · Exposed type": "1 · 暴露类型",
+    "2 · Hidden cycle": "2 · 隐藏的环",
+    "3 · Inversion": "3 · 依赖倒置",
+    "Arrows point to dependencies. Follow them backward from the change to see which modules may need review. The count covers only the six modules shown. Check startup wiring separately.": "箭头指向被依赖的模块。从改动处逆着箭头走，找出可能受影响的模块。这里只统计图中的六个模块，应用入口的组装代码要单独检查。",
+    "Who calls whom? Who knows about whom?": "谁调用谁，谁又必须知道谁？",
+    "Preview still reads from the source. The key is <strong>which side owns the interface<\/strong>. A function supplied at startup lets preview call a concrete adapter without importing it.": "预览仍然要读数据。关键在于<strong>谁有权决定接口长什么样<\/strong>。应用启动时传入一个读取函数，预览就能调用适配器，而无需引用它的代码。",
+    "Code dependencies": "代码依赖",
+    "Runtime calls": "运行调用",
+    "Ownership": "团队分工",
+    "Deployment": "部署单元",
+    "What actually stops a change?": "变化到底在哪里停下？",
+    "Internal algorithm": "内部算法",
+    "Source format": "底层格式",
+    "Public contract": "公开契约",
+    "When should the contract change?": "什么时候反而应该改接口？",
+    "Joining chunks keeps the interface stable but requires memory for the whole result. If callers need the first chunk immediately, expose a stream and define cancellation and partial failure. That changes the contract for every caller.": "合并分块保住了旧接口，代价是内存必须容得下完整结果。如果上层需要收到第一块就开始处理，就该改成流式接口，明确取消和中途失败的语义。此时所有调用方都要重新检查。",
+    "Keep a boundary where parts change independently. If the two sides always change together, a direct call may be easier to maintain.": "在变化节奏不同的地方划边界。如果两端总是一起变，直接调用通常更容易维护。",
+    "Can the core run without the adapter?": "拿掉适配器，核心还能运行吗？",
+    "Load only Preview and the contract. Supply a test reader. Change how the contract initializes and compare a static check with an isolated startup.": "只加载预览和读取契约，传入测试用的读取函数。切换契约的初始化方式，对照静态检查和隔离启动的结果。",
+    "Direct import": "直接引用适配器",
+    "Load by name": "按名称加载",
+    "Inject at startup": "由入口注入",
+    "This simulation checks explicit imports and startup. Also run the feature’s tests in isolation to catch dependencies first used after startup.": "模拟实验只检查显式引用和启动。还要在隔离环境里执行功能测试，才能发现启动后才用到的依赖。",
+    "Wire the implementation and trace its callers": "组装实现，反查影响范围",
+    "The entry point owns the choice of adapter. The contract owns only the shape and meaning of a read.": "应用入口选择具体适配器。读取契约只定义输入、输出和行为。",
+    "<b>Algorithm 1<\/b> Dependency inversion": "<b>算法 1<\/b> 依赖倒置",
+    "Reverse the dependency graph and visit each caller once. A visited set terminates the search even when the graph has a cycle.": "把依赖图反过来，每个调用方只访问一次。即使有环，搜索也会结束。",
+    "<b>Algorithm 2<\/b> Change impact": "<b>算法 2<\/b> 变更影响范围",
+    "For isolation, follow dependencies forward. Reject undeclared references, then test with only the declared packages present.": "验证隔离时正向走。拒绝未声明的引用，再只用声明过的依赖启动测试。",
+    "<b>Algorithm 3<\/b> Verify a package boundary": "<b>算法 3<\/b> 验证包边界",
+    "Supply a driver that yields ordered chunks. Pass it to <code>assemble<\/code> and give the resulting reader to each caller. The six packages in <code>packages.json<\/code> match the final diagram.": "接入按顺序返回分块的驱动，把它传给 <code>assemble<\/code>，再把得到的读取函数交给调用方。<code>packages.json<\/code> 中的六个包与最后一步的图一致。",
+    "Use <code>impact<\/code> to trace changes. For <code>boundary<\/code>, supply a validated acyclic graph, resolved references and a test runner that loads only the specified packages.": "用 <code>impact<\/code> 反查影响范围。使用 <code>boundary<\/code> 时，提供已验证无环的依赖图、解析后的引用和只加载指定包的测试执行器。",
+    "Further reading": "参考资料",
+    "Ports, adapters and testing the inside in isolation.": "端口、适配器与独立测试。",
+    "Control flow and source dependencies can point in opposite directions.": "控制流与源码依赖可以指向相反的方向。",
+    "How isolated startup exposed dependencies missed by static analysis.": "隔离启动如何暴露静态检查遗漏的依赖。",
+    "Preview": "预览",
+    "Validate": "校验",
+    "Export": "导出",
+    "Read contract": "读取契约",
+    "Adapter": "适配器",
+    "Data source": "数据源",
+    "Core team": "核心团队",
+    "Integration team": "接入团队",
+    "One release": "一个部署单元",
+    "Creates adapter": "创建适配器",
+    "Implements": "实现契约",
+    "Calls": "调用",
+    "Core team and integration team": "核心团队与接入团队",
+    "The interface leaks a type": "有接口，仍然全部受影响",
+    "Hide the type →": "隐藏底层类型 →",
+    "The cycle keeps the path open": "藏住了类型，依赖还在",
+    "Wire at startup →": "交给应用入口组装 →",
+    "Only the adapter needs to translate": "变化停在适配器",
+    "<strong>Dependency inversion.<\/strong> Preview and the adapter both import the contract. The more stable code does not import the more volatile driver.": "<strong>依赖倒置。<\/strong>预览和适配器都依赖读取契约。让易变的接入代码依赖稳定的约定，避免稳定的核心反过来依赖驱动。",
+    "<strong>Preview still calls the adapter.<\/strong> At runtime the supplied function reads from the source. A call can cross a boundary without creating an import in the same direction.": "<strong>预览仍然会调用适配器。<\/strong>运行时，传入的函数去读取数据源。调用可以向下走，代码依赖却可以指向上层定义的契约。",
+    "<strong>Ownership follows responsibility.<\/strong> One team defines what a read means. Another maintains the driver and its translation. Either team can own multiple packages.": "<strong>按职责分工。<\/strong>核心团队定义读取语义，接入团队维护驱动和转换逻辑。一个团队可以负责多个独立的包。",
+    "<strong>One modular monolith.<\/strong> These packages can be tested separately and released together. Calls stay local, but a rollback affects the whole application.": "<strong>这就是一种模块化单体。<\/strong>在一个应用内约束包之间的依赖，各自测试，一起发布。调用留在进程内，但回滚也要以整个应用为单位。",
+    "A private algorithm changes. If behavior and cost guarantees hold, start with the source’s own tests.": "只改内部算法，外部行为和性能承诺都不变。先验证数据源本身。",
+    "The source returns chunks. Check the source and the adapter that joins them, then verify the original read contract.": "底层换成分块返回。检查数据源和适配器，确认拼接后的结果仍满足读取契约。",
+    "The contract now promises a stream. Revisit all three callers and the adapter. The source already supplies chunks.": "读取契约改成返回数据流。三个调用方和适配器都要检查。数据源本来就能提供分块。",
+    "Pass": "通过",
+    "Fail": "失败",
+    "Static check": "静态检查",
+    "Isolated startup": "隔离启动",
+    "The contract imports the adapter directly. The checker sees an undeclared dependency. Startup also fails because the adapter is absent.": "契约直接引用了未声明的适配器，静态检查能发现这条依赖。隔离环境里没有适配器，启动也会失败。",
+    "Loading the adapter by name hides the reference from the import checker. The missing module still breaks startup.": "按名称加载绕过了显式引用检查，却没有消除依赖。启动时仍然找不到适配器。",
+    "The test supplies a reader directly. No adapter or source needs to be installed to test Preview.": "测试直接传入读取函数。即使没有安装适配器和数据源，预览也能独立运行。",
     "↑ Back to diagram": "↑ 回到图解",
     "02 · Work stealing →": "02 · 工作窃取 →",
-    "Shopify · Modular Monolith · Architecture by Example": "Shopify · 模块化单体 · Architecture by Example",
     "<b>Input<\/b> Root package p, declared DAG D, resolved references R": "<b>输入<\/b> 目标包 p、声明的有向无环依赖图 D、已解析的引用 R",
     "<b>Output<\/b> First failure or success": "<b>输出<\/b> 首个失败原因或通过",
     "See the direct dependency check": "查看直接依赖检查",
     "See the isolated test": "查看隔离测试",
     "Project files": "项目文件",
     "Download project ↓": "下载整套样板 ↓",
-    "01 · Shopify <i><\/i> Modular monolith": "01 · Shopify <i><\/i> 模块化单体",
-    "Admin forms": "后台表单",
-    "Inventory": "库存",
-    "Shop identity": "店铺信息",
-    "How does a shop notify a feature it never imports?": "店铺不引用设置页，改名后怎么通知它？",
-    "The application connects both sides at startup. Shop calls a supplied function. Only the application knows that the function refreshes the settings page. The trade-off is that readers must look at the wiring to find the receiver.": "应用入口负责把两端接起来。店铺改名后调用传入的函数，只有入口知道这个函数会刷新商家设置。代价是读代码时，得回到入口才能找到接收方。",
-    "<b>Algorithm 1<\/b> Invert a dependency": "<b>算法 1<\/b> 控制反转",
-    "Start with the buyer package. Follow its declared dependencies to Inventory and Shop. Check direct references, then boot with only those three packages. An attempt to load admin forms must fail.": "从买家结账包出发，沿声明的依赖找到库存和店铺信息。先检查跨包引用，再只用这三个包启动测试。若启动过程尝试加载后台表单，测试就会失败。",
-    "Support": "业务支撑",
-    "Foundation": "基础层",
-    "Refresh UI": "刷新界面",
-    "Checkout": "买家结账",
-    "Settings": "商家设置",
-    "Static check passed": "静态检查通过",
-    "<b>Algorithm 2<\/b> Verify a package boundary": "<b>算法 2<\/b> 验证包边界",
-    "Architecture view": "架构视角",
-    "Organization": "组织边界",
-    "Dependencies": "依赖边界",
-    "Why keep a single deployment?": "为什么还要一起部署？",
-    "Shopify wanted to <a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\">reduce the code a team had to understand<\/a> without operating a separate service for each component. Checkout can call Inventory in the same process. Splitting them into services would put a network call on that path and require coordinating API versions.": "Shopify 想<a href=\"https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity\">缩小团队修改功能时需要理解的代码范围<\/a>。在同一个应用里，结账可以直接调用库存查询。把库存拆成微服务，这一步就要处理网络延迟、失败和接口版本兼容。",
-    "<strong>The trade-off is release independence.<\/strong> A team can change and test inventory on its own, but releasing or rolling it back still means deploying a version of the whole application. An independent service would give that team its own release schedule.": "<strong>代价是不能单独发布。<\/strong>库存团队可以独立修改和测试代码，但上线或回滚时仍要发布整个应用的版本。若库存必须有自己的发布节奏，拆成独立服务才有相应的收益。",
-    "Buyer checkout": "买家结账",
-    "Store settings": "商家设置",
-    "Product editor": "商品编辑",
-    "Price preview": "价格预览",
-    "Catalog": "商品目录",
-    "Pricing": "定价规则",
-    "Platform utilities": "平台工具",
-    "Shopify Core · one deployment": "Shopify Core · 统一部署",
-    "One deployment": "1 个部署单元",
-    "Start the whole application": "启动完整应用",
-    "App entry · wire features": "应用入口 · 组装各功能",
-    "Features": "功能包",
-    "Checkout component": "结账组件",
-    "Products component": "商品组件",
-    "Run {0} alone": "单独运行{0}",
-    "Which code belongs together?": "哪些代码归同一个团队维护？",
-    "<strong>{0} · {1} packages.<\/strong> The test also loads {2}. All packages still ship together.": "<strong>{0} · 共 {1} 个包。<\/strong>单独测试还需要{2}。发布时，所有包仍一起上线。",
-    "This sample implements the checkout side of the map, up to the stock check. At startup, <code>app<\/code> connects inventory lookups to buyer checkout and shop changes to the settings UI.": "样板实现总图左侧的结账组件。应用入口 <code>app<\/code> 把库存查询接到买家结账，把店铺改名通知接到商家设置页。",
-    "To test buyer checkout in isolation, load only <code>checkout/buyer<\/code>, <code>inventory<\/code> and <code>shop<\/code>. Supply a stock lookup and UI refresh callback. The checker expects an acyclic manifest, resolved references and an isolated test runner.": "单独测试结账前的库存检查，只需 <code>checkout/buyer<\/code>、<code>inventory<\/code> 和 <code>shop<\/code>。库存查询和界面刷新由项目接入。边界检查器需要无环依赖清单、解析后的引用和隔离测试环境。",
-    "Can buyers check out without the admin forms?": "拿掉后台表单，买家还能结账吗？",
-    "Checkout team": "结账团队",
-    "One package loads both features": "同一个包，两个功能一起加载",
-    "One package": "一个包",
-    "Buyer package": "买家端包",
-    "Admin package": "后台包",
-    "Business flow": "业务流程",
-    "Remove forms and start →": "移除表单，启动结账 →",
-    "First boot": "第一次启动",
-    "Checkout fails to start": "结账启动失败",
-    "No cycle": "已消除循环",
-    "Checkout still fails": "结账还是启动不了",
-    "Checkout starts": "结账启动成功",
-    "Checkout imports Inventory. The test removed a required package.": "结账直接依赖库存。这次移除了必需的包。",
-    "Both Inventory and checkout need Shop identity. The test removed a required package.": "库存和买家结账都依赖店铺信息。这次移除了必需的包。",
-    "The initializer loads the forms by name. Static analysis missed it. Move that setup into the admin package.": "初始化脚本按名称加载了表单，静态检查没看到这条依赖。把这段初始化逻辑移回后台包即可。",
-    "Checkout starts with Inventory and Shop identity. The admin forms are absent.": "结账只加载库存和店铺信息。即使没有后台表单也能启动。",
-    "Boundaries": "三种边界",
-    "Start over": "重来",
-    "Teaching model based on Shopify’s Checkouts example. Arrows show key dependencies. The failure is simulated.": "根据 Shopify 的结账案例设计的教学实验。箭头指向依赖的代码，故障为模拟。",
-    "Can a clean dependency graph still fail at startup?": "依赖检查通过了，怎么还会启动失败？",
-    "Leave out": "移除",
-    "Shopify used Checkouts to explain why <a href=\"https://shopify.engineering/a-packwerk-retrospective\">a domain can contain several packages<\/a>. The team tested isolation on <strong>Platform Essentials<\/strong>, a base package intended to have no dependencies.": "Shopify 用结账说明<a href=\"https://shopify.engineering/a-packwerk-retrospective\">一个业务组件为什么可以包含多个包<\/a>。团队实际拿来验证隔离的是基础包 <strong>Platform Essentials<\/strong>，按设计，它应该不依赖任何业务代码。",
-    "Packwerk reported zero violations. Startup still failed because initializers loaded business code. Moving that setup into the relevant engines fixed startup. Isolated tests exposed more dependencies. It took months to get one package passing in CI.": "Packwerk 报告零违规，启动却失败了。初始化脚本仍在加载业务代码。团队把这些初始化逻辑移回各自的模块后，应用能启动了，隔离测试又暴露了更多依赖。光让这一个包在持续集成中独立通过测试，就花了几个月。",
-    "Shopify found <a href=\"https://shopify.engineering/shopify-monolith\">cycles even between public APIs<\/a>. In the model, moving one call out of Shop breaks the cycle.": "Shopify 发现，即使组件只通过公开接口调用，<a href=\"https://shopify.engineering/shopify-monolith\">依赖依然会成环<\/a>。在开头的实验中，把刷新设置页的调用移出店铺模块，就能断开那个环。",
-    "Deployment": "部署边界",
-    "What ships in the same release?": "哪些包随同一个版本发布？",
-    "<strong>Ownership follows the domain.<\/strong> One team maintains both checkout features, even though each can start separately.": "<strong>组织按业务划分。<\/strong>买家结账和商家设置各自都能单独启动，却由同一个结账团队维护。",
-    "<strong>One release · {0} packages.<\/strong> The app wires up all four features. Select one to see how little its test needs.": "<strong>一个版本，共 {0} 个包。<\/strong>应用入口组装四个功能。点一个功能，看看单独测试它要加载哪些包。",
-    "Load all packages →": "看部署边界 →",
-    "One domain, one package?": "一个业务域，一个包？",
-    "The checkout team puts both features in one package. Only the settings editor uses forms. Try starting checkout without them.": "结账团队把两个功能放在同一个包里。看图，只有商家设置用到了表单。现在移除表单，只启动买家结账。",
-    "Shop imports Settings to refresh the screen after a rename. That pulls forms into checkout via Inventory. Let the app wire up the refresh instead.": "库存依赖店铺。店铺为了在改名后刷新界面，又引用了设置页。顺着红线，结账就间接依赖了表单。试着把刷新逻辑移到应用入口。",
-    "Break the cycle →": "断开循环，再试一次 →",
-    "Split and retry →": "拆成两个包，再试一次 →",
-    "No arrow leads from checkout to the forms. Look at the orange box. <strong>The package starts both features<\/strong>, so the editor still tries to load the forms.": "顺着箭头，结账已经走不到表单了。再看橙色框。<strong>这个包启动时会初始化两个功能<\/strong>，设置页仍然要加载表单。",
-    "Every arrow stayed in place. We changed only what loads together. <strong>One team can own two packages<\/strong> and ship them in one release.": "一条依赖箭头都没改，只改变了哪些代码一起加载。<strong>一个团队可以维护两个包<\/strong>，分别测试，一起发布。",
-    "Merge again": "合回一个包",
-    "Shop initialization": "店铺初始化",
-    "Skip forms": "不加载表单",
-    "Import forms directly": "直接引用表单",
-    "Load forms by name": "按名称加载表单",
-    "Undeclared dependency": "存在未声明的依赖",
-    "Shop imports forms without declaring them. The static check catches the reference.": "店铺直接引用了表单，却没有声明这条依赖。静态检查就能发现它。",
-    "Keep the forms out of the test. Switch Shop from importing forms directly to loading them by name. Which check still catches the dependency?": "拿掉后台表单后，让店铺模块先直接引用表单，再改成按名称加载。哪项检查还能发现这条依赖？",
-    "What does this test load?": "单独测试要加载哪些包？",
-    "Same arrows": "依赖关系不变",
-    "Why retest the whole system for one change?": "只改一个模块，<span>为什么要重测整个系统？<\/span>",
-    "Change an interface": "选择要修改的接口",
-    "Change": "改动接口",
-    "Shared shop data": "店铺信息",
-    "Changed": "改动处",
-    "May be affected": "可能受影响",
-    "Compare architectures": "对比三种架构",
-    "Coupled monolith": "紧耦合单体",
-    "Modular monolith": "模块化单体",
-    "Microservices": "微服务",
-    "Five deployments": "5 个部署单元",
-    "Edit product": "商品编辑",
-    "Shop data": "店铺信息",
-    "Check {0} of {1}": "检查 {0} / {1} 个模块",
-    "What did Shopify actually split?": "Shopify 到底拆分了什么？",
-    "<strong>Same dependencies, separate releases.<\/strong> Splitting the five modules into services leaves the same two to check. The dashed calls now cross the network.": "<strong>改成五个独立服务，仍要检查同样的两处。<\/strong>各服务可以独立发布，代价是虚线所示的调用要经过网络。",
-    "<strong>Both branches use shop data.<\/strong> A change to its contract can reach every module, even without the extra call to the catalog.": "<strong>两条业务路径都用到店铺信息。<\/strong>即使去掉店铺对目录的反向引用，店铺接口的变化也可能影响所有模块。",
-    "<strong>Some changes really are system-wide.<\/strong> Both branches depend on shop data. Removing the cycle cannot remove a dependency the features actually need.": "<strong>这次，五个模块都要检查。<\/strong>两条业务路径确实都需要店铺信息。即使消除了循环依赖，共享接口的变化仍会影响两边。",
-    "<strong>Deployment boundaries cannot protect a shared contract.<\/strong> All five services may need checking. They can deploy separately if their versions remain compatible.": "<strong>独立部署也隔不开共享接口的变化。<\/strong>五个服务都可能受到影响。要分别上线，还得保证新旧版本的接口兼容。",
-    "Try removing the forms ↓": "试着移除后台表单 ↓",
-    "Check startup ↓": "验证启动依赖 ↓",
-    "Shopify used <a href=\"https://shopify.engineering/a-packwerk-retrospective\">Packwerk<\/a> to check code against declared package dependencies. Teams could record existing violations and block new ones. Even a public API can introduce a forbidden dependency.": "Shopify 用 <a href=\"https://shopify.engineering/a-packwerk-retrospective\">Packwerk<\/a> 对照包的依赖声明检查代码。团队可以先记录已有违规，在持续集成中拦住新增违规。一个接口即使公开，也不代表所有包都可以调用它。",
-    "<strong>One fewer dependency, three fewer modules to check.<\/strong> Shop data no longer calls the catalog. Only the catalog and its editor remain in scope. Five separate services would give the same result.": "<strong>少一条依赖，少查三个模块。<\/strong>去掉店铺对商品目录的反向引用，改目录就只牵涉目录和编辑页。再拆成五个服务，检查范围还是这两处。",
-    "<strong>One call pulls checkout into the change.<\/strong> Shop data uses the catalog to format a label. Inventory uses shop data, and checkout uses inventory. Move that formatting to the product editor to break the cycle.": "<strong>为什么改目录还要查结账？<\/strong>店铺为了生成展示文案去调用目录。库存依赖店铺，结账又依赖库存。把这段逻辑移回商品编辑页，就能断开红色箭头。",
-    "In this model, arrows point to dependencies. To plan regression tests, also check shared data and runtime calls.": "教学模型中，箭头指向被依赖的模块。确定回归测试范围时，还要检查共享数据和运行时调用。",
-    "Read the graph in the other direction. Start from checkout and follow its dependencies. Buyers read the saved settings. Do they need the form that edits them?": "反向看依赖，能查出改动会影响谁。正向看依赖，能查出运行一个功能需要什么。买家只读取已保存的设置，为什么要加载编辑设置的表单？",
-    "Lab": "实验",
-    "Checks": "验证",
-    "Logic": "算法",
-    "Map": "架构",
-    "The full model shows ten packages. Select a lower package to trace its callers or a feature to see what it loads.": "展开到十个包。点下方的包反查受影响的功能，点上排功能查看它启动时需要的包。",
-    "If {0} changes, what needs checking?": "改了{0}，要检查哪些功能？",
-    "<strong>{0} · {1} of {2} packages.<\/strong> Follow arrows backward to find the features to check. {3}": "<strong>改动{0}，涉及 {1} / {2} 个包。<\/strong>逆着箭头找到可能受影响的功能。{3}",
-    "Trace a change →": "反查影响范围 →",
-    "Shopify’s <a href=\"https://shopify.engineering/shopify-monolith\">2020 retrospective<\/a> described over 2.8 million lines of Ruby. How could a team change one feature without understanding it all? Shopify grouped code into <strong>components by business domain<\/strong> and split those into <strong>packages by what runs together<\/strong>. The application assembles them at startup.": "据 Shopify 的<a href=\"https://shopify.engineering/shopify-monolith\">2020 年复盘<\/a>，当时的单体已有超过 280 万行 Ruby 代码。开发者怎么才能只理解手头这部分？Shopify 先<strong>按业务划分组件<\/strong>，让团队各自维护。后来又在组件内<strong>按运行需要拆包<\/strong>，由应用入口统一组装。",
-    "Trace a change to {0}": "反查{0}的影响范围",
-    "Two teams share these forms. Buyer checkout does not use them.": "两个团队共用表单，同属结账团队的买家结账却用不到它。",
-    "Features to review include {0}.": "需要检查的功能包括{0}。",
-    "Shopify’s goal was to <strong>test packages separately and deploy them together.<\/strong> Packages declare their dependencies so teams can trace who relies on changed code.": "Shopify 的模块化单体追求<strong>分开测试，统一部署<\/strong>。每个包声明自己依赖谁，改动时就能反查哪些功能可能受影响。",
-    "The full graph includes price preview, which also uses the catalog.": "完整图里除了商品编辑，还要检查价格预览。",
-    "How Shopify caught new dependencies": "Shopify 如何防止依赖重新纠缠？"
+    "<strong>Let callers define what they need.<\/strong> An adapter translates the source format, keeping changes local.": "让<strong>上层定义需要的数据<\/strong>，由适配器负责转换。只要约定不变，底层换了格式，上层仍然照常读取。",
+    "Change": "数据源变更",
+    "Chunks": "分块返回",
+    "The contract returns a type defined by the source. All three callers must now check how they read it.": "上层约定的返回值是数据源定义的类型。整块变分块，三个调用方都得检查原来的读法是否还有效。",
+    "The contract promises bytes but creates its own adapter. Each imports the other. The change can still travel around the cycle.": "契约改成返回完整字节，却自己创建默认适配器。两边互相引用，底层变化仍能沿环传回来。",
+    "The app supplies the adapter. It joins the chunks. The contract imports neither the adapter nor the source.": "应用入口传入适配器，由它拼好分块。契约不再引用适配器或数据源，三个调用方都不用改。",
+    "Trace the call ↓": "追踪运行时调用 ↓",
+    "Source type": "返回底层类型",
+    "Why does one change ripple through the system?": "为什么换个底层实现，<span>上层也要跟着改？<\/span>",
+    "A contract includes behavior. Hide the chunk format only if the adapter can still deliver every byte in order.": "信息隐藏有个前提。适配器可以隐藏分块格式，但仍须保证返回完整数据，且字节顺序不变。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -966,399 +812,190 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "module_boundaries", "parts": [{"name": "app.hpp", "code": "#pragma once\n#include \"checkout/buyer.hpp\"\n#include \"checkout/settings.hpp\"\n#include \"inventory.hpp\"\n#include \"shop.hpp\"\n\nnamespace app {\nusing identity::Shop;\nstruct Application {\n    std::function<bool(const Shop&, const std::string&)> checkout;\n    std::function<Shop(const Shop&, const std::string&)> change_name;\n};\n\ninline Application assemble(inventory::Lookup lookup,\n                            std::function<void(std::string)> refresh) {\n    auto notify = [refresh](const Shop& shop) {\n        refresh(admin::settings(shop));\n    };\n    return {\n        [lookup](const Shop& shop, const std::string& item) {\n            return buyer::can_start(shop, item, lookup);\n        },\n        [notify](const Shop& shop, const std::string& name) {\n            return identity::rename(shop, name, notify);\n        }\n    };\n}\n} // namespace app\n", "checks": {"16": "wire"}}, {"name": "checkout/buyer.hpp", "code": "#pragma once\n#include \"../inventory.hpp\"\n#include \"../shop.hpp\"\n\nnamespace buyer {\ninline bool can_start(const identity::Shop& shop, const std::string& item,\n                      const inventory::Lookup& lookup) {\n    // Preflight only. Reserve inventory when placing the order.\n    return inventory::available(shop, item, lookup);\n}\n} // namespace buyer\n", "checks": {}}, {"name": "checkout/settings.hpp", "code": "#pragma once\n#include \"../forms.hpp\"\n#include \"../shop.hpp\"\n\nnamespace admin {\ninline std::string settings(const identity::Shop& shop) {\n    return forms::heading(shop) + \" / Checkout\";\n}\n} // namespace admin\n", "checks": {}}, {"name": "inventory.hpp", "code": "#pragma once\n#include \"shop.hpp\"\n\nnamespace inventory {\n// Supply a stock lookup keyed by shop ID and item ID.\nusing Lookup = std::function<int(const std::string&, const std::string&)>;\n\ninline bool available(const identity::Shop& shop, const std::string& item,\n                      const Lookup& lookup) {\n    return lookup(shop.id, item) > 0;\n}\n} // namespace inventory\n", "checks": {}}, {"name": "forms.hpp", "code": "#pragma once\n#include \"shop.hpp\"\n\nnamespace forms {\ninline std::string heading(const identity::Shop& shop) {\n    // Return plain text for the admin form.\n    return shop.name;\n}\n} // namespace forms\n", "checks": {}}, {"name": "shop.hpp", "code": "#pragma once\n#include <functional>\n#include <string>\n\nnamespace identity {\nstruct Shop {\n    std::string id, name;\n};\n\ninline Shop rename(const Shop& shop, const std::string& name,\n                   const std::function<void(const Shop&)>& notify) {\n    Shop updated{shop.id, name};\n    notify(updated);\n    return updated;\n}\n} // namespace identity\n", "checks": {"12": "notify"}}, {"name": "packages.json", "code": "{\n  \"app\": [\"checkout/buyer\", \"checkout/settings\", \"inventory\", \"shop\"],\n  \"checkout/buyer\": [\"inventory\", \"shop\"],\n  \"checkout/settings\": [\"forms\", \"shop\"],\n  \"inventory\": [\"shop\"],\n  \"forms\": [\"shop\"],\n  \"shop\": []\n}\n", "checks": {}}, {"name": "boundary.hpp", "code": "#pragma once\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nnamespace boundaries {\nusing Packages = std::set<std::string>;\nusing Graph = std::map<std::string, Packages>;\nstruct Reference {\n    std::string source, target;\n    bool exported;  // Visibility of the symbol in the target package.\n};\nenum class Result { undeclared, private_symbol, isolation, pass };\n\n// Run after validating the package manifests form a DAG.\ntemplate<class BootAndTest>\nResult verify(const std::string& root, const Graph& deps,\n              const std::vector<Reference>& refs, BootAndTest boot_and_test) {\n    Packages loaded;\n    std::vector<std::string> pending{root};\n    while (!pending.empty()) {\n        const auto pkg = pending.back();\n        pending.pop_back();\n        if (!loaded.insert(pkg).second) continue;\n        const auto& direct = deps.at(pkg);\n        pending.insert(pending.end(), direct.begin(), direct.end());\n    }\n\n    for (const auto& ref : refs) {\n        if (!loaded.count(ref.source) || ref.source == ref.target) continue;\n        if (!deps.at(ref.source).count(ref.target)) return Result::undeclared;\n        if (!ref.exported) return Result::private_symbol;\n    }\n\n    return boot_and_test(root, loaded) ? Result::pass : Result::isolation;\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n} // namespace boundaries\n", "checks": {"32": "private", "31": "input", "35": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQDmmGF+SwMAAEsDAAAZAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSAiY2hlY2tvdXQvYnV5ZXIuaHBwIgojaW5jbHVkZSAiY2hlY2tvdXQvc2V0dGluZ3MuaHBwIgojaW5jbHVkZSAiaW52ZW50b3J5LmhwcCIKI2luY2x1ZGUgInNob3AuaHBwIgoKbmFtZXNwYWNlIGFwcCB7CnVzaW5nIGlkZW50aXR5OjpTaG9wOwpzdHJ1Y3QgQXBwbGljYXRpb24gewogICAgc3RkOjpmdW5jdGlvbjxib29sKGNvbnN0IFNob3AmLCBjb25zdCBzdGQ6OnN0cmluZyYpPiBjaGVja291dDsKICAgIHN0ZDo6ZnVuY3Rpb248U2hvcChjb25zdCBTaG9wJiwgY29uc3Qgc3RkOjpzdHJpbmcmKT4gY2hhbmdlX25hbWU7Cn07CgppbmxpbmUgQXBwbGljYXRpb24gYXNzZW1ibGUoaW52ZW50b3J5OjpMb29rdXAgbG9va3VwLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgc3RkOjpmdW5jdGlvbjx2b2lkKHN0ZDo6c3RyaW5nKT4gcmVmcmVzaCkgewogICAgYXV0byBub3RpZnkgPSBbcmVmcmVzaF0oY29uc3QgU2hvcCYgc2hvcCkgewogICAgICAgIHJlZnJlc2goYWRtaW46OnNldHRpbmdzKHNob3ApKTsKICAgIH07CiAgICByZXR1cm4gewogICAgICAgIFtsb29rdXBdKGNvbnN0IFNob3AmIHNob3AsIGNvbnN0IHN0ZDo6c3RyaW5nJiBpdGVtKSB7CiAgICAgICAgICAgIHJldHVybiBidXllcjo6Y2FuX3N0YXJ0KHNob3AsIGl0ZW0sIGxvb2t1cCk7CiAgICAgICAgfSwKICAgICAgICBbbm90aWZ5XShjb25zdCBTaG9wJiBzaG9wLCBjb25zdCBzdGQ6OnN0cmluZyYgbmFtZSkgewogICAgICAgICAgICByZXR1cm4gaWRlbnRpdHk6OnJlbmFtZShzaG9wLCBuYW1lLCBub3RpZnkpOwogICAgICAgIH0KICAgIH07Cn0KfSAvLyBuYW1lc3BhY2UgYXBwClBLAwQUAAAAAAAAACEAM2bJ42QBAABkAQAAJAAAAG1vZHVsZV9ib3VuZGFyaWVzL2NoZWNrb3V0L2J1eWVyLmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSAiLi4vaW52ZW50b3J5LmhwcCIKI2luY2x1ZGUgIi4uL3Nob3AuaHBwIgoKbmFtZXNwYWNlIGJ1eWVyIHsKaW5saW5lIGJvb2wgY2FuX3N0YXJ0KGNvbnN0IGlkZW50aXR5OjpTaG9wJiBzaG9wLCBjb25zdCBzdGQ6OnN0cmluZyYgaXRlbSwKICAgICAgICAgICAgICAgICAgICAgIGNvbnN0IGludmVudG9yeTo6TG9va3VwJiBsb29rdXApIHsKICAgIC8vIFByZWZsaWdodCBvbmx5LiBSZXNlcnZlIGludmVudG9yeSB3aGVuIHBsYWNpbmcgdGhlIG9yZGVyLgogICAgcmV0dXJuIGludmVudG9yeTo6YXZhaWxhYmxlKHNob3AsIGl0ZW0sIGxvb2t1cCk7Cn0KfSAvLyBuYW1lc3BhY2UgYnV5ZXIKUEsDBBQAAAAAAAAAIQDjcCnl0QAAANEAAAAnAAAAbW9kdWxlX2JvdW5kYXJpZXMvY2hlY2tvdXQvc2V0dGluZ3MuaHBwI3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi9mb3Jtcy5ocHAiCiNpbmNsdWRlICIuLi9zaG9wLmhwcCIKCm5hbWVzcGFjZSBhZG1pbiB7CmlubGluZSBzdGQ6OnN0cmluZyBzZXR0aW5ncyhjb25zdCBpZGVudGl0eTo6U2hvcCYgc2hvcCkgewogICAgcmV0dXJuIGZvcm1zOjpoZWFkaW5nKHNob3ApICsgIiAvIENoZWNrb3V0IjsKfQp9IC8vIG5hbWVzcGFjZSBhZG1pbgpQSwMEFAAAAAAAAAAhANm1omZ1AQAAdQEAAB8AAABtb2R1bGVfYm91bmRhcmllcy9pbnZlbnRvcnkuaHBwI3ByYWdtYSBvbmNlCiNpbmNsdWRlICJzaG9wLmhwcCIKCm5hbWVzcGFjZSBpbnZlbnRvcnkgewovLyBTdXBwbHkgYSBzdG9jayBsb29rdXAga2V5ZWQgYnkgc2hvcCBJRCBhbmQgaXRlbSBJRC4KdXNpbmcgTG9va3VwID0gc3RkOjpmdW5jdGlvbjxpbnQoY29uc3Qgc3RkOjpzdHJpbmcmLCBjb25zdCBzdGQ6OnN0cmluZyYpPjsKCmlubGluZSBib29sIGF2YWlsYWJsZShjb25zdCBpZGVudGl0eTo6U2hvcCYgc2hvcCwgY29uc3Qgc3RkOjpzdHJpbmcmIGl0ZW0sCiAgICAgICAgICAgICAgICAgICAgICBjb25zdCBMb29rdXAmIGxvb2t1cCkgewogICAgcmV0dXJuIGxvb2t1cChzaG9wLmlkLCBpdGVtKSA+IDA7Cn0KfSAvLyBuYW1lc3BhY2UgaW52ZW50b3J5ClBLAwQUAAAAAAAAACEATzeJiccAAADHAAAAGwAAAG1vZHVsZV9ib3VuZGFyaWVzL2Zvcm1zLmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSAic2hvcC5ocHAiCgpuYW1lc3BhY2UgZm9ybXMgewppbmxpbmUgc3RkOjpzdHJpbmcgaGVhZGluZyhjb25zdCBpZGVudGl0eTo6U2hvcCYgc2hvcCkgewogICAgLy8gUmV0dXJuIHBsYWluIHRleHQgZm9yIHRoZSBhZG1pbiBmb3JtLgogICAgcmV0dXJuIHNob3AubmFtZTsKfQp9IC8vIG5hbWVzcGFjZSBmb3JtcwpQSwMEFAAAAAAAAAAhANV5W1heAQAAXgEAABoAAABtb2R1bGVfYm91bmRhcmllcy9zaG9wLmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSA8ZnVuY3Rpb25hbD4KI2luY2x1ZGUgPHN0cmluZz4KCm5hbWVzcGFjZSBpZGVudGl0eSB7CnN0cnVjdCBTaG9wIHsKICAgIHN0ZDo6c3RyaW5nIGlkLCBuYW1lOwp9OwoKaW5saW5lIFNob3AgcmVuYW1lKGNvbnN0IFNob3AmIHNob3AsIGNvbnN0IHN0ZDo6c3RyaW5nJiBuYW1lLAogICAgICAgICAgICAgICAgICAgY29uc3Qgc3RkOjpmdW5jdGlvbjx2b2lkKGNvbnN0IFNob3AmKT4mIG5vdGlmeSkgewogICAgU2hvcCB1cGRhdGVke3Nob3AuaWQsIG5hbWV9OwogICAgbm90aWZ5KHVwZGF0ZWQpOwogICAgcmV0dXJuIHVwZGF0ZWQ7Cn0KfSAvLyBuYW1lc3BhY2UgaWRlbnRpdHkKUEsDBBQAAAAAAAAAIQA2U6Y42wAAANsAAAAfAAAAbW9kdWxlX2JvdW5kYXJpZXMvcGFja2FnZXMuanNvbnsKICAiYXBwIjogWyJjaGVja291dC9idXllciIsICJjaGVja291dC9zZXR0aW5ncyIsICJpbnZlbnRvcnkiLCAic2hvcCJdLAogICJjaGVja291dC9idXllciI6IFsiaW52ZW50b3J5IiwgInNob3AiXSwKICAiY2hlY2tvdXQvc2V0dGluZ3MiOiBbImZvcm1zIiwgInNob3AiXSwKICAiaW52ZW50b3J5IjogWyJzaG9wIl0sCiAgImZvcm1zIjogWyJzaG9wIl0sCiAgInNob3AiOiBbXQp9ClBLAwQUAAAAAAAAACEAxZE+YqYFAACmBQAAHgAAAG1vZHVsZV9ib3VuZGFyaWVzL2JvdW5kYXJ5LmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSA8bWFwPgojaW5jbHVkZSA8c2V0PgojaW5jbHVkZSA8c3RyaW5nPgojaW5jbHVkZSA8dmVjdG9yPgoKbmFtZXNwYWNlIGJvdW5kYXJpZXMgewp1c2luZyBQYWNrYWdlcyA9IHN0ZDo6c2V0PHN0ZDo6c3RyaW5nPjsKdXNpbmcgR3JhcGggPSBzdGQ6Om1hcDxzdGQ6OnN0cmluZywgUGFja2FnZXM+OwpzdHJ1Y3QgUmVmZXJlbmNlIHsKICAgIHN0ZDo6c3RyaW5nIHNvdXJjZSwgdGFyZ2V0OwogICAgYm9vbCBleHBvcnRlZDsgIC8vIFZpc2liaWxpdHkgb2YgdGhlIHN5bWJvbCBpbiB0aGUgdGFyZ2V0IHBhY2thZ2UuCn07CmVudW0gY2xhc3MgUmVzdWx0IHsgdW5kZWNsYXJlZCwgcHJpdmF0ZV9zeW1ib2wsIGlzb2xhdGlvbiwgcGFzcyB9OwoKLy8gUnVuIGFmdGVyIHZhbGlkYXRpbmcgdGhlIHBhY2thZ2UgbWFuaWZlc3RzIGZvcm0gYSBEQUcuCnRlbXBsYXRlPGNsYXNzIEJvb3RBbmRUZXN0PgpSZXN1bHQgdmVyaWZ5KGNvbnN0IHN0ZDo6c3RyaW5nJiByb290LCBjb25zdCBHcmFwaCYgZGVwcywKICAgICAgICAgICAgICBjb25zdCBzdGQ6OnZlY3RvcjxSZWZlcmVuY2U+JiByZWZzLCBCb290QW5kVGVzdCBib290X2FuZF90ZXN0KSB7CiAgICBQYWNrYWdlcyBsb2FkZWQ7CiAgICBzdGQ6OnZlY3RvcjxzdGQ6OnN0cmluZz4gcGVuZGluZ3tyb290fTsKICAgIHdoaWxlICghcGVuZGluZy5lbXB0eSgpKSB7CiAgICAgICAgY29uc3QgYXV0byBwa2cgPSBwZW5kaW5nLmJhY2soKTsKICAgICAgICBwZW5kaW5nLnBvcF9iYWNrKCk7CiAgICAgICAgaWYgKCFsb2FkZWQuaW5zZXJ0KHBrZykuc2Vjb25kKSBjb250aW51ZTsKICAgICAgICBjb25zdCBhdXRvJiBkaXJlY3QgPSBkZXBzLmF0KHBrZyk7CiAgICAgICAgcGVuZGluZy5pbnNlcnQocGVuZGluZy5lbmQoKSwgZGlyZWN0LmJlZ2luKCksIGRpcmVjdC5lbmQoKSk7CiAgICB9CgogICAgZm9yIChjb25zdCBhdXRvJiByZWYgOiByZWZzKSB7CiAgICAgICAgaWYgKCFsb2FkZWQuY291bnQocmVmLnNvdXJjZSkgfHwgcmVmLnNvdXJjZSA9PSByZWYudGFyZ2V0KSBjb250aW51ZTsKICAgICAgICBpZiAoIWRlcHMuYXQocmVmLnNvdXJjZSkuY291bnQocmVmLnRhcmdldCkpIHJldHVybiBSZXN1bHQ6OnVuZGVjbGFyZWQ7CiAgICAgICAgaWYgKCFyZWYuZXhwb3J0ZWQpIHJldHVybiBSZXN1bHQ6OnByaXZhdGVfc3ltYm9sOwogICAgfQoKICAgIHJldHVybiBib290X2FuZF90ZXN0KHJvb3QsIGxvYWRlZCkgPyBSZXN1bHQ6OnBhc3MgOiBSZXN1bHQ6Omlzb2xhdGlvbjsKfQoKLy8gU3VwcGx5IHJlc29sdmVkIHJlZmVyZW5jZXMgZnJvbSB5b3VyIGJ1aWxkIHRvb2xzLiBSdW4gdGhlIGNhbGxiYWNrIGluCi8vIGEgZnJlc2ggcHJvY2VzcyB3aXRoIG9ubHkgdGhlIGxpc3RlZCBwYWNrYWdlcyBhbmQgZXh0ZXJuYWwgbGlicmFyaWVzLgp9IC8vIG5hbWVzcGFjZSBib3VuZGFyaWVzClBLAwQUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAG1vZHVsZV9ib3VuZGFyaWVzL0xJQ0VOU0VNSVQgTGljZW5zZQoKQ29weXJpZ2h0IChjKSAyMDI2IEFyY2hpdGVjdHVyZSBieSBFeGFtcGxlIGNvbnRyaWJ1dG9ycwoKUGVybWlzc2lvbiBpcyBoZXJlYnkgZ3JhbnRlZCwgZnJlZSBvZiBjaGFyZ2UsIHRvIGFueSBwZXJzb24gb2J0YWluaW5nIGEgY29weQpvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAiU29mdHdhcmUiKSwgdG8gZGVhbAppbiB0aGUgU29mdHdhcmUgd2l0aG91dCByZXN0cmljdGlvbiwgaW5jbHVkaW5nIHdpdGhvdXQgbGltaXRhdGlvbiB0aGUgcmlnaHRzCnRvIHVzZSwgY29weSwgbW9kaWZ5LCBtZXJnZSwgcHVibGlzaCwgZGlzdHJpYnV0ZSwgc3VibGljZW5zZSwgYW5kL29yIHNlbGwKY29waWVzIG9mIHRoZSBTb2Z0d2FyZSwgYW5kIHRvIHBlcm1pdCBwZXJzb25zIHRvIHdob20gdGhlIFNvZnR3YXJlIGlzCmZ1cm5pc2hlZCB0byBkbyBzbywgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgpUaGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBwZXJtaXNzaW9uIG5vdGljZSBzaGFsbCBiZSBpbmNsdWRlZCBpbiBhbGwKY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4KClRIRSBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELCBFWFBSRVNTIE9SCklNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgTUVSQ0hBTlRBQklMSVRZLApGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5ULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQVVUSE9SUyBPUiBDT1BZUklHSFQgSE9MREVSUyBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUgpMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCBUT1JUIE9SIE9USEVSV0lTRSwgQVJJU0lORyBGUk9NLApPVVQgT0YgT1IgSU4gQ09OTkVDVElPTiBXSVRIIFRIRSBTT0ZUV0FSRSBPUiBUSEUgVVNFIE9SIE9USEVSIERFQUxJTkdTIElOIFRIRQpTT0ZUV0FSRS4KUEsBAhQDFAAAAAAAAAAhAOaYYX5LAwAASwMAABkAAAAAAAAAAAAAAIABAAAAAG1vZHVsZV9ib3VuZGFyaWVzL2FwcC5ocHBQSwECFAMUAAAAAAAAACEAM2bJ42QBAABkAQAAJAAAAAAAAAAAAAAAgAGCAwAAbW9kdWxlX2JvdW5kYXJpZXMvY2hlY2tvdXQvYnV5ZXIuaHBwUEsBAhQDFAAAAAAAAAAhAONwKeXRAAAA0QAAACcAAAAAAAAAAAAAAIABKAUAAG1vZHVsZV9ib3VuZGFyaWVzL2NoZWNrb3V0L3NldHRpbmdzLmhwcFBLAQIUAxQAAAAAAAAAIQDZtaJmdQEAAHUBAAAfAAAAAAAAAAAAAACAAT4GAABtb2R1bGVfYm91bmRhcmllcy9pbnZlbnRvcnkuaHBwUEsBAhQDFAAAAAAAAAAhAE83iYnHAAAAxwAAABsAAAAAAAAAAAAAAIAB8AcAAG1vZHVsZV9ib3VuZGFyaWVzL2Zvcm1zLmhwcFBLAQIUAxQAAAAAAAAAIQDVeVtYXgEAAF4BAAAaAAAAAAAAAAAAAACAAfAIAABtb2R1bGVfYm91bmRhcmllcy9zaG9wLmhwcFBLAQIUAxQAAAAAAAAAIQA2U6Y42wAAANsAAAAfAAAAAAAAAAAAAACAAYYKAABtb2R1bGVfYm91bmRhcmllcy9wYWNrYWdlcy5qc29uUEsBAhQDFAAAAAAAAAAhAMWRPmKmBQAApgUAAB4AAAAAAAAAAAAAAIABngsAAG1vZHVsZV9ib3VuZGFyaWVzL2JvdW5kYXJ5LmhwcFBLAQIUAxQAAAAAAAAAIQAkHyfJRQQAAEUEAAAZAAAAAAAAAAAAAACAAYARAABtb2R1bGVfYm91bmRhcmllcy9MSUNFTlNFUEsFBgAAAAAJAAkArAIAAPwVAAAAAA=="}, {"name": "module_boundaries", "parts": [{"name": "app.py", "code": "from collections.abc import Callable\nfrom .checkout.buyer import can_start\nfrom .checkout.settings import settings\nfrom .inventory import Lookup\nfrom .shop import Shop, rename\n\n\ndef assemble(lookup: Lookup, refresh: Callable[[str], None]):\n    def notify(shop: Shop) -> None:\n        refresh(settings(shop))\n\n    def change_name(shop: Shop, name: str) -> Shop:\n        return rename(shop, name, notify)\n\n    def checkout(shop: Shop, item: str) -> bool:\n        return can_start(shop, item, lookup)\n\n    return checkout, change_name\n", "checks": {"9": "wire"}}, {"name": "checkout/buyer.py", "code": "from ..inventory import Lookup, available\nfrom ..shop import Shop\n\n\ndef can_start(shop: Shop, item: str, lookup: Lookup) -> bool:\n    # Preflight only. Reserve inventory when placing the order.\n    return available(shop, item, lookup)\n", "checks": {}}, {"name": "checkout/settings.py", "code": "from ..forms import heading\nfrom ..shop import Shop\n\n\ndef settings(shop: Shop) -> str:\n    return heading(shop) + \" / Checkout\"\n", "checks": {}}, {"name": "inventory.py", "code": "from collections.abc import Callable\nfrom .shop import Shop\n\n# Supply a stock lookup keyed by shop ID and item ID.\nLookup = Callable[[str, str], int]\n\n\ndef available(shop: Shop, item: str, lookup: Lookup) -> bool:\n    return lookup(shop.id, item) > 0\n", "checks": {}}, {"name": "forms.py", "code": "from .shop import Shop\n\n\ndef heading(shop: Shop) -> str:\n    # Return plain text for the admin form.\n    return shop.name\n", "checks": {}}, {"name": "shop.py", "code": "from collections.abc import Callable\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Shop:\n    id: str\n    name: str\n\n\ndef rename(shop: Shop, name: str, notify: Callable[[Shop], None]) -> Shop:\n    updated = Shop(shop.id, name)\n    notify(updated)\n    return updated\n", "checks": {"12": "notify"}}, {"name": "packages.json", "code": "{\n  \"app\": [\"checkout/buyer\", \"checkout/settings\", \"inventory\", \"shop\"],\n  \"checkout/buyer\": [\"inventory\", \"shop\"],\n  \"checkout/settings\": [\"forms\", \"shop\"],\n  \"inventory\": [\"shop\"],\n  \"forms\": [\"shop\"],\n  \"shop\": []\n}\n", "checks": {}}, {"name": "boundary.py", "code": "\"\"\"Run after validating the package manifests form a DAG.\"\"\"\nfrom collections.abc import Callable, Iterable, Mapping, Set\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Reference:\n    source: str\n    target: str\n    exported: bool  # Visibility of the symbol in the target package.\n\n\ndef verify(root: str, deps: Mapping[str, Set[str]], refs: Iterable[Reference],\n           boot_and_test: Callable[[str, Set[str]], bool]) -> str:\n    loaded: set[str] = set()\n    pending = [root]\n    while pending:\n        package = pending.pop()\n        if package not in loaded:\n            loaded.add(package)\n            pending.extend(deps[package])\n\n    for ref in refs:\n        if ref.source not in loaded or ref.source == ref.target:\n            continue\n        if ref.target not in deps[ref.source]:\n            return \"undeclared\"\n        if not ref.exported:\n            return \"private\"\n\n    return \"pass\" if boot_and_test(root, loaded) else \"isolation\"\n\n\n# Supply resolved references from your build tools. Run the callback in\n# a fresh process with only the listed packages and external libraries.\n", "checks": {"27": "private", "25": "input", "30": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQBrywKaFAIAABQCAAAYAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLnB5ZnJvbSBjb2xsZWN0aW9ucy5hYmMgaW1wb3J0IENhbGxhYmxlCmZyb20gLmNoZWNrb3V0LmJ1eWVyIGltcG9ydCBjYW5fc3RhcnQKZnJvbSAuY2hlY2tvdXQuc2V0dGluZ3MgaW1wb3J0IHNldHRpbmdzCmZyb20gLmludmVudG9yeSBpbXBvcnQgTG9va3VwCmZyb20gLnNob3AgaW1wb3J0IFNob3AsIHJlbmFtZQoKCmRlZiBhc3NlbWJsZShsb29rdXA6IExvb2t1cCwgcmVmcmVzaDogQ2FsbGFibGVbW3N0cl0sIE5vbmVdKToKICAgIGRlZiBub3RpZnkoc2hvcDogU2hvcCkgLT4gTm9uZToKICAgICAgICByZWZyZXNoKHNldHRpbmdzKHNob3ApKQoKICAgIGRlZiBjaGFuZ2VfbmFtZShzaG9wOiBTaG9wLCBuYW1lOiBzdHIpIC0+IFNob3A6CiAgICAgICAgcmV0dXJuIHJlbmFtZShzaG9wLCBuYW1lLCBub3RpZnkpCgogICAgZGVmIGNoZWNrb3V0KHNob3A6IFNob3AsIGl0ZW06IHN0cikgLT4gYm9vbDoKICAgICAgICByZXR1cm4gY2FuX3N0YXJ0KHNob3AsIGl0ZW0sIGxvb2t1cCkKCiAgICByZXR1cm4gY2hlY2tvdXQsIGNoYW5nZV9uYW1lClBLAwQUAAAAAAAAACEAx0H5mOsAAADrAAAAIwAAAG1vZHVsZV9ib3VuZGFyaWVzL2NoZWNrb3V0L2J1eWVyLnB5ZnJvbSAuLmludmVudG9yeSBpbXBvcnQgTG9va3VwLCBhdmFpbGFibGUKZnJvbSAuLnNob3AgaW1wb3J0IFNob3AKCgpkZWYgY2FuX3N0YXJ0KHNob3A6IFNob3AsIGl0ZW06IHN0ciwgbG9va3VwOiBMb29rdXApIC0+IGJvb2w6CiAgICAjIFByZWZsaWdodCBvbmx5LiBSZXNlcnZlIGludmVudG9yeSB3aGVuIHBsYWNpbmcgdGhlIG9yZGVyLgogICAgcmV0dXJuIGF2YWlsYWJsZShzaG9wLCBpdGVtLCBsb29rdXApClBLAwQUAAAAAAAAACEAmcXmMIAAAACAAAAAJgAAAG1vZHVsZV9ib3VuZGFyaWVzL2NoZWNrb3V0L3NldHRpbmdzLnB5ZnJvbSAuLmZvcm1zIGltcG9ydCBoZWFkaW5nCmZyb20gLi5zaG9wIGltcG9ydCBTaG9wCgoKZGVmIHNldHRpbmdzKHNob3A6IFNob3ApIC0+IHN0cjoKICAgIHJldHVybiBoZWFkaW5nKHNob3ApICsgIiAvIENoZWNrb3V0IgpQSwMEFAAAAAAAAAAhAOjW9qD7AAAA+wAAAB4AAABtb2R1bGVfYm91bmRhcmllcy9pbnZlbnRvcnkucHlmcm9tIGNvbGxlY3Rpb25zLmFiYyBpbXBvcnQgQ2FsbGFibGUKZnJvbSAuc2hvcCBpbXBvcnQgU2hvcAoKIyBTdXBwbHkgYSBzdG9jayBsb29rdXAga2V5ZWQgYnkgc2hvcCBJRCBhbmQgaXRlbSBJRC4KTG9va3VwID0gQ2FsbGFibGVbW3N0ciwgc3RyXSwgaW50XQoKCmRlZiBhdmFpbGFibGUoc2hvcDogU2hvcCwgaXRlbTogc3RyLCBsb29rdXA6IExvb2t1cCkgLT4gYm9vbDoKICAgIHJldHVybiBsb29rdXAoc2hvcC5pZCwgaXRlbSkgPiAwClBLAwQUAAAAAAAAACEAmtXoOHoAAAB6AAAAGgAAAG1vZHVsZV9ib3VuZGFyaWVzL2Zvcm1zLnB5ZnJvbSAuc2hvcCBpbXBvcnQgU2hvcAoKCmRlZiBoZWFkaW5nKHNob3A6IFNob3ApIC0+IHN0cjoKICAgICMgUmV0dXJuIHBsYWluIHRleHQgZm9yIHRoZSBhZG1pbiBmb3JtLgogICAgcmV0dXJuIHNob3AubmFtZQpQSwMEFAAAAAAAAAAhAHzXwFkdAQAAHQEAABkAAABtb2R1bGVfYm91bmRhcmllcy9zaG9wLnB5ZnJvbSBjb2xsZWN0aW9ucy5hYmMgaW1wb3J0IENhbGxhYmxlCmZyb20gZGF0YWNsYXNzZXMgaW1wb3J0IGRhdGFjbGFzcwoKCkBkYXRhY2xhc3MoZnJvemVuPVRydWUpCmNsYXNzIFNob3A6CiAgICBpZDogc3RyCiAgICBuYW1lOiBzdHIKCgpkZWYgcmVuYW1lKHNob3A6IFNob3AsIG5hbWU6IHN0ciwgbm90aWZ5OiBDYWxsYWJsZVtbU2hvcF0sIE5vbmVdKSAtPiBTaG9wOgogICAgdXBkYXRlZCA9IFNob3Aoc2hvcC5pZCwgbmFtZSkKICAgIG5vdGlmeSh1cGRhdGVkKQogICAgcmV0dXJuIHVwZGF0ZWQKUEsDBBQAAAAAAAAAIQA2U6Y42wAAANsAAAAfAAAAbW9kdWxlX2JvdW5kYXJpZXMvcGFja2FnZXMuanNvbnsKICAiYXBwIjogWyJjaGVja291dC9idXllciIsICJjaGVja291dC9zZXR0aW5ncyIsICJpbnZlbnRvcnkiLCAic2hvcCJdLAogICJjaGVja291dC9idXllciI6IFsiaW52ZW50b3J5IiwgInNob3AiXSwKICAiY2hlY2tvdXQvc2V0dGluZ3MiOiBbImZvcm1zIiwgInNob3AiXSwKICAiaW52ZW50b3J5IjogWyJzaG9wIl0sCiAgImZvcm1zIjogWyJzaG9wIl0sCiAgInNob3AiOiBbXQp9ClBLAwQUAAAAAAAAACEA8Oxu21wEAABcBAAAHQAAAG1vZHVsZV9ib3VuZGFyaWVzL2JvdW5kYXJ5LnB5IiIiUnVuIGFmdGVyIHZhbGlkYXRpbmcgdGhlIHBhY2thZ2UgbWFuaWZlc3RzIGZvcm0gYSBEQUcuIiIiCmZyb20gY29sbGVjdGlvbnMuYWJjIGltcG9ydCBDYWxsYWJsZSwgSXRlcmFibGUsIE1hcHBpbmcsIFNldApmcm9tIGRhdGFjbGFzc2VzIGltcG9ydCBkYXRhY2xhc3MKCgpAZGF0YWNsYXNzKGZyb3plbj1UcnVlKQpjbGFzcyBSZWZlcmVuY2U6CiAgICBzb3VyY2U6IHN0cgogICAgdGFyZ2V0OiBzdHIKICAgIGV4cG9ydGVkOiBib29sICAjIFZpc2liaWxpdHkgb2YgdGhlIHN5bWJvbCBpbiB0aGUgdGFyZ2V0IHBhY2thZ2UuCgoKZGVmIHZlcmlmeShyb290OiBzdHIsIGRlcHM6IE1hcHBpbmdbc3RyLCBTZXRbc3RyXV0sIHJlZnM6IEl0ZXJhYmxlW1JlZmVyZW5jZV0sCiAgICAgICAgICAgYm9vdF9hbmRfdGVzdDogQ2FsbGFibGVbW3N0ciwgU2V0W3N0cl1dLCBib29sXSkgLT4gc3RyOgogICAgbG9hZGVkOiBzZXRbc3RyXSA9IHNldCgpCiAgICBwZW5kaW5nID0gW3Jvb3RdCiAgICB3aGlsZSBwZW5kaW5nOgogICAgICAgIHBhY2thZ2UgPSBwZW5kaW5nLnBvcCgpCiAgICAgICAgaWYgcGFja2FnZSBub3QgaW4gbG9hZGVkOgogICAgICAgICAgICBsb2FkZWQuYWRkKHBhY2thZ2UpCiAgICAgICAgICAgIHBlbmRpbmcuZXh0ZW5kKGRlcHNbcGFja2FnZV0pCgogICAgZm9yIHJlZiBpbiByZWZzOgogICAgICAgIGlmIHJlZi5zb3VyY2Ugbm90IGluIGxvYWRlZCBvciByZWYuc291cmNlID09IHJlZi50YXJnZXQ6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgaWYgcmVmLnRhcmdldCBub3QgaW4gZGVwc1tyZWYuc291cmNlXToKICAgICAgICAgICAgcmV0dXJuICJ1bmRlY2xhcmVkIgogICAgICAgIGlmIG5vdCByZWYuZXhwb3J0ZWQ6CiAgICAgICAgICAgIHJldHVybiAicHJpdmF0ZSIKCiAgICByZXR1cm4gInBhc3MiIGlmIGJvb3RfYW5kX3Rlc3Qocm9vdCwgbG9hZGVkKSBlbHNlICJpc29sYXRpb24iCgoKIyBTdXBwbHkgcmVzb2x2ZWQgcmVmZXJlbmNlcyBmcm9tIHlvdXIgYnVpbGQgdG9vbHMuIFJ1biB0aGUgY2FsbGJhY2sgaW4KIyBhIGZyZXNoIHByb2Nlc3Mgd2l0aCBvbmx5IHRoZSBsaXN0ZWQgcGFja2FnZXMgYW5kIGV4dGVybmFsIGxpYnJhcmllcy4KUEsDBBQAAAAAAAAAIQAkHyfJRQQAAEUEAAAZAAAAbW9kdWxlX2JvdW5kYXJpZXMvTElDRU5TRU1JVCBMaWNlbnNlCgpDb3B5cmlnaHQgKGMpIDIwMjYgQXJjaGl0ZWN0dXJlIGJ5IEV4YW1wbGUgY29udHJpYnV0b3JzCgpQZXJtaXNzaW9uIGlzIGhlcmVieSBncmFudGVkLCBmcmVlIG9mIGNoYXJnZSwgdG8gYW55IHBlcnNvbiBvYnRhaW5pbmcgYSBjb3B5Cm9mIHRoaXMgc29mdHdhcmUgYW5kIGFzc29jaWF0ZWQgZG9jdW1lbnRhdGlvbiBmaWxlcyAodGhlICJTb2Z0d2FyZSIpLCB0byBkZWFsCmluIHRoZSBTb2Z0d2FyZSB3aXRob3V0IHJlc3RyaWN0aW9uLCBpbmNsdWRpbmcgd2l0aG91dCBsaW1pdGF0aW9uIHRoZSByaWdodHMKdG8gdXNlLCBjb3B5LCBtb2RpZnksIG1lcmdlLCBwdWJsaXNoLCBkaXN0cmlidXRlLCBzdWJsaWNlbnNlLCBhbmQvb3Igc2VsbApjb3BpZXMgb2YgdGhlIFNvZnR3YXJlLCBhbmQgdG8gcGVybWl0IHBlcnNvbnMgdG8gd2hvbSB0aGUgU29mdHdhcmUgaXMKZnVybmlzaGVkIHRvIGRvIHNvLCBzdWJqZWN0IHRvIHRoZSBmb2xsb3dpbmcgY29uZGl0aW9uczoKClRoZSBhYm92ZSBjb3B5cmlnaHQgbm90aWNlIGFuZCB0aGlzIHBlcm1pc3Npb24gbm90aWNlIHNoYWxsIGJlIGluY2x1ZGVkIGluIGFsbApjb3BpZXMgb3Igc3Vic3RhbnRpYWwgcG9ydGlvbnMgb2YgdGhlIFNvZnR3YXJlLgoKVEhFIFNPRlRXQVJFIElTIFBST1ZJREVEICJBUyBJUyIsIFdJVEhPVVQgV0FSUkFOVFkgT0YgQU5ZIEtJTkQsIEVYUFJFU1MgT1IKSU1QTElFRCwgSU5DTFVESU5HIEJVVCBOT1QgTElNSVRFRCBUTyBUSEUgV0FSUkFOVElFUyBPRiBNRVJDSEFOVEFCSUxJVFksCkZJVE5FU1MgRk9SIEEgUEFSVElDVUxBUiBQVVJQT1NFIEFORCBOT05JTkZSSU5HRU1FTlQuIElOIE5PIEVWRU5UIFNIQUxMIFRIRQpBVVRIT1JTIE9SIENPUFlSSUdIVCBIT0xERVJTIEJFIExJQUJMRSBGT1IgQU5ZIENMQUlNLCBEQU1BR0VTIE9SIE9USEVSCkxJQUJJTElUWSwgV0hFVEhFUiBJTiBBTiBBQ1RJT04gT0YgQ09OVFJBQ1QsIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HIEZST00sCk9VVCBPRiBPUiBJTiBDT05ORUNUSU9OIFdJVEggVEhFIFNPRlRXQVJFIE9SIFRIRSBVU0UgT1IgT1RIRVIgREVBTElOR1MgSU4gVEhFClNPRlRXQVJFLgpQSwECFAMUAAAAAAAAACEAa8sCmhQCAAAUAgAAGAAAAAAAAAAAAAAAgAEAAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLnB5UEsBAhQDFAAAAAAAAAAhAMdB+ZjrAAAA6wAAACMAAAAAAAAAAAAAAIABSgIAAG1vZHVsZV9ib3VuZGFyaWVzL2NoZWNrb3V0L2J1eWVyLnB5UEsBAhQDFAAAAAAAAAAhAJnF5jCAAAAAgAAAACYAAAAAAAAAAAAAAIABdgMAAG1vZHVsZV9ib3VuZGFyaWVzL2NoZWNrb3V0L3NldHRpbmdzLnB5UEsBAhQDFAAAAAAAAAAhAOjW9qD7AAAA+wAAAB4AAAAAAAAAAAAAAIABOgQAAG1vZHVsZV9ib3VuZGFyaWVzL2ludmVudG9yeS5weVBLAQIUAxQAAAAAAAAAIQCa1eg4egAAAHoAAAAaAAAAAAAAAAAAAACAAXEFAABtb2R1bGVfYm91bmRhcmllcy9mb3Jtcy5weVBLAQIUAxQAAAAAAAAAIQB818BZHQEAAB0BAAAZAAAAAAAAAAAAAACAASMGAABtb2R1bGVfYm91bmRhcmllcy9zaG9wLnB5UEsBAhQDFAAAAAAAAAAhADZTpjjbAAAA2wAAAB8AAAAAAAAAAAAAAIABdwcAAG1vZHVsZV9ib3VuZGFyaWVzL3BhY2thZ2VzLmpzb25QSwECFAMUAAAAAAAAACEA8Oxu21wEAABcBAAAHQAAAAAAAAAAAAAAgAGPCAAAbW9kdWxlX2JvdW5kYXJpZXMvYm91bmRhcnkucHlQSwECFAMUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAAAAAAAAAAAAgAEmDQAAbW9kdWxlX2JvdW5kYXJpZXMvTElDRU5TRVBLBQYAAAAACQAJAKUCAACiEQAAAAA="}, {"name": "module_boundaries", "parts": [{"name": "app.ts", "code": "import { canStart } from \"./checkout/buyer.ts\";\nimport { settings } from \"./checkout/settings.ts\";\nimport type { Lookup } from \"./inventory.ts\";\nimport { rename, type Shop } from \"./shop.ts\";\n\nexport function assemble(lookup: Lookup, refresh: (title: string) => void) {\n  const notify = (shop: Shop) => refresh(settings(shop));\n  return {\n    changeName: (shop: Shop, name: string) => rename(shop, name, notify),\n    checkout: (shop: Shop, item: string) => canStart(shop, item, lookup),\n  };\n}\n", "checks": {"6": "wire"}}, {"name": "checkout/buyer.ts", "code": "import { available, type Lookup } from \"../inventory.ts\";\nimport type { Shop } from \"../shop.ts\";\n\nexport function canStart(shop: Shop, item: string, lookup: Lookup): boolean {\n  // Preflight only. Reserve inventory when placing the order.\n  return available(shop, item, lookup);\n}\n", "checks": {}}, {"name": "checkout/settings.ts", "code": "import { heading } from \"../forms.ts\";\nimport type { Shop } from \"../shop.ts\";\n\nexport function settings(shop: Shop): string {\n  return heading(shop) + \" / Checkout\";\n}\n", "checks": {}}, {"name": "inventory.ts", "code": "import type { Shop } from \"./shop.ts\";\n\n// Supply a stock lookup keyed by shop ID and item ID.\nexport type Lookup = (shopId: string, item: string) => number;\n\nexport function available(shop: Shop, item: string, lookup: Lookup): boolean {\n  return lookup(shop.id, item) > 0;\n}\n", "checks": {}}, {"name": "forms.ts", "code": "import type { Shop } from \"./shop.ts\";\n\nexport function heading(shop: Shop): string {\n  // Return plain text for the admin form.\n  return shop.name;\n}\n", "checks": {}}, {"name": "shop.ts", "code": "export type Shop = Readonly<{ id: string; name: string }>;\n\nexport function rename(shop: Shop, name: string, notify: (shop: Shop) => void): Shop {\n  const updated = { id: shop.id, name };\n  notify(updated);\n  return updated;\n}\n", "checks": {"4": "notify"}}, {"name": "packages.json", "code": "{\n  \"app\": [\"checkout/buyer\", \"checkout/settings\", \"inventory\", \"shop\"],\n  \"checkout/buyer\": [\"inventory\", \"shop\"],\n  \"checkout/settings\": [\"forms\", \"shop\"],\n  \"inventory\": [\"shop\"],\n  \"forms\": [\"shop\"],\n  \"shop\": []\n}\n", "checks": {}}, {"name": "boundary.ts", "code": "// Run after validating the package manifests form a DAG.\nexport type Reference = {\n  source: string;\n  target: string;\n  exported: boolean; // Visibility of the symbol in the target package.\n};\n\nexport function verify(\n  root: string,\n  deps: ReadonlyMap<string, ReadonlySet<string>>,\n  refs: Iterable<Reference>,\n  bootAndTest: (root: string, loaded: ReadonlySet<string>) => boolean,\n): \"undeclared\" | \"private\" | \"isolation\" | \"pass\" {\n  const loaded = new Set<string>();\n  const pending = [root];\n  while (pending.length) {\n    const pkg = pending.pop()!;\n    if (loaded.has(pkg)) continue;\n    const direct = deps.get(pkg);\n    if (!direct) throw new Error(\"Missing manifest for \" + pkg);\n    loaded.add(pkg);\n    for (const target of direct) pending.push(target);\n  }\n\n  for (const ref of refs) {\n    if (!loaded.has(ref.source) || ref.source === ref.target) continue;\n    if (!deps.get(ref.source)!.has(ref.target)) return \"undeclared\";\n    if (!ref.exported) return \"private\";\n  }\n\n  return bootAndTest(root, loaded) ? \"pass\" : \"isolation\";\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n", "checks": {"27": "private", "26": "input", "30": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQBKNOfY7gEAAO4BAAAYAAAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLnRzaW1wb3J0IHsgY2FuU3RhcnQgfSBmcm9tICIuL2NoZWNrb3V0L2J1eWVyLnRzIjsKaW1wb3J0IHsgc2V0dGluZ3MgfSBmcm9tICIuL2NoZWNrb3V0L3NldHRpbmdzLnRzIjsKaW1wb3J0IHR5cGUgeyBMb29rdXAgfSBmcm9tICIuL2ludmVudG9yeS50cyI7CmltcG9ydCB7IHJlbmFtZSwgdHlwZSBTaG9wIH0gZnJvbSAiLi9zaG9wLnRzIjsKCmV4cG9ydCBmdW5jdGlvbiBhc3NlbWJsZShsb29rdXA6IExvb2t1cCwgcmVmcmVzaDogKHRpdGxlOiBzdHJpbmcpID0+IHZvaWQpIHsKICBjb25zdCBub3RpZnkgPSAoc2hvcDogU2hvcCkgPT4gcmVmcmVzaChzZXR0aW5ncyhzaG9wKSk7CiAgcmV0dXJuIHsKICAgIGNoYW5nZU5hbWU6IChzaG9wOiBTaG9wLCBuYW1lOiBzdHJpbmcpID0+IHJlbmFtZShzaG9wLCBuYW1lLCBub3RpZnkpLAogICAgY2hlY2tvdXQ6IChzaG9wOiBTaG9wLCBpdGVtOiBzdHJpbmcpID0+IGNhblN0YXJ0KHNob3AsIGl0ZW0sIGxvb2t1cCksCiAgfTsKfQpQSwMEFAAAAAAAAAAhAFjYsxsaAQAAGgEAACMAAABtb2R1bGVfYm91bmRhcmllcy9jaGVja291dC9idXllci50c2ltcG9ydCB7IGF2YWlsYWJsZSwgdHlwZSBMb29rdXAgfSBmcm9tICIuLi9pbnZlbnRvcnkudHMiOwppbXBvcnQgdHlwZSB7IFNob3AgfSBmcm9tICIuLi9zaG9wLnRzIjsKCmV4cG9ydCBmdW5jdGlvbiBjYW5TdGFydChzaG9wOiBTaG9wLCBpdGVtOiBzdHJpbmcsIGxvb2t1cDogTG9va3VwKTogYm9vbGVhbiB7CiAgLy8gUHJlZmxpZ2h0IG9ubHkuIFJlc2VydmUgaW52ZW50b3J5IHdoZW4gcGxhY2luZyB0aGUgb3JkZXIuCiAgcmV0dXJuIGF2YWlsYWJsZShzaG9wLCBpdGVtLCBsb29rdXApOwp9ClBLAwQUAAAAAAAAACEA5pDnMKkAAACpAAAAJgAAAG1vZHVsZV9ib3VuZGFyaWVzL2NoZWNrb3V0L3NldHRpbmdzLnRzaW1wb3J0IHsgaGVhZGluZyB9IGZyb20gIi4uL2Zvcm1zLnRzIjsKaW1wb3J0IHR5cGUgeyBTaG9wIH0gZnJvbSAiLi4vc2hvcC50cyI7CgpleHBvcnQgZnVuY3Rpb24gc2V0dGluZ3Moc2hvcDogU2hvcCk6IHN0cmluZyB7CiAgcmV0dXJuIGhlYWRpbmcoc2hvcCkgKyAiIC8gQ2hlY2tvdXQiOwp9ClBLAwQUAAAAAAAAACEAWb1gLBQBAAAUAQAAHgAAAG1vZHVsZV9ib3VuZGFyaWVzL2ludmVudG9yeS50c2ltcG9ydCB0eXBlIHsgU2hvcCB9IGZyb20gIi4vc2hvcC50cyI7CgovLyBTdXBwbHkgYSBzdG9jayBsb29rdXAga2V5ZWQgYnkgc2hvcCBJRCBhbmQgaXRlbSBJRC4KZXhwb3J0IHR5cGUgTG9va3VwID0gKHNob3BJZDogc3RyaW5nLCBpdGVtOiBzdHJpbmcpID0+IG51bWJlcjsKCmV4cG9ydCBmdW5jdGlvbiBhdmFpbGFibGUoc2hvcDogU2hvcCwgaXRlbTogc3RyaW5nLCBsb29rdXA6IExvb2t1cCk6IGJvb2xlYW4gewogIHJldHVybiBsb29rdXAoc2hvcC5pZCwgaXRlbSkgPiAwOwp9ClBLAwQUAAAAAAAAACEAfRkUcpcAAACXAAAAGgAAAG1vZHVsZV9ib3VuZGFyaWVzL2Zvcm1zLnRzaW1wb3J0IHR5cGUgeyBTaG9wIH0gZnJvbSAiLi9zaG9wLnRzIjsKCmV4cG9ydCBmdW5jdGlvbiBoZWFkaW5nKHNob3A6IFNob3ApOiBzdHJpbmcgewogIC8vIFJldHVybiBwbGFpbiB0ZXh0IGZvciB0aGUgYWRtaW4gZm9ybS4KICByZXR1cm4gc2hvcC5uYW1lOwp9ClBLAwQUAAAAAAAAACEAlT10JOMAAADjAAAAGQAAAG1vZHVsZV9ib3VuZGFyaWVzL3Nob3AudHNleHBvcnQgdHlwZSBTaG9wID0gUmVhZG9ubHk8eyBpZDogc3RyaW5nOyBuYW1lOiBzdHJpbmcgfT47CgpleHBvcnQgZnVuY3Rpb24gcmVuYW1lKHNob3A6IFNob3AsIG5hbWU6IHN0cmluZywgbm90aWZ5OiAoc2hvcDogU2hvcCkgPT4gdm9pZCk6IFNob3AgewogIGNvbnN0IHVwZGF0ZWQgPSB7IGlkOiBzaG9wLmlkLCBuYW1lIH07CiAgbm90aWZ5KHVwZGF0ZWQpOwogIHJldHVybiB1cGRhdGVkOwp9ClBLAwQUAAAAAAAAACEANlOmONsAAADbAAAAHwAAAG1vZHVsZV9ib3VuZGFyaWVzL3BhY2thZ2VzLmpzb257CiAgImFwcCI6IFsiY2hlY2tvdXQvYnV5ZXIiLCAiY2hlY2tvdXQvc2V0dGluZ3MiLCAiaW52ZW50b3J5IiwgInNob3AiXSwKICAiY2hlY2tvdXQvYnV5ZXIiOiBbImludmVudG9yeSIsICJzaG9wIl0sCiAgImNoZWNrb3V0L3NldHRpbmdzIjogWyJmb3JtcyIsICJzaG9wIl0sCiAgImludmVudG9yeSI6IFsic2hvcCJdLAogICJmb3JtcyI6IFsic2hvcCJdLAogICJzaG9wIjogW10KfQpQSwMEFAAAAAAAAAAhAK2wiMquBAAArgQAAB0AAABtb2R1bGVfYm91bmRhcmllcy9ib3VuZGFyeS50cy8vIFJ1biBhZnRlciB2YWxpZGF0aW5nIHRoZSBwYWNrYWdlIG1hbmlmZXN0cyBmb3JtIGEgREFHLgpleHBvcnQgdHlwZSBSZWZlcmVuY2UgPSB7CiAgc291cmNlOiBzdHJpbmc7CiAgdGFyZ2V0OiBzdHJpbmc7CiAgZXhwb3J0ZWQ6IGJvb2xlYW47IC8vIFZpc2liaWxpdHkgb2YgdGhlIHN5bWJvbCBpbiB0aGUgdGFyZ2V0IHBhY2thZ2UuCn07CgpleHBvcnQgZnVuY3Rpb24gdmVyaWZ5KAogIHJvb3Q6IHN0cmluZywKICBkZXBzOiBSZWFkb25seU1hcDxzdHJpbmcsIFJlYWRvbmx5U2V0PHN0cmluZz4+LAogIHJlZnM6IEl0ZXJhYmxlPFJlZmVyZW5jZT4sCiAgYm9vdEFuZFRlc3Q6IChyb290OiBzdHJpbmcsIGxvYWRlZDogUmVhZG9ubHlTZXQ8c3RyaW5nPikgPT4gYm9vbGVhbiwKKTogInVuZGVjbGFyZWQiIHwgInByaXZhdGUiIHwgImlzb2xhdGlvbiIgfCAicGFzcyIgewogIGNvbnN0IGxvYWRlZCA9IG5ldyBTZXQ8c3RyaW5nPigpOwogIGNvbnN0IHBlbmRpbmcgPSBbcm9vdF07CiAgd2hpbGUgKHBlbmRpbmcubGVuZ3RoKSB7CiAgICBjb25zdCBwa2cgPSBwZW5kaW5nLnBvcCgpITsKICAgIGlmIChsb2FkZWQuaGFzKHBrZykpIGNvbnRpbnVlOwogICAgY29uc3QgZGlyZWN0ID0gZGVwcy5nZXQocGtnKTsKICAgIGlmICghZGlyZWN0KSB0aHJvdyBuZXcgRXJyb3IoIk1pc3NpbmcgbWFuaWZlc3QgZm9yICIgKyBwa2cpOwogICAgbG9hZGVkLmFkZChwa2cpOwogICAgZm9yIChjb25zdCB0YXJnZXQgb2YgZGlyZWN0KSBwZW5kaW5nLnB1c2godGFyZ2V0KTsKICB9CgogIGZvciAoY29uc3QgcmVmIG9mIHJlZnMpIHsKICAgIGlmICghbG9hZGVkLmhhcyhyZWYuc291cmNlKSB8fCByZWYuc291cmNlID09PSByZWYudGFyZ2V0KSBjb250aW51ZTsKICAgIGlmICghZGVwcy5nZXQocmVmLnNvdXJjZSkhLmhhcyhyZWYudGFyZ2V0KSkgcmV0dXJuICJ1bmRlY2xhcmVkIjsKICAgIGlmICghcmVmLmV4cG9ydGVkKSByZXR1cm4gInByaXZhdGUiOwogIH0KCiAgcmV0dXJuIGJvb3RBbmRUZXN0KHJvb3QsIGxvYWRlZCkgPyAicGFzcyIgOiAiaXNvbGF0aW9uIjsKfQoKLy8gU3VwcGx5IHJlc29sdmVkIHJlZmVyZW5jZXMgZnJvbSB5b3VyIGJ1aWxkIHRvb2xzLiBSdW4gdGhlIGNhbGxiYWNrIGluCi8vIGEgZnJlc2ggcHJvY2VzcyB3aXRoIG9ubHkgdGhlIGxpc3RlZCBwYWNrYWdlcyBhbmQgZXh0ZXJuYWwgbGlicmFyaWVzLgpQSwMEFAAAAAAAAAAhACQfJ8lFBAAARQQAABkAAABtb2R1bGVfYm91bmRhcmllcy9MSUNFTlNFTUlUIExpY2Vuc2UKCkNvcHlyaWdodCAoYykgMjAyNiBBcmNoaXRlY3R1cmUgYnkgRXhhbXBsZSBjb250cmlidXRvcnMKClBlcm1pc3Npb24gaXMgaGVyZWJ5IGdyYW50ZWQsIGZyZWUgb2YgY2hhcmdlLCB0byBhbnkgcGVyc29uIG9idGFpbmluZyBhIGNvcHkKb2YgdGhpcyBzb2Z0d2FyZSBhbmQgYXNzb2NpYXRlZCBkb2N1bWVudGF0aW9uIGZpbGVzICh0aGUgIlNvZnR3YXJlIiksIHRvIGRlYWwKaW4gdGhlIFNvZnR3YXJlIHdpdGhvdXQgcmVzdHJpY3Rpb24sIGluY2x1ZGluZyB3aXRob3V0IGxpbWl0YXRpb24gdGhlIHJpZ2h0cwp0byB1c2UsIGNvcHksIG1vZGlmeSwgbWVyZ2UsIHB1Ymxpc2gsIGRpc3RyaWJ1dGUsIHN1YmxpY2Vuc2UsIGFuZC9vciBzZWxsCmNvcGllcyBvZiB0aGUgU29mdHdhcmUsIGFuZCB0byBwZXJtaXQgcGVyc29ucyB0byB3aG9tIHRoZSBTb2Z0d2FyZSBpcwpmdXJuaXNoZWQgdG8gZG8gc28sIHN1YmplY3QgdG8gdGhlIGZvbGxvd2luZyBjb25kaXRpb25zOgoKVGhlIGFib3ZlIGNvcHlyaWdodCBub3RpY2UgYW5kIHRoaXMgcGVybWlzc2lvbiBub3RpY2Ugc2hhbGwgYmUgaW5jbHVkZWQgaW4gYWxsCmNvcGllcyBvciBzdWJzdGFudGlhbCBwb3J0aW9ucyBvZiB0aGUgU29mdHdhcmUuCgpUSEUgU09GVFdBUkUgSVMgUFJPVklERUQgIkFTIElTIiwgV0lUSE9VVCBXQVJSQU5UWSBPRiBBTlkgS0lORCwgRVhQUkVTUyBPUgpJTVBMSUVELCBJTkNMVURJTkcgQlVUIE5PVCBMSU1JVEVEIFRPIFRIRSBXQVJSQU5USUVTIE9GIE1FUkNIQU5UQUJJTElUWSwKRklUTkVTUyBGT1IgQSBQQVJUSUNVTEFSIFBVUlBPU0UgQU5EIE5PTklORlJJTkdFTUVOVC4gSU4gTk8gRVZFTlQgU0hBTEwgVEhFCkFVVEhPUlMgT1IgQ09QWVJJR0hUIEhPTERFUlMgQkUgTElBQkxFIEZPUiBBTlkgQ0xBSU0sIERBTUFHRVMgT1IgT1RIRVIKTElBQklMSVRZLCBXSEVUSEVSIElOIEFOIEFDVElPTiBPRiBDT05UUkFDVCwgVE9SVCBPUiBPVEhFUldJU0UsIEFSSVNJTkcgRlJPTSwKT1VUIE9GIE9SIElOIENPTk5FQ1RJT04gV0lUSCBUSEUgU09GVFdBUkUgT1IgVEhFIFVTRSBPUiBPVEhFUiBERUFMSU5HUyBJTiBUSEUKU09GVFdBUkUuClBLAQIUAxQAAAAAAAAAIQBKNOfY7gEAAO4BAAAYAAAAAAAAAAAAAACAAQAAAABtb2R1bGVfYm91bmRhcmllcy9hcHAudHNQSwECFAMUAAAAAAAAACEAWNizGxoBAAAaAQAAIwAAAAAAAAAAAAAAgAEkAgAAbW9kdWxlX2JvdW5kYXJpZXMvY2hlY2tvdXQvYnV5ZXIudHNQSwECFAMUAAAAAAAAACEA5pDnMKkAAACpAAAAJgAAAAAAAAAAAAAAgAF/AwAAbW9kdWxlX2JvdW5kYXJpZXMvY2hlY2tvdXQvc2V0dGluZ3MudHNQSwECFAMUAAAAAAAAACEAWb1gLBQBAAAUAQAAHgAAAAAAAAAAAAAAgAFsBAAAbW9kdWxlX2JvdW5kYXJpZXMvaW52ZW50b3J5LnRzUEsBAhQDFAAAAAAAAAAhAH0ZFHKXAAAAlwAAABoAAAAAAAAAAAAAAIABvAUAAG1vZHVsZV9ib3VuZGFyaWVzL2Zvcm1zLnRzUEsBAhQDFAAAAAAAAAAhAJU9dCTjAAAA4wAAABkAAAAAAAAAAAAAAIABiwYAAG1vZHVsZV9ib3VuZGFyaWVzL3Nob3AudHNQSwECFAMUAAAAAAAAACEANlOmONsAAADbAAAAHwAAAAAAAAAAAAAAgAGlBwAAbW9kdWxlX2JvdW5kYXJpZXMvcGFja2FnZXMuanNvblBLAQIUAxQAAAAAAAAAIQCtsIjKrgQAAK4EAAAdAAAAAAAAAAAAAACAAb0IAABtb2R1bGVfYm91bmRhcmllcy9ib3VuZGFyeS50c1BLAQIUAxQAAAAAAAAAIQAkHyfJRQQAAEUEAAAZAAAAAAAAAAAAAACAAaYNAABtb2R1bGVfYm91bmRhcmllcy9MSUNFTlNFUEsFBgAAAAAJAAkApQIAACISAAAAAA=="}];
-// The two diagrams and the isolation check use the same package graph.
-{
-  // The sample supplies the checkout half. Keep direct Shop imports in
-  // the closure, but leave redundant arrows off the drawing.
-  const manifest=JSON.parse(files[0].parts.find(f=>f.name==='packages.json').code);
-  const ids={'checkout/buyer':'buyer','checkout/settings':'settings',inventory:'stock',forms:'forms',shop:'shop'};
-  const deps={editor:['forms','catalog'],preview:['catalog','price'],catalog:['shop','platform'],price:['platform'],platform:[]};
-  for(const [pkg,id] of Object.entries(ids))deps[id]=manifest[pkg].map(p=>ids[p]);
+ const files=[{"name": "module_boundaries", "parts": [{"name": "contract.hpp", "code": "#pragma once\n#include <functional>\n#include <string>\n\nnamespace core {\n// A successful read returns the complete value, including an empty one.\n// std::string carries raw bytes, including embedded nulls.\nusing Read = std::function<std::string(const std::string&)>;\n}\n", "checks": {}}, {"name": "adapter.hpp", "code": "#pragma once\n#include \"contract.hpp\"\n#include \"source.hpp\"\n\nnamespace adapter {\ninline core::Read adapt(driver::Fetch fetch) {\n    return [fetch](const std::string& key) {\n        std::string value;\n        for (const auto& chunk : fetch(key)) value.append(chunk);\n        return value;\n    };\n}\n}\n", "checks": {"8": "notify"}}, {"name": "source.hpp", "code": "#pragma once\n#include <functional>\n#include <string>\n#include <vector>\n\nnamespace driver {\n// Supply the native driver here. Chunks arrive in order.\nusing Fetch = std::function<std::vector<std::string>(const std::string&)>;\n}\n", "checks": {}}, {"name": "app.hpp", "code": "#pragma once\n#include \"adapter.hpp\"\n#include \"contract.hpp\"\n#include \"source.hpp\"\n\nnamespace app {\ninline core::Read assemble(driver::Fetch fetch) {\n    // Bind at startup. Pass the resulting function to each consumer.\n    return adapter::adapt(fetch);\n}\n}\n", "checks": {"8": "wire"}}, {"name": "preview.hpp", "code": "#pragma once\n#include \"contract.hpp\"\n\nnamespace core {\ninline std::string preview(const Read& read, const std::string& key, std::size_t limit) {\n    return read(key).substr(0, limit);\n}\n}\n", "checks": {}}, {"name": "validate.hpp", "code": "#pragma once\n#include \"contract.hpp\"\n\nnamespace core {\ntemplate<class Accept>\nbool validate(const Read& read, const std::string& key, Accept accept) {\n    return accept(read(key));\n}\n}\n", "checks": {}}, {"name": "write.hpp", "code": "#pragma once\n#include \"contract.hpp\"\n\nnamespace core {\ntemplate<class Sink>\nvoid write(const Read& read, const std::string& key, Sink sink) {\n    sink(read(key));\n}\n}\n", "checks": {}}, {"name": "packages.json", "code": "{\n  \"preview\": [\"contract\"],\n  \"validate\": [\"contract\"],\n  \"write\": [\"contract\"],\n  \"contract\": [],\n  \"adapter\": [\"contract\", \"source\"],\n  \"source\": []\n}\n", "checks": {}}, {"name": "impact.hpp", "code": "#pragma once\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nnamespace boundaries {\ninline std::set<std::string> impact(\n    const std::map<std::string, std::set<std::string>>& deps,\n    const std::string& changed) {\n    std::map<std::string, std::set<std::string>> callers;\n    for (const auto& entry : deps) callers[entry.first] = {};\n    for (const auto& entry : deps)\n        for (const auto& target : entry.second)\n            callers.at(target).insert(entry.first);\n\n    std::set<std::string> affected{changed};\n    std::vector<std::string> pending{changed};\n    while (!pending.empty()) {\n        const auto current = pending.back();\n        pending.pop_back();\n        for (const auto& caller : callers.at(current)) {\n            if (affected.insert(caller).second) pending.push_back(caller);\n        }\n    }\n    return affected;\n}\n}\n", "checks": {"14": "reverse", "22": "visit"}}, {"name": "boundary.hpp", "code": "#pragma once\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nnamespace boundaries {\nusing Packages = std::set<std::string>;\nusing Graph = std::map<std::string, Packages>;\nstruct Reference {\n    std::string source, target;\n    bool exported;  // Visibility of the symbol in the target package.\n};\nenum class Result { undeclared, private_symbol, isolation, pass };\n\n// Run after validating the package manifests form a DAG.\ntemplate<class BootAndTest>\nResult verify(const std::string& root, const Graph& deps,\n              const std::vector<Reference>& refs, BootAndTest boot_and_test) {\n    Packages loaded;\n    std::vector<std::string> pending{root};\n    while (!pending.empty()) {\n        const auto pkg = pending.back();\n        pending.pop_back();\n        if (!loaded.insert(pkg).second) continue;\n        const auto& direct = deps.at(pkg);\n        pending.insert(pending.end(), direct.begin(), direct.end());\n    }\n\n    for (const auto& ref : refs) {\n        if (!loaded.count(ref.source) || ref.source == ref.target) continue;\n        if (!deps.at(ref.source).count(ref.target)) return Result::undeclared;\n        if (!ref.exported) return Result::private_symbol;\n    }\n\n    return boot_and_test(root, loaded) ? Result::pass : Result::isolation;\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n} // namespace boundaries\n", "checks": {"32": "private", "31": "input", "35": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQDM/LI6CwEAAAsBAAAeAAAAbW9kdWxlX2JvdW5kYXJpZXMvY29udHJhY3QuaHBwI3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxmdW5jdGlvbmFsPgojaW5jbHVkZSA8c3RyaW5nPgoKbmFtZXNwYWNlIGNvcmUgewovLyBBIHN1Y2Nlc3NmdWwgcmVhZCByZXR1cm5zIHRoZSBjb21wbGV0ZSB2YWx1ZSwgaW5jbHVkaW5nIGFuIGVtcHR5IG9uZS4KLy8gc3RkOjpzdHJpbmcgY2FycmllcyByYXcgYnl0ZXMsIGluY2x1ZGluZyBlbWJlZGRlZCBudWxscy4KdXNpbmcgUmVhZCA9IHN0ZDo6ZnVuY3Rpb248c3RkOjpzdHJpbmcoY29uc3Qgc3RkOjpzdHJpbmcmKT47Cn0KUEsDBBQAAAAAAAAAIQCTwjArKgEAACoBAAAdAAAAbW9kdWxlX2JvdW5kYXJpZXMvYWRhcHRlci5ocHAjcHJhZ21hIG9uY2UKI2luY2x1ZGUgImNvbnRyYWN0LmhwcCIKI2luY2x1ZGUgInNvdXJjZS5ocHAiCgpuYW1lc3BhY2UgYWRhcHRlciB7CmlubGluZSBjb3JlOjpSZWFkIGFkYXB0KGRyaXZlcjo6RmV0Y2ggZmV0Y2gpIHsKICAgIHJldHVybiBbZmV0Y2hdKGNvbnN0IHN0ZDo6c3RyaW5nJiBrZXkpIHsKICAgICAgICBzdGQ6OnN0cmluZyB2YWx1ZTsKICAgICAgICBmb3IgKGNvbnN0IGF1dG8mIGNodW5rIDogZmV0Y2goa2V5KSkgdmFsdWUuYXBwZW5kKGNodW5rKTsKICAgICAgICByZXR1cm4gdmFsdWU7CiAgICB9Owp9Cn0KUEsDBBQAAAAAAAAAIQCt7pTj4gAAAOIAAAAcAAAAbW9kdWxlX2JvdW5kYXJpZXMvc291cmNlLmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSA8ZnVuY3Rpb25hbD4KI2luY2x1ZGUgPHN0cmluZz4KI2luY2x1ZGUgPHZlY3Rvcj4KCm5hbWVzcGFjZSBkcml2ZXIgewovLyBTdXBwbHkgdGhlIG5hdGl2ZSBkcml2ZXIgaGVyZS4gQ2h1bmtzIGFycml2ZSBpbiBvcmRlci4KdXNpbmcgRmV0Y2ggPSBzdGQ6OmZ1bmN0aW9uPHN0ZDo6dmVjdG9yPHN0ZDo6c3RyaW5nPihjb25zdCBzdGQ6OnN0cmluZyYpPjsKfQpQSwMEFAAAAAAAAAAhAL9A7ngBAQAAAQEAABkAAABtb2R1bGVfYm91bmRhcmllcy9hcHAuaHBwI3ByYWdtYSBvbmNlCiNpbmNsdWRlICJhZGFwdGVyLmhwcCIKI2luY2x1ZGUgImNvbnRyYWN0LmhwcCIKI2luY2x1ZGUgInNvdXJjZS5ocHAiCgpuYW1lc3BhY2UgYXBwIHsKaW5saW5lIGNvcmU6OlJlYWQgYXNzZW1ibGUoZHJpdmVyOjpGZXRjaCBmZXRjaCkgewogICAgLy8gQmluZCBhdCBzdGFydHVwLiBQYXNzIHRoZSByZXN1bHRpbmcgZnVuY3Rpb24gdG8gZWFjaCBjb25zdW1lci4KICAgIHJldHVybiBhZGFwdGVyOjphZGFwdChmZXRjaCk7Cn0KfQpQSwMEFAAAAAAAAAAhAG2g/sm8AAAAvAAAAB0AAABtb2R1bGVfYm91bmRhcmllcy9wcmV2aWV3LmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSAiY29udHJhY3QuaHBwIgoKbmFtZXNwYWNlIGNvcmUgewppbmxpbmUgc3RkOjpzdHJpbmcgcHJldmlldyhjb25zdCBSZWFkJiByZWFkLCBjb25zdCBzdGQ6OnN0cmluZyYga2V5LCBzdGQ6OnNpemVfdCBsaW1pdCkgewogICAgcmV0dXJuIHJlYWQoa2V5KS5zdWJzdHIoMCwgbGltaXQpOwp9Cn0KUEsDBBQAAAAAAAAAIQCaLLtjuQAAALkAAAAeAAAAbW9kdWxlX2JvdW5kYXJpZXMvdmFsaWRhdGUuaHBwI3ByYWdtYSBvbmNlCiNpbmNsdWRlICJjb250cmFjdC5ocHAiCgpuYW1lc3BhY2UgY29yZSB7CnRlbXBsYXRlPGNsYXNzIEFjY2VwdD4KYm9vbCB2YWxpZGF0ZShjb25zdCBSZWFkJiByZWFkLCBjb25zdCBzdGQ6OnN0cmluZyYga2V5LCBBY2NlcHQgYWNjZXB0KSB7CiAgICByZXR1cm4gYWNjZXB0KHJlYWQoa2V5KSk7Cn0KfQpQSwMEFAAAAAAAAAAhALeSt5+nAAAApwAAABsAAABtb2R1bGVfYm91bmRhcmllcy93cml0ZS5ocHAjcHJhZ21hIG9uY2UKI2luY2x1ZGUgImNvbnRyYWN0LmhwcCIKCm5hbWVzcGFjZSBjb3JlIHsKdGVtcGxhdGU8Y2xhc3MgU2luaz4Kdm9pZCB3cml0ZShjb25zdCBSZWFkJiByZWFkLCBjb25zdCBzdGQ6OnN0cmluZyYga2V5LCBTaW5rIHNpbmspIHsKICAgIHNpbmsocmVhZChrZXkpKTsKfQp9ClBLAwQUAAAAAAAAACEAScFP1poAAACaAAAAHwAAAG1vZHVsZV9ib3VuZGFyaWVzL3BhY2thZ2VzLmpzb257CiAgInByZXZpZXciOiBbImNvbnRyYWN0Il0sCiAgInZhbGlkYXRlIjogWyJjb250cmFjdCJdLAogICJ3cml0ZSI6IFsiY29udHJhY3QiXSwKICAiY29udHJhY3QiOiBbXSwKICAiYWRhcHRlciI6IFsiY29udHJhY3QiLCAic291cmNlIl0sCiAgInNvdXJjZSI6IFtdCn0KUEsDBBQAAAAAAAAAIQB1qwBcXQMAAF0DAAAcAAAAbW9kdWxlX2JvdW5kYXJpZXMvaW1wYWN0LmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSA8bWFwPgojaW5jbHVkZSA8c2V0PgojaW5jbHVkZSA8c3RyaW5nPgojaW5jbHVkZSA8dmVjdG9yPgoKbmFtZXNwYWNlIGJvdW5kYXJpZXMgewppbmxpbmUgc3RkOjpzZXQ8c3RkOjpzdHJpbmc+IGltcGFjdCgKICAgIGNvbnN0IHN0ZDo6bWFwPHN0ZDo6c3RyaW5nLCBzdGQ6OnNldDxzdGQ6OnN0cmluZz4+JiBkZXBzLAogICAgY29uc3Qgc3RkOjpzdHJpbmcmIGNoYW5nZWQpIHsKICAgIHN0ZDo6bWFwPHN0ZDo6c3RyaW5nLCBzdGQ6OnNldDxzdGQ6OnN0cmluZz4+IGNhbGxlcnM7CiAgICBmb3IgKGNvbnN0IGF1dG8mIGVudHJ5IDogZGVwcykgY2FsbGVyc1tlbnRyeS5maXJzdF0gPSB7fTsKICAgIGZvciAoY29uc3QgYXV0byYgZW50cnkgOiBkZXBzKQogICAgICAgIGZvciAoY29uc3QgYXV0byYgdGFyZ2V0IDogZW50cnkuc2Vjb25kKQogICAgICAgICAgICBjYWxsZXJzLmF0KHRhcmdldCkuaW5zZXJ0KGVudHJ5LmZpcnN0KTsKCiAgICBzdGQ6OnNldDxzdGQ6OnN0cmluZz4gYWZmZWN0ZWR7Y2hhbmdlZH07CiAgICBzdGQ6OnZlY3RvcjxzdGQ6OnN0cmluZz4gcGVuZGluZ3tjaGFuZ2VkfTsKICAgIHdoaWxlICghcGVuZGluZy5lbXB0eSgpKSB7CiAgICAgICAgY29uc3QgYXV0byBjdXJyZW50ID0gcGVuZGluZy5iYWNrKCk7CiAgICAgICAgcGVuZGluZy5wb3BfYmFjaygpOwogICAgICAgIGZvciAoY29uc3QgYXV0byYgY2FsbGVyIDogY2FsbGVycy5hdChjdXJyZW50KSkgewogICAgICAgICAgICBpZiAoYWZmZWN0ZWQuaW5zZXJ0KGNhbGxlcikuc2Vjb25kKSBwZW5kaW5nLnB1c2hfYmFjayhjYWxsZXIpOwogICAgICAgIH0KICAgIH0KICAgIHJldHVybiBhZmZlY3RlZDsKfQp9ClBLAwQUAAAAAAAAACEAxZE+YqYFAACmBQAAHgAAAG1vZHVsZV9ib3VuZGFyaWVzL2JvdW5kYXJ5LmhwcCNwcmFnbWEgb25jZQojaW5jbHVkZSA8bWFwPgojaW5jbHVkZSA8c2V0PgojaW5jbHVkZSA8c3RyaW5nPgojaW5jbHVkZSA8dmVjdG9yPgoKbmFtZXNwYWNlIGJvdW5kYXJpZXMgewp1c2luZyBQYWNrYWdlcyA9IHN0ZDo6c2V0PHN0ZDo6c3RyaW5nPjsKdXNpbmcgR3JhcGggPSBzdGQ6Om1hcDxzdGQ6OnN0cmluZywgUGFja2FnZXM+OwpzdHJ1Y3QgUmVmZXJlbmNlIHsKICAgIHN0ZDo6c3RyaW5nIHNvdXJjZSwgdGFyZ2V0OwogICAgYm9vbCBleHBvcnRlZDsgIC8vIFZpc2liaWxpdHkgb2YgdGhlIHN5bWJvbCBpbiB0aGUgdGFyZ2V0IHBhY2thZ2UuCn07CmVudW0gY2xhc3MgUmVzdWx0IHsgdW5kZWNsYXJlZCwgcHJpdmF0ZV9zeW1ib2wsIGlzb2xhdGlvbiwgcGFzcyB9OwoKLy8gUnVuIGFmdGVyIHZhbGlkYXRpbmcgdGhlIHBhY2thZ2UgbWFuaWZlc3RzIGZvcm0gYSBEQUcuCnRlbXBsYXRlPGNsYXNzIEJvb3RBbmRUZXN0PgpSZXN1bHQgdmVyaWZ5KGNvbnN0IHN0ZDo6c3RyaW5nJiByb290LCBjb25zdCBHcmFwaCYgZGVwcywKICAgICAgICAgICAgICBjb25zdCBzdGQ6OnZlY3RvcjxSZWZlcmVuY2U+JiByZWZzLCBCb290QW5kVGVzdCBib290X2FuZF90ZXN0KSB7CiAgICBQYWNrYWdlcyBsb2FkZWQ7CiAgICBzdGQ6OnZlY3RvcjxzdGQ6OnN0cmluZz4gcGVuZGluZ3tyb290fTsKICAgIHdoaWxlICghcGVuZGluZy5lbXB0eSgpKSB7CiAgICAgICAgY29uc3QgYXV0byBwa2cgPSBwZW5kaW5nLmJhY2soKTsKICAgICAgICBwZW5kaW5nLnBvcF9iYWNrKCk7CiAgICAgICAgaWYgKCFsb2FkZWQuaW5zZXJ0KHBrZykuc2Vjb25kKSBjb250aW51ZTsKICAgICAgICBjb25zdCBhdXRvJiBkaXJlY3QgPSBkZXBzLmF0KHBrZyk7CiAgICAgICAgcGVuZGluZy5pbnNlcnQocGVuZGluZy5lbmQoKSwgZGlyZWN0LmJlZ2luKCksIGRpcmVjdC5lbmQoKSk7CiAgICB9CgogICAgZm9yIChjb25zdCBhdXRvJiByZWYgOiByZWZzKSB7CiAgICAgICAgaWYgKCFsb2FkZWQuY291bnQocmVmLnNvdXJjZSkgfHwgcmVmLnNvdXJjZSA9PSByZWYudGFyZ2V0KSBjb250aW51ZTsKICAgICAgICBpZiAoIWRlcHMuYXQocmVmLnNvdXJjZSkuY291bnQocmVmLnRhcmdldCkpIHJldHVybiBSZXN1bHQ6OnVuZGVjbGFyZWQ7CiAgICAgICAgaWYgKCFyZWYuZXhwb3J0ZWQpIHJldHVybiBSZXN1bHQ6OnByaXZhdGVfc3ltYm9sOwogICAgfQoKICAgIHJldHVybiBib290X2FuZF90ZXN0KHJvb3QsIGxvYWRlZCkgPyBSZXN1bHQ6OnBhc3MgOiBSZXN1bHQ6Omlzb2xhdGlvbjsKfQoKLy8gU3VwcGx5IHJlc29sdmVkIHJlZmVyZW5jZXMgZnJvbSB5b3VyIGJ1aWxkIHRvb2xzLiBSdW4gdGhlIGNhbGxiYWNrIGluCi8vIGEgZnJlc2ggcHJvY2VzcyB3aXRoIG9ubHkgdGhlIGxpc3RlZCBwYWNrYWdlcyBhbmQgZXh0ZXJuYWwgbGlicmFyaWVzLgp9IC8vIG5hbWVzcGFjZSBib3VuZGFyaWVzClBLAwQUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAG1vZHVsZV9ib3VuZGFyaWVzL0xJQ0VOU0VNSVQgTGljZW5zZQoKQ29weXJpZ2h0IChjKSAyMDI2IEFyY2hpdGVjdHVyZSBieSBFeGFtcGxlIGNvbnRyaWJ1dG9ycwoKUGVybWlzc2lvbiBpcyBoZXJlYnkgZ3JhbnRlZCwgZnJlZSBvZiBjaGFyZ2UsIHRvIGFueSBwZXJzb24gb2J0YWluaW5nIGEgY29weQpvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAiU29mdHdhcmUiKSwgdG8gZGVhbAppbiB0aGUgU29mdHdhcmUgd2l0aG91dCByZXN0cmljdGlvbiwgaW5jbHVkaW5nIHdpdGhvdXQgbGltaXRhdGlvbiB0aGUgcmlnaHRzCnRvIHVzZSwgY29weSwgbW9kaWZ5LCBtZXJnZSwgcHVibGlzaCwgZGlzdHJpYnV0ZSwgc3VibGljZW5zZSwgYW5kL29yIHNlbGwKY29waWVzIG9mIHRoZSBTb2Z0d2FyZSwgYW5kIHRvIHBlcm1pdCBwZXJzb25zIHRvIHdob20gdGhlIFNvZnR3YXJlIGlzCmZ1cm5pc2hlZCB0byBkbyBzbywgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgpUaGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBwZXJtaXNzaW9uIG5vdGljZSBzaGFsbCBiZSBpbmNsdWRlZCBpbiBhbGwKY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4KClRIRSBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELCBFWFBSRVNTIE9SCklNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgTUVSQ0hBTlRBQklMSVRZLApGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5ULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQVVUSE9SUyBPUiBDT1BZUklHSFQgSE9MREVSUyBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUgpMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCBUT1JUIE9SIE9USEVSV0lTRSwgQVJJU0lORyBGUk9NLApPVVQgT0YgT1IgSU4gQ09OTkVDVElPTiBXSVRIIFRIRSBTT0ZUV0FSRSBPUiBUSEUgVVNFIE9SIE9USEVSIERFQUxJTkdTIElOIFRIRQpTT0ZUV0FSRS4KUEsBAhQDFAAAAAAAAAAhAMz8sjoLAQAACwEAAB4AAAAAAAAAAAAAAIABAAAAAG1vZHVsZV9ib3VuZGFyaWVzL2NvbnRyYWN0LmhwcFBLAQIUAxQAAAAAAAAAIQCTwjArKgEAACoBAAAdAAAAAAAAAAAAAACAAUcBAABtb2R1bGVfYm91bmRhcmllcy9hZGFwdGVyLmhwcFBLAQIUAxQAAAAAAAAAIQCt7pTj4gAAAOIAAAAcAAAAAAAAAAAAAACAAawCAABtb2R1bGVfYm91bmRhcmllcy9zb3VyY2UuaHBwUEsBAhQDFAAAAAAAAAAhAL9A7ngBAQAAAQEAABkAAAAAAAAAAAAAAIAByAMAAG1vZHVsZV9ib3VuZGFyaWVzL2FwcC5ocHBQSwECFAMUAAAAAAAAACEAbaD+ybwAAAC8AAAAHQAAAAAAAAAAAAAAgAEABQAAbW9kdWxlX2JvdW5kYXJpZXMvcHJldmlldy5ocHBQSwECFAMUAAAAAAAAACEAmiy7Y7kAAAC5AAAAHgAAAAAAAAAAAAAAgAH3BQAAbW9kdWxlX2JvdW5kYXJpZXMvdmFsaWRhdGUuaHBwUEsBAhQDFAAAAAAAAAAhALeSt5+nAAAApwAAABsAAAAAAAAAAAAAAIAB7AYAAG1vZHVsZV9ib3VuZGFyaWVzL3dyaXRlLmhwcFBLAQIUAxQAAAAAAAAAIQBJwU/WmgAAAJoAAAAfAAAAAAAAAAAAAACAAcwHAABtb2R1bGVfYm91bmRhcmllcy9wYWNrYWdlcy5qc29uUEsBAhQDFAAAAAAAAAAhAHWrAFxdAwAAXQMAABwAAAAAAAAAAAAAAIABowgAAG1vZHVsZV9ib3VuZGFyaWVzL2ltcGFjdC5ocHBQSwECFAMUAAAAAAAAACEAxZE+YqYFAACmBQAAHgAAAAAAAAAAAAAAgAE6DAAAbW9kdWxlX2JvdW5kYXJpZXMvYm91bmRhcnkuaHBwUEsBAhQDFAAAAAAAAAAhACQfJ8lFBAAARQQAABkAAAAAAAAAAAAAAIABHBIAAG1vZHVsZV9ib3VuZGFyaWVzL0xJQ0VOU0VQSwUGAAAAAAsACwAyAwAAmBYAAAAA"}, {"name": "module_boundaries", "parts": [{"name": "contract.py", "code": "from collections.abc import Callable\n\n# A successful read returns the complete value, including an empty one.\nRead = Callable[[str], bytes]\n", "checks": {}}, {"name": "adapter.py", "code": "from .contract import Read\nfrom .source import Fetch\n\n\ndef adapt(fetch: Fetch) -> Read:\n    def read(key: str) -> bytes:\n        return b\"\".join(fetch(key))\n\n    return read\n", "checks": {"6": "notify"}}, {"name": "source.py", "code": "from collections.abc import Callable, Iterable\n\n# Supply the native driver here. Chunks arrive in order.\nFetch = Callable[[str], Iterable[bytes]]\n", "checks": {}}, {"name": "app.py", "code": "from .adapter import adapt\nfrom .contract import Read\nfrom .source import Fetch\n\n\ndef assemble(fetch: Fetch) -> Read:\n    # Bind at startup. Pass the resulting function to each consumer.\n    return adapt(fetch)\n", "checks": {"7": "wire"}}, {"name": "preview.py", "code": "from .contract import Read\n\n\ndef preview(read: Read, key: str, limit: int) -> bytes:\n    return read(key)[:max(0, limit)]\n", "checks": {}}, {"name": "validate.py", "code": "from collections.abc import Callable\nfrom .contract import Read\n\n\ndef validate(read: Read, key: str, accept: Callable[[bytes], bool]) -> bool:\n    return accept(read(key))\n", "checks": {}}, {"name": "write.py", "code": "from collections.abc import Callable\nfrom .contract import Read\n\n\ndef write(read: Read, key: str, sink: Callable[[bytes], None]) -> None:\n    sink(read(key))\n", "checks": {}}, {"name": "packages.json", "code": "{\n  \"preview\": [\"contract\"],\n  \"validate\": [\"contract\"],\n  \"write\": [\"contract\"],\n  \"contract\": [],\n  \"adapter\": [\"contract\", \"source\"],\n  \"source\": []\n}\n", "checks": {}}, {"name": "impact.py", "code": "from collections.abc import Iterable, Mapping\n\n\ndef impact(deps: Mapping[str, Iterable[str]], changed: str) -> set[str]:\n    callers: dict[str, set[str]] = {name: set() for name in deps}\n    for caller, targets in deps.items():\n        for target in targets:\n            callers[target].add(caller)\n\n    affected = {changed}\n    pending = [changed]\n    while pending:\n        current = pending.pop()\n        for caller in callers[current]:\n            if caller not in affected:\n                affected.add(caller)\n                pending.append(caller)\n    return affected\n", "checks": {"7": "reverse", "15": "visit"}}, {"name": "boundary.py", "code": "\"\"\"Run after validating the package manifests form a DAG.\"\"\"\nfrom collections.abc import Callable, Iterable, Mapping, Set\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Reference:\n    source: str\n    target: str\n    exported: bool  # Visibility of the symbol in the target package.\n\n\ndef verify(root: str, deps: Mapping[str, Set[str]], refs: Iterable[Reference],\n           boot_and_test: Callable[[str, Set[str]], bool]) -> str:\n    loaded: set[str] = set()\n    pending = [root]\n    while pending:\n        package = pending.pop()\n        if package not in loaded:\n            loaded.add(package)\n            pending.extend(deps[package])\n\n    for ref in refs:\n        if ref.source not in loaded or ref.source == ref.target:\n            continue\n        if ref.target not in deps[ref.source]:\n            return \"undeclared\"\n        if not ref.exported:\n            return \"private\"\n\n    return \"pass\" if boot_and_test(root, loaded) else \"isolation\"\n\n\n# Supply resolved references from your build tools. Run the callback in\n# a fresh process with only the listed packages and external libraries.\n", "checks": {"27": "private", "25": "input", "30": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQBB8VV2jAAAAIwAAAAdAAAAbW9kdWxlX2JvdW5kYXJpZXMvY29udHJhY3QucHlmcm9tIGNvbGxlY3Rpb25zLmFiYyBpbXBvcnQgQ2FsbGFibGUKCiMgQSBzdWNjZXNzZnVsIHJlYWQgcmV0dXJucyB0aGUgY29tcGxldGUgdmFsdWUsIGluY2x1ZGluZyBhbiBlbXB0eSBvbmUuClJlYWQgPSBDYWxsYWJsZVtbc3RyXSwgYnl0ZXNdClBLAwQUAAAAAAAAACEAYEmhb64AAACuAAAAHAAAAG1vZHVsZV9ib3VuZGFyaWVzL2FkYXB0ZXIucHlmcm9tIC5jb250cmFjdCBpbXBvcnQgUmVhZApmcm9tIC5zb3VyY2UgaW1wb3J0IEZldGNoCgoKZGVmIGFkYXB0KGZldGNoOiBGZXRjaCkgLT4gUmVhZDoKICAgIGRlZiByZWFkKGtleTogc3RyKSAtPiBieXRlczoKICAgICAgICByZXR1cm4gYiIiLmpvaW4oZmV0Y2goa2V5KSkKCiAgICByZXR1cm4gcmVhZApQSwMEFAAAAAAAAAAhANzfVRmSAAAAkgAAABsAAABtb2R1bGVfYm91bmRhcmllcy9zb3VyY2UucHlmcm9tIGNvbGxlY3Rpb25zLmFiYyBpbXBvcnQgQ2FsbGFibGUsIEl0ZXJhYmxlCgojIFN1cHBseSB0aGUgbmF0aXZlIGRyaXZlciBoZXJlLiBDaHVua3MgYXJyaXZlIGluIG9yZGVyLgpGZXRjaCA9IENhbGxhYmxlW1tzdHJdLCBJdGVyYWJsZVtieXRlc11dClBLAwQUAAAAAAAAACEAihMsytMAAADTAAAAGAAAAG1vZHVsZV9ib3VuZGFyaWVzL2FwcC5weWZyb20gLmFkYXB0ZXIgaW1wb3J0IGFkYXB0CmZyb20gLmNvbnRyYWN0IGltcG9ydCBSZWFkCmZyb20gLnNvdXJjZSBpbXBvcnQgRmV0Y2gKCgpkZWYgYXNzZW1ibGUoZmV0Y2g6IEZldGNoKSAtPiBSZWFkOgogICAgIyBCaW5kIGF0IHN0YXJ0dXAuIFBhc3MgdGhlIHJlc3VsdGluZyBmdW5jdGlvbiB0byBlYWNoIGNvbnN1bWVyLgogICAgcmV0dXJuIGFkYXB0KGZldGNoKQpQSwMEFAAAAAAAAAAhAOvrHx96AAAAegAAABwAAABtb2R1bGVfYm91bmRhcmllcy9wcmV2aWV3LnB5ZnJvbSAuY29udHJhY3QgaW1wb3J0IFJlYWQKCgpkZWYgcHJldmlldyhyZWFkOiBSZWFkLCBrZXk6IHN0ciwgbGltaXQ6IGludCkgLT4gYnl0ZXM6CiAgICByZXR1cm4gcmVhZChrZXkpWzptYXgoMCwgbGltaXQpXQpQSwMEFAAAAAAAAAAhAGo7kaOsAAAArAAAAB0AAABtb2R1bGVfYm91bmRhcmllcy92YWxpZGF0ZS5weWZyb20gY29sbGVjdGlvbnMuYWJjIGltcG9ydCBDYWxsYWJsZQpmcm9tIC5jb250cmFjdCBpbXBvcnQgUmVhZAoKCmRlZiB2YWxpZGF0ZShyZWFkOiBSZWFkLCBrZXk6IHN0ciwgYWNjZXB0OiBDYWxsYWJsZVtbYnl0ZXNdLCBib29sXSkgLT4gYm9vbDoKICAgIHJldHVybiBhY2NlcHQocmVhZChrZXkpKQpQSwMEFAAAAAAAAAAhAA36JlKeAAAAngAAABoAAABtb2R1bGVfYm91bmRhcmllcy93cml0ZS5weWZyb20gY29sbGVjdGlvbnMuYWJjIGltcG9ydCBDYWxsYWJsZQpmcm9tIC5jb250cmFjdCBpbXBvcnQgUmVhZAoKCmRlZiB3cml0ZShyZWFkOiBSZWFkLCBrZXk6IHN0ciwgc2luazogQ2FsbGFibGVbW2J5dGVzXSwgTm9uZV0pIC0+IE5vbmU6CiAgICBzaW5rKHJlYWQoa2V5KSkKUEsDBBQAAAAAAAAAIQBJwU/WmgAAAJoAAAAfAAAAbW9kdWxlX2JvdW5kYXJpZXMvcGFja2FnZXMuanNvbnsKICAicHJldmlldyI6IFsiY29udHJhY3QiXSwKICAidmFsaWRhdGUiOiBbImNvbnRyYWN0Il0sCiAgIndyaXRlIjogWyJjb250cmFjdCJdLAogICJjb250cmFjdCI6IFtdLAogICJhZGFwdGVyIjogWyJjb250cmFjdCIsICJzb3VyY2UiXSwKICAic291cmNlIjogW10KfQpQSwMEFAAAAAAAAAAhAACJWO0/AgAAPwIAABsAAABtb2R1bGVfYm91bmRhcmllcy9pbXBhY3QucHlmcm9tIGNvbGxlY3Rpb25zLmFiYyBpbXBvcnQgSXRlcmFibGUsIE1hcHBpbmcKCgpkZWYgaW1wYWN0KGRlcHM6IE1hcHBpbmdbc3RyLCBJdGVyYWJsZVtzdHJdXSwgY2hhbmdlZDogc3RyKSAtPiBzZXRbc3RyXToKICAgIGNhbGxlcnM6IGRpY3Rbc3RyLCBzZXRbc3RyXV0gPSB7bmFtZTogc2V0KCkgZm9yIG5hbWUgaW4gZGVwc30KICAgIGZvciBjYWxsZXIsIHRhcmdldHMgaW4gZGVwcy5pdGVtcygpOgogICAgICAgIGZvciB0YXJnZXQgaW4gdGFyZ2V0czoKICAgICAgICAgICAgY2FsbGVyc1t0YXJnZXRdLmFkZChjYWxsZXIpCgogICAgYWZmZWN0ZWQgPSB7Y2hhbmdlZH0KICAgIHBlbmRpbmcgPSBbY2hhbmdlZF0KICAgIHdoaWxlIHBlbmRpbmc6CiAgICAgICAgY3VycmVudCA9IHBlbmRpbmcucG9wKCkKICAgICAgICBmb3IgY2FsbGVyIGluIGNhbGxlcnNbY3VycmVudF06CiAgICAgICAgICAgIGlmIGNhbGxlciBub3QgaW4gYWZmZWN0ZWQ6CiAgICAgICAgICAgICAgICBhZmZlY3RlZC5hZGQoY2FsbGVyKQogICAgICAgICAgICAgICAgcGVuZGluZy5hcHBlbmQoY2FsbGVyKQogICAgcmV0dXJuIGFmZmVjdGVkClBLAwQUAAAAAAAAACEA8Oxu21wEAABcBAAAHQAAAG1vZHVsZV9ib3VuZGFyaWVzL2JvdW5kYXJ5LnB5IiIiUnVuIGFmdGVyIHZhbGlkYXRpbmcgdGhlIHBhY2thZ2UgbWFuaWZlc3RzIGZvcm0gYSBEQUcuIiIiCmZyb20gY29sbGVjdGlvbnMuYWJjIGltcG9ydCBDYWxsYWJsZSwgSXRlcmFibGUsIE1hcHBpbmcsIFNldApmcm9tIGRhdGFjbGFzc2VzIGltcG9ydCBkYXRhY2xhc3MKCgpAZGF0YWNsYXNzKGZyb3plbj1UcnVlKQpjbGFzcyBSZWZlcmVuY2U6CiAgICBzb3VyY2U6IHN0cgogICAgdGFyZ2V0OiBzdHIKICAgIGV4cG9ydGVkOiBib29sICAjIFZpc2liaWxpdHkgb2YgdGhlIHN5bWJvbCBpbiB0aGUgdGFyZ2V0IHBhY2thZ2UuCgoKZGVmIHZlcmlmeShyb290OiBzdHIsIGRlcHM6IE1hcHBpbmdbc3RyLCBTZXRbc3RyXV0sIHJlZnM6IEl0ZXJhYmxlW1JlZmVyZW5jZV0sCiAgICAgICAgICAgYm9vdF9hbmRfdGVzdDogQ2FsbGFibGVbW3N0ciwgU2V0W3N0cl1dLCBib29sXSkgLT4gc3RyOgogICAgbG9hZGVkOiBzZXRbc3RyXSA9IHNldCgpCiAgICBwZW5kaW5nID0gW3Jvb3RdCiAgICB3aGlsZSBwZW5kaW5nOgogICAgICAgIHBhY2thZ2UgPSBwZW5kaW5nLnBvcCgpCiAgICAgICAgaWYgcGFja2FnZSBub3QgaW4gbG9hZGVkOgogICAgICAgICAgICBsb2FkZWQuYWRkKHBhY2thZ2UpCiAgICAgICAgICAgIHBlbmRpbmcuZXh0ZW5kKGRlcHNbcGFja2FnZV0pCgogICAgZm9yIHJlZiBpbiByZWZzOgogICAgICAgIGlmIHJlZi5zb3VyY2Ugbm90IGluIGxvYWRlZCBvciByZWYuc291cmNlID09IHJlZi50YXJnZXQ6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgaWYgcmVmLnRhcmdldCBub3QgaW4gZGVwc1tyZWYuc291cmNlXToKICAgICAgICAgICAgcmV0dXJuICJ1bmRlY2xhcmVkIgogICAgICAgIGlmIG5vdCByZWYuZXhwb3J0ZWQ6CiAgICAgICAgICAgIHJldHVybiAicHJpdmF0ZSIKCiAgICByZXR1cm4gInBhc3MiIGlmIGJvb3RfYW5kX3Rlc3Qocm9vdCwgbG9hZGVkKSBlbHNlICJpc29sYXRpb24iCgoKIyBTdXBwbHkgcmVzb2x2ZWQgcmVmZXJlbmNlcyBmcm9tIHlvdXIgYnVpbGQgdG9vbHMuIFJ1biB0aGUgY2FsbGJhY2sgaW4KIyBhIGZyZXNoIHByb2Nlc3Mgd2l0aCBvbmx5IHRoZSBsaXN0ZWQgcGFja2FnZXMgYW5kIGV4dGVybmFsIGxpYnJhcmllcy4KUEsDBBQAAAAAAAAAIQAkHyfJRQQAAEUEAAAZAAAAbW9kdWxlX2JvdW5kYXJpZXMvTElDRU5TRU1JVCBMaWNlbnNlCgpDb3B5cmlnaHQgKGMpIDIwMjYgQXJjaGl0ZWN0dXJlIGJ5IEV4YW1wbGUgY29udHJpYnV0b3JzCgpQZXJtaXNzaW9uIGlzIGhlcmVieSBncmFudGVkLCBmcmVlIG9mIGNoYXJnZSwgdG8gYW55IHBlcnNvbiBvYnRhaW5pbmcgYSBjb3B5Cm9mIHRoaXMgc29mdHdhcmUgYW5kIGFzc29jaWF0ZWQgZG9jdW1lbnRhdGlvbiBmaWxlcyAodGhlICJTb2Z0d2FyZSIpLCB0byBkZWFsCmluIHRoZSBTb2Z0d2FyZSB3aXRob3V0IHJlc3RyaWN0aW9uLCBpbmNsdWRpbmcgd2l0aG91dCBsaW1pdGF0aW9uIHRoZSByaWdodHMKdG8gdXNlLCBjb3B5LCBtb2RpZnksIG1lcmdlLCBwdWJsaXNoLCBkaXN0cmlidXRlLCBzdWJsaWNlbnNlLCBhbmQvb3Igc2VsbApjb3BpZXMgb2YgdGhlIFNvZnR3YXJlLCBhbmQgdG8gcGVybWl0IHBlcnNvbnMgdG8gd2hvbSB0aGUgU29mdHdhcmUgaXMKZnVybmlzaGVkIHRvIGRvIHNvLCBzdWJqZWN0IHRvIHRoZSBmb2xsb3dpbmcgY29uZGl0aW9uczoKClRoZSBhYm92ZSBjb3B5cmlnaHQgbm90aWNlIGFuZCB0aGlzIHBlcm1pc3Npb24gbm90aWNlIHNoYWxsIGJlIGluY2x1ZGVkIGluIGFsbApjb3BpZXMgb3Igc3Vic3RhbnRpYWwgcG9ydGlvbnMgb2YgdGhlIFNvZnR3YXJlLgoKVEhFIFNPRlRXQVJFIElTIFBST1ZJREVEICJBUyBJUyIsIFdJVEhPVVQgV0FSUkFOVFkgT0YgQU5ZIEtJTkQsIEVYUFJFU1MgT1IKSU1QTElFRCwgSU5DTFVESU5HIEJVVCBOT1QgTElNSVRFRCBUTyBUSEUgV0FSUkFOVElFUyBPRiBNRVJDSEFOVEFCSUxJVFksCkZJVE5FU1MgRk9SIEEgUEFSVElDVUxBUiBQVVJQT1NFIEFORCBOT05JTkZSSU5HRU1FTlQuIElOIE5PIEVWRU5UIFNIQUxMIFRIRQpBVVRIT1JTIE9SIENPUFlSSUdIVCBIT0xERVJTIEJFIExJQUJMRSBGT1IgQU5ZIENMQUlNLCBEQU1BR0VTIE9SIE9USEVSCkxJQUJJTElUWSwgV0hFVEhFUiBJTiBBTiBBQ1RJT04gT0YgQ09OVFJBQ1QsIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HIEZST00sCk9VVCBPRiBPUiBJTiBDT05ORUNUSU9OIFdJVEggVEhFIFNPRlRXQVJFIE9SIFRIRSBVU0UgT1IgT1RIRVIgREVBTElOR1MgSU4gVEhFClNPRlRXQVJFLgpQSwECFAMUAAAAAAAAACEAQfFVdowAAACMAAAAHQAAAAAAAAAAAAAAgAEAAAAAbW9kdWxlX2JvdW5kYXJpZXMvY29udHJhY3QucHlQSwECFAMUAAAAAAAAACEAYEmhb64AAACuAAAAHAAAAAAAAAAAAAAAgAHHAAAAbW9kdWxlX2JvdW5kYXJpZXMvYWRhcHRlci5weVBLAQIUAxQAAAAAAAAAIQDc31UZkgAAAJIAAAAbAAAAAAAAAAAAAACAAa8BAABtb2R1bGVfYm91bmRhcmllcy9zb3VyY2UucHlQSwECFAMUAAAAAAAAACEAihMsytMAAADTAAAAGAAAAAAAAAAAAAAAgAF6AgAAbW9kdWxlX2JvdW5kYXJpZXMvYXBwLnB5UEsBAhQDFAAAAAAAAAAhAOvrHx96AAAAegAAABwAAAAAAAAAAAAAAIABgwMAAG1vZHVsZV9ib3VuZGFyaWVzL3ByZXZpZXcucHlQSwECFAMUAAAAAAAAACEAajuRo6wAAACsAAAAHQAAAAAAAAAAAAAAgAE3BAAAbW9kdWxlX2JvdW5kYXJpZXMvdmFsaWRhdGUucHlQSwECFAMUAAAAAAAAACEADfomUp4AAACeAAAAGgAAAAAAAAAAAAAAgAEeBQAAbW9kdWxlX2JvdW5kYXJpZXMvd3JpdGUucHlQSwECFAMUAAAAAAAAACEAScFP1poAAACaAAAAHwAAAAAAAAAAAAAAgAH0BQAAbW9kdWxlX2JvdW5kYXJpZXMvcGFja2FnZXMuanNvblBLAQIUAxQAAAAAAAAAIQAAiVjtPwIAAD8CAAAbAAAAAAAAAAAAAACAAcsGAABtb2R1bGVfYm91bmRhcmllcy9pbXBhY3QucHlQSwECFAMUAAAAAAAAACEA8Oxu21wEAABcBAAAHQAAAAAAAAAAAAAAgAFDCQAAbW9kdWxlX2JvdW5kYXJpZXMvYm91bmRhcnkucHlQSwECFAMUAAAAAAAAACEAJB8nyUUEAABFBAAAGQAAAAAAAAAAAAAAgAHaDQAAbW9kdWxlX2JvdW5kYXJpZXMvTElDRU5TRVBLBQYAAAAACwALACkDAABWEgAAAAA="}, {"name": "module_boundaries", "parts": [{"name": "contract.ts", "code": "// A successful read returns the complete value, including an empty one.\nexport type Read = (key: string) => Uint8Array;\n", "checks": {}}, {"name": "adapter.ts", "code": "import type { Read } from \"./contract.ts\";\nimport type { Fetch } from \"./source.ts\";\n\nexport function adapt(fetch: Fetch): Read {\n  return (key) => {\n    const chunks = Array.from(fetch(key), chunk => chunk.slice());\n    const size = chunks.reduce((n, chunk) => n + chunk.length, 0);\n    const value = new Uint8Array(size);\n    let offset = 0;\n    for (const chunk of chunks) {\n      value.set(chunk, offset);\n      offset += chunk.length;\n    }\n    return value;\n  };\n}\n", "checks": {"10": "notify"}}, {"name": "source.ts", "code": "// Supply the native driver here. Chunks arrive in order.\nexport type Fetch = (key: string) => Iterable<Uint8Array>;\n", "checks": {}}, {"name": "app.ts", "code": "import { adapt } from \"./adapter.ts\";\nimport type { Read } from \"./contract.ts\";\nimport type { Fetch } from \"./source.ts\";\n\nexport function assemble(fetch: Fetch): Read {\n  // Bind at startup. Pass the resulting function to each consumer.\n  return adapt(fetch);\n}\n", "checks": {"6": "wire"}}, {"name": "preview.ts", "code": "import type { Read } from \"./contract.ts\";\n\nexport function preview(read: Read, key: string, limit: number): Uint8Array {\n  return read(key).slice(0, Math.max(0, limit));\n}\n", "checks": {}}, {"name": "validate.ts", "code": "import type { Read } from \"./contract.ts\";\n\nexport function validate(read: Read, key: string, accept: (value: Uint8Array) => boolean): boolean {\n  return accept(read(key));\n}\n", "checks": {}}, {"name": "write.ts", "code": "import type { Read } from \"./contract.ts\";\n\nexport function write(read: Read, key: string, sink: (value: Uint8Array) => void): void {\n  sink(read(key));\n}\n", "checks": {}}, {"name": "packages.json", "code": "{\n  \"preview\": [\"contract\"],\n  \"validate\": [\"contract\"],\n  \"write\": [\"contract\"],\n  \"contract\": [],\n  \"adapter\": [\"contract\", \"source\"],\n  \"source\": []\n}\n", "checks": {}}, {"name": "impact.ts", "code": "export function impact(deps: ReadonlyMap<string, Iterable<string>>, changed: string): Set<string> {\n  const callers = new Map<string, Set<string>>();\n  for (const name of deps.keys()) callers.set(name, new Set());\n  for (const [caller, targets] of deps) {\n    for (const target of targets) {\n      const users = callers.get(target);\n      if (!users) throw new Error(\"Unknown target \" + target);\n      users.add(caller);\n    }\n  }\n\n  if (!callers.has(changed)) throw new Error(\"Unknown module \" + changed);\n  const affected = new Set([changed]);\n  const pending = [changed];\n  while (pending.length) {\n    const current = pending.pop()!;\n    for (const caller of callers.get(current)!) {\n      if (affected.has(caller)) continue;\n      affected.add(caller);\n      pending.push(caller);\n    }\n  }\n  return affected;\n}\n", "checks": {"7": "reverse", "18": "visit"}}, {"name": "boundary.ts", "code": "// Run after validating the package manifests form a DAG.\nexport type Reference = {\n  source: string;\n  target: string;\n  exported: boolean; // Visibility of the symbol in the target package.\n};\n\nexport function verify(\n  root: string,\n  deps: ReadonlyMap<string, ReadonlySet<string>>,\n  refs: Iterable<Reference>,\n  bootAndTest: (root: string, loaded: ReadonlySet<string>) => boolean,\n): \"undeclared\" | \"private\" | \"isolation\" | \"pass\" {\n  const loaded = new Set<string>();\n  const pending = [root];\n  while (pending.length) {\n    const pkg = pending.pop()!;\n    if (loaded.has(pkg)) continue;\n    const direct = deps.get(pkg);\n    if (!direct) throw new Error(\"Missing manifest for \" + pkg);\n    loaded.add(pkg);\n    for (const target of direct) pending.push(target);\n  }\n\n  for (const ref of refs) {\n    if (!loaded.has(ref.source) || ref.source === ref.target) continue;\n    if (!deps.get(ref.source)!.has(ref.target)) return \"undeclared\";\n    if (!ref.exported) return \"private\";\n  }\n\n  return bootAndTest(root, loaded) ? \"pass\" : \"isolation\";\n}\n\n// Supply resolved references from your build tools. Run the callback in\n// a fresh process with only the listed packages and external libraries.\n", "checks": {"27": "private", "26": "input", "30": "output"}}], "zip": "UEsDBBQAAAAAAAAAIQCXYIZgeQAAAHkAAAAdAAAAbW9kdWxlX2JvdW5kYXJpZXMvY29udHJhY3QudHMvLyBBIHN1Y2Nlc3NmdWwgcmVhZCByZXR1cm5zIHRoZSBjb21wbGV0ZSB2YWx1ZSwgaW5jbHVkaW5nIGFuIGVtcHR5IG9uZS4KZXhwb3J0IHR5cGUgUmVhZCA9IChrZXk6IHN0cmluZykgPT4gVWludDhBcnJheTsKUEsDBBQAAAAAAAAAIQAV+CRw1wEAANcBAAAcAAAAbW9kdWxlX2JvdW5kYXJpZXMvYWRhcHRlci50c2ltcG9ydCB0eXBlIHsgUmVhZCB9IGZyb20gIi4vY29udHJhY3QudHMiOwppbXBvcnQgdHlwZSB7IEZldGNoIH0gZnJvbSAiLi9zb3VyY2UudHMiOwoKZXhwb3J0IGZ1bmN0aW9uIGFkYXB0KGZldGNoOiBGZXRjaCk6IFJlYWQgewogIHJldHVybiAoa2V5KSA9PiB7CiAgICBjb25zdCBjaHVua3MgPSBBcnJheS5mcm9tKGZldGNoKGtleSksIGNodW5rID0+IGNodW5rLnNsaWNlKCkpOwogICAgY29uc3Qgc2l6ZSA9IGNodW5rcy5yZWR1Y2UoKG4sIGNodW5rKSA9PiBuICsgY2h1bmsubGVuZ3RoLCAwKTsKICAgIGNvbnN0IHZhbHVlID0gbmV3IFVpbnQ4QXJyYXkoc2l6ZSk7CiAgICBsZXQgb2Zmc2V0ID0gMDsKICAgIGZvciAoY29uc3QgY2h1bmsgb2YgY2h1bmtzKSB7CiAgICAgIHZhbHVlLnNldChjaHVuaywgb2Zmc2V0KTsKICAgICAgb2Zmc2V0ICs9IGNodW5rLmxlbmd0aDsKICAgIH0KICAgIHJldHVybiB2YWx1ZTsKICB9Owp9ClBLAwQUAAAAAAAAACEAawTfoHUAAAB1AAAAGwAAAG1vZHVsZV9ib3VuZGFyaWVzL3NvdXJjZS50cy8vIFN1cHBseSB0aGUgbmF0aXZlIGRyaXZlciBoZXJlLiBDaHVua3MgYXJyaXZlIGluIG9yZGVyLgpleHBvcnQgdHlwZSBGZXRjaCA9IChrZXk6IHN0cmluZykgPT4gSXRlcmFibGU8VWludDhBcnJheT47ClBLAwQUAAAAAAAAACEAHujuNggBAAAIAQAAGAAAAG1vZHVsZV9ib3VuZGFyaWVzL2FwcC50c2ltcG9ydCB7IGFkYXB0IH0gZnJvbSAiLi9hZGFwdGVyLnRzIjsKaW1wb3J0IHR5cGUgeyBSZWFkIH0gZnJvbSAiLi9jb250cmFjdC50cyI7CmltcG9ydCB0eXBlIHsgRmV0Y2ggfSBmcm9tICIuL3NvdXJjZS50cyI7CgpleHBvcnQgZnVuY3Rpb24gYXNzZW1ibGUoZmV0Y2g6IEZldGNoKTogUmVhZCB7CiAgLy8gQmluZCBhdCBzdGFydHVwLiBQYXNzIHRoZSByZXN1bHRpbmcgZnVuY3Rpb24gdG8gZWFjaCBjb25zdW1lci4KICByZXR1cm4gYWRhcHQoZmV0Y2gpOwp9ClBLAwQUAAAAAAAAACEAaVQf+q0AAACtAAAAHAAAAG1vZHVsZV9ib3VuZGFyaWVzL3ByZXZpZXcudHNpbXBvcnQgdHlwZSB7IFJlYWQgfSBmcm9tICIuL2NvbnRyYWN0LnRzIjsKCmV4cG9ydCBmdW5jdGlvbiBwcmV2aWV3KHJlYWQ6IFJlYWQsIGtleTogc3RyaW5nLCBsaW1pdDogbnVtYmVyKTogVWludDhBcnJheSB7CiAgcmV0dXJuIHJlYWQoa2V5KS5zbGljZSgwLCBNYXRoLm1heCgwLCBsaW1pdCkpOwp9ClBLAwQUAAAAAAAAACEAMaTeFq8AAACvAAAAHQAAAG1vZHVsZV9ib3VuZGFyaWVzL3ZhbGlkYXRlLnRzaW1wb3J0IHR5cGUgeyBSZWFkIH0gZnJvbSAiLi9jb250cmFjdC50cyI7CgpleHBvcnQgZnVuY3Rpb24gdmFsaWRhdGUocmVhZDogUmVhZCwga2V5OiBzdHJpbmcsIGFjY2VwdDogKHZhbHVlOiBVaW50OEFycmF5KSA9PiBib29sZWFuKTogYm9vbGVhbiB7CiAgcmV0dXJuIGFjY2VwdChyZWFkKGtleSkpOwp9ClBLAwQUAAAAAAAAACEAW461VpsAAACbAAAAGgAAAG1vZHVsZV9ib3VuZGFyaWVzL3dyaXRlLnRzaW1wb3J0IHR5cGUgeyBSZWFkIH0gZnJvbSAiLi9jb250cmFjdC50cyI7CgpleHBvcnQgZnVuY3Rpb24gd3JpdGUocmVhZDogUmVhZCwga2V5OiBzdHJpbmcsIHNpbms6ICh2YWx1ZTogVWludDhBcnJheSkgPT4gdm9pZCk6IHZvaWQgewogIHNpbmsocmVhZChrZXkpKTsKfQpQSwMEFAAAAAAAAAAhAEnBT9aaAAAAmgAAAB8AAABtb2R1bGVfYm91bmRhcmllcy9wYWNrYWdlcy5qc29uewogICJwcmV2aWV3IjogWyJjb250cmFjdCJdLAogICJ2YWxpZGF0ZSI6IFsiY29udHJhY3QiXSwKICAid3JpdGUiOiBbImNvbnRyYWN0Il0sCiAgImNvbnRyYWN0IjogW10sCiAgImFkYXB0ZXIiOiBbImNvbnRyYWN0IiwgInNvdXJjZSJdLAogICJzb3VyY2UiOiBbXQp9ClBLAwQUAAAAAAAAACEAvfBMDTEDAAAxAwAAGwAAAG1vZHVsZV9ib3VuZGFyaWVzL2ltcGFjdC50c2V4cG9ydCBmdW5jdGlvbiBpbXBhY3QoZGVwczogUmVhZG9ubHlNYXA8c3RyaW5nLCBJdGVyYWJsZTxzdHJpbmc+PiwgY2hhbmdlZDogc3RyaW5nKTogU2V0PHN0cmluZz4gewogIGNvbnN0IGNhbGxlcnMgPSBuZXcgTWFwPHN0cmluZywgU2V0PHN0cmluZz4+KCk7CiAgZm9yIChjb25zdCBuYW1lIG9mIGRlcHMua2V5cygpKSBjYWxsZXJzLnNldChuYW1lLCBuZXcgU2V0KCkpOwogIGZvciAoY29uc3QgW2NhbGxlciwgdGFyZ2V0c10gb2YgZGVwcykgewogICAgZm9yIChjb25zdCB0YXJnZXQgb2YgdGFyZ2V0cykgewogICAgICBjb25zdCB1c2VycyA9IGNhbGxlcnMuZ2V0KHRhcmdldCk7CiAgICAgIGlmICghdXNlcnMpIHRocm93IG5ldyBFcnJvcigiVW5rbm93biB0YXJnZXQgIiArIHRhcmdldCk7CiAgICAgIHVzZXJzLmFkZChjYWxsZXIpOwogICAgfQogIH0KCiAgaWYgKCFjYWxsZXJzLmhhcyhjaGFuZ2VkKSkgdGhyb3cgbmV3IEVycm9yKCJVbmtub3duIG1vZHVsZSAiICsgY2hhbmdlZCk7CiAgY29uc3QgYWZmZWN0ZWQgPSBuZXcgU2V0KFtjaGFuZ2VkXSk7CiAgY29uc3QgcGVuZGluZyA9IFtjaGFuZ2VkXTsKICB3aGlsZSAocGVuZGluZy5sZW5ndGgpIHsKICAgIGNvbnN0IGN1cnJlbnQgPSBwZW5kaW5nLnBvcCgpITsKICAgIGZvciAoY29uc3QgY2FsbGVyIG9mIGNhbGxlcnMuZ2V0KGN1cnJlbnQpISkgewogICAgICBpZiAoYWZmZWN0ZWQuaGFzKGNhbGxlcikpIGNvbnRpbnVlOwogICAgICBhZmZlY3RlZC5hZGQoY2FsbGVyKTsKICAgICAgcGVuZGluZy5wdXNoKGNhbGxlcik7CiAgICB9CiAgfQogIHJldHVybiBhZmZlY3RlZDsKfQpQSwMEFAAAAAAAAAAhAK2wiMquBAAArgQAAB0AAABtb2R1bGVfYm91bmRhcmllcy9ib3VuZGFyeS50cy8vIFJ1biBhZnRlciB2YWxpZGF0aW5nIHRoZSBwYWNrYWdlIG1hbmlmZXN0cyBmb3JtIGEgREFHLgpleHBvcnQgdHlwZSBSZWZlcmVuY2UgPSB7CiAgc291cmNlOiBzdHJpbmc7CiAgdGFyZ2V0OiBzdHJpbmc7CiAgZXhwb3J0ZWQ6IGJvb2xlYW47IC8vIFZpc2liaWxpdHkgb2YgdGhlIHN5bWJvbCBpbiB0aGUgdGFyZ2V0IHBhY2thZ2UuCn07CgpleHBvcnQgZnVuY3Rpb24gdmVyaWZ5KAogIHJvb3Q6IHN0cmluZywKICBkZXBzOiBSZWFkb25seU1hcDxzdHJpbmcsIFJlYWRvbmx5U2V0PHN0cmluZz4+LAogIHJlZnM6IEl0ZXJhYmxlPFJlZmVyZW5jZT4sCiAgYm9vdEFuZFRlc3Q6IChyb290OiBzdHJpbmcsIGxvYWRlZDogUmVhZG9ubHlTZXQ8c3RyaW5nPikgPT4gYm9vbGVhbiwKKTogInVuZGVjbGFyZWQiIHwgInByaXZhdGUiIHwgImlzb2xhdGlvbiIgfCAicGFzcyIgewogIGNvbnN0IGxvYWRlZCA9IG5ldyBTZXQ8c3RyaW5nPigpOwogIGNvbnN0IHBlbmRpbmcgPSBbcm9vdF07CiAgd2hpbGUgKHBlbmRpbmcubGVuZ3RoKSB7CiAgICBjb25zdCBwa2cgPSBwZW5kaW5nLnBvcCgpITsKICAgIGlmIChsb2FkZWQuaGFzKHBrZykpIGNvbnRpbnVlOwogICAgY29uc3QgZGlyZWN0ID0gZGVwcy5nZXQocGtnKTsKICAgIGlmICghZGlyZWN0KSB0aHJvdyBuZXcgRXJyb3IoIk1pc3NpbmcgbWFuaWZlc3QgZm9yICIgKyBwa2cpOwogICAgbG9hZGVkLmFkZChwa2cpOwogICAgZm9yIChjb25zdCB0YXJnZXQgb2YgZGlyZWN0KSBwZW5kaW5nLnB1c2godGFyZ2V0KTsKICB9CgogIGZvciAoY29uc3QgcmVmIG9mIHJlZnMpIHsKICAgIGlmICghbG9hZGVkLmhhcyhyZWYuc291cmNlKSB8fCByZWYuc291cmNlID09PSByZWYudGFyZ2V0KSBjb250aW51ZTsKICAgIGlmICghZGVwcy5nZXQocmVmLnNvdXJjZSkhLmhhcyhyZWYudGFyZ2V0KSkgcmV0dXJuICJ1bmRlY2xhcmVkIjsKICAgIGlmICghcmVmLmV4cG9ydGVkKSByZXR1cm4gInByaXZhdGUiOwogIH0KCiAgcmV0dXJuIGJvb3RBbmRUZXN0KHJvb3QsIGxvYWRlZCkgPyAicGFzcyIgOiAiaXNvbGF0aW9uIjsKfQoKLy8gU3VwcGx5IHJlc29sdmVkIHJlZmVyZW5jZXMgZnJvbSB5b3VyIGJ1aWxkIHRvb2xzLiBSdW4gdGhlIGNhbGxiYWNrIGluCi8vIGEgZnJlc2ggcHJvY2VzcyB3aXRoIG9ubHkgdGhlIGxpc3RlZCBwYWNrYWdlcyBhbmQgZXh0ZXJuYWwgbGlicmFyaWVzLgpQSwMEFAAAAAAAAAAhACQfJ8lFBAAARQQAABkAAABtb2R1bGVfYm91bmRhcmllcy9MSUNFTlNFTUlUIExpY2Vuc2UKCkNvcHlyaWdodCAoYykgMjAyNiBBcmNoaXRlY3R1cmUgYnkgRXhhbXBsZSBjb250cmlidXRvcnMKClBlcm1pc3Npb24gaXMgaGVyZWJ5IGdyYW50ZWQsIGZyZWUgb2YgY2hhcmdlLCB0byBhbnkgcGVyc29uIG9idGFpbmluZyBhIGNvcHkKb2YgdGhpcyBzb2Z0d2FyZSBhbmQgYXNzb2NpYXRlZCBkb2N1bWVudGF0aW9uIGZpbGVzICh0aGUgIlNvZnR3YXJlIiksIHRvIGRlYWwKaW4gdGhlIFNvZnR3YXJlIHdpdGhvdXQgcmVzdHJpY3Rpb24sIGluY2x1ZGluZyB3aXRob3V0IGxpbWl0YXRpb24gdGhlIHJpZ2h0cwp0byB1c2UsIGNvcHksIG1vZGlmeSwgbWVyZ2UsIHB1Ymxpc2gsIGRpc3RyaWJ1dGUsIHN1YmxpY2Vuc2UsIGFuZC9vciBzZWxsCmNvcGllcyBvZiB0aGUgU29mdHdhcmUsIGFuZCB0byBwZXJtaXQgcGVyc29ucyB0byB3aG9tIHRoZSBTb2Z0d2FyZSBpcwpmdXJuaXNoZWQgdG8gZG8gc28sIHN1YmplY3QgdG8gdGhlIGZvbGxvd2luZyBjb25kaXRpb25zOgoKVGhlIGFib3ZlIGNvcHlyaWdodCBub3RpY2UgYW5kIHRoaXMgcGVybWlzc2lvbiBub3RpY2Ugc2hhbGwgYmUgaW5jbHVkZWQgaW4gYWxsCmNvcGllcyBvciBzdWJzdGFudGlhbCBwb3J0aW9ucyBvZiB0aGUgU29mdHdhcmUuCgpUSEUgU09GVFdBUkUgSVMgUFJPVklERUQgIkFTIElTIiwgV0lUSE9VVCBXQVJSQU5UWSBPRiBBTlkgS0lORCwgRVhQUkVTUyBPUgpJTVBMSUVELCBJTkNMVURJTkcgQlVUIE5PVCBMSU1JVEVEIFRPIFRIRSBXQVJSQU5USUVTIE9GIE1FUkNIQU5UQUJJTElUWSwKRklUTkVTUyBGT1IgQSBQQVJUSUNVTEFSIFBVUlBPU0UgQU5EIE5PTklORlJJTkdFTUVOVC4gSU4gTk8gRVZFTlQgU0hBTEwgVEhFCkFVVEhPUlMgT1IgQ09QWVJJR0hUIEhPTERFUlMgQkUgTElBQkxFIEZPUiBBTlkgQ0xBSU0sIERBTUFHRVMgT1IgT1RIRVIKTElBQklMSVRZLCBXSEVUSEVSIElOIEFOIEFDVElPTiBPRiBDT05UUkFDVCwgVE9SVCBPUiBPVEhFUldJU0UsIEFSSVNJTkcgRlJPTSwKT1VUIE9GIE9SIElOIENPTk5FQ1RJT04gV0lUSCBUSEUgU09GVFdBUkUgT1IgVEhFIFVTRSBPUiBPVEhFUiBERUFMSU5HUyBJTiBUSEUKU09GVFdBUkUuClBLAQIUAxQAAAAAAAAAIQCXYIZgeQAAAHkAAAAdAAAAAAAAAAAAAACAAQAAAABtb2R1bGVfYm91bmRhcmllcy9jb250cmFjdC50c1BLAQIUAxQAAAAAAAAAIQAV+CRw1wEAANcBAAAcAAAAAAAAAAAAAACAAbQAAABtb2R1bGVfYm91bmRhcmllcy9hZGFwdGVyLnRzUEsBAhQDFAAAAAAAAAAhAGsE36B1AAAAdQAAABsAAAAAAAAAAAAAAIABxQIAAG1vZHVsZV9ib3VuZGFyaWVzL3NvdXJjZS50c1BLAQIUAxQAAAAAAAAAIQAe6O42CAEAAAgBAAAYAAAAAAAAAAAAAACAAXMDAABtb2R1bGVfYm91bmRhcmllcy9hcHAudHNQSwECFAMUAAAAAAAAACEAaVQf+q0AAACtAAAAHAAAAAAAAAAAAAAAgAGxBAAAbW9kdWxlX2JvdW5kYXJpZXMvcHJldmlldy50c1BLAQIUAxQAAAAAAAAAIQAxpN4WrwAAAK8AAAAdAAAAAAAAAAAAAACAAZgFAABtb2R1bGVfYm91bmRhcmllcy92YWxpZGF0ZS50c1BLAQIUAxQAAAAAAAAAIQBbjrVWmwAAAJsAAAAaAAAAAAAAAAAAAACAAYIGAABtb2R1bGVfYm91bmRhcmllcy93cml0ZS50c1BLAQIUAxQAAAAAAAAAIQBJwU/WmgAAAJoAAAAfAAAAAAAAAAAAAACAAVUHAABtb2R1bGVfYm91bmRhcmllcy9wYWNrYWdlcy5qc29uUEsBAhQDFAAAAAAAAAAhAL3wTA0xAwAAMQMAABsAAAAAAAAAAAAAAIABLAgAAG1vZHVsZV9ib3VuZGFyaWVzL2ltcGFjdC50c1BLAQIUAxQAAAAAAAAAIQCtsIjKrgQAAK4EAAAdAAAAAAAAAAAAAACAAZYLAABtb2R1bGVfYm91bmRhcmllcy9ib3VuZGFyeS50c1BLAQIUAxQAAAAAAAAAIQAkHyfJRQQAAEUEAAAZAAAAAAAAAAAAAACAAX8QAABtb2R1bGVfYm91bmRhcmllcy9MSUNFTlNFUEsFBgAAAAALAAsAKQMAAPsUAAAAAA=="}];
+// The downloadable manifest describes the final design. Each earlier
+// design adds just one outgoing reference from the contract.
+;(()=>{
+  const T=translate, narrow=matchMedia('(max-width:760px)');
+  const stable=JSON.parse(files[0].parts.find(p=>p.name==='packages.json').code);
+  const ids=Object.keys(stable);
+  const consumers=['preview','validate','write'];
+  let stage=0, lens=0, change=1, startup=1;
 
-  function reachable(graph,roots){
-    const active=new Set();
-    function collect(id){
-      if(active.has(id))return;
-      active.add(id);
-      graph[id].forEach(collect);
-    }
-    roots.forEach(collect);
-    return active;
+  function design(i){
+    return i===2?stable:{...stable,contract:[i===0?'source':'adapter']};
   }
-
-  // Follow references backward from a changed package. The distance also
-  // gives the animation order. A cycle never visits the same package twice.
-  function impact(graph,changed){
-    const callers=Object.fromEntries(Object.keys(graph).map(id=>[id,[]]));
-    for(const [id,targets] of Object.entries(graph)){
-      for(const target of targets)callers[target].push(id);
+  function impact(graph,root){
+    const callers=Object.fromEntries(ids.map(id=>[id,[]]));
+    for(const [id,deps] of Object.entries(graph)){
+      for(const dep of deps)callers[dep].push(id);
     }
-    const depth=new Map([[changed,0]]);
+    const depth=new Map([[root,0]]);
     for(const [id,level] of depth){
       for(const caller of callers[id])if(!depth.has(caller))depth.set(caller,level+1);
     }
     return depth;
   }
-
-  function initComparison(){
-    const T=translate, layouts=$$('#layouts button'), changes=$$('#changes button');
-    const points={buyer:[80,40],editor:[250,40],stock:[80,127],catalog:[250,127],shop:[165,218]};
-    const ids=Object.keys(points);
-    let selected=1, changed='catalog';
-
-    // Compare the same slice in all three drawings. The coupled design
-    // adds a single reference. Deployment alone never changes the graph.
-    function project(coupled){
-      const graph=Object.fromEntries(ids.map(id=>[id,deps[id].filter(to=>points[to])]));
-      if(coupled)graph.shop.push('catalog');
-      const edges=ids.flatMap(from=>graph[from]
-        .filter(to=>!(from==='buyer'&&to==='shop'))
-        .map(to=>[from,to]));
-      return {edges,depth:impact(graph,changed)};
-    }
-
-    function diagram(index,model,names){
-      const distributed=index===2;
-      const path=(d,color,width=2,extra='')=>`<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" fill="none" ${extra}/>`;
-      const frame=(x,y,w,h)=>path(`M${x+8} ${y}q${w*.5} -2 ${w-16} 0q9 0 8 9l1 ${h-18}q0 10 -9 9q${-w*.5} 2 ${16-w} 0q-9 0 -8 -10l-1 ${19-h}q0 -10 9 -9z`,'#546861',1.7);
-      let svg='<svg viewBox="0 0 330 258" aria-hidden="true">';
-      if(distributed){
-        for(const [x,y] of Object.values(points))svg+=frame(x-72,y-30,144,60);
-      }else svg+=frame(6,6,318,246);
-      for(const [from,to] of model.edges){
-        const [x,y]=points[from], [tx,ty]=points[to];
-        const back=from==='shop', diag=to==='shop';
-        const onPath=model.depth.get(from)===model.depth.get(to)+1;
-        const color=back?'#ae4318':onPath?'#11634d':'#7d9389';
-        const gap=distributed?32:23;
-        const X=diag?tx+Math.sign(x-tx)*41:tx,Y=ty-gap;
-        const line=back?'M227 218 Q309 214 309 176 Q309 161 287 151':
-          diag?`M${x} ${y+gap} Q${x+Math.sign(tx-x)*4} ${Y-14} ${X} ${Y}`:
-          `M${x} ${y+gap}q2 10 0 ${Y-y-gap}`;
-        const tip=back?'M297 150l-10 1 5 9':
-          diag?`M${X-Math.sign(tx-x)*10} ${Y+2}l${Math.sign(tx-x)*10} -2 ${-Math.sign(tx-x)*4} -9`:`M${X-6} ${Y-8}l6 8 6 -8`;
-        svg+=path(line,color,onPath?2.8:2,distributed?'stroke-dasharray="4 4"':'')+path(tip,color);
-      }
-      ids.forEach((id,i)=>{
-        const [x,y]=points[id], hit=changed===id, active=model.depth.has(id);
-        const stroke=hit?'#a23c10':active?'#11634d':'#64776f';
-        const fill=hit?'#ffe0c1':active?'#d3efdf':'#fafbf7';
-        const timing=active&&!hit?`class="affected" style="--delay:${model.depth.get(id)*100}ms"`:'';
-        svg+=`<g ${timing} data-unit="${id}" data-affected="${active}">`+
-          sketchBox(150+index*5+i,x,y,123,40,stroke,fill,active,hit)+
-          `<text x="${x}" y="${y+6}" fill="${stroke}">${names[id]}</text></g>`;
-      });
-      return svg+'</svg>';
-    }
-
-    function render(){
-      const names={buyer:T('Checkout'),editor:T('Edit product'),stock:T('Inventory'),catalog:T('Catalog'),shop:T('Shop data')};
-      const coupled=project(true),modular=project(false);
-      changes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.change===changed)));
-      layouts.forEach((button,i)=>{
-        const graph=i===0?coupled:modular;
-        button.setAttribute('aria-pressed',String(i===selected));
-        const mini=button.querySelector('.mini');
-        mini.innerHTML=diagram(i,graph,names);
-        mini.setAttribute('role','img');
-        mini.setAttribute('aria-label',graph.edges.map(([a,b])=>names[a]+' → '+names[b]).join(', '));
-        button.querySelector('.scope').textContent=T('Check {0} of {1}',graph.depth.size,ids.length);
-      });
-      const catalog=[
-        T('<strong>One call pulls checkout into the change.</strong> Shop data uses the catalog to format a label. Inventory uses shop data, and checkout uses inventory. Move that formatting to the product editor to break the cycle.'),
-        T('<strong>One fewer dependency, three fewer modules to check.</strong> Shop data no longer calls the catalog. Only the catalog and its editor remain in scope. Five separate services would give the same result.'),
-        T('<strong>Same dependencies, separate releases.</strong> Splitting the five modules into services leaves the same two to check. The dashed calls now cross the network.')
-      ];
-      const shared=[
-        T('<strong>Both branches use shop data.</strong> A change to its contract can reach every module, even without the extra call to the catalog.'),
-        T('<strong>Some changes really are system-wide.</strong> Both branches depend on shop data. Removing the cycle cannot remove a dependency the features actually need.'),
-        T('<strong>Deployment boundaries cannot protect a shared contract.</strong> All five services may need checking. They can deploy separately if their versions remain compatible.')
-      ];
-      $('#insight').innerHTML=(changed==='catalog'?catalog:shared)[selected];
-    }
-    changes.forEach(b=>b.onclick=()=>{changed=b.dataset.change;render();document.dispatchEvent(new Event('changeexample'))});
-    layouts.forEach((b,i)=>b.onclick=()=>{selected=i;render()});
-    document.addEventListener('localechange',render);
-    render();
+  function labels(){
+    return {preview:T('Preview'),validate:T('Validate'),write:T('Export'),
+      contract:T('Read contract'),adapter:T('Adapter'),source:T('Data source')};
   }
-
-  // A single layout serves all three views. Only the overlays and selected
-  // dependency closure change. The deployment boundary stays in place.
-  function initOverview(){
-    const T=translate, views=$$('#views button');
-    const narrow=matchMedia('(max-width:760px)');
-    const teal='#106453', amber='#a24117', ink='#233f39', gray='#61786e';
-    let view=0, feature='app', changed='catalog';
-    const entries=['buyer','settings','editor','preview'];
-    const support=['stock','forms','catalog','price'];
-    const foundation=['shop','platform'];
-
-    function render(refocus=false){
-      const mobile=narrow.matches, org=view===0, tracing=view===1, runtime=view===2;
-      const names={
-        buyer:T('Buyer checkout'),settings:T('Store settings'),
-        editor:T('Product editor'),preview:T('Price preview'),
-        stock:T('Inventory'),forms:T('Admin forms'),
-        catalog:T('Catalog'),price:T('Pricing'),
-        shop:T('Shop identity'),platform:T('Platform utilities')
-      };
-      const full=runtime&&feature==='app';
-      const active=tracing?impact(deps,changed):reachable(deps,full?entries:runtime?[feature]:[]);
-      const w=mobile?404:1000, h=mobile?369:417;
-      const x=mobile?[60,153,251,344]:[227,433,651,857];
-      const middle=(x[1]+x[2])/2, groups=[(x[0]+x[1])/2,(x[2]+x[3])/2];
-      const y=mobile?[143,237,321]:[165,267,360];
-      const bw=mobile?81:175, bh=mobile?48:49;
-      const coords={};
-      [entries,support,foundation].forEach((row,level)=>row.forEach((id,i)=>{
-        coords[id]={x:level===2?groups[i]:x[i],y:y[level],width:level===2?bw*1.48:bw};
-      }));
-      const label=(X,Y,t,c=ink,cls='')=>`<text x="${X}" y="${Y}" fill="${c}" class="${cls}">${t}</text>`;
-      const stroke=(d,color,thick=2,attrs='')=>`<path d="${d}" stroke="${color}" fill="none" stroke-width="${thick}" stroke-linejoin="round" stroke-linecap="round" ${attrs}/>`;
-      const arrow=(a,b,c,d,color,delay=0)=>{
-        const k=(b+d)/2;
-        const line=`M${a} ${b} C${a} ${k+3} ${c} ${k-3} ${c} ${d}`;
-        return stroke(line,color,2.2,`pathLength="1" class="route" style="--wait:${delay}s"`)+
-          stroke(`M${c-5} ${d-7}l5 7 5 -7`,color,2.2);
-      };
-      let svg=`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${T('Shopify Core · one deployment')}">`;
-      svg+=stroke(`M21 19 Q${w*.45} 15 ${w-24} 19 Q${w-9} 19 ${w-10} 34 L${w-9} ${h-24} Q${w-10} ${h-10} ${w-24} ${h-10} Q${w/2} ${h-6} 22 ${h-10} Q9 ${h-10} 10 ${h-25} L9 34 Q9 20 21 19Z`,ink,2.1);
-      svg+=label(mobile?81:105,24,'Shopify Core',ink,'boundary');
-      svg+=label(w-(mobile?86:123),24,T('One deployment'),ink,'boundary');
-      const rootY=mobile?56:58;
-      const muted=!org&&!full?' class="muted"':'';
-      const rootWidth=mobile?222:329;
-      svg+=`<g role="button" tabindex="0" data-entry="app" aria-pressed="${full}" aria-label="${T('Start the whole application')}"${muted}>`
-          +sketchBox(61,middle,rootY,rootWidth,39,amber,'#fff0df',true,full)
-          +`<rect class="focusRing" x="${middle-rootWidth/2-3}" y="${rootY-22}" width="${rootWidth+6}" height="45" rx="9" fill="transparent"/>`
-          +label(middle,rootY+6,T('App entry · wire features'),amber)+'</g>';
-      if(!mobile){
-        const tiers=[T('Features'),T('Support'),T('Foundation')];
-        tiers.forEach((t,i)=>{svg+=label(69,y[i]+6,t,gray,'tier')});
-      }
-      const groupText=[T('Checkout component'),T('Products component')];
-      groups.forEach((cx,i)=>{
-        const width=mobile?188:401;
-        const top=y[0]-(mobile?44:51), height=mobile?77:88;
-        const color=org?(i?'#406997':teal):'#849d92';
-        const fill=org?(i?'#edf4fb':'#e4f3eb'):'#f5f8f3';
-        svg+='<g'+(runtime&&!active.has(entries[i*2])&&!active.has(entries[i*2+1])?' class="muted"':'')+'>';
-        const from=middle+(i?1:-1)*(mobile?79:114);
-        const to=cx+(i?1:-1)*(mobile?0:48);
-        svg+=arrow(from,rootY+22,to,top-10,org||full?amber:'#d1ddd6');
-        svg+=`<rect x="${cx-width/2}" y="${top}" width="${width}" height="${height}" rx="11" stroke="${color}" stroke-width="${org?2.3:1.6}" stroke-dasharray="7 5" fill="${fill}"/>`;
-        svg+=label(cx,top+5,groupText[i],color,'boundary')+'</g>';
-      });
-      if(!org){
-        for(const level of [0,1]){
-          const lineY=(y[level]+y[level+1])/2+3;
-          svg+=stroke(`M17 ${lineY}H${w-17}`,'#c4d1ca',1.4,'stroke-dasharray="3 6"');
-        }
-      }
-      for(const [from,targets] of Object.entries(deps)){
-        const a=coords[from];
-        const faint=!org&&!active.has(from);
-        for(const to of targets){
-          if(to==='shop'&&entries.includes(from))continue;
-          const b=coords[to];
-          const direction=Math.sign(b.x-a.x);
-          const start=a.x+direction*(mobile?20:43);
-          const target=b.x+(to==='shop'&&from==='forms'?0:-direction*(mobile?26:62));
-          const color=org?'#8caaa0':faint||tracing&&!active.has(to)?'#d5ddd8':teal;
-          svg+=arrow(start,a.y+bh/2+(entries.includes(from)?(mobile?11:15):4),target,b.y-bh/2-5,color,entries.includes(from)?0:.24);
-        }
-      }
-      for(const [i,[id,pos]] of Object.entries(coords).entries()){
-        const {x:cx,y:cy,width}=pos;
-        const entry=entries.includes(id), selected=tracing?id===changed:runtime&&feature===id;
-        const dim=!org&&!active.has(id);
-        const blue=org&&i>=2&&i<=3;
-        const color=selected?amber:dim?gray:blue?'#345c8b':org&&!entry?gray:teal;
-        const fill=selected?'#ffead0':dim?'#fafaf7':blue?'#ddebfa':org&&!entry?'#f5f9f4':'#dff4e8';
-        const action=entry?T('Run {0} alone',names[id]):T('Trace a change to {0}',names[id]);
-        svg+=`<g role="button" tabindex="0" data-entry="${id}" aria-label="${action}" aria-pressed="${selected}" data-package="${id}" class="${dim?'muted':''}">`;
-        svg+=sketchBox(i+70,cx,cy,width,bh,color,fill,selected||org&&entry||!org&&!dim,selected);
-        svg+=`<rect class="focusRing" x="${cx-width/2-3}" y="${cy-bh/2-3}" width="${width+6}" height="${bh+6}" fill="transparent" rx="9"/>`;
-        const words=mobile&&names[id].length>10?names[id].split(' '):[names[id]];
-        words.forEach((word,j)=>{svg+=label(cx,cy+(mobile?5:7)+(j-(words.length-1)/2)*17,word,color)});
-        svg+='</g>';
-      }
-      $('#systemMap').innerHTML=svg+'</svg>';
-      if(refocus)$('#systemMap [data-entry="'+(tracing?changed:feature)+'"]').focus({preventScroll:true});
-      views.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)));
-      $('#mapQuestion').textContent=[T('Which code belongs together?'),T('If {0} changes, what needs checking?',names[changed]),full?T('What ships in the same release?'):T('What does this test load?')][view];
-      const list=ids=>ids.filter(id=>active.has(id)).map(id=>names[id]).join(document.documentElement.lang==='en'?', ':'、');
-      const detail=runtime&&!full?list([...support,...foundation]):'';
-      const note=changed==='catalog'?T('The full graph includes price preview, which also uses the catalog.'):
-        changed==='forms'?T('Two teams share these forms. Buyer checkout does not use them.'):
-        T('Features to review include {0}.',list(entries));
-      $('#mapSummary').innerHTML=org?
-        T('<strong>Ownership follows the domain.</strong> One team maintains both checkout features, even though each can start separately.'):
-        full?T('<strong>One release · {0} packages.</strong> The app wires up all four features. Select one to see how little its test needs.',active.size):
-        runtime?T('<strong>{0} · {1} packages.</strong> The test also loads {2}. All packages still ship together.',names[feature],active.size,detail):
-        T('<strong>{0} · {1} of {2} packages.</strong> Follow arrows backward to find the features to check. {3}',names[changed],active.size,Object.keys(deps).length,note);
-      $('#advanceView').textContent=[T('Trace a change →'),T('Load all packages →'),T('Try removing the forms ↓')][view];
-    }
-
-    function selectEntry(e){
-      const target=e.target.closest('[data-entry]');
-      if(!target)return;
-      if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
-      e.preventDefault();
-      const id=target.dataset.entry;
-      if(entries.includes(id)||id==='app'){feature=id;view=2}
-      else{changed=id;view=1}
-      render(e.type==='keydown');
-    }
-    $('#systemMap').addEventListener('click',selectEntry);
-    $('#systemMap').addEventListener('keydown',selectEntry);
-    views.forEach((b,i)=>b.onclick=()=>{view=i;if(i===2)feature='app';render()});
-    $('#advanceView').onclick=()=>{
-      if(view===2){location.hash='mechanism';$('#mechanism').focus({preventScroll:true});return}
-      if(view===1)feature='app';
-      view++;render();
+  function graph(target,mode){
+    const mobile=narrow.matches, hero=mode===-1, calls=mode===1, teams=mode===2, deploy=mode===3;
+    const deps=hero?design(stage):stable;
+    const depth=impact(deps,'source'), names=labels();
+    const w=mobile?410:660, h=mobile?299:368, mid=w/2;
+    const top=mobile?51:60, center=mobile?145:177, bottom=mobile?249:303;
+    const gap=mobile?132:210, base=mobile?108:156, bh=mobile?41:51;
+    const pos={
+      preview:[mid-gap,top],validate:[mid,top],write:[mid+gap,top],
+      contract:[mid,center],adapter:[mid-base,bottom],source:[mid+base,bottom]
     };
-    document.addEventListener('changeexample',()=>{
-      changed=$('#changes [aria-pressed=true]').dataset.change;
-      if(view===1)render();
+    const teal='#136651',gray='#607771',rust='#ae451a',blue='#3e6492';
+    const text=(x,y,v,c,cls='node')=>`<text x="${x}" y="${y}" fill="${c}" class="${cls}">${v}</text>`;
+    const line=(d,c,cls='',size=2.4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${size}" class="${cls}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    let svg='';
+    function box(y,height,caption,color){
+      svg+=`<rect x="7" y="${y}" width="${w-14}" height="${height}" rx="14" stroke="${color}" stroke-width="1.8" stroke-dasharray="7 5" fill="${color}" fill-opacity=".035"/>`;
+      svg+=text(mid,y+5,caption,color,'annotation');
+    }
+    if(teams){
+      box(14,center+bh/2-2,T('Core team'),teal);
+      box(bottom-bh/2-16,bh+29,T('Integration team'),blue);
+    }
+    if(deploy)box(14,h-24,T('One release'),teal);
+
+    const width=id=>id==='contract'?(mobile?151:204):consumers.includes(id)?(mobile?111:167):(mobile?134:190);
+    const paths=[];
+    function edge(from,to){
+      paths.push(names[from]+' → '+names[to]);
+      const [x,y]=pos[from], [X,Y]=pos[to];
+      const bad=from==='contract';
+      const color=bad?rust:calls?blue:hero&&!depth.has(from)?'#9aaca3':teal;
+      const pad=bh/2+5;
+      let sx=x,sy=y+pad,ex=X,ey=Y-pad;
+      if(Y===y){
+        sx+=width(from)/2+4; ex-=width(to)/2+5;
+        svg+=line(`M${sx} ${y}Q${mid} ${y-3} ${ex} ${y}m-8 -6l8 6-8 6`,color,calls?'route':'');
+        return;
+      }
+      const up=Y<y;
+      if(consumers.includes(from)&&!calls)ex+=Math.sign(x-mid)*width(to)*.33;
+      if(up){
+        sy=y-pad;ey=Y+pad;ex-=width(to)*.18;sx+=mobile?31:47;
+      }else if(bad){
+        const side=to==='source'?1:-1;
+        sx+=side*width(from)*.42;
+        ex+=side*(mobile?12:13);
+      }
+      const v=(sy+ey)/2;
+      svg+=line(`M${sx} ${sy}C${sx} ${v+3} ${ex} ${v-3} ${ex} ${ey}`,color,bad||calls?'route':'',bad?3:2.3);
+      const tip=up?8:-8;
+      svg+=line(`M${ex-6} ${ey+tip}l6 ${-tip} 6 ${tip}`,color);
+    }
+    if(calls){
+      edge('preview','adapter');edge('adapter','source');
+    }else{
+      for(const id of ids)for(const dep of deps[id])edge(id,dep);
+    }
+    if(hero&&stage<2){
+      const label=stage===0?T('Source type'):T('Creates adapter');
+      svg+=text(stage===0?w*.787:w*.18,(center+bottom)/2+4,label,rust,'annotation');
+    }
+    if(!hero&&mode===0){
+      svg+=text(mid*.42,(center+bottom)/2+4,T('Implements'),teal,'annotation');
+    }
+    if(calls)svg+=text(mid*.41,center+6,T('Calls'),blue,'annotation');
+    ids.forEach((id,i)=>{
+      const [x,y]=pos[id];
+      const changed=hero&&id==='source',affected=hero&&depth.has(id);
+      const dim=calls&&!['preview','adapter','source'].includes(id)||hero&&!affected;
+      const cool=calls||teams&&i>=4;
+      const stroke=changed?rust:dim?gray:cool?blue:teal;
+      const fill=changed?'#ffddbc':dim?'#f8f9f5':cool?'#e5eef9':'#dcf2e5';
+      const animation=affected&&!changed?`class="spread" style="--delay:${depth.get(id)*105}ms"`:'';
+      svg+=`<g ${animation} data-module="${id}" data-impact="${affected}">`+
+        sketchBox((hero?10:30)+i,x,y,width(id),bh,stroke,fill,!dim,changed)+
+        text(x,y+(mobile?6:7),names[id],stroke)+'</g>';
     });
-    narrow.addEventListener('change',()=>render());
-    document.addEventListener('localechange',()=>render());
-    render();
+    const desc=teams?T('Core team and integration team'):deploy?T('One release'):paths.join(', ');
+    $(target).innerHTML=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+    return depth;
   }
 
-  // Keep UI state separate from the two independent causes of a failed boot.
-  // The first drawing shows business use only. The first boot exposes a back edge.
-  function initExperiment(){
-    const T=translate, small=matchMedia('(max-width:760px)');
-    const ink='#193c37', teal='#08634e', rust='#ad431d', gray='#627771';
-    let phase=0;
-
-    function draw(){
-      const mobile=small.matches;
-      const names={buyer:T('Checkout'),settings:T('Settings'),stock:T('Inventory'),forms:T('Admin forms'),shop:T('Shop identity')};
-      const cycle=phase===1, shared=phase<3, removed=phase>0;
-      const boot=cycle?{...deps,shop:['settings']}:deps;
-      // In the shared package both entries are initialized on load.
-      const need=reachable(boot,shared?['buyer','settings']:['buyer']);
-      const blocked=removed&&need.has('forms');
-      const w=mobile?418:640, h=mobile?295:375;
-      const mid=mobile?191:305, gap=mobile?93:132;
-      const bw=mobile?142:184, bh=mobile?39:50;
-      const left=mid-gap, right=mid+gap;
-      const top=mobile?83:103, center=mobile?174:220, base=mobile?256:324;
-      const nodes={buyer:[left,top],settings:[right,top],stock:[left,center],forms:[right,center],shop:[mid,base]};
-      const label=(x,y,t,c=ink,cls='small')=>`<text x="${x}" y="${y}" class="${cls}" fill="${c}">${t}</text>`;
-      const path=(d,color,attr='')=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" ${attr}/>`;
-      const edges=Object.keys(nodes).flatMap(from=>boot[from]
-        .filter(to=>to!=='shop'||!['buyer','settings'].includes(from))
-        .map(to=>[from,to]));
-      const desc=edges.map(([a,b])=>names[a]+' → '+names[b]).join(', ');
-      let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${desc}">`;
-      const x=left-bw/2-(mobile?17:29), bottom=top+bh/2+(mobile?15:22);
-      svg+=`<rect x="${x}" y="18" width="${2*(mid-x)}" height="${bottom-18}" rx="15" fill="#f0f7f1" stroke="#548d7f" stroke-width="1.8" stroke-dasharray="6 5"/>`;
-      svg+=label(mid,23,T('Checkout team'),teal);
-      function bundle(cx,width,text,highlight){
-        const pad=mobile?7:11, y=mobile?31:37;
-        const color=highlight?rust:shared?gray:teal;
-        svg+=`<rect class="package" x="${cx-width/2}" y="${y}" width="${width}" height="${bottom-pad-y}" rx="10" stroke="${color}" stroke-width="${highlight?2.6:1.5}" fill="${highlight?'#ffead2':shared?'#fffef9':'#e0f1e8'}"/>`;
-        svg+=label(cx,y+(mobile?20:24),text,color,'band');
-      }
-      const size=bw+(mobile?17:28);
-      if(shared)bundle(mid,2*gap+size,phase===2?T('One package loads both features'):T('One package'),phase===2);
-      else{
-        bundle(left,size,T('Buyer package'),false);
-        bundle(right,size,T('Admin package'),false);
-      }
-      for(const [a,b] of edges){
-        const [ax,ay]=nodes[a],[bx,by]=nodes[b];
-        const back=a==='shop',sign=ax<mid?1:-1;
-        const color=back||removed&&b==='forms'?rust:!need.has(a)?'#9eaea8':teal;
-        let d,tip;
-        if(back){
-          const outside=w-(mobile?12:28),dest=bx+bw/2+5;
-          d=`M${ax+bw/2+5} ${ay}H${outside-16}Q${outside} ${ay} ${outside} ${ay-16}V${by+16}Q${outside} ${by} ${outside-16} ${by}H${dest}`;
-          tip=`M${dest+9} ${by-6}l-9 6 9 6`;
-          svg+=label((ax+bw/2+outside)/2,ay-9,T('Refresh UI'),rust);
-        }else{
-          const y=by-bh/2-6,dest=b==='shop'?mid-sign*bw*.31:bx,start=ay===top?bottom+4:ay+bh/2+5;
-          d=`M${ax} ${start} Q${ax+sign*2} ${y-16} ${dest} ${y}`;
-          tip=b==='shop'?`M${dest-sign*10} ${y+4}l${sign*10} -4 ${-sign*6} -9`:`M${dest-6} ${y-9}l6 9 6 -9`;
-        }
-        svg+=path(d,color,back?'class="flow" pathLength="1"':'')+path(tip,color);
-      }
-      for(const [i,[id,[cx,cy]]] of Object.entries(nodes).entries()){
-        const absent=removed&&id==='forms';
-        const failed=blocked&&id==='buyer';
-        const active=need.has(id);
-        const c=absent||failed?rust:active?teal:gray;
-        const fill=absent||failed?'#ffebdb':active?'#ddf1e6':'#f7f8f4';
-        svg+=sketchBox(i,cx,cy,bw,bh,c,fill,active&&!absent,id==='buyer'&&removed);
-        const status=id==='buyer'&&removed?(blocked?'× ':'✓ '):'';
-        svg+=label(cx,cy+6,status+names[id],c,'node');
-        if(absent)svg+=path(`M${cx-bw*.46} ${cy+bh*.36}l${bw*.92} ${-bh*.72}`,rust);
-      }
-      $('#patternGraph').innerHTML=svg+'</svg>';
-
-      const steps=[
-        [T('Business flow'),T('One domain, one package?'),T('The checkout team puts both features in one package. Only the settings editor uses forms. Try starting checkout without them.'),T('Remove forms and start →')],
-        [T('First boot'),T('Checkout fails to start'),T('Shop imports Settings to refresh the screen after a rename. That pulls forms into checkout via Inventory. Let the app wire up the refresh instead.'),T('Break the cycle →')],
-        [T('No cycle'),T('Checkout still fails'),T('No arrow leads from checkout to the forms. Look at the orange box. <strong>The package starts both features</strong>, so the editor still tries to load the forms.'),T('Split and retry →')],
-        [T('Same arrows'),T('Checkout starts'),T('Every arrow stayed in place. We changed only what loads together. <strong>One team can own two packages</strong> and ship them in one release.'),T('Check startup ↓')]
-      ];
-      const [caption,title,detail,action]=steps[phase];
-      $('#pattern').dataset.step=phase+1;
-      $('#step').textContent=`0${phase+1} / 04   ·   ${caption}`;
-      $('#question').textContent=title;
-      $('#question').className=blocked?'fail':removed?'pass':'';
-      $('#why').innerHTML=detail;
-      $('#nextStep').textContent=action;
-      $('#prev').textContent=phase===3?T('Merge again'):'←';
-      $('#prev').setAttribute('aria-label',phase===3?T('Merge again'):T('Previous step'));
-      $('#restart').disabled=$('#prev').disabled=phase===0;
-    }
-    function seek(i){phase=i;draw()}
-    $('#nextStep').onclick=()=>{
-      if(phase<3)seek(phase+1);
-      else {
-        location.hash='experiment';
-        $('#experiment').focus({preventScroll:true});
-      }
-    };
-    $('#prev').onclick=()=>seek(phase-1);
-    $('#restart').onclick=()=>{seek(0);$('#nextStep').focus({preventScroll:true})};
-    document.addEventListener('localechange',draw);
-    small.addEventListener('change',draw);
-    draw();
-
-    function verify(){
-      const missing=$('#remove').value;
-      const startup=$('#startup').value;
-      const required=reachable(deps,['buyer']);
-      const absent=required.has(missing);
-      // Run both checks independently. Loading by name bypasses the static reference scan.
-      const references=startup==='direct'?['forms']:[];
-      const staticOK=references.every(id=>deps.shop.includes(id));
-      const bootOK=!absent&&(startup==='none'||required.has('forms'));
-      const result=(pass,ok,bad)=>pass?'<span class="pass">✓ '+ok+'</span>':'<span class="fail">× '+bad+'</span>';
-      $('#results').innerHTML=result(staticOK,T('Static check passed'),T('Undeclared dependency'))+
-        result(bootOK,T('Checkout starts'),T('Checkout fails to start'));
-      $('#reason').textContent=!staticOK?T('Shop imports forms without declaring them. The static check catches the reference.'):
-        absent?(missing==='stock'?T('Checkout imports Inventory. The test removed a required package.'):T('Both Inventory and checkout need Shop identity. The test removed a required package.')):
-        startup==='dynamic'?T('The initializer loads the forms by name. Static analysis missed it. Move that setup into the admin package.'):
-        T('Checkout starts with Inventory and Shop identity. The admin forms are absent.');
-    }
-    $('#remove').onchange=verify;
-    $('#startup').onchange=verify;
-    document.addEventListener('localechange',verify);
-    verify();
+  function select(parent,value){
+    $$(parent+' button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===value)));
   }
-
-  initComparison();
-  initOverview();
-  initExperiment();
-}
+  function story(){
+    const depth=graph('#patternGraph',-1);
+    select('#steps',stage);
+    const [heading,description,action]=[
+      [T('The interface leaks a type'),T('The contract returns a type defined by the source. All three callers must now check how they read it.'),T('Hide the type →')],
+      [T('The cycle keeps the path open'),T('The contract promises bytes but creates its own adapter. Each imports the other. The change can still travel around the cycle.'),T('Wire at startup →')],
+      [T('Only the adapter needs to translate'),T('The app supplies the adapter. It joins the chunks. The contract imports neither the adapter nor the source.'),T('Trace the call ↓')]
+    ][stage];
+    $('#count').textContent=depth.size+' / '+ids.length;
+    $('#finding').textContent=heading;
+    $('#explanation').textContent=description;
+    $('#next').textContent=action;
+    $('#prev').disabled=stage===0;
+  }
+  function views(){
+    select('#views',lens);
+    graph('#viewGraph',lens);
+    $('#viewText').innerHTML=[
+      T('<strong>Dependency inversion.</strong> Preview and the adapter both import the contract. The more stable code does not import the more volatile driver.'),
+      T('<strong>Preview still calls the adapter.</strong> At runtime the supplied function reads from the source. A call can cross a boundary without creating an import in the same direction.'),
+      T('<strong>Ownership follows responsibility.</strong> One team defines what a read means. Another maintains the driver and its translation. Either team can own multiple packages.'),
+      T('<strong>One modular monolith.</strong> These packages can be tested separately and released together. Calls stay local, but a rollback affects the whole application.')
+    ][lens];
+  }
+  function probe(){
+    select('#probe',change);
+    const affected=change===0?new Set(['source']):impact(stable,change===1?'source':'contract');
+    const names=labels();
+    $('#exposure').innerHTML=ids.map(id=>`<span class="${affected.has(id)?'lit':''}">${names[id]}</span>`).join('');
+    $('#scopeText').textContent=[
+      T('A private algorithm changes. If behavior and cost guarantees hold, start with the source’s own tests.'),
+      T('The source returns chunks. Check the source and the adapter that joins them, then verify the original read contract.'),
+      T('The contract now promises a stream. Revisit all three callers and the adapter. The source already supplies chunks.')
+    ][change];
+  }
+  function verify(){
+    select('#lab',startup);
+    const refs=startup===0?['adapter']:[];
+    const allowed=refs.every(id=>stable.contract.includes(id));
+    const loaded=new Set(['preview',...stable.preview,...stable.contract]);
+    const boots=startup===2||loaded.has('adapter');
+    const badge=(ok,name)=>`<span class="${ok?'pass':'fail'}">${ok?'✓':'×'} ${name} · ${ok?T('Pass'):T('Fail')}</span>`;
+    $('#checks').innerHTML=badge(allowed,T('Static check'))+badge(boots,T('Isolated startup'));
+    $('#reason').textContent=[
+      T('The contract imports the adapter directly. The checker sees an undeclared dependency. Startup also fails because the adapter is absent.'),
+      T('Loading the adapter by name hides the reference from the import checker. The missing module still breaks startup.'),
+      T('The test supplies a reader directly. No adapter or source needs to be installed to test Preview.')
+    ][startup];
+  }
+  const go=i=>{stage=i;story()};
+  $('#next').onclick=()=>{
+    if(stage<2){go(stage+1);return}
+    lens=1;
+    views();
+    location.hash='principle';
+    $$('#views button')[lens].focus({preventScroll:true});
+  };
+  $('#prev').onclick=()=>go(Math.max(0,stage-1));
+  function bind(group,activate){
+    $$(group+' button').forEach((button,i)=>button.onclick=()=>activate(i));
+  }
+  bind('#steps',go);
+  bind('#views',i=>{lens=i;views()});
+  bind('#probe',i=>{change=i;probe()});
+  bind('#lab',i=>{startup=i;verify()});
+  function render(){story();views();probe();verify()}
+  narrow.addEventListener('change',render);
+  document.addEventListener('localechange',render);
+  render();
+})();
 /* source.js */
 ;(()=>{
  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

@@ -37,8 +37,10 @@ PAGES = {**CHAPTERS, "skyframe": "patterns/change_pruning/evaluator"}
 LINKS = {
     "chapter-01": {
         "private": ("if (!ref.exported)", "if not ref.exported:", "if (!ref.exported)"),
-        "wire": ("refresh(admin::settings(shop))", "refresh(settings(shop))", "refresh(settings(shop))"),
-        "notify": ("notify(updated)",) * 3,
+        "wire": ("return adapter::adapt(fetch)", "return adapt(fetch)", "return adapt(fetch)"),
+        "notify": ("value.append(chunk)", 'return b"".join(fetch(key))', "value.set(chunk, offset)"),
+        "reverse": ("callers.at(target).insert", "callers[target].add", "users.add(caller)"),
+        "visit": ("affected.insert(caller)", "affected.add(caller)", "affected.add(caller)"),
         "input": ("!deps.at(ref.source)", "ref.target not in deps", "!deps.get(ref.source)"),
         "output": ("return boot_and_test(", "if boot_and_test(", "return bootAndTest("),
     },
@@ -78,7 +80,8 @@ def chapter_path(name):
 
 # Optional multi-file samples, in reading order. Paths are relative to the chapter.
 SAMPLES = {
-    "chapter-01": ["app", "checkout/buyer", "checkout/settings", "inventory", "forms", "shop", "packages.json", "boundary"]
+    "chapter-01": ["contract", "adapter", "source", "app", "preview", "validate", "write",
+                   "packages.json", "impact", "boundary"]
 }
 
 

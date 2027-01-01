@@ -1,18 +1,8 @@
-from collections.abc import Callable
-from .checkout.buyer import can_start
-from .checkout.settings import settings
-from .inventory import Lookup
-from .shop import Shop, rename
+from .adapter import adapt
+from .contract import Read
+from .source import Fetch
 
 
-def assemble(lookup: Lookup, refresh: Callable[[str], None]):
-    def notify(shop: Shop) -> None:
-        refresh(settings(shop))
-
-    def change_name(shop: Shop, name: str) -> Shop:
-        return rename(shop, name, notify)
-
-    def checkout(shop: Shop, item: str) -> bool:
-        return can_start(shop, item, lookup)
-
-    return checkout, change_name
+def assemble(fetch: Fetch) -> Read:
+    # Bind at startup. Pass the resulting function to each consumer.
+    return adapt(fetch)
