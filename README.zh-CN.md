@@ -10,18 +10,18 @@
 
 ### [01 · 规则归属](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
 
-规则已经共用，为什么新入口还能绕过它？
+测试都通过了，规则就可靠吗？
 
-[![入口能绕过公共校验。收回直接写入权，规则才能覆盖所有路径。](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
+[![新增入口漏掉校验后，两种设计的结果出现分歧。](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [02 · 批量读取](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=zh-CN#design)
 
-各模块独立读取，怎么合成一次请求？
+晚一点发请求，反而更快？
 
-[![三次独立读取怎样合成一个请求？](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=zh-CN#design)
+[![先等 3 ms，三次读取反而更早完成。等 9 ms 则得不偿失。](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=zh-CN#design)
 
 </td>
 </tr>
@@ -30,18 +30,18 @@
 
 ### [03 · 乐观锁](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
 
-计算很慢，必须一直锁住数据吗？
+少等锁，写入就一定更快吗？
 
-[![对比持锁等待和版本冲突后重算的代价。](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
+[![只改变 B 的到达时间，等待与重算的优劣就会反转。](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [04 · 分布式追踪](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
 
-谁发起了那次慢调用？
+同一份日志，两棵调用树？
 
-[![记录到达顺序不同，按父调用标识还原出的调用树相同。](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
+[![两棵树都符合这组耗时。父编号能排除其中一棵。](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
 
 </td>
 </tr>
@@ -50,9 +50,9 @@
 
 ### [05 · 事件循环与取消](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
-一个任务等数据，为什么整条线程都停了？
+线程让出去了，任务还在吗？
 
-[![同一条线程上，A 等待时，B 可以先执行。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
+[![三个任务分别占住线程等待，或各自保存下一步，共用一条线程。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
 </td>
 </tr>

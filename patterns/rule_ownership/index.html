@@ -429,7 +429,7 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
-#pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
+#pattern .flowTitle strong:lang(en){flex-shrink:0;text-align:right}
 </style>
 </head>
 <body id="top">
@@ -447,27 +447,27 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>01 · Module boundaries <i></i> Rule ownership</div>
-<h1 data-i18n>Why can a new entry point bypass a shared rule?</h1>
-<p class="answer" data-i18n>The limit is 8. A checks it. B writes directly. <strong>Give both entries a submit operation. Only the module enforcing the rule can write.</strong></p>
+<h1 data-i18n>Both pass the tests. Are they equally safe?</h1>
+<p class="answer" data-i18n>A and B use the same check. Both accept 8 and reject 9. <strong>What if a new entry forgets to check?</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Both submit</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>9</button><button data-i18n>8</button></div></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Submit 9</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Existing entries</button><button data-i18n>Add C</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Any entry can write</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Entries hold write access</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Only the owner can write</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Only the rule module can write</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption></figcaption>
+<figcaption aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="principle">
-<h2 id="viewsTitle" data-i18n>Which dependency breaks the guarantee?</h2>
-<p class="lead" data-i18n>The entry translates input. The owner decides whether to store it. <strong>Check the dependency graph at build time.</strong></p>
+<h2 id="viewsTitle" data-i18n>How do you make a missed check harmless?</h2>
+<p class="lead" data-i18n><strong>Put the rule on every path to storage.</strong> Entries receive only Submit. Only the owner receives Write. Enforce the import boundary at build time.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Public API</button><button data-i18n>2 · Private write</button><button data-i18n>3 · Bypass</button></div>
 <div id="viewGraph"></div><figcaption id="viewText" aria-live="polite"></figcaption>
@@ -557,13 +557,6 @@ const translate = (() => {
     "Logic": "算法",
     "Rule ownership · Architecture by Example": "规则归属 · Architecture by Example",
     "01 · Module boundaries <i><\/i> Rule ownership": "01 · 模块边界 <i><\/i> 规则归属",
-    "Why can a new entry point bypass a shared rule?": "规则已经共用，为什么新入口还能绕过它？",
-    "The limit is 8. A checks it. B writes directly. <strong>Give both entries a submit operation. Only the module enforcing the rule can write.<\/strong>": "上限是 8。入口 A 先校验，入口 B 直接写。<strong>两个入口都只能提交，写入权留给执行规则的模块。<\/strong>",
-    "Both submit": "两个入口都提交",
-    "Any entry can write": "入口可以直接写",
-    "Only the owner can write": "只有规则模块能写",
-    "Which dependency breaks the guarantee?": "哪条依赖会让规则失效？",
-    "The entry translates input. The owner decides whether to store it. <strong>Check the dependency graph at build time.<\/strong>": "入口负责转换输入，规则模块决定是否写入。<strong>构建时检查依赖，禁止入口绕过规则模块访问存储。<\/strong>",
     "1 · Public API": "1 · 公共接口",
     "2 · Private write": "2 · 私有写入",
     "3 · Bypass": "3 · 越界依赖",
@@ -585,13 +578,8 @@ const translate = (() => {
     "↑ Back to diagram": "↑ 回到图解",
     "02 · Batch loading →": "02 · 批量读取 →",
     "Written": "已写入",
-    "Rejected": "已拒绝",
+    "Rejected": "拒绝",
     "Bypass": "跳过校验",
-    "Both written": "均写入",
-    "Both rejected": "均拒绝",
-    "B slips through": "B 违规写入",
-    "Both designs accept 8. A valid input cannot reveal the bypass. Try 9.": "两种设计都允许写入 8。只测合法输入发现不了旁路，试试 9。",
-    "The rule is identical. Removing the direct path from B to storage makes the check unavoidable.": "两张图用的是同一条规则。断开 B 到存储的直达路径，校验才无法绕过。",
     "Entry": "入口",
     "Owner": "规则模块",
     "Storage": "存储",
@@ -604,7 +592,27 @@ const translate = (() => {
     "Each caller must supply the new field. A breaking contract change still spreads.": "每个调用方都得补交新字段。接口不兼容时，改动仍会扩散。",
     "The input stays the same. Only the module that owns the rule changes.": "输入不变，只有规则模块需要改。",
     "C still submits 9. The new limit applies without changing C.": "C 依旧提交 9。入口代码一行没改，新上限已经生效。",
-    "C passes along the amount. Only the owner compares 9 to 10.": "C 只传数值。只有规则模块比较 9 和 10。"
+    "C passes along the amount. Only the owner compares 9 to 10.": "C 只传数值。只有规则模块比较 9 和 10。",
+    "Both pass the tests. Are they equally safe?": "测试都通过了，规则就可靠吗？",
+    "Existing entries": "现有入口",
+    "Add C": "新增入口 C",
+    "A and B use the same check. Both accept 8 and reject 9. <strong>What if a new entry forgets to check?<\/strong>": "A 和 B 共用同一个校验函数，提交 8 都通过，提交 9 都被拒绝。<strong>新入口 C 忘了校验，会怎样？<\/strong>",
+    "Submit 9": "提交 9",
+    "Entries hold write access": "入口持有写入权",
+    "Only the rule module can write": "写入权只给规则模块",
+    "Submit": "提交接口",
+    "Check": "校验函数",
+    "New C": "新入口 C",
+    "Direct write": "直接写入",
+    "C writes 9": "C 写入了 9",
+    "C rejected": "C 被拒绝",
+    "Both pass": "测试通过",
+    "C can write without checking.": "C 可以跳过校验写入。",
+    "All entries reject 9.": "所有入口都拒绝 9。",
+    "C runs no check in either design. Only the second makes a direct write impossible. The rule holds even when a caller forgets it.": "两种设计里 C 都没做校验。第二种设计拿掉了直写路径，入口即使漏检也写不进去。",
+    "Both reject 9. Add C without changing the rule or either existing entry.": "两套系统都拒绝了 9。保持旧代码不变，试试「新增入口 C」。",
+    "How do you make a missed check harmless?": "怎样让漏检不再造成违规写入？",
+    "<strong>Put the rule on every path to storage.<\/strong> Entries receive only Submit. Only the owner receives Write. Enforce the import boundary at build time.": "<strong>让每条写入路径都经过规则模块。<\/strong>入口只拿到提交接口，只有规则模块拿到写入权限。构建时检查依赖方向。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -781,31 +789,34 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   }
 /* END diagram.js */
   controls('#options',i=>{
-    const amount=[9,8][i],allowed=amount<=8;
-    const check=T('Limit 8'),written=T('Written'),blocked=T('Rejected');
-    function routes({box,arrow,w,small,add},owner){
-      const bw=small?108:195,x=w/6,y=w/2,z=w-x,half=bw/2+6;
-      const c=allowed?green:ink;
-      box(x,45,bw,'A · '+amount);
-      box(x,123,bw,'B · '+amount);
-      const mid=owner?84:45;
-      arrow(x+half,45,y-half,mid);
-      if(owner)arrow(x+half,123,y-half,mid);
-      box(y,mid,bw,check,owner?green:ink,'',1);
-      arrow(y+half,mid,z-half,mid,c,1);
-      box(z,mid,bw,allowed?written:blocked,c,'',2);
-      if(!owner){
-        arrow(x+half,123,z-half,123,rust);
-        add(text(y,104,T('Bypass'),rust,'label'));
-        box(z,123,bw,written,rust,'',2);
-      }
-      return [allowed?T('Both written'):owner?T('Both rejected'):T('B slips through'),
-        'A → '+(allowed?written:blocked)+', B → '+(!owner||allowed?written:blocked)];
+    const added=i===1;
+    function drawPaths({box,arrow,w,small,add},guarded){
+      const bw=small?114:210,x=w/6,y=w/2,z=w-x,h=bw/2+6;
+      const bypass=added&&!guarded,mid=bypass?43:84;
+      const check=guarded?T('Submit'):T('Check');
+      const rejected=T('Rejected');
+      const route=added?T('New C'):'B';
+      box(x,43,bw,added?'A · B':'A');
+      box(x,125,bw,route,added?bypass?rust:green:ink);
+      arrow(x+h,43,y-h,mid);
+      box(y,mid,bw,check,guarded?green:ink,'9 > 8',1);
+      arrow(y+h,mid,z-h,mid,gray,1);
+      box(z,mid,bw,rejected,ink,'',2);
+      if(bypass){
+        arrow(x+h,125,z-h,125,rust);
+        add(text(y,106,T('Direct write'),rust,'label'));
+        box(z,125,bw,T('Written'),rust,'',2);
+      }else arrow(x+h,125,y-h,mid,added?green:gray);
+      return [bypass?T('C writes 9'):added?T('C rejected'):T('Both pass'),
+        bypass?T('C can write without checking.'):T('All entries reject 9.')];
     }
-    $$('.comparison').forEach((row,j)=>compare(row,j,routes));
-    $('#pattern figcaption').textContent=allowed?
-      T('Both designs accept 8. A valid input cannot reveal the bypass. Try 9.'):
-      T('The rule is identical. Removing the direct path from B to storage makes the check unavoidable.');
+    $$('.comparison').forEach((row,j)=>{
+      compare(row,j,drawPaths);
+      row.querySelector('strong').classList.toggle('edit',added&&j===0);
+    });
+    $('#pattern figcaption').textContent=added?
+      T('C runs no check in either design. Only the second makes a direct write impossible. The rule holds even when a caller forgets it.'):
+      T('Both reject 9. Add C without changing the rule or either existing entry.');
   });
   controls('#views',i=>{
     const {box,arrow,draw,w,small,add}=canvas(2),bw=small?120:212,h=bw/2+5;

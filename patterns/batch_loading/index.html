@@ -442,7 +442,7 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
-#pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
+#pattern .flowTitle strong:lang(en){flex-shrink:0;text-align:right}
 </style>
 </head>
 <body id="top">
@@ -460,28 +460,27 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>02 · Data access <i></i> Batch loading</div>
-<h1 data-i18n>How can independent readers send one request?</h1>
-<p class="answer" data-i18n>Each module sees only its own key. <strong>Let modules declare what they need. Let one loader see all the keys and decide when to send.</strong></p>
+<h1 data-i18n>Can starting later finish sooner?</h1>
+<p class="answer" data-i18n>A, B and C request different keys at 0, 1 and 3 ms. One connection handles <strong>one request at a time, 4 ms per request</strong>, even for a batch.</p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>C reads</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Key 1</button><button data-i18n>Key 3</button><button data-i18n>Key 1 later</button></div>
-</div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Collect for</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button>1 ms</button><button>3 ms</button><button>9 ms</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Each module sends immediately</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Send each read immediately</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>One loader dispatches the batch</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Collect reads, then send</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption></figcaption>
+<figcaption aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>What does read return before it has any data?</h2>
-<p class="lead" data-i18n><strong>A future.</strong> A and C ask for key 1, B asks for key 2. They register first and wait only after dispatch.</p>
+<h2 data-i18n>Who can see all three reads?</h2>
+<p class="lead" data-i18n><strong>Separate asking from sending.</strong> A loader returns a future immediately and sends later. Now let A and C both ask for key 1. B still needs key 2.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-label="Batch lifecycle" data-i18n="aria-label">
 <button data-i18n>1 · Register</button><button data-i18n>2 · Dispatch</button><button data-i18n>3 · Resolve</button>
@@ -492,15 +491,15 @@ p+p{margin-top:9px}
 <p class="hint" data-i18n>The source must support bulk reads. Share a loader only within one permission scope and snapshot.</p>
 </section>
 <section id="mechanism">
-<h2 data-i18n>How long should the first caller wait?</h2>
-<p class="lead" data-i18n>A, B and C arrive at 0, 1 and 3 ms. Start a timer on the first read of each batch.</p>
+<h2 data-i18n>What if the source can serve three requests at once?</h2>
+<p class="lead" data-i18n>Same reads at 0, 1 and 3 ms. Each request still takes 4 ms. Now independent requests can overlap.</p>
 <div id="probe">
 <div class="viewBar" role="group" aria-label="Wait before dispatch" data-i18n="aria-label">
 <button data-i18n>Send now</button><button data-i18n>Wait 1 ms</button><button data-i18n>Wait 3 ms</button>
 </div>
 <div aria-live="polite"><div id="timeline"></div><p id="scopeText"></p></div>
 </div>
-<p class="hint" data-i18n>Reads arriving at the deadline join that batch. If B needs A’s result to choose its key, no amount of waiting can combine them.</p>
+<p class="hint" data-i18n>Batching still reduces requests. If each key depends on the preceding result, no amount of waiting can combine them.</p>
 </section>
 <section id="experiment">
 <h2 data-i18n>Can you serve three callers with one request?</h2>
@@ -583,16 +582,12 @@ const translate = (() => {
     "↑ Back to diagram": "↑ 回到图解",
     "Source": "数据源",
     "Loader": "协调器",
-    "What does read return before it has any data?": "还没发请求，read 能返回什么？",
     "1 · Register": "1 · 登记",
     "2 · Dispatch": "2 · 发出",
     "3 · Resolve": "3 · 回填",
-    "How long should the first caller wait?": "为了少发请求，先来的要等多久？",
-    "A, B and C arrive at 0, 1 and 3 ms. Start a timer on the first read of each batch.": "A、B、C 分别在 0、1、3 毫秒到达。每批从第一笔读取开始计时。",
     "Send now": "立即发",
     "Wait 1 ms": "等 1 毫秒",
     "Wait 3 ms": "等 3 毫秒",
-    "Reads arriving at the deadline join that batch. If B needs A’s result to choose its key, no amount of waiting can combine them.": "恰好在截止时到达的读取算入本批。若 B 要拿到 A 的结果才知道读什么，等再久也合不成一批。",
     "Can you serve three callers with one request?": "你能用一个请求满足三个模块吗？",
     "Reset": "重来",
     "One pending result per key, per round": "同一轮内，相同的键共享结果",
@@ -603,10 +598,6 @@ const translate = (() => {
     "Three reads, two pending results. A and C wait on the same key. No request has left the loader.": "三次读取，只建两份待填结果。A 和 C 都等键 1。此时还没有发出请求。",
     "Flush takes the pending keys and starts a fresh round before sending. New reads cannot join a batch in flight.": "flush 先取走本轮的登记表，换上空表，再批量读取。此后登记的读取进入下一轮。",
     "The source returns key 2 first. The loader matches by key, so B gets 20 while A and C both get 10.": "数据源先返回键 2。协调器按键回填，B 拿到 20，A 和 C 都拿到 10。",
-    "Send at {0} ms": "第 {0} 毫秒发出",
-    "3 requests. A sends immediately. C reads key 1 again.": "3 个请求。A 不用等，C 需要再读一次键 1。",
-    "2 requests. A waits 1 ms for B. C starts a new batch at 3 ms.": "2 个请求。A 等了 1 毫秒，和 B 一起发出。C 在第 3 毫秒另起一批。",
-    "1 request. A waits 3 ms so all three reads can share the trip.": "1 个请求。A 多等 3 毫秒，换来三次读取一起发出。",
     "Waiting": "等待结果",
     "Register": "登记",
     "Pending keys": "待发的键",
@@ -618,33 +609,32 @@ const translate = (() => {
     "Batch lifecycle": "批次生命周期",
     "Wait before dispatch": "发送前等待时间",
     "All three reads are registered. Send the pending keys.": "三个模块都已登记，点击 flush 发出待处理的键。",
-    "C arrives after the first request has left. The loader must fetch key 1 again.": "C 来晚了。第一批已经发出，协调器只能再读一次键 1。",
-    "1 request": "数据源收到 1 个请求",
-    "{0} requests": "数据源收到 {0} 个请求",
-    "Fetch {0} and {1}": "一起读键 {0} 和 {1}",
-    "Fetch {0} again": "再读键 {0}",
-    "Fetch {0}": "读键 {0}",
-    "A, B and C send separate requests. Key 1 is fetched twice.": "A、B、C 各发一个请求，键 1 被读了两次。",
     "The source must support bulk reads. Share a loader only within one permission scope and snapshot.": "数据源需支持批量读取。只有权限与数据快照相同的读取才能共享协调器。",
     "← 01 · Rule ownership": "← 01 · 规则归属",
     "03 · Optimistic locking →": "03 · 乐观锁 →",
     "With 100 distinct keys and a limit of 25 per batch, one round takes 4 requests. To limit memory, split large batches and fetch only the fields you need.": "一轮读取 100 个不同的键，每批最多 25 个，就要发 4 次请求。为控制内存占用，大批次要拆分，并且只取需要的字段。",
-    "How can independent readers send one request?": "各模块独立读取，怎么合成一次请求？",
-    "Each module sees only its own key. <strong>Let modules declare what they need. Let one loader see all the keys and decide when to send.<\/strong>": "每个模块只知道自己要读什么。<strong>把需求交给同一个协调器，由它决定何时发送。<\/strong>",
-    "C reads": "C 的读取",
-    "Key 1": "读键 1",
-    "Key 3": "读键 3",
-    "Key 1 later": "晚读键 1",
-    "Each module sends immediately": "每次读取立即发请求",
-    "One loader dispatches the batch": "协调器先收集，再统一发送",
-    "Three distinct keys still fit in one request. Batching works even when there is nothing to deduplicate.": "三个键都不同，仍然只发一次请求。即使无重复可消除，也能批量读取。",
-    "Fetch 1, 2, 3": "读键 1、2、3",
-    "Three requests for three distinct keys.": "三个不同的键各发一次请求。",
-    "<strong>A future.<\/strong> A and C ask for key 1, B asks for key 2. They register first and wait only after dispatch.": "<strong>先返回一个 Future。<\/strong>A 和 C 要键 1，B 要键 2。先登记完所有需求，发出请求后再等结果。",
     "Try sending after each read. Reset and move the same flush to the end. The modules ask for exactly the same keys.": "先试试读一次发一次。重来后，把发送移到最后。三个模块的读取需求始终不变。",
     "Three reads, two distinct keys, one trip. Deduplication saves a key. Batching saves a trip.": "三次读取，两个键，一次往返。去重少读一个键，合批再省一次往返。",
     "Each flush closes a batch. Move it later to give independent reads a chance to join.": "每次发送都会结束一批。把发送往后移，独立读取才有机会合并。",
-    "A and C share one result for key 1. The loader also fetches key 2 in the same trip.": "A 和 C 共享键 1 的结果。协调器再把键 2 放进同一次请求。"
+    "Can starting later finish sooner?": "晚一点发请求，反而更快？",
+    "A, B and C request different keys at 0, 1 and 3 ms. One connection handles <strong>one request at a time, 4 ms per request<\/strong>, even for a batch.": "A、B、C 分别在第 0、1、3 毫秒读不同的键。假设一条连接<strong>一次处理一个请求，每次耗时 4 ms<\/strong>，合批也一样。",
+    "Collect for": "先收集",
+    "Send each read immediately": "每次读取立即发送",
+    "Collect reads, then send": "先收集，再合批",
+    "…": "等",
+    "Wait": "等待",
+    "All done at {0} ms": "全部完成 · {0} ms",
+    "Waiting 1 ms lets A and B share a trip. A finishes later, yet all three finish 3 ms sooner. What if we wait for C?": "等 1 ms 就能合并 A 和 B。A 晚了 1 ms，整批却提前了 3 ms。再等到 C 呢？",
+    "All three keys differ. Waiting 3 ms saves two trips worth 8 ms. The batch finishes 5 ms sooner.": "三个键都不同。等 3 ms 省下两次共 8 ms 的往返，整批提前 5 ms 完成。",
+    "Nothing else arrives after 3 ms. Waiting 9 ms to save 8 ms makes the batch 1 ms slower.": "第 3 毫秒后再没有新需求。为了省 8 ms 却等了 9 ms，整批反而慢了 1 ms。",
+    "Who can see all three reads?": "谁能看见整批需求？",
+    "<strong>Separate asking from sending.<\/strong> A loader returns a future immediately and sends later. Now let A and C both ask for key 1. B still needs key 2.": "<strong>把「要什么」与「何时发」分开。<\/strong>协调器先返回 Future，收齐需求再发。现在让 A 和 C 都读键 1，B 读键 2。",
+    "What if the source can serve three requests at once?": "如果数据源能同时处理三个请求呢？",
+    "Same reads at 0, 1 and 3 ms. Each request still takes 4 ms. Now independent requests can overlap.": "仍在第 0、1、3 毫秒发起读取，每次请求仍花 4 ms。这次，三次请求可以并行处理。",
+    "Three parallel requests finish at 4, 5 and 7 ms. The last result arrives at 7 ms.": "三个请求分别在第 4、5、7 毫秒完成，整批在第 7 毫秒完成。",
+    "Two requests finish at 5 and 8 ms. The timer delays C by 1 ms and saves no queueing.": "两批分别在第 5、8 毫秒完成。C 多等了 1 ms，却没有排队时间可省。",
+    "One request finishes at 7 ms. Two fewer requests, but no earlier finish. A gets its result 3 ms later.": "一次请求在第 7 毫秒完成。少发了两次请求，整批却没提前，A 还晚了 3 ms。",
+    "Batching still reduces requests. If each key depends on the preceding result, no amount of waiting can combine them.": "并行时合批仍能减少请求数。如果下一次读哪个键取决于上一次的结果，再久的等待也无法合批。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -767,68 +757,60 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     return `<path d="M${x} ${y} C${mid} ${y-1} ${mid} ${to+1} ${end} ${to} l${dx} -4 m${-dx} 4 ${dx} 4" stroke="${color}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="dispatch" style="--delay:${delay}ms"/>`;
   }
 
-  let scenario=0,step=0,wait=1;
-  // Keep callers fixed. Only reads registered before a dispatch can share a trip.
+  // Collect by arrival time. The single connection executes batches in order.
+  function plan(windowMs){
+    const batches=[];
+    let free=0;
+    for(const [index,time] of [0,1,3].entries()){
+      let batch=batches.at(-1);
+      if(!batch||time>batch.deadline){
+        const deadline=time+windowMs, start=Math.max(deadline,free);
+        batch={deadline,start,end:start+4,reads:[]};
+        free=batch.end;
+        batches.push(batch);
+      }
+      batch.reads.push('ABC'[index]);
+    }
+    return batches;
+  }
+  let scenario=0,step=0,wait=0;
   function story(){
     choose('#options',scenario);
-    const late=scenario===2,keys=[1,2,scenario===1?3:1];
-    const small=narrow.matches,w=small?460:960,h=172;
-    const x=small?62:135,mid=small?217:462,right=small?380:803;
-    const cw=small?111:206,bw=small?134:238,rw=small?146:256;
-    const y=i=>31+55*i, start=x+cw/2+5, end=right-rw/2-6;
-    const detail=scenario===1?
-      T('Three distinct keys still fit in one request. Batching works even when there is nothing to deduplicate.'):late?
-      T('C arrives after the first request has left. The loader must fetch key 1 again.'):
-      T('A and C share one result for key 1. The loader also fetches key 2 in the same trip.');
-    $('#pattern figcaption').textContent=detail;
-
-    $$('.comparison').forEach((row,shared)=>{
-      const rounds=!shared?[[0],[1],[2]]:late?[[0,1],[2]]:[[0,1,2]];
+    const delay=[1,3,9][scenario],small=narrow.matches,w=small?460:960;
+    const pad=small?28:46,x=t=>pad+(w-pad*2)*t/14;
+    const baseline=plan(0),collected=plan(delay);
+    $$('.comparison').forEach((row,j)=>{
+      const batches=j?collected:baseline,finish=batches.at(-1).end;
+      const won=finish<baseline.at(-1).end;
       let svg='';
-      names.forEach((name,i)=>{
-        svg+=sketchBox(10+shared*3+i,x,y(i),cw,41,gray,paper,false)+
-          text(x,y(i),`${name} · read(${keys[i]})`);
+      for(let t=0;t<=14;t+=2){
+        svg+=`<path stroke="#c3d1c9" stroke-dasharray="4 4" d="M${x(t)} 48V125"/>`+
+          text(x(t),144,t===14?'14 ms':t,gray,'label');
+      }
+      [0,1,3].forEach((t,k)=>{
+        svg+=text(x(t),18,names[k])+`<path d="M${x(t)} 34v20l-5 -6m5 6 5 -6" stroke="${gray}" stroke-width="2" fill="none"/>`;
       });
-      if(shared)svg+=text(mid,late?16:36,T('Loader'),ink);
-      const sent=new Set();
-      rounds.forEach((members,i)=>{
-        const target=shared&&late?(i?135:60):y(members[0])+27.5*(members.length-1);
-        const ids=members.map(j=>keys[j]);
-        const batch=[...new Set(ids)];
-        const repeat=sent.has(batch[0]);
-        const color=shared&&!repeat?green:rust;
-        const delay=shared&&i?830:0;
-        if(shared){
-          members.forEach((j,k)=>{
-            const slot=target+19*(k-(members.length-1)/2);
-            svg+=arrow(start,y(j),mid-bw/2-5,slot,gray,delay);
-          });
-          svg+=sketchBox(24+i,mid,target,bw,late?53:66,gray,paper,false);
-          const pitch=small?37:60;
-          ids.forEach((key,j)=>{
-            const cx=mid+pitch*(j-(ids.length-1)/2);
-            const duplicate=ids.indexOf(key)!==j;
-            svg+=`<g class="wave" style="--delay:${delay+180+j*70}ms">`+
-              sketchBox(30+members[j],cx,target,small?29:43,small?30:36,duplicate?gray:green,duplicate?paper:mint,false)+
-              text(cx,target,key,duplicate?gray:green,'part');
-            if(duplicate)svg+=`<path d="M${cx-15} ${target+13} l30 -26" fill="none" stroke="${rust}" stroke-width="3" stroke-linecap="round"/>`;
-            svg+='</g>';
-          });
-        }
-        const label=batch.length===3?T('Fetch 1, 2, 3'):batch.length>1?T('Fetch {0} and {1}',...batch):
-          repeat?T('Fetch {0} again',batch[0]):T('Fetch {0}',batch[0]);
-        batch.forEach(k=>sent.add(k));
-        const sendAt=delay+(shared?520:0);
-        svg+=arrow(shared?mid+bw/2+5:start,target,end,target,color,sendAt)+
-          `<g class="wave" data-request="${batch.join(',')}" style="--delay:${sendAt+230}ms">`+
-          sketchBox(50+shared*3+i,right,target,rw,42,color,color===green?mint:peach,true)+
-          text(right,target,label,color)+'</g>';
+      const slot=(n,start,end,label,c,fill,lit)=>{
+        const mid=(x(start)+x(end))/2;
+        svg+=`<g class="wave" style="--delay:${start*50}ms" data-start="${start}" data-end="${end}">`+
+          sketchBox(10*j+n,mid,89,x(end)-x(start)-6,48,c,fill,lit,lit)+text(mid,89,label,c,'action')+'</g>';
+      };
+      if(j)slot(0,0,delay,small&&delay===1?T('…'):T('Wait'),rust,peach,true);
+      batches.forEach(({reads,start,end},k)=>{
+        const grouped=reads.length>1;
+        slot(k+1,start,end,reads.join(' + '),grouped?green:ink,grouped?mint:paper,grouped);
       });
-      const count=rounds.length===1?T('1 request'):T('{0} requests',rounds.length);
-      row.querySelector('strong').textContent=count;
-      const description=shared?detail:scenario===1?T('Three requests for three distinct keys.'):T('A, B and C send separate requests. Key 1 is fetched twice.');
-      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+      const title=T('All done at {0} ms',finish);
+      row.querySelector('strong').classList.toggle('edit',j?!won:collected.at(-1).end<finish);
+      row.querySelector('strong').textContent=title;
+      const desc=batches.map(b=>b.reads.join(' + ')+' · '+b.start+'–'+b.end+' ms').join(', ');
+      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${w} 166">${svg}</svg>`;
     });
+    $('#pattern figcaption').textContent=[
+      T('Waiting 1 ms lets A and B share a trip. A finishes later, yet all three finish 3 ms sooner. What if we wait for C?'),
+      T('All three keys differ. Waiting 3 ms saves two trips worth 8 ms. The batch finishes 5 ms sooner.'),
+      T('Nothing else arrives after 3 ms. Waiting 9 ms to save 8 ms makes the batch 1 ms slower.')
+    ][scenario];
   }
 
   function views(){
@@ -866,16 +848,15 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
 
   function probe(){
     choose('#probe',wait);
-    const ms=[0,1,3][wait], batches=[];
-    [0,1,3].forEach((t,i)=>{
-      if(!batches.length||t>batches.at(-1).end)batches.push({end:t+ms,names:[]});
-      batches.at(-1).names.push(names[i]);
-    });
-    $('#timeline').innerHTML=batches.map(x=>`<div>${x.names.join(' + ')}<small>${T('Send at {0} ms',x.end)}</small></div>`).join('');
+    const batches=plan([0,1,3][wait]);
+    $('#timeline').innerHTML=batches.map(({reads,deadline})=>{
+      const range=deadline+'–'+(deadline+4)+' ms';
+      return `<div>${reads.join(' + ')}<small>${range}</small></div>`;
+    }).join('');
     $('#scopeText').textContent=[
-      T('3 requests. A sends immediately. C reads key 1 again.'),
-      T('2 requests. A waits 1 ms for B. C starts a new batch at 3 ms.'),
-      T('1 request. A waits 3 ms so all three reads can share the trip.')
+      T('Three parallel requests finish at 4, 5 and 7 ms. The last result arrives at 7 ms.'),
+      T('Two requests finish at 5 and 8 ms. The timer delays C by 1 ms and saves no queueing.'),
+      T('One request finishes at 7 ms. Two fewer requests, but no earlier finish. A gets its result 3 ms later.')
     ][wait];
   }
 

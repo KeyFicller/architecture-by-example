@@ -430,6 +430,12 @@ p+p{margin-top:9px}
 }
 /* END comparison.css */
 #pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
+#pattern .flowTitle strong{display:flex;gap:16px;text-align:right}
+#pattern .flowTitle .tie{color:var(--sub)}
+@media(max-width:760px){
+ #pattern .flowTitle strong:lang(en),#pattern .flowTitle strong:lang(zh-CN){flex-direction:column;gap:1px;max-width:none}
+ #pattern .flowTitle{align-items:center}
+}
 </style>
 </head>
 <body id="top">
@@ -447,27 +453,27 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>03 · Concurrent writes <i></i> Optimistic locking</div>
-<h1 data-i18n>Can you compute without holding the write lock?</h1>
-<p class="answer" data-i18n>A and B update one record. A needs 6 ms and B needs 2 ms. <strong>Compute on a snapshot. Commit only if its version still matches.</strong></p>
+<h1 data-i18n>Does less waiting mean faster writes?</h1>
+<p class="answer" data-i18n>A starts at 0 and needs 6 ms. B needs only 2 ms. Both update one record. <strong>Change when B arrives.</strong></p>
 <figure id="pattern">
 <div class="choiceBar"><span id="changeLabel" data-i18n>B arrives at</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>1 ms</button><button data-i18n>5 ms</button><button data-i18n>7 ms</button></div></div>
+<div id="options" role="group" aria-labelledby="changeLabel"><button>1 ms</button><button>5 ms</button><button>7 ms</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
 <div class="flowTitle"><h2 data-i18n>Hold the lock while computing</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Check only at commit</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Check the version at commit</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption></figcaption>
+<figcaption aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="principle">
-<h2 id="viewsTitle" data-i18n>What stops a stale write?</h2>
-<p class="lead" data-i18n>A reads v0. B commits before A finishes. <strong>The store must compare and write atomically.</strong> A separate check leaves time for another writer to slip in.</p>
+<h2 id="viewsTitle" data-i18n>What did B invalidate?</h2>
+<p class="lead" data-i18n>When B arrives at 1 ms, A is still computing from v0. <strong>Every result depends on the snapshot it used.</strong> The store must compare the version and publish the result atomically.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Snapshot</button><button data-i18n>2 · B commits</button><button data-i18n>3 · A tries</button></div>
 <div id="viewGraph"></div><figcaption id="viewText" aria-live="polite"></figcaption>
@@ -555,13 +561,8 @@ const translate = (() => {
     "Logic": "算法",
     "Optimistic locking · Architecture by Example": "乐观锁 · Architecture by Example",
     "03 · Concurrent writes <i><\/i> Optimistic locking": "03 · 并发写入 <i><\/i> 乐观锁",
-    "Can you compute without holding the write lock?": "计算很慢，必须一直锁住数据吗？",
-    "A and B update one record. A needs 6 ms and B needs 2 ms. <strong>Compute on a snapshot. Commit only if its version still matches.<\/strong>": "A 和 B 修改同一条记录。A 要算 6 ms，B 只要 2 ms。<strong>用快照计算，提交时检查版本，过期就拒绝写入。<\/strong>",
     "B arrives at": "B 到达时刻",
     "Hold the lock while computing": "持锁计算",
-    "Check only at commit": "提交时核对版本",
-    "What stops a stale write?": "谁能阻止旧结果覆盖新数据？",
-    "A reads v0. B commits before A finishes. <strong>The store must compare and write atomically.<\/strong> A separate check leaves time for another writer to slip in.": "A 读到 v0，计算期间 B 先提交。<strong>存储必须原子地比较和写入。<\/strong>若分成两步，检查通过后还可能有人抢先写入。",
     "1 · Snapshot": "1 · 读快照",
     "2 · B commits": "2 · B 提交",
     "3 · A tries": "3 · A 提交",
@@ -585,16 +586,12 @@ const translate = (() => {
     "← 02 · Batch loading": "← 02 · 批量读取",
     "↑ Back to diagram": "↑ 回到图解",
     "04 · Distributed tracing →": "04 · 分布式追踪 →",
-    "B saves 5 ms of waiting. A loses its first result and spends another 6 ms recomputing.": "B 少等了 5 ms。A 的旧结果被拒绝，只能重读，再算 6 ms。",
-    "B saves 1 ms of waiting but loses 2 ms of work. This time the lock wins.": "B 少等 1 ms，却白算了 2 ms。这一次，排队反而更快。",
-    "B reads after A commits. Neither design needs to wait or retry.": "B 读取时 A 已提交。两种方案都无须等待或重算。",
     "Run": "计算",
     "Compute": "计算",
     "Stale": "作废",
     "Discarded": "计算作废",
     "Retry": "重算",
     "Wait": "等锁",
-    "B finishes at {0} ms": "B 在 {0} ms 完成",
     "A finishes at {0} ms.": "A 在 {0} ms 完成。",
     "Reads v0": "读取 v0",
     "Writes v1": "写入 v1",
@@ -610,7 +607,18 @@ const translate = (() => {
     "old result": "旧结果",
     "Rejected. The store still holds B’s v1.": "版本不符，拒绝提交。B 的结果仍在。",
     "Accepted, but B’s change is lost. The calculation still used v0.": "提交成功，却覆盖了 B 的修改。A 声称读过 v1，实际用的还是 v0。",
-    "A reads v1 and computes again. Only now does the result include B’s change.": "A 读到 v1 后重新计算。新结果这才包含 B 的修改。"
+    "A reads v1 and computes again. Only now does the result include B’s change.": "A 读到 v1 后重新计算。新结果这才包含 B 的修改。",
+    "Does less waiting mean faster writes?": "少等锁，写入就一定更快吗？",
+    "A starts at 0 and needs 6 ms. B needs only 2 ms. Both update one record. <strong>Change when B arrives.<\/strong>": "A 从第 0 毫秒开始算，要算 6 ms。B 只需 2 ms。两者都更新同一条记录。<strong>只改变 B 的到达时刻。<\/strong>",
+    "Check the version at commit": "提交时核对版本",
+    "B gains 5 ms, but A must start over. Together they finish 4 ms later. Try moving B to 5 ms.": "B 提前了 5 ms，A 却要重算。两项都完成时，反而晚了 4 ms。试试第 5 毫秒。",
+    "B skips 1 ms of waiting but discards 2 ms of work. Even B now finishes later.": "B 少等了 1 ms，却白算了 2 ms。这次连 B 自己都更晚完成。",
+    "A has already committed. Without overlap, neither design needs to wait or redo work.": "A 已经提交。没有重叠，两种设计都不用等锁或重算。",
+    "B at {0} ms, both at {1} ms": "B 在 {0} ms 完成，全部在 {1} ms 完成",
+    "B · {0} ms": "B 完成 {0} ms",
+    "Both · {0} ms": "全部完成 {0} ms",
+    "What did B invalidate?": "B 先提交，A 的结果为何要作废？",
+    "When B arrives at 1 ms, A is still computing from v0. <strong>Every result depends on the snapshot it used.<\/strong> The store must compare the version and publish the result atomically.": "B 在第 1 毫秒到达时，A 还在用 v0 计算。<strong>结果依赖于计算时读到的快照。<\/strong>存储必须把版本比较和写入合成一个原子操作。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -796,9 +804,9 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   controls('#options',i=>{
     const arrival=[1,5,7][i];
     const detail=[
-      T('B saves 5 ms of waiting. A loses its first result and spends another 6 ms recomputing.'),
-      T('B saves 1 ms of waiting but loses 2 ms of work. This time the lock wins.'),
-      T('B reads after A commits. Neither design needs to wait or retry.')
+      T('B gains 5 ms, but A must start over. Together they finish 4 ms later. Try moving B to 5 ms.'),
+      T('B skips 1 ms of waiting but discards 2 ms of work. Even B now finishes later.'),
+      T('A has already committed. Without overlap, neither design needs to wait or redo work.')
     ][i];
     function timeline({add,small,w},optimistic){
       const {bStart,aLoses,bLoses,aEnd,bEnd}=race(arrival,optimistic);
@@ -820,9 +828,26 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       bar(4,105,bStart,bStart+2,bLoses?lost:work,bLoses?rust:green);
       if(bLoses)bar(5,105,bStart+2,bEnd,again,green);
       add(`<path d="M${x(arrival)} 75v58" stroke="${gray}" stroke-width="2.5"/>`);
-      return [T('B finishes at {0} ms',bEnd),T('A finishes at {0} ms.',aEnd)];
+      const end=Math.max(aEnd,bEnd);
+      return [T('B at {0} ms, both at {1} ms',bEnd,end),
+        T('A finishes at {0} ms.',aEnd)];
     }
-    $$('.comparison').forEach((row,j)=>compare(row,j,timeline));
+    const runs=[race(arrival,false),race(arrival,true)];
+    const ends=runs.map(r=>Math.max(r.aEnd,r.bEnd));
+    $$('.comparison').forEach((row,j)=>{
+      compare(row,j,timeline);
+      const result=row.querySelector('strong');
+      result.classList.remove('edit');
+      result.replaceChildren();
+      const metric=(label,value,other)=>{
+        const span=document.createElement('span');
+        span.textContent=label;
+        span.className=value>other?'edit':value===other?'tie':'';
+        result.append(span);
+      };
+      metric(T('B · {0} ms',runs[j].bEnd),runs[j].bEnd,runs[1-j].bEnd);
+      metric(T('Both · {0} ms',ends[j]),ends[j],ends[1-j]);
+    });
     $('#pattern figcaption').textContent=detail;
   });
   controls('#views',i=>{

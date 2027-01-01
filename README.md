@@ -10,18 +10,18 @@ Explore recurring software design problems through interactive diagrams. Change 
 
 ### [01 · Rule ownership](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
 
-Why can a new entry point bypass a shared rule?
+Both pass the tests. Are they equally safe?
 
-[![A direct write can bypass a shared check. Only the owner gets write access.](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
+[![Both designs reject 9 until a new entry skips the check.](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [02 · Batch loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
-How can independent readers send one request?
+Can starting later finish sooner?
 
-[![Three reads share one batch request.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
+[![Waiting 3 ms finishes all reads sooner than sending immediately. Waiting 9 ms loses that advantage.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
 </td>
 </tr>
@@ -30,18 +30,18 @@ How can independent readers send one request?
 
 ### [03 · Optimistic locking](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
 
-Can you compute without holding the write lock?
+Does less waiting mean faster writes?
 
-[![Compare time spent waiting for a lock with time spent redoing stale work.](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
+[![Changing B’s arrival reverses the cost of waiting versus retrying.](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [04 · Distributed tracing](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
 
-The same module ran twice. Which call was slow?
+Can the same logs describe two different call trees?
 
-[![Out-of-order records produce the same call tree when each carries its parent ID.](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
+[![Two trees match the same durations. The parent ID rules one out.](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
 
 </td>
 </tr>
@@ -50,9 +50,9 @@ The same module ran twice. Which call was slow?
 
 ### [05 · Event loop and cancellation](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 
-Why does one waiting task block the whole thread?
+Where does a task live while it waits?
 
-[![B runs while A waits for I/O on one thread.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
+[![Three independent tasks can wait on three stacks or keep their next steps as callbacks and share a thread.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 
 </td>
 </tr>

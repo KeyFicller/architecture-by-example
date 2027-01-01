@@ -75,7 +75,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>01 · Module boundaries</div>
 <h2 class="title"><span data-i18n>Rule ownership</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why can a new entry point bypass a shared rule?</p>
+<p data-i18n>Both pass the tests. Are they equally safe?</p>
 </div></a>
 <a class="chapter" href="patterns/batch_loading/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -93,7 +93,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>02 · Data access</div>
 <h2 class="title"><span data-i18n>Batch loading</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>How can independent readers send one request?</p>
+<p data-i18n>Can starting later finish sooner?</p>
 </div></a>
 <a class="chapter" href="patterns/optimistic_locking/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -107,7 +107,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>03 · Concurrent writes</div>
 <h2 class="title"><span data-i18n>Optimistic locking</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Can you compute without holding the write lock?</p>
+<p data-i18n>Does less waiting mean faster writes?</p>
 </div></a>
 <a class="chapter" href="patterns/tracing/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -121,7 +121,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>04 · Observability</div>
 <h2 class="title"><span data-i18n>Distributed tracing</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>The same module ran twice. Which call was slow?</p>
+<p data-i18n>Can the same logs describe two different call trees?</p>
 </div></a>
 <a class="chapter" href="patterns/event_loop/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -136,7 +136,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>05 · Asynchronous I/O</div>
 <h2 class="title"><span data-i18n>Event loop and cancellation</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why does one waiting task block the whole thread?</p>
+<p data-i18n>Where does a task live while it waits?</p>
 </div></a>
 </div>
 </main>
@@ -170,19 +170,19 @@ const translate = (() => {
     "Explore recurring software design problems through interactive diagrams. Change one architectural decision, trace its effects, and see where the trade-offs appear.": "从常见的工程难题出发，用交互图拆解软件架构。改变一个设计决策，观察它的影响，理解背后的取舍。",
     "01 · Module boundaries": "01 · 模块边界",
     "Rule ownership": "规则归属",
-    "Why can a new entry point bypass a shared rule?": "规则已经共用，为什么新入口还能绕过它？",
     "02 · Data access": "02 · 数据访问",
     "Batch loading": "批量读取",
-    "How can independent readers send one request?": "各模块独立读取，怎么合成一次请求？",
     "03 · Concurrent writes": "03 · 并发写入",
     "Optimistic locking": "乐观锁",
-    "Can you compute without holding the write lock?": "计算很慢，必须一直锁住数据吗？",
     "04 · Observability": "04 · 可观测性",
     "Distributed tracing": "分布式追踪",
-    "The same module ran twice. Which call was slow?": "谁发起了那次慢调用？",
     "05 · Asynchronous I/O": "05 · 异步 I/O",
     "Event loop and cancellation": "事件循环与取消",
-    "Why does one waiting task block the whole thread?": "一个任务等数据，为什么整条线程都停了？"
+    "Both pass the tests. Are they equally safe?": "测试都通过了，规则就可靠吗？",
+    "Can starting later finish sooner?": "晚一点发请求，反而更快？",
+    "Does less waiting mean faster writes?": "少等锁，写入就一定更快吗？",
+    "Can the same logs describe two different call trees?": "同一份日志，两棵调用树？",
+    "Where does a task live while it waits?": "线程让出去了，任务还在吗？"
   }
 };
   const key = 'architecture-by-example.locale';

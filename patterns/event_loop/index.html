@@ -445,13 +445,16 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
-#pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
+#pattern .flowTitle strong:lang(en){flex-shrink:0;text-align:right}
 #capacity{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:10px 0}
 #capacity div{border-radius:7px;padding:10px 4px;font-size:14px;color:var(--sub);background:#edf4ef}
 #capacity div:first-child{background:#fff0df}
 #capacity strong{display:block;font:700 23px/1.5 var(--hand)}
 #capacity div:first-child strong{color:#a34117}
 @media(max-width:760px){#capacity div{font-size:12px}#capacity strong{font-size:18px}#scale button{font-size:12px}}
+#turn{margin-bottom:12px;border-radius:8px}
+#turn svg{max-height:142px}
+@media(max-width:760px){#turn{padding:2px}#turn text{font-size:16px}}
 </style>
 </head>
 <body id="top">
@@ -469,28 +472,27 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>05 · Asynchronous I/O <i></i> Event loop and cancellation</div>
-<h1 data-i18n>Why does one waiting task block the whole thread?</h1>
-<p class="answer" data-i18n>A waits for I/O. B is ready. <strong>Save the next step of A and release the thread to run B.</strong></p>
+<h1 data-i18n>Where does a task live while it waits?</h1>
+<p class="answer" data-i18n>Three tasks start I/O. Each has one step left. <strong>How many threads must stay with them?</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>A’s I/O time</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button>4 ms</button><button>8 ms</button></div>
-</div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Data ready</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>None</button><button data-i18n>B only</button><button data-i18n>All three</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Blocking · A keeps the thread</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>One thread per task</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Event loop · the thread is shared</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Save each step, share one thread</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption></figcaption>
+<figcaption aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>How can one thread serve 100 waiting tasks?</h2>
-<p class="lead" data-i18n>Each pending operation stores a callback. <strong>Only ready callbacks compete for the thread.</strong> Follow one of them, A, while B runs.</p>
+<h2 data-i18n>What exactly does a waiting task keep?</h2>
+<p class="lead" data-i18n><strong>Keep the next operation and the data it needs.</strong> A callback can hold both. Follow A from a pending read back to the thread, while B runs in between.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-label="Event loop stages" data-i18n="aria-label">
 <button data-i18n>1 · Yield</button><button data-i18n>2 · Run B</button><button data-i18n>3 · Wake A</button><button data-i18n>4 · Resume A</button>
@@ -511,7 +513,7 @@ p+p{margin-top:9px}
 <div class="viewBar" role="group" aria-label="B’s callback duration" data-i18n="aria-label">
 <button data-i18n>B runs for 2 ms</button><button data-i18n>B runs for 6 ms</button>
 </div>
-<div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
+<div aria-live="polite"><div id="turn" class="drawing"></div><div id="timing"></div><p id="scopeText"></p></div>
 </div>
 <p class="hint" data-i18n>A callback runs until it returns. Split long computations into shorter steps or move them to a worker.</p>
 </section>
@@ -609,7 +611,6 @@ const translate = (() => {
     "Logic": "算法",
     "Event loop stages": "事件循环的执行步骤",
     "B’s callback duration": "B 的回调耗时",
-    "A’s I/O time": "A 等数据的时间",
     "1 · Yield": "1 · 让出",
     "2 · Run B": "2 · 执行 B",
     "3 · Wake A": "3 · 唤醒 A",
@@ -629,19 +630,13 @@ const translate = (() => {
     "How a worker handles I/O, timers and posted events.": "工作进程如何处理 I/O、定时器和排队的事件。",
     "Scheduling callbacks in registration order.": "按登记顺序调度回调。",
     "↑ Back to diagram": "↑ 回到图解",
-    "A waits for data": "A 等数据",
     "Idle": "空闲",
-    "Blocked": "阻塞",
     "Run A": "A 收尾",
     "Run B": "执行 B",
-    "B finishes at {0} ms": "B 在 {0} ms 时完成",
-    "B runs immediately. A resumes when its data arrives.": "B 立即执行，数据到达后再恢复 A。",
-    "B cannot start until A finishes.": "A 做完后，B 才能开始。",
-    "A finishes at {0} ms either way. With the event loop, B finishes {1} ms earlier.": "A 的完成时间都是 {0} ms。事件循环让 B 提前 {1} ms 完成。",
     "Empty": "空",
     "Waiting": "等待",
     "Free": "已让出",
-    "Data ready": "数据已到",
+    "Data ready": "数据到达",
     "Resume A": "恢复 A",
     "A starts I/O and registers a wake callback. The thread is free to take B.": "A 发起 I/O，登记唤醒回调后就返回。线程可以取出 B。",
     "The loop takes B from the queue. A is still waiting for data and uses no thread time.": "事件循环取出 B 执行。A 还在等数据，但不占用线程。",
@@ -663,12 +658,6 @@ const translate = (() => {
     "Cancel A": "取消 A",
     "Event loop and cancellation · Architecture by Example": "事件循环与取消 · Architecture by Example",
     "Queue once, check again at execution": "只入队一次，执行前再检查",
-    "Why does one waiting task block the whole thread?": "一个任务等数据，为什么整条线程都停了？",
-    "A waits for I/O. B is ready. <strong>Save the next step of A and release the thread to run B.<\/strong>": "A 在等数据，B 已经就绪。<strong>记住 A 接下来要做的事，让线程先去执行 B。<\/strong>",
-    "Blocking · A keeps the thread": "阻塞调用 · A 占住线程",
-    "Event loop · the thread is shared": "事件循环 · 任务共用线程",
-    "How can one thread serve 100 waiting tasks?": "一条线程能管理多少个任务？",
-    "Each pending operation stores a callback. <strong>Only ready callbacks compete for the thread.<\/strong> Follow one of them, A, while B runs.": "每个等待中的任务只需登记下一步。<strong>只有就绪的回调才参与调度。<\/strong>以其中一个任务 A 为例，看它如何与 B 共用线程。",
     "1 waiting": "1 个任务等待",
     "10 waiting": "10 个任务等待",
     "100 waiting": "100 个任务等待",
@@ -692,7 +681,25 @@ const translate = (() => {
     "Cancelled": "已取消",
     "Done": "已完成",
     "Queued children will be skipped. Waiting children ignore late events. B is unaffected.": "已入队的子任务会被跳过，仍在等待的子任务忽略迟到的通知。B 不受影响。",
-    "Keep the cancellation handles returned by child waits. Cancelling the group skips pending callbacks. Running code must cooperate, and aborting the I/O requires driver support.": "父任务保留每次等待返回的取消函数。整组取消会跳过未执行的回调。运行中的代码需要主动配合，中止底层 I/O 还需驱动支持。"
+    "Keep the cancellation handles returned by child waits. Cancelling the group skips pending callbacks. Running code must cooperate, and aborting the I/O requires driver support.": "父任务保留每次等待返回的取消函数。整组取消会跳过未执行的回调。运行中的代码需要主动配合，中止底层 I/O 还需驱动支持。",
+    "Where does a task live while it waits?": "线程让出去了，任务还在吗？",
+    "None": "都在等",
+    "B only": "只有 B",
+    "All three": "同时到达",
+    "Three tasks start I/O. Each has one step left. <strong>How many threads must stay with them?<\/strong>": "三个任务都在等数据，各自还剩一步没做完。<strong>需要留下几条线程等它们？<\/strong>",
+    "One thread per task": "每个任务独占线程",
+    "Save each step, share one thread": "保存下一步，共用线程",
+    "Saved steps": "保存的下一步",
+    "Run {0}": "执行 {0}",
+    "{0} waits": "{0} 等待",
+    "3 threads": "3 条线程",
+    "The loop runs at most one callback at a time.": "循环一次最多执行一个回调。",
+    "Each thread keeps its own task’s place.": "各线程分别保留任务进度。",
+    "The shared thread is idle. All three tasks still exist. Wake B to see what it needs to continue.": "共用的线程已经空闲，三个任务却一个都没丢。只让 B 的数据到达，看看它怎样继续。",
+    "B resumes from its saved step. A and C keep their state without holding threads.": "B 从保存的位置继续。A、C 只需保留各自的进度，无须各占一条线程。",
+    "All three are ready. The loop runs A first. B and C can share the thread but must wait their turn.": "三个任务都已就绪。循环先执行 A，B、C 在队列里等。共用一条线程也意味着同一时刻只能执行一步。",
+    "What exactly does a waiting task keep?": "任务等待时，究竟需要保存什么？",
+    "<strong>Keep the next operation and the data it needs.<\/strong> A callback can hold both. Follow A from a pending read back to the thread, while B runs in between.": "<strong>保存下一步要执行的操作，以及它需要的数据。<\/strong>一个回调就能携带这两样东西。看 A 怎样让出线程，等 B 执行完再回来。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -811,7 +818,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   const text=(x,y,v,c=ink,cls='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="${c}" class="${cls}">${v}</text>`;
   let wait=0,stage=0,longTask=1;
 
-  // Both rows start at the instant A issues I/O and B becomes ready.
+  // A issues I/O and B becomes ready at time zero.
   function schedule(io,b,blocking){
     const finishA=2;
     const bStart=blocking?io+finishA:0;
@@ -821,37 +828,45 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
 
   function story(){
     choose('#options',wait);
-    const io=[4,8][wait],b=2;
-    const small=narrow.matches,w=small?460:960,h=156,pad=small?30:48;
-    const x=t=>pad+(w-2*pad)*t/12;
-    const rows=[schedule(io,b,true),schedule(io,b,false)];
-    $$('.comparison').forEach((row,i)=>{
-      const {aStart,aEnd,bStart,bEnd}=rows[i];
-      const color=i?green:rust;
+    const tasks=['A','B','C'],ready=[[],['B'],tasks][wait];
+    const small=narrow.matches,w=small?460:960;
+    const x=w/6,y=w/2,z=w-x,bw=small?122:228;
+    const thread=T('Thread'),queued=T('Ready queue'),saved=T('Saved steps');
+    $$('.comparison').forEach((row,j)=>{
       let svg='';
-      for(let t=0;t<=12;t+=2){
-        const mark=t===bEnd;
-        svg+=`<path d="M${x(t)} 51V119" stroke="${mark?color:'#bccac3'}" stroke-width="1.5" stroke-dasharray="4 5"/>`+
-          text(x(t),133,t===12?'12 ms':t,mark?color:gray,'action');
+      function cell(id,cx,label,note,c){
+        const lit=c===green||c===rust;
+        svg+=`<g class="wave" style="--delay:${(id%3)*110}ms">`+
+          sketchBox(10*j+id,cx,84,bw,86,c,c===green?mint:c===rust?peach:paper,lit,lit)+
+          text(cx,68,label,c)+text(cx,101,note,c,'label')+'</g>';
       }
-      svg+=`<path d="M${x(0)} 49v-8H${x(io)}v8" stroke="${gray}" stroke-width="2" fill="none" stroke-linecap="round"/>`+
-        text((x(0)+x(io))/2,21,T('A waits for data'),gray,'action');
-      function block(role,n,start,end,name,c,fill,lit){
-        const mid=(x(start)+x(end))/2,width=x(end)-x(start)-(small?6:8);
-        svg+=`<g class="wave" data-block="${role}" data-start="${start}" data-end="${end}" style="--delay:${start*65}ms">`+
-          sketchBox(10*i+n,mid,81,width,49,c,fill,lit,lit)+text(mid,81,name,c,'segment')+'</g>';
+      function link(a,b,lit){
+        const left=a+bw/2+4,right=b-bw/2-4;
+        svg+=`<path d="M${left} 84H${right}l-6 -5m6 5 -6 5" stroke="${lit?green:gray}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
       }
-      if(i)block('idle',1,bEnd,io,T('Idle'),gray,paper,false);
-      else block('blocked',1,0,io,T('Blocked'),rust,peach,true);
-      block('A',2,aStart,aEnd,T('Run A'),ink,'#eef2ed',false);
-      block('B',3,bStart,bEnd,T('Run B'),color,i?mint:peach,true);
-      const title=T('B finishes at {0} ms',bEnd);
-      const desc=i?T('B runs immediately. A resumes when its data arrives.'):
-        T('B cannot start until A finishes.');
+      if(!j){
+        tasks.forEach((task,k)=>{
+          const active=ready.includes(task);
+          cell(k,[x,y,z][k],thread+' '+(k+1),active?T('Run {0}',task):T('{0} waits',task),active?green:rust);
+        });
+      }else{
+        const idle=T('Idle'),empty=T('Empty');
+        const waiting=tasks.filter(t=>!ready.includes(t));
+        cell(0,x,saved,waiting.join(' · ')||empty,waiting.length?ink:gray);
+        cell(1,y,queued,ready.slice(1).join(' → ')||empty,ready.length>1?green:gray);
+        cell(2,z,thread+' 1',ready.length?T('Run {0}',ready[0]):idle,ready.length?green:gray);
+        link(x,y,ready.length);link(y,z,ready.length);
+      }
+      const title=j?T('1 thread'):T('3 threads');
+      const desc=j?T('The loop runs at most one callback at a time.'):T('Each thread keeps its own task’s place.');
       row.querySelector('strong').textContent=title;
-      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${desc} ${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${desc} ${title}" viewBox="0 0 ${w} 166">${svg}</svg>`;
     });
-    $('#pattern figcaption').textContent=T('A finishes at {0} ms either way. With the event loop, B finishes {1} ms earlier.',rows[0].aEnd,rows[0].bEnd-rows[1].bEnd);
+    $('#pattern figcaption').textContent=[
+      T('The shared thread is idle. All three tasks still exist. Wake B to see what it needs to continue.'),
+      T('B resumes from its saved step. A and C keep their state without holding threads.'),
+      T('All three are ready. The loop runs A first. B and C can share the thread but must wait their turn.')
+    ][wait];
   }
 
   function views(){
@@ -892,7 +907,25 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   function probe(){
     choose('#probe',longTask);
     const io=4,b=[2,6][longTask];
-    const {aStart}=schedule(io,b,false);
+    const {aStart,aEnd}=schedule(io,b,false);
+    const small=narrow.matches,w=small?460:900;
+    const x=t=>28+t*(w-56)/8;
+    let drawing='';
+    for(let t=0;t<=8;t+=2){
+      drawing+=`<path d="M${x(t)} 40V107" stroke="#bdcfc6" stroke-dasharray="4 4"/>`+
+        text(x(t),121,t===8?'8 ms':t,gray,'label');
+    }
+    function block(id,start,end,label,c,fill){
+      const cx=(x(start)+x(end))/2;
+      drawing+=sketchBox(50+id,cx,74,x(end)-x(start)-6,48,c,fill,c!==gray)+text(cx,74,label,c);
+    }
+    block(0,0,b,T('Run B'),longTask?rust:ink,longTask?peach:paper);
+    if(b<io)block(1,b,io,T('Idle'),gray,paper);
+    block(2,aStart,aEnd,T('Run A'),green,mint);
+    drawing+=text(x(io),17,T('Data arrives'),ink,'label')+
+      `<path d="M${x(io)} 32v15l-5 -6m5 6 5 -6" stroke="${ink}" stroke-width="2" fill="none"/>`;
+    $('#turn').innerHTML=`<svg viewBox="0 0 ${w} 140" aria-hidden="true">${drawing}</svg>`;
+
     const values=[io,aStart,aStart-io];
     $('#timing').innerHTML=[T('Data arrives'),T('A resumes'),T('Extra wait')].map((label,i)=>
       `<div class="${i===2&&longTask?'delay':''}">${label}<strong>${values[i]} ms</strong></div>`).join('');

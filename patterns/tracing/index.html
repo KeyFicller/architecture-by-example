@@ -430,7 +430,7 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
-#pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
+#pattern .flowTitle strong:lang(en){flex-shrink:0;text-align:right}
 </style>
 </head>
 <body id="top">
@@ -448,26 +448,26 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>04 · Observability <i></i> Distributed tracing</div>
-<h1 data-i18n>The same module ran twice. Which call was slow?</h1>
-<p class="answer" data-i18n>A calls B and C. C also calls B. The records arrive out of order. <strong>Record each call’s identity and its parent so the collector can reconnect them.</strong></p>
+<h1 data-i18n>Can the same logs describe two different call trees?</h1>
+<p class="answer" data-i18n>A calls B and C in parallel. C also calls B. <strong>Which caller waited 70 ms for B?</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Arrival order</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Shuffled</button><button data-i18n>Root first</button><button data-i18n>Root last</button></div></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Recorded fields</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Durations</button><button data-i18n>Add trace ID</button><button data-i18n>Add parent ID</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Durations only</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Candidate 1 · A called the slow B</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Rebuild by parent ID</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Candidate 2 · C called the slow B</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption></figcaption>
+<figcaption aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="principle">
-<h2 id="viewsTitle" data-i18n>How can a child arrive before its parent?</h2>
+<h2 id="viewsTitle" data-i18n>How do you rebuild the tree when children arrive first?</h2>
 <p class="lead" data-i18n>The trace ID groups one request. Each call gets its own span ID. <strong>Pass both IDs to the next call. It records the sender’s span ID as its parent.</strong></p>
 <figure id="views">
 <div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · B arrives</button><button data-i18n>2 · Add A</button><button data-i18n>3 · Add B</button><button data-i18n>4 · Add C</button></div>
@@ -476,7 +476,7 @@ p+p{margin-top:9px}
 </section>
 <section id="mechanism">
 <h2 id="probeTitle" data-i18n>Which branch is worth speeding up?</h2>
-<p class="lead" data-i18n>A spends 10 ms locally. Its direct call to B takes 10 ms. C takes 80 ms including its own 70 ms call to B.</p>
+<p class="lead" data-i18n>In the second tree, A spends 10 ms locally. It calls B for 10 ms and C for 80 ms. C’s 80 ms already includes 70 ms in B.</p>
 <div id="probe">
 <div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>Parallel</button><button data-i18n>Serial</button><button data-i18n>Faster direct B</button></div>
 <div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
@@ -563,22 +563,12 @@ const translate = (() => {
     "Logic": "算法",
     "Distributed tracing · Architecture by Example": "分布式追踪 · Architecture by Example",
     "04 · Observability <i><\/i> Distributed tracing": "04 · 可观测性 <i><\/i> 分布式追踪",
-    "The same module ran twice. Which call was slow?": "谁发起了那次慢调用？",
-    "A calls B and C. C also calls B. The records arrive out of order. <strong>Record each call’s identity and its parent so the collector can reconnect them.<\/strong>": "A 调用 B 和 C，C 又调用了一次 B。两次 B 的记录乱序到达。<strong>每次调用记下自己的编号和父调用编号，收集端就能还原调用树。<\/strong>",
-    "Arrival order": "记录到达顺序",
-    "Shuffled": "乱序",
-    "Root first": "入口先到",
-    "Root last": "入口最后到",
-    "Durations only": "只记模块和耗时",
-    "Rebuild by parent ID": "按父调用编号连线",
-    "How can a child arrive before its parent?": "子调用先到，怎么连线？",
     "The trace ID groups one request. Each call gets its own span ID. <strong>Pass both IDs to the next call. It records the sender’s span ID as its parent.<\/strong>": "用追踪标识区分请求，再给每次调用编号。<strong>调用方把追踪标识和自己的编号传下去。接收方记下父编号，再为自己分配新编号。<\/strong>",
     "1 · B arrives": "1 · 收到 B",
     "2 · Add A": "2 · 收到 A",
     "3 · Add B": "3 · 收到 B",
     "4 · Add C": "4 · 收到 C",
     "Which branch is worth speeding up?": "优化哪一支才会更快？",
-    "A spends 10 ms locally. Its direct call to B takes 10 ms. C takes 80 ms including its own 70 ms call to B.": "A 自己用 10 ms，直接调用 B 花 10 ms，调用 C 花 80 ms。C 的 80 ms 已包含它调用 B 的 70 ms。",
     "Parallel": "并行",
     "Serial": "串行",
     "Faster direct B": "并行，直接调用 B 减半",
@@ -599,9 +589,6 @@ const translate = (() => {
     "05 · Event loop and cancellation →": "05 · 事件循环与取消 →",
     "Parent {0}": "父编号 {0}",
     "Root": "入口",
-    "A or C?": "A 还是 C？",
-    "A calls B for 10 ms. C calls B for 70 ms.": "A 调用 B 花 10 ms，C 调用 B 花 70 ms。",
-    "Shuffle the records. The slow B always belongs to C because its parent ID stays the same.": "改变记录到达的顺序，耗时 70 ms 的那次 B 仍然属于 C。父编号决定了它们如何连接。",
     "B reports first. Store call 4 under parent 3, even though 3 has yet to arrive.": "先收到 B 的记录 4。父编号是 3，即使还没收到 3，也先把它存到 3 名下。",
     "A is the root, call 1. Call 4 is still waiting for 3. Attaching it to A would invent a link.": "A 是入口 1。记录 4 仍在等 3，不能因为收到了 A 就把它连到 A。",
     "The second B record names parent 1. It belongs directly under A.": "另一条 B 的记录写着父编号 1，因此直接连到 A。",
@@ -611,7 +598,28 @@ const translate = (() => {
     "Both calls start together. Making the short branch faster saves no time while C still takes 80 ms.": "两支同时开始。只要 C 还要 80 ms，缩短另一支就无法让请求提前完成。",
     "B starts trace Y. Searching X misses the failure entirely.": "B 新建追踪 Y。搜索 X 时，完全看不到 B 的失败。",
     "B belongs to X, but the record cannot tell whether A or C called it.": "能在 X 中看到 B 失败了，单凭这条记录无法判断是谁发起了调用。",
-    "The failed B names parent 3 in trace X. That identifies C even if C reports last.": "失败的 B 记录了追踪 X 中的父编号 3。即使 C 最后才上报，也能定位到它。"
+    "The failed B names parent 3 in trace X. That identifies C even if C reports last.": "失败的 B 记录了追踪 X 中的父编号 3。即使 C 最后才上报，也能定位到它。",
+    "Can the same logs describe two different call trees?": "同一份日志，两棵调用树？",
+    "Durations": "耗时",
+    "Add trace ID": "加请求号",
+    "Add parent ID": "加父编号",
+    "A calls B and C in parallel. C also calls B. <strong>Which caller waited 70 ms for B?<\/strong>": "A 并行调用 B 和 C，C 也调用 B。<strong>两次 B 都有耗时记录。谁等了 B 整整 70 ms？<\/strong>",
+    "Recorded fields": "记录内容",
+    "Candidate 1 · A called the slow B": "可能一 · A 发起慢调用",
+    "Candidate 2 · C called the slow B": "可能二 · C 发起慢调用",
+    "Trace X": "请求 X",
+    "#{0} · parent {1}": "#{0} · 父编号 {1}",
+    "#1 · root": "#1 · 入口",
+    "Fits": "符合记录",
+    "Wrong parent": "父编号不符",
+    "Matches": "唯一匹配",
+    "C calls B for 70 ms.": "C 调用 B 耗时 70 ms。",
+    "A calls B for 70 ms.": "A 调用 B 耗时 70 ms。",
+    "Swap the two B calls. Every duration still fits. Would adding the request ID settle it?": "对调两次 B，四条耗时仍然全部吻合。再记下请求号，能排除一棵树吗？",
+    "Both calls belong to X. The request ID groups the records but still leaves two possible callers.": "两个 B 都属于请求 X。请求号能把记录归到一起，仍然分不出谁调用了谁。",
+    "The slow call #4 recorded parent #3, which is C. Without that link, sorting the same records cannot recover it.": "慢调用 4 记下了父编号 3，对应 C。执行时丢掉这条关系，事后怎么排序也补不回来。",
+    "How do you rebuild the tree when children arrive first?": "子调用先上报，怎样还原调用树？",
+    "In the second tree, A spends 10 ms locally. It calls B for 10 ms and C for 80 ms. C’s 80 ms already includes 70 ms in B.": "看第二棵树。A 自己花 10 ms，直接调用 B 花 10 ms，调用 C 花 80 ms。C 的 80 ms 已包含它调用 B 的 70 ms。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -794,11 +802,10 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     {id:3,parent:1,name:'C',ms:80},
     {id:4,parent:3,name:'B',ms:70}
   ];
-  const orders=[[4,1,2,3],[1,2,3,4],[2,4,3,1]];
   function collect(ids){
     return ids.map(id=>spans.find(s=>s.id===id));
   }
-  function tree(graph,records,showIds){
+  function tree(graph,records){
     const {box,arrow,w,small}=graph;
     const bw=small?120:206,edge=bw/2+5;
     const byId=new Map(records.map(s=>[s.id,s]));
@@ -809,31 +816,64 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       const [x,y]=pos[s.parent], [tx,ty]=pos[s.id];
       arrow(x+edge,y,tx-edge,ty,s.ms===70?rust:green,1);
     }
-    for(const {id,parent,name,ms} of records){
+    for(const {id,parent,name} of records){
       const [x,y]=pos[id],orphan=parent&&!byId.has(parent);
-      const label=showIds?name+' · '+id:name+' '+ms+' ms';
-      const note=showIds?(parent?T('Parent {0}',parent):T('Root')):'';
-      box(x,y,bw,label,orphan||(!showIds&&id===4)?rust:id===3?green:ink,note,0);
+      const label=name+' · '+id;
+      const note=parent?T('Parent {0}',parent):T('Root');
+      box(x,y,bw,label,orphan?rust:id===3?green:ink,note,0);
     }
   }
+  // Identical local observations, two possible assignments of parent IDs.
+  function candidate(swapped){
+    return spans.map(s=>swapped&&s.name==='B'?{...s,parent:s.parent===1?3:1}:s);
+  }
   controls('#options',i=>{
-    const records=collect(orders[i]);
-    function trace(graph,linked){
-      const {box,w,small}=graph;
-      if(!linked){
-        records.forEach(({name,ms},j)=>box(w*(2*j+1)/8,84,small?96:178,name,ms===70?rust:ink,ms+' ms',j));
-        return [T('A or C?'),records.map(s=>s.name+' '+s.ms+' ms').join(', ')];
+    const known=i===2;
+    function compareTrees({box,arrow,w,small,add},second){
+      const bw=small?122:224,edge=bw/2+6;
+      const records=candidate(!second);
+      const x=w/6,y=w/2,z=w-x;
+      const source=spans.find(s=>s.ms===70);
+      const slow=records.find(s=>s.id===source.id);
+      const mismatch=known&&slow.parent!==source.parent;
+      const pos=s=>s.name==='A'?[x,84]:s.name==='C'?[y,125]:s.parent===1?[y,41]:[z,125];
+      for(const s of records){
+        const p=records.find(r=>r.id===s.parent);
+        if(!p)continue;
+        const [a,b]=pos(p),[c,d]=pos(s);
+        const hot=s.ms===70;
+        arrow(a+edge,b,c-edge,d,hot?known&&!mismatch?green:rust:gray);
+        if(known&&s.parent!==spans.find(r=>r.id===s.id).parent){
+          const cx=(a+c)/2,cy=(b+d)/2;
+          add(`<path d="M${cx-7} ${cy-7}l14 14m0 -14 -14 14" stroke="${rust}" stroke-width="4" stroke-linecap="round"/>`);
+        }
       }
-      tree(graph,records,false);
-      return ['C → B · 70 ms',T('A calls B for 10 ms. C calls B for 70 ms.')];
+      for(const s of records){
+        const [a,b]=pos(s);
+        const label=s.name+' '+s.ms+' ms';
+        const actual=spans.find(r=>r.id===s.id);
+        const note=i===0?'':i===1?T('Trace X'):actual.parent?
+          T('#{0} · parent {1}',s.id,actual.parent):T('#1 · root');
+        const accent=s.ms===70?known&&!mismatch?green:rust:ink;
+        box(a,b,bw,label,accent,note,s.id===1?0:s.parent===1?1:2);
+      }
+      return [!known?T('Fits'):mismatch?T('Wrong parent'):T('Matches'),
+        second?T('C calls B for 70 ms.'):T('A calls B for 70 ms.')];
     }
-    $$('.comparison').forEach((row,j)=>compare(row,j,trace));
-    $('#pattern figcaption').textContent=T('Shuffle the records. The slow B always belongs to C because its parent ID stays the same.');
+    $$('.comparison').forEach((row,j)=>{
+      compare(row,j,compareTrees);
+      row.querySelector('strong').classList.toggle('edit',known&&!j);
+    });
+    $('#pattern figcaption').textContent=[
+      T('Swap the two B calls. Every duration still fits. Would adding the request ID settle it?'),
+      T('Both calls belong to X. The request ID groups the records but still leaves two possible callers.'),
+      T('The slow call #4 recorded parent #3, which is C. Without that link, sorting the same records cannot recover it.')
+    ][i];
   });
   controls('#views',i=>{
     const graph=canvas(2);
-    const records=collect(orders[0].slice(0,i+1));
-    tree(graph,records,true);
+    const records=collect([4,1,2,3].slice(0,i+1));
+    tree(graph,records);
     const desc=[
       T('B reports first. Store call 4 under parent 3, even though 3 has yet to arrive.'),
       T('A is the root, call 1. Call 4 is still waiting for 3. Attaching it to A would invent a link.'),

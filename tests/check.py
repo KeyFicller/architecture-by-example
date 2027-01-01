@@ -143,6 +143,40 @@ class Guide(unittest.TestCase):
             entry_section = code.split("############ entry.")[1].split("############ assembly.")[0]
             self.assertNotRegex(entry_section, r"\b(write|owner|import|include)\b")
 
+    def test_batch_window_and_serial_connection(self):
+        html = chapter_path("chapter-02").read_text()
+        script = html[html.index("  function plan("):html.index("  let scenario=")]
+        script += """
+            const examples = [0, 1, 3, 9].map(delay =>
+                plan(delay).map(b => [b.reads.join(""), b.deadline, b.start, b.end]));
+            console.log(JSON.stringify(examples));
+        """
+        output = subprocess.check_output(["deno", "eval", script], text=True)
+        self.assertEqual(json.loads(output), [
+            [["A", 0, 0, 4], ["B", 1, 4, 8], ["C", 3, 8, 12]],
+            [["AB", 1, 1, 5], ["C", 4, 5, 9]],
+            [["ABC", 3, 3, 7]],
+            [["ABC", 9, 9, 13]],
+        ])
+
+    def test_durations_cannot_identify_a_parent(self):
+        html = chapter_path("chapter-04").read_text()
+        start = html.index("  const spans=")
+        script = html[start:html.index("  controls(", start)]
+        script += "console.log(JSON.stringify([candidate(true), candidate(false), spans]));"
+        first, second, recorded = json.loads(subprocess.check_output(
+            ["deno", "eval", script], text=True))
+
+        def durations(tree):
+            return sorted((s["name"], s["ms"]) for s in tree)
+
+        def slow_parent(tree):
+            return next(s["parent"] for s in tree if s["name"] == "B" and s["ms"] == 70)
+
+        self.assertEqual(durations(first), durations(second))
+        self.assertEqual((slow_parent(first), slow_parent(second)), (1, 3))
+        self.assertEqual(second, recorded)
+
     def test_lock_vs_retry_timeline(self):
         html = chapter_path("chapter-03").read_text()
         start = html.index("  function race(")
