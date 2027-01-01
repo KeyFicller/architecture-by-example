@@ -10,9 +10,9 @@
 
 ### [01 · 控制变更传播](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-为什么换个实现，调用方也得改？
+有了接口，为什么调用方还得跟着改？
 
-[![反转一条依赖，比较改动会传到哪里。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![数据源改为分块返回，看看谁需要修改。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

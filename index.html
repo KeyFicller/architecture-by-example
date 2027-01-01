@@ -78,7 +78,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>01 · Module boundaries</div>
 <h2 class="title"><span data-i18n>Change propagation</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why must callers change when an implementation changes?</p>
+<p data-i18n>Why can a change leak through an interface?</p>
 </div></a>
 <a class="chapter" href="patterns/batch_loading/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -202,8 +202,8 @@ const translate = (() => {
     "Change propagation": "控制变更传播",
     "02 · Data access": "02 · 数据访问",
     "Batch loading": "批量读取",
-    "Why must callers change when an implementation changes?": "为什么换个实现，调用方也得改？",
-    "How can independent modules share one request?": "模块彼此独立，谁来合并它们的请求？"
+    "How can independent modules share one request?": "模块彼此独立，谁来合并它们的请求？",
+    "Why can a change leak through an interface?": "有了接口，为什么调用方还得跟着改？"
   }
 };
   const key = 'architecture-by-example.locale';

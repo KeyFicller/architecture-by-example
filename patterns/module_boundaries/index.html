@@ -305,10 +305,7 @@ p+p{margin-top:9px}
 #viewGraph svg{max-height:290px}
 #viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
 #probe>div:last-child,#lab>div:last-child{padding:16px 20px}
-#exposure,#checks{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-#exposure span{border:1px solid #ccd8d2;border-radius:6px;font:600 17px var(--hand);color:#607771;padding:6px 12px}
-#exposure .lit{color:#8c3611;border-color:#d2926c;background:#fff0df}
-#checks{display:flex;align-items:center;gap:18px;font-weight:650}
+
 .pass{color:var(--teal)}
 .fail{color:#a43e15}
 #reason,#scopeText{font-size:16px}
@@ -333,8 +330,6 @@ p+p{margin-top:9px}
  #viewGraph{padding:1px}
  #viewGraph svg{max-height:clamp(210px,31vh,285px)}
  #viewGraph text{font-size:19px}
- #exposure{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
- #exposure span{padding:4px 1px}
  #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
  .hint{font-size:12px}
  .viewBar{width:100%}
@@ -342,8 +337,6 @@ p+p{margin-top:9px}
  .viewBar button:lang(en){font-size:12px}
  .viewBar{padding:6px}
  #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
- #exposure,#checks{gap:6px 10px}
- #exposure span{font-size:15px}
  #scopeText,#reason{font-size:14px}
  section+section,#principle{margin-top:23px;padding-top:19px}
  .algorithm li.condition.nested a{padding-left:3.5em}
@@ -360,10 +353,39 @@ p+p{margin-top:9px}
 }
 @media(max-width:365px){
  #design h1{font-size:23px}
- #exposure span{font-size:14px}
- #exposure{column-gap:5px}
 }
 #references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
+#viewText{min-height:0}
+#exposure{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+#exposure span{border-bottom:2px solid #cad8cf;background:#f2f5ef;border-radius:6px;display:grid;text-align:center;color:var(--sub);font-weight:650;align-content:center;padding:12px 4px}
+#exposure .lit{color:var(--teal);border-color:#18775f;background:#e0efe6}
+#exposure small{font-size:13px;font-weight:500}
+#lab .labRow{display:flex;align-items:center;gap:12px;padding:9px 20px;border-bottom:1px solid var(--line)}
+#lab .labRow span{font-size:15px;color:var(--sub);min-width:100px;font-weight:600}
+#lab .viewBar{padding:0;border:0}
+#trace,#checks{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px}
+#trace{font:600 17px/1.55 var(--mono);padding-bottom:14px}
+#trace code{padding:4px 10px;background:#ecf3ec;color:var(--teal);border-radius:6px}
+#trace .fail{background:#fbebdf;color:#9b3e10}
+#checks code{font:15px/1.55 var(--mono)}
+#reason{margin-top:6px;color:var(--sub)}
+@media(max-width:760px){
+ #lab .labRow{padding:8px 7px;gap:5px}
+ #lab .labRow span{min-width:52px;font-size:12px}
+ #lab .viewBar{gap:2px}
+ #lab .viewBar button{font-size:12px;line-height:1.4}
+ #trace{gap:5px;font-size:13px}
+ #trace code{padding:4px 6px}
+ #checks code{font-size:13px}
+ #exposure{gap:5px;font-size:14px}
+ #exposure small{font-size:12px}
+}
+@media(max-width:760px){
+ #pattern .drawing text:lang(en){font-size:18px}
+ #pattern .drawing text.label:lang(en){font-size:16px}
+ #viewGraph text:lang(en){font-size:17px}
+}
+#viewGraph text.fnName{font:15px var(--mono)}
 /* comparison.css */
 #pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
 .choiceBar>span{color:var(--sub)}
@@ -436,11 +458,11 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>01 · Module boundaries <i></i> Change propagation</div>
-<h1 data-i18n>Why must callers change when an implementation changes?</h1>
-<p class="answer" data-i18n><strong>Let the caller define the interface.</strong> The provider adapts to it.</p>
+<h1 data-i18n>Why can a change leak through an interface?</h1>
+<p class="answer" data-i18n><strong>Callers define what they need.</strong> An adapter translates what the source provides.</p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Change</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Provider type</button><button data-i18n>Contract</button></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Source returns</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>One value</button><button data-i18n>Chunks</button></div>
 </div>
 <div aria-live="polite">
 <div class="comparison">
@@ -452,57 +474,68 @@ p+p{margin-top:9px}
 <div class="outcome"><h2></h2><p></p></div>
 </div>
 </div>
-<figcaption><span data-i18n>Follow the arrows for dependencies. Trace them backward for potential impact.</span><div class="key"><span data-i18n>Changed</span><span data-i18n>May be affected</span></div></figcaption>
+<figcaption data-i18n>Arrows show code dependencies. Orange marks what changes when the source switches to chunks.</figcaption>
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>How can a caller use code it never imports?</h2>
-<p class="lead" data-i18n>The application supplies an adapter at startup. <strong>Calls go to the adapter. Code depends on the interface.</strong></p>
+<h2 data-i18n>How can the caller use an adapter it never imports?</h2>
+<p class="lead" data-i18n><strong>The application passes it in.</strong> The caller only knows the read contract.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-label="Architecture views" data-i18n="aria-label">
-<button data-i18n>Code dependencies</button><button data-i18n>Runtime calls</button><button data-i18n>Cycle</button><button data-i18n>Ownership</button><button data-i18n>Deployment</button>
+<button data-i18n>1 · Dependencies</button><button data-i18n>2 · Wiring</button><button data-i18n>3 · Calls</button>
 </div>
 <div id="viewGraph"></div>
 <figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="mechanism">
-<h2 data-i18n>Which changes can the adapter absorb?</h2>
-<p class="lead" data-i18n>Three callers expect a complete value. The backend starts returning chunks. Select a change to see which modules need review.</p>
+<h2 data-i18n>What can’t the adapter hide?</h2>
+<p class="lead" data-i18n>The source delivers three chunks. When must the callers start processing them?</p>
 <div id="probe">
-<div class="viewBar" role="group" aria-label="Change to test" data-i18n="aria-label">
-<button data-i18n>Internal algorithm</button><button data-i18n>Source format</button><button data-i18n>Public contract</button>
+<div class="viewBar" role="group" aria-label="Processing requirement" data-i18n="aria-label">
+<button data-i18n>After all three arrive</button><button data-i18n>On the first chunk</button>
 </div>
 <div aria-live="polite"><div id="exposure"></div><p id="scopeText"></p></div>
 </div>
-<p class="hint" data-i18n>Joining chunks preserves the contract at the cost of buffering the whole value. Streaming changes what callers must handle.</p>
+<p class="hint" data-i18n>A stable interface costs memory and time here. Streaming moves partial reads and midstream errors into the caller.</p>
 </section>
 <section id="experiment">
-<h2 data-i18n>Can the core run without the adapter?</h2>
-<p class="lead" data-i18n>Load only Preview and the contract. Supply a test reader. Change how the contract initializes and compare a static check with an isolated startup.</p>
+<h2 data-i18n>Can you keep the caller unchanged?</h2>
+<p class="lead" data-i18n>The caller always takes the first two bytes of ABC. Change the source, then choose what to pass in.</p>
 <div id="lab">
-<div class="viewBar" role="group" aria-label="How the contract initializes" data-i18n="aria-label">
-<button data-i18n>Direct import</button><button data-i18n>Load by name</button><button data-i18n>Inject at startup</button>
+<div class="labRow"><span id="sourceLabel" data-i18n>Data source</span>
+<div class="viewBar" id="backend" role="group" aria-labelledby="sourceLabel">
+<button data-i18n>One value</button><button data-i18n>Chunks</button><button data-i18n>Removed</button>
+</div></div>
+<div class="labRow"><span id="wireLabel" data-i18n>Pass in</span>
+<div class="viewBar" id="wiring" role="group" aria-labelledby="wireLabel">
+<button data-i18n>Direct read</button><button data-i18n>Chunk adapter</button><button data-i18n>Test double</button>
+</div></div>
+<div aria-live="polite">
+<div id="trace"></div>
+<div id="checks"><code>preview(read, key, 2) == "AB"</code><strong></strong></div>
+<p id="reason"></p>
 </div>
-<div aria-live="polite"><div id="checks"></div><p id="reason"></p></div>
 </div>
-<p class="hint" data-i18n>This simulation checks explicit imports and startup. Also run the feature’s tests in isolation to catch dependencies first used after startup.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>The caller defines the interface</h2>
+<h2 data-i18n>Keep the choice of implementation at the entry point</h2>
 <figure class="algorithm">
 <figcaption data-i18n><b>Algorithm 1</b> Dependency inversion</figcaption>
 <ol lang="en">
 <li class="condition input"><a href="#cpp-contract" data-check="contract"><span><b>type</b> Read = Key → Bytes</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li><b>function</b> Preview(read: Read, key, limit)</li>
 <li class="condition input nested"><a href="#cpp-caller" data-check="caller"><span><b>return</b> Prefix(read(key), limit)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition output"><a href="#cpp-wire" data-check="wire"><span><b>function</b> Assemble(fetch) → Read</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition output nested"><a href="#cpp-notify" data-check="notify"><span><b>return</b> λkey. Concat(fetch(key))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Adapt(fetch) → Read</li>
+<li class="condition input nested"><a href="#cpp-notify" data-check="notify"><span><b>return</b> λkey. Concat(fetch(key))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Run(fetch, key, limit)</li>
+<li class="condition output nested"><a href="#cpp-wire" data-check="wire"><span><b>return</b> Preview(Adapt(fetch), key, limit)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
+<p class="lead" data-i18n>Only the entry point needs to know both <code>preview</code> and <code>adapt</code>.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -516,8 +549,6 @@ p+p{margin-top:9px}
 <p><a href="https://alistair.cockburn.us/hexagonal-architecture">Hexagonal Architecture</a> · <span data-i18n>Ports, adapters and testing the inside in isolation.</span>
 </p>
 <p><a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">The Clean Architecture</a> · <span data-i18n>Control flow and source dependencies can point in opposite directions.</span>
-</p>
-<p><a href="https://shopify.engineering/a-packwerk-retrospective">Shopify · A Packwerk Retrospective</a> · <span data-i18n>How isolated startup exposed dependencies missed by static analysis.</span>
 </p>
 </aside>
 </main>
@@ -554,81 +585,74 @@ const translate = (() => {
     "Test": "验证",
     "Logic": "算法",
     "01 · Module boundaries <i><\/i> Change propagation": "01 · 模块边界 <i><\/i> 控制变更传播",
-    "Changed": "改动处",
-    "May be affected": "可能受影响",
-    "Code dependencies": "源码依赖",
-    "Runtime calls": "运行调用",
-    "Ownership": "分工",
-    "Deployment": "部署",
-    "Internal algorithm": "内部算法",
-    "Source format": "底层格式",
-    "Public contract": "公开契约",
-    "Can the core run without the adapter?": "拿掉适配器，核心还能运行吗？",
-    "Load only Preview and the contract. Supply a test reader. Change how the contract initializes and compare a static check with an isolated startup.": "只加载预览和读取契约，传入测试用的读取函数。切换契约的初始化方式，对照静态检查和隔离启动的结果。",
-    "Direct import": "直接引用适配器",
-    "Load by name": "按名称加载",
-    "Inject at startup": "由入口注入",
-    "This simulation checks explicit imports and startup. Also run the feature’s tests in isolation to catch dependencies first used after startup.": "模拟实验只检查显式引用和启动。还要在隔离环境里执行功能测试，才能发现启动后才用到的依赖。",
-    "The caller defines the interface": "调用方定义接口",
     "<b>Algorithm 1<\/b> Dependency inversion": "<b>算法 1<\/b> 依赖倒置",
     "Further reading": "参考资料",
     "Ports, adapters and testing the inside in isolation.": "端口、适配器与独立测试。",
     "Control flow and source dependencies can point in opposite directions.": "控制流与源码依赖可以指向相反的方向。",
-    "How isolated startup exposed dependencies missed by static analysis.": "隔离启动如何暴露静态检查遗漏的依赖。",
-    "Preview": "预览",
-    "Validate": "校验",
-    "Export": "导出",
-    "Read contract": "读取接口",
     "Adapter": "适配器",
     "Data source": "数据源",
-    "Core team": "核心团队",
-    "Integration team": "接入团队",
-    "One release": "一个部署单元",
-    "Calls": "调用",
-    "A private algorithm changes. If behavior and cost guarantees hold, start with the source’s own tests.": "只改内部算法，外部行为和性能承诺都不变。先验证数据源本身。",
-    "The source returns chunks. Check the source and the adapter that joins them, then verify the original read contract.": "底层换成分块返回。检查数据源和适配器，确认拼接后的结果仍满足读取契约。",
-    "The contract now promises a stream. Revisit all three callers and the adapter. The source already supplies chunks.": "读取契约改成返回数据流。三个调用方和适配器都要检查。数据源本来就能提供分块。",
     "Pass": "通过",
     "Fail": "失败",
-    "Static check": "静态检查",
-    "Isolated startup": "隔离启动",
-    "The contract imports the adapter directly. The checker sees an undeclared dependency. Startup also fails because the adapter is absent.": "契约直接引用了未声明的适配器，静态检查能发现这条依赖。隔离环境里没有适配器，启动也会失败。",
-    "Loading the adapter by name hides the reference from the import checker. The missing module still breaks startup.": "按名称加载绕过了显式引用检查，却没有消除依赖。启动时仍然找不到适配器。",
-    "The test supplies a reader directly. No adapter or source needs to be installed to test Preview.": "测试直接传入读取函数。即使没有安装适配器和数据源，预览也能独立运行。",
     "↑ Back to diagram": "↑ 回到图解",
-    "Change": "改动位置",
     "02 · Batch loading →": "02 · 批量读取 →",
-    "Provider type": "实现中的类型",
-    "How can a caller use code it never imports?": "不引用实现，怎么调用它？",
-    "The application supplies an adapter at startup. <strong>Calls go to the adapter. Code depends on the interface.<\/strong>": "应用启动时传入适配器。<strong>运行时调用适配器，写代码时只依赖接口。<\/strong>",
-    "Cycle": "依赖环",
-    "Which changes can the adapter absorb?": "哪些变化能被适配器挡住？",
-    "Three callers expect a complete value. The backend starts returning chunks. Select a change to see which modules need review.": "三个调用方都要完整数据，底层改成了分块返回。",
-    "Joining chunks preserves the contract at the cost of buffering the whole value. Streaming changes what callers must handle.": "拼接分块能保住接口，代价是缓存完整数据。若改成流式接口，调用方也要处理分块和中途失败。",
     "Caller": "调用方",
     "Interface": "接口",
-    "Provider": "实现",
-    "Callers must adapt": "调用方受影响",
-    "Both sides depend on it": "两端都受影响",
-    "The change reaches the caller": "变化传到调用方",
-    "The change stops here": "变化止于实现",
-    "Uses": "使用",
-    "Backend": "底层实现",
-    "Both the caller and the adapter depend on the interface. Only the adapter imports the backend.": "调用方和适配器都依赖接口。只有适配器需要引用底层实现。",
-    "At runtime the caller invokes the supplied adapter, which calls the backend.": "运行时，调用方执行传入的适配器，由它调用底层实现。",
-    "If the interface creates a default adapter, the two depend on each other. Move that choice to startup.": "如果接口自己创建默认适配器，两者就会相互依赖。把选择实现的责任交给应用入口。",
-    "The core team defines the behavior. The integration team adapts the backend to it.": "核心团队约定需要的行为，接入团队负责适配底层实现。",
-    "These modules can be tested separately and released together as a modular monolith.": "模块可以各自测试、一起发布。这是一种模块化单体。",
-    "<strong>Let the caller define the interface.<\/strong> The provider adapts to it.": "<strong>调用方定义接口，具体实现去适配。<\/strong>",
-    "The interface exposes a provider type. Replacing that type changes the interface.": "接口引用实现定义的类型。类型一换，接口也变。",
-    "The provider converts its own types. The caller sees the same interface.": "类型转换留在实现内部，调用方看到的接口不变。",
-    "Follow the arrows for dependencies. Trace them backward for potential impact.": "顺着箭头看依赖，逆着箭头看影响。",
-    "Callers must check their use of the changed interface.": "调用方要按新约定调整用法。",
-    "A breaking change reaches both callers and providers.": "调用方和实现都得遵守新约定。",
-    "Uses type": "引用类型",
-    "Conforms": "遵守",
-    "Why must callers change when an implementation changes?": "为什么换个实现，<span>调用方也得改？<\/span>",
-    "Contract": "接口约定"
+    "Module {0}": "模块 {0}",
+    "Source": "数据源",
+    "Join": "拼接",
+    "Pass on": "透传",
+    "Source defines the interface": "接口沿用数据源的类型",
+    "The adapter passes the value through. Modules A, B and C receive one complete value.": "适配器直接传递完整值，三个模块都能使用。",
+    "The source already returns the complete value all three modules need.": "三个模块都要完整值，数据源恰好就返回完整值。",
+    "All three callers must change. The interface now returns chunks, so each module must handle them.": "接口也改成返回分块。原本只接受完整值的三个模块都要改。",
+    "Only the adapter needs to join the chunks. All three callers keep reading a complete value.": "适配器把分块拼成完整值。三个模块的需求没变，代码也不用改。",
+    "The caller specifies Read. The adapter implements it. Neither the caller nor Read mentions the adapter.": "调用方规定 Read 返回完整值。适配器实现 Read，调用方和接口都不引用适配器。",
+    "The entry point wraps fetch in an adapter and passes the resulting read function to the caller.": "入口用 adapt 包装 fetch，把得到的读取函数传给调用方。只有入口负责选择实现。",
+    "Calling read runs the adapter. Control flows toward the source even though the adapter depends on the caller’s contract.": "调用方执行 read 时，实际运行的是适配器。调用从核心走向外部，适配器的源码却依赖核心定义的接口。",
+    "Chunk {0}": "第 {0} 块",
+    "Buffer": "缓存",
+    "Start processing": "开始处理",
+    "Continue": "继续处理",
+    "The first chunk must reach callers immediately. A function that returns one complete value cannot do that. The read contract and its callers must change.": "第一块到达就要交给调用方。返回完整值的接口无法履行这个承诺，接口和调用方都要改。",
+    "The adapter can wait for the last chunk and return one value. The callers need no changes.": "适配器可以等到最后一块，拼好再返回。调用方仍然只处理完整值。",
+    "The caller expected one value but received chunks. Join them in the adapter.": "调用方需要完整值，却收到了分块。试试让适配器先拼接。",
+    "The source is absent. Supply a test double that has no source dependency.": "数据源已移除。试试传入不依赖数据源的测试替身。",
+    "The chunk adapter expects chunks. This source already returns a complete value.": "分块适配器需要分块。当前数据源已经返回完整值，可以直接读取。",
+    "Test double": "测试替身",
+    "The source already meets the caller’s contract.": "数据源本身就符合调用方的接口约定。",
+    "The adapter joins the chunks. The caller still takes the first two bytes.": "适配器拼回完整值。调用方照旧取前两个字节。",
+    "The caller works without a source. This checks the caller, not the real adapter.": "即使移除数据源，调用方也能独立运行。这个测试只验证调用方，真实适配器需要另测。",
+    "Error": "错误",
+    "Why can a change leak through an interface?": "有了接口，<span>为什么调用方还得跟着改？<\/span>",
+    "<strong>Callers define what they need.<\/strong> An adapter translates what the source provides.": "<strong>调用方定义需要的结果，<\/strong>适配器负责转换格式。",
+    "Source returns": "数据源返回",
+    "One value": "完整值",
+    "Chunks": "分块",
+    "Arrows show code dependencies. Orange marks what changes when the source switches to chunks.": "箭头表示源码依赖，橙色标出改为分块后要改的代码。",
+    "How can the caller use an adapter it never imports?": "调用方不引用适配器，怎么用到它？",
+    "<strong>The application passes it in.<\/strong> The caller only knows the read contract.": "<strong>由应用入口传入。<\/strong>调用方只知道读取接口，适配器负责实现它。",
+    "1 · Dependencies": "1 · 源码依赖",
+    "2 · Wiring": "2 · 入口组装",
+    "3 · Calls": "3 · 运行调用",
+    "What can’t the adapter hide?": "什么变化挡不住？",
+    "The source delivers three chunks. When must the callers start processing them?": "数据分三块陆续到达。调用方能等到最后一块吗？",
+    "After all three arrive": "可以等到收齐",
+    "On the first chunk": "首块到达就处理",
+    "A stable interface costs memory and time here. Streaming moves partial reads and midstream errors into the caller.": "保留完整值接口要付出缓存和等待的代价。改成流式接口，调用方就要处理分块和中途失败。",
+    "Can you keep the caller unchanged?": "能让调用方一行都不改吗？",
+    "The caller always takes the first two bytes of ABC. Change the source, then choose what to pass in.": "调用方始终取 ABC 的前两个字节。换掉数据源，再选择由入口传入什么。",
+    "Removed": "已移除",
+    "Pass in": "入口传入",
+    "Direct read": "直接读取",
+    "Chunk adapter": "分块适配器",
+    "Keep the choice of implementation at the entry point": "在应用入口选择实现",
+    "Only the entry point needs to know both <code>preview<\/code> and <code>adapt<\/code>.": "只有应用入口需要同时知道 <code>preview<\/code> 和 <code>adapt<\/code>。",
+    "Architecture views": "架构视图",
+    "Processing requirement": "处理时机",
+    "API": "接口",
+    "Uses type": "引用底层类型",
+    "Callers define the interface": "接口由调用方定义",
+    "App": "应用入口"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -737,28 +761,13 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "module_boundaries.hpp", "code": "#pragma once\n#include <cstddef>\n#include <functional>\n#include <string>\n#include <vector>\n\n// ############ core.hpp\nnamespace core {\nusing Read = std::function<std::string(const std::string&)>;\n\ninline std::string preview(const Read& read, const std::string& key, std::size_t limit) {\n    return read(key).substr(0, limit);\n}\n}\n\n// ############ adapter.hpp\n// @to_implement Fetch returns the chunks for one key in order.\nusing Fetch = std::function<std::vector<std::string>(const std::string&)>;\n\ninline core::Read assemble(Fetch fetch) {\n    return [fetch](const std::string& key) {\n        std::string value;\n        for (const auto& chunk : fetch(key)) value += chunk;\n        return value;\n    };\n}\n", "checks": {"8": "contract", "11": "caller", "19": "wire", "22": "notify"}}, {"name": "module_boundaries.py", "code": "from collections.abc import Callable, Iterable\n\n############ core.py\nRead = Callable[[str], bytes]\n\ndef preview(read: Read, key: str, limit: int) -> bytes:\n    return read(key)[:max(0, limit)]\n\n############ adapter.py\n# @to_implement Fetch yields the chunks for one key in order.\nFetch = Callable[[str], Iterable[bytes]]\n\ndef assemble(fetch: Fetch) -> Read:\n    return lambda key: b\"\".join(fetch(key))\n", "checks": {"3": "contract", "6": "caller", "12": "wire", "13": "notify"}}, {"name": "module_boundaries.ts", "code": "// ############ core.ts\nexport type Read = (key: string) => Uint8Array;\n\nexport function preview(read: Read, key: string, limit: number) {\n  return read(key).slice(0, Math.max(0, limit));\n}\n\n// ############ adapter.ts\n// @to_implement Fetch yields the chunks for one key in order.\ntype Fetch = (key: string) => Iterable<Uint8Array>;\n\nexport function assemble(fetch: Fetch): Read {\n  function* bytes(key: string) {\n    for (const chunk of fetch(key)) yield* chunk;\n  }\n  return key => Uint8Array.from(bytes(key));\n}\n", "checks": {"1": "contract", "4": "caller", "11": "wire", "15": "notify"}}];
+ const files=[{"name": "module_boundaries.hpp", "code": "#pragma once\n#include <cstddef>\n#include <functional>\n#include <string>\n#include <vector>\n\n// ############ core.hpp\nnamespace core {\nusing Read = std::function<std::string(const std::string&)>;\n\ninline std::string preview(const Read& read, const std::string& key, std::size_t limit) {\n    return read(key).substr(0, limit);\n}\n}\n\n// ############ adapter.hpp\n// @to_implement Fetch returns the chunks for one key in order.\nusing Fetch = std::function<std::vector<std::string>(const std::string&)>;\n\ninline core::Read adapt(Fetch fetch) {\n    return [fetch](const std::string& key) {\n        std::string value;\n        for (const auto& chunk : fetch(key)) value += chunk;\n        return value;\n    };\n}\n\n// ############ app.hpp\ninline std::string run(const Fetch& fetch, const std::string& key, std::size_t limit) {\n    return core::preview(adapt(fetch), key, limit);\n}\n", "checks": {"8": "contract", "11": "caller", "29": "wire", "22": "notify"}}, {"name": "module_boundaries.py", "code": "from collections.abc import Callable, Iterable\n\n############ core.py\nRead = Callable[[str], bytes]\n\ndef preview(read: Read, key: str, limit: int) -> bytes:\n    return read(key)[:max(0, limit)]\n\n############ adapter.py\n# @to_implement Fetch yields the chunks for one key in order.\nFetch = Callable[[str], Iterable[bytes]]\n\ndef adapt(fetch: Fetch) -> Read:\n    return lambda key: b\"\".join(fetch(key))\n\n############ app.py\ndef run(fetch: Fetch, key: str, limit: int) -> bytes:\n    return preview(adapt(fetch), key, limit)\n", "checks": {"3": "contract", "6": "caller", "17": "wire", "13": "notify"}}, {"name": "module_boundaries.ts", "code": "// ############ core.ts\nexport type Read = (key: string) => Uint8Array;\n\nexport function preview(read: Read, key: string, limit: number) {\n  return read(key).slice(0, Math.max(0, limit));\n}\n\n// ############ adapter.ts\n// @to_implement Fetch yields the chunks for one key in order.\ntype Fetch = (key: string) => Iterable<Uint8Array>;\n\nexport function adapt(fetch: Fetch): Read {\n  function* bytes(key: string) {\n    for (const chunk of fetch(key)) yield* chunk;\n  }\n  return key => Uint8Array.from(bytes(key));\n}\n\n// ############ app.ts\nexport function run(fetch: Fetch, key: string, limit: number) {\n  return preview(adapt(fetch), key, limit);\n}\n", "checks": {"1": "contract", "4": "caller", "20": "wire", "15": "notify"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
   const stable={
-    "preview": [
-      "contract"
-    ],
-    "validate": [
-      "contract"
-    ],
-    "write": [
-      "contract"
-    ],
-    "contract": [],
-    "adapter": [
-      "contract",
-      "source"
-    ],
-    "source": []
+    "A":["contract"], "B":["contract"], "C":["contract"],
+    "contract":[], "adapter":["contract","source"], "source":[]
   };
-  const ids=Object.keys(stable);
-  let lens=0, change=1, startup=1;
 
   function impact(graph,root){
     const callers=Object.fromEntries(Object.keys(graph).map(id=>[id,[]]));
@@ -771,141 +780,169 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     }
     return depth;
   }
-  function labels(){
-    return {preview:T('Preview'),validate:T('Validate'),write:T('Export'),
-      contract:T('Read contract'),adapter:T('Adapter'),source:T('Data source')};
+  const exposed={A:['contract'],B:['contract'],C:['contract'],contract:['source'],source:[]};
+  function select(group,i){
+    $$(group+' button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
   }
-  function select(parent,value){
-    $$(parent+' button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===value)));
+  const green='#126651',gray='#50695f',rust='#ab4214',paper='#fffefa',mint='#ddf2e5',peach='#ffdfc2';
+  const text=(x,y,s,c=gray,cls='')=>`<text x="${x}" y="${y}" fill="${c}" class="${cls}" dominant-baseline="central">${s}</text>`;
+  function arrow(x,y,u,v,c,delay=0){
+    const mid=(x+u)/2,dx=u===x?0:u>x?1:-1,dy=dx?0:v>y?1:-1;
+    const curve=dx?`C${mid} ${y-1} ${mid} ${v+1} ${u} ${v}`:`Q${x+1} ${(y+v)/2} ${u} ${v}`;
+    return `<path d="M${x} ${y} ${curve} l${-7*dx+5*dy} ${-7*dy-5*dx} m${7*dx-5*dy} ${7*dy+5*dx} l${-7*dx-5*dy} ${-7*dy+5*dx}" stroke="${c}" stroke-width="2.4" fill="none" class="dispatch" pathLength="1" style="--delay:${delay}ms" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
-  // Keep the roles fixed. Flip only the dependency between the interface and the implementation.
-  let edit=0;
+
+  let chunks=1,phase=0,stream=0,backend=1,wiring=0;
   function story(){
-    select('#options',edit);
-    const small=narrow.matches, w=small?426:650, h=small?124:166, y=h*.56;
-    const centers=[w*.152,w*.5,w*.848], wide=small?111:157, bh=small?46:57;
-    const names=[T('Caller'),T('Interface'),T('Provider')];
-    const rust='#ad461b', green='#126651', gray='#4c675f';
-    const root=edit?'api':'provider', roles=['caller','api','provider'];
-    const stories=edit?[
-      [T('Callers must adapt'),T('Callers must check their use of the changed interface.')],
-      [T('Both sides depend on it'),T('A breaking change reaches both callers and providers.')]
-    ]:[
-      [T('The change reaches the caller'),T('The interface exposes a provider type. Replacing that type changes the interface.')],
-      [T('The change stops here'),T('The provider converts its own types. The caller sees the same interface.')]
-    ];
+    select('#options',chunks);
+    const small=narrow.matches,w=small?430:650,h=180,y=h/2;
+    const names=['A','B','C'],x=small?38:69,mid=small?143:237,adapt=small?261:412,src=w-(small?52:73);
+    const box=small?95:134,unit=small?61:120;
+    const format=chunks?T('Chunks'):T('One value');
     $$('.comparison').forEach((row,i)=>{
-      const graph=i?{caller:['api'],api:[],provider:['api']}:{caller:['api'],api:['provider'],provider:[]};
-      const reach=impact(graph,root);
-      const label=(x,y,str,c,klass='')=>`<text x="${x}" y="${y}" fill="${c}" class="${klass}" dominant-baseline="central">${str}</text>`;
+      const graph=i?stable:exposed;
+      const affected=chunks?impact(graph,'source'):new Map();
+      const count=names.filter(id=>affected.has(id)).length;
       let svg='';
-      for(const [j,role] of roles.entries()){
-        const x=centers[j],changed=role===root, affected=reach.has(role);
-        const stroke=changed?rust:affected?green:gray;
-        const fill=changed?'#ffdfc2':affected?'#dbf1e6':'#f8faf6';
-        const wave=affected?`class="wave" style="--delay:${reach.get(role)*230}ms"`:'';
-        svg+=`<g ${wave} data-role="${role}" data-affected="${affected}">`+
-          sketchBox(10+4*i+j,x,y,wide,bh,stroke,fill,affected,changed)+label(x,y,names[j],stroke)+'</g>';
-        for(const target of graph[role]){
-          const end=centers[roles.indexOf(target)], direction=Math.sign(end-x);
-          const a=x+(wide/2+5)*direction,b=end-(wide/2+6)*direction;
-          const c=j===0?gray:i?green:rust;
-          const caption=j===0?T('Uses'):i?T('Conforms'):T('Uses type');
-          svg+=`<path d="M${a} ${y} Q${(a+b)/2} ${y-3} ${b} ${y} l${-8*direction} -6 m${8*direction} 6 l${-8*direction} 6" stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
-          svg+=label((a+b)/2,y-bh/2-12,caption,c,'label');
-        }
+      function node(id,n,cx,cy,bw,bh,name,detail){
+        const changed=affected.has(id),safe=i&&!changed;
+        const color=changed?rust:safe?green:gray;
+        svg+=`<g data-role="${id}" data-affected="${changed}" class="wave" style="--delay:${(affected.get(id)||0)*240}ms">`+
+          sketchBox(10*i+n,cx,cy,bw,bh,color,changed?peach:safe?mint:paper,changed||safe,changed)+
+          text(cx,cy-(detail?16:0),name,color)+(detail?text(cx,cy+16,detail,color,'label'):'')+'</g>';
       }
-      const [title,body]=stories[i];
+      names.forEach((name,j)=>{
+        const cy=31+j*59;
+        node(name,j,x,cy,unit,41,small?name:T('Module {0}',name));
+        svg+=arrow(x+unit/2+3,cy,mid-box/2-4,y+(j-1)*28,affected.has(name)?rust:gray);
+      });
+      node('contract',3,mid,y,box,87,(small?T('API'):T('Interface')),i?T('One value'):format);
+      node('source',4,src,y,box,87,T('Source'),format);
+      if(i){
+        node('adapter',5,adapt,y,box,87,T('Adapter'),chunks?T('Join'):T('Pass on'));
+        svg+=arrow(adapt-box/2-3,y,mid+box/2+4,y,green);
+      }
+      svg+=arrow((i?adapt:mid)+box/2+3,y,src-box/2-4,y,chunks?rust:gray);
+      if(!i)svg+=text((src+mid)/2,y-17,T('Uses type'),chunks?rust:gray,'label');
+      const title=i?T('Callers define the interface'):T('Source defines the interface');
+      const body=!chunks?(i?T('The adapter passes the value through. Modules A, B and C receive one complete value.'):
+        T('The source already returns the complete value all three modules need.')):
+        count?T('All three callers must change. The interface now returns chunks, so each module must handle them.'):
+        T('Only the adapter needs to join the chunks. All three callers keep reading a complete value.');
       row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
       row.querySelector('h2').textContent=title;
       row.querySelector('p').textContent=body;
-      row.querySelector('.outcome').classList.toggle('safe',!reach.has('caller'));
+      row.querySelector('.outcome').classList.toggle('safe',i===1);
     });
   }
-  // The adapter is the implementation of the interface. It delegates to a replaceable backend.
+
   function views(){
-    select('#views',lens);
-    const small=narrow.matches,w=small?416:760,h=small?246:268;
-    const bw=small?127:184,bh=small?42:49;
-    const left=w*.215,right=w-left,top=small?54:57,bottom=h-top;
-    const green='#126651',gray='#74867e',blue='#3e6492',rust='#ad461b';
-    const cycle=lens===2, calls=lens===1, teams=lens===3;
+    select('#views',phase);
+    const small=narrow.matches,w=small?424:840,h=250;
+    const left=w*.17,mid=w/2,right=w-left,top=61,bottom=189,bw=small?106:170,bh=65;
     const nodes=[
-      [left,top,T('Caller')],[right,top,T('Interface')],
-      [left,bottom,T('Backend')],[right,bottom,T('Adapter')]
+      [left,top,T('Caller'),'preview'],[mid,top,T('Adapter'),'adapt'],[right,top,T('Source'),'fetch'],
+      [left,bottom,T('Interface'),'Read'],[mid,bottom,T('App'),'run']
     ];
-    const label=(x,y,s,c)=>`<text x="${x}" y="${y}" fill="${c}" dominant-baseline="central">${s}</text>`;
+    const active=[[0,1,3],[0,1,4],[0,1,2]][phase];
     let svg='';
-    function group(y,height,name,color){
-      svg+=`<rect x="6" y="${y}" width="${w-12}" height="${height}" rx="14" stroke="${color}" stroke-width="1.7" stroke-dasharray="7 5" fill="${color}" fill-opacity=".03"/>`+label(w/2,y+3,name,color);
-    }
-    if(teams){
-      group(16,h/2-36,T('Core team'),green);
-      group(h/2+22,h/2-32,T('Integration team'),blue);
-    }
-    if(lens===4)group(16,h-26,T('One release'),green);
-    function edge(a,b,color,offset=0){
-      const [x,y]=nodes[a],[u,v]=nodes[b],dx=u-x,dy=v-y;
-      const t=Math.min((bw/2+6)/Math.abs(dx),(bh/2+6)/Math.abs(dy));
-      const sx=x+dx*t+offset,sy=y+dy*t,ex=u-dx*t+offset,ey=v-dy*t;
-      const angle=Math.atan2(dy,dx)*180/Math.PI;
-      svg+=`<g class="route" stroke="${color}" fill="none" stroke-linecap="round" stroke-width="2.6"><path d="M${sx} ${sy} Q${(sx+ex)/2+2} ${(sy+ey)/2-2} ${ex} ${ey}"/><path d="M-9 -6 L0 0 -9 6" transform="translate(${ex} ${ey}) rotate(${angle})"/></g>`;
-    }
-    if(calls)edge(0,3,blue);
-    else{
-      edge(0,1,green);
-      edge(3,1,green,cycle?-17:0);
-      if(cycle)edge(1,3,rust,17);
-    }
-    edge(3,2,calls||teams?blue:green);
-    nodes.forEach(([x,y,name],j)=>{
-      const faded=calls&&j===1,c=faded?gray:cycle&&j===1?rust:calls||teams&&j>1?blue:green;
-      const fill=faded?'#f8faf6':c===blue?'#e5eef9':c===rust?'#ffdfc2':'#dcf2e5';
-      svg+=sketchBox(30+j,x,y,bw,bh,c,fill,!faded)+label(x,y,name,c);
+    nodes.forEach(([x,y,name,fn],i)=>{
+      const on=active.includes(i),color=on?green:gray;
+      svg+=`<g opacity="${on?1:.42}">`+sketchBox(30+i,x,y,bw,bh,color,on?mint:paper,on)+
+        text(x,y-13,name,color)+text(x,y+14,fn,color,'fnName')+'</g>';
     });
+    const dx=bw/2+5,dy=bh/2+5;
+    if(!phase){
+      svg+=arrow(left,top+dy,left,bottom-dy,green);
+      svg+=arrow(mid-dx,top,left+dx,bottom,green);
+    }else if(phase===1){
+      svg+=arrow(mid,bottom-dy,mid,top+dy,green);
+      svg+=arrow(mid-dx,bottom,left+dx,top,green,400);
+    }else{
+      svg+=arrow(left+dx,top,mid-dx,top,green);
+      svg+=arrow(mid+dx,top,right-dx,top,green,400);
+    }
     const detail=[
-      T('Both the caller and the adapter depend on the interface. Only the adapter imports the backend.'),
-      T('At runtime the caller invokes the supplied adapter, which calls the backend.'),
-      T('If the interface creates a default adapter, the two depend on each other. Move that choice to startup.'),
-      T('The core team defines the behavior. The integration team adapts the backend to it.'),
-      T('These modules can be tested separately and released together as a modular monolith.')
-    ][lens];
+      T('The caller specifies Read. The adapter implements it. Neither the caller nor Read mentions the adapter.'),
+      T('The entry point wraps fetch in an adapter and passes the resulting read function to the caller.'),
+      T('Calling read runs the adapter. Control flows toward the source even though the adapter depends on the caller’s contract.')
+    ][phase];
     $('#viewGraph').innerHTML=`<svg role="img" aria-label="${detail}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
     $('#viewText').textContent=detail;
   }
 
   function probe(){
-    select('#probe',change);
-    const affected=change===0?new Set(['source']):impact(stable,change===1?'source':'contract');
-    const names=labels();
-    $('#exposure').innerHTML=ids.map(id=>`<span class="${affected.has(id)?'lit':''}">${names[id]}</span>`).join('');
-    $('#scopeText').textContent=[
-      T('A private algorithm changes. If behavior and cost guarantees hold, start with the source’s own tests.'),
-      T('The source returns chunks. Check the source and the adapter that joins them, then verify the original read contract.'),
-      T('The contract now promises a stream. Revisit all three callers and the adapter. The source already supplies chunks.')
-    ][change];
+    select('#probe',stream);
+    const start=stream?1:3;
+    $('#exposure').innerHTML=[1,2,3].map(n=>`<span class="${n===start?'lit':''}">${T('Chunk {0}',n)}<small>${n<start?T('Buffer'):n===start?T('Start processing'):T('Continue')}</small></span>`).join('');
+    $('#scopeText').textContent=stream?
+      T('The first chunk must reach callers immediately. A function that returns one complete value cannot do that. The read contract and its callers must change.'):
+      T('The adapter can wait for the last chunk and return one value. The callers need no changes.');
+  }
+
+  // Exercise the same caller with different functions supplied by the entry point.
+  function preview(read,key,limit){
+    const value=read(key);
+    if(typeof value!=='string')throw Error(T('The caller expected one value but received chunks. Join them in the adapter.'));
+    return value.slice(0,limit);
   }
   function verify(){
-    select('#lab',startup);
-    const refs=startup===0?['adapter']:[];
-    const allowed=refs.every(id=>stable.contract.includes(id));
-    const loaded=new Set(['preview',...stable.preview,...stable.contract]);
-    const boots=startup===2||loaded.has('adapter');
-    const badge=(ok,name)=>`<span class="${ok?'pass':'fail'}">${ok?'✓':'×'} ${name} · ${ok?T('Pass'):T('Fail')}</span>`;
-    $('#checks').innerHTML=badge(allowed,T('Static check'))+badge(boots,T('Isolated startup'));
-    $('#reason').textContent=[
-      T('The contract imports the adapter directly. The checker sees an undeclared dependency. Startup also fails because the adapter is absent.'),
-      T('Loading the adapter by name hides the reference from the import checker. The missing module still breaks startup.'),
-      T('The test supplies a reader directly. No adapter or source needs to be installed to test Preview.')
-    ][startup];
+    select('#backend',backend);
+    select('#wiring',wiring);
+    const log=[];
+    function fetch(){
+      if(backend===2)throw Error(T('The source is absent. Supply a test double that has no source dependency.'));
+      const raw=backend?['A','BC']:'ABC';
+      log.push(JSON.stringify(raw));
+      return raw;
+    }
+    function adapt(key){
+      const chunks=fetch(key);
+      if(!Array.isArray(chunks))throw Error(T('The chunk adapter expects chunks. This source already returns a complete value.'));
+      const value=chunks.join('');
+      log.push(JSON.stringify(value));
+      return value;
+    }
+    function fake(){
+      log.push(T('Test double'),'"ABC"');
+      return 'ABC';
+    }
+    let ok=false,details;
+    try{
+      const value=preview([fetch,adapt,fake][wiring],'key',2);
+      log.push(JSON.stringify(value));
+      ok=value==='AB';
+      details=[
+        T('The source already meets the caller’s contract.'),
+        T('The adapter joins the chunks. The caller still takes the first two bytes.'),
+        T('The caller works without a source. This checks the caller, not the real adapter.')
+      ][wiring];
+    }catch(error){
+      log.push(T('Error'));
+      details=error.message;
+    }
+    const trace=$('#trace');
+    trace.replaceChildren();
+    log.forEach((part,i)=>{
+      const item=document.createElement('code');
+      item.textContent=part;
+      if(!ok&&i===log.length-1)item.className='fail';
+      if(i)trace.append('→');
+      trace.append(item);
+    });
+    const result=$('#checks strong');
+    result.textContent=ok?T('Pass'):T('Fail');
+    result.className=ok?'pass':'fail';
+    $('#reason').textContent=details;
   }
   function bind(group,activate){
     $$(group+' button').forEach((button,i)=>button.onclick=()=>activate(i));
   }
-  bind('#options',i=>{edit=i;story()});
-  bind('#views',i=>{lens=i;views()});
-  bind('#probe',i=>{change=i;probe()});
-  bind('#lab',i=>{startup=i;verify()});
+  bind('#options',i=>{chunks=i;story()});
+  bind('#views',i=>{phase=i;views()});
+  bind('#probe',i=>{stream=i;probe()});
+  bind('#backend',i=>{backend=i;verify()});
+  bind('#wiring',i=>{wiring=i;verify()});
   function render(){story();views();probe();verify()}
   narrow.addEventListener('change',render);
   document.addEventListener('localechange',render);

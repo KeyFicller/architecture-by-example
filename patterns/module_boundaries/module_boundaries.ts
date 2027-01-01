@@ -9,9 +9,14 @@ export function preview(read: Read, key: string, limit: number) {
 // @to_implement Fetch yields the chunks for one key in order.
 type Fetch = (key: string) => Iterable<Uint8Array>;
 
-export function assemble(fetch: Fetch): Read {
+export function adapt(fetch: Fetch): Read {
   function* bytes(key: string) {
     for (const chunk of fetch(key)) yield* chunk;
   }
   return key => Uint8Array.from(bytes(key));
+}
+
+// ############ app.ts
+export function run(fetch: Fetch, key: string, limit: number) {
+  return preview(adapt(fetch), key, limit);
 }

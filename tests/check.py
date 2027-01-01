@@ -25,7 +25,7 @@ from patterns.batch_loading.batch_loading import Loader
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
-from patterns.module_boundaries.module_boundaries import assemble, preview
+from patterns.module_boundaries.module_boundaries import adapt, preview, run
 from patterns.paged_allocation.page_pool import PagePool
 from patterns.work_stealing.work_stealing import ReadyQueues
 
@@ -236,12 +236,16 @@ class Guide(unittest.TestCase):
 
     def test_adapter_joins_chunks_in_order(self):
         fetch = Mock(side_effect=[[b"a", b"", b"bc"], [], [b"\0", b"d"]])
-        read = assemble(fetch)
+        read = adapt(fetch)
         fetch.assert_not_called()
         self.assertEqual(preview(read, "first", 2), b"ab")
         fetch.assert_called_once_with("first")
         self.assertEqual(read("empty"), b"")
         self.assertEqual(read("last"), b"\0d")
+
+    def test_wiring_preserves_the_callers_result(self):
+        for parts in ([b"abc"], [b"a", b"bc"], [b"", b"ab", b"c"]):
+            self.assertEqual(run(lambda _: parts, "k", 2), preview(lambda _: b"abc", "k", 2))
 
     def test_extension_points(self):
         for chapter in ("chapter-01", "chapter-02"):
@@ -252,18 +256,20 @@ class Guide(unittest.TestCase):
     def test_diagram_change_scope_and_cycle(self):
         html = chapter_path("chapter-01").read_text()
         graph, _ = json.JSONDecoder().raw_decode(html.split("const stable=", 1)[1])
-        script = html[html.index("  function impact("):html.index("  function labels()")]
+        script = html[html.index("  function impact("):html.index("  function select(")]
         script += """
             const graph = JSON.parse(Deno.args[0]);
             const affected = id => [...impact(graph, id).keys()].sort();
             const results = [affected("source"), affected("contract")];
             graph.contract.push("adapter");
             results.push(affected("source"));
+            results.push([...impact(exposed, "source").keys()].sort());
             console.log(JSON.stringify(results));
         """
         output = subprocess.check_output(["deno", "eval", script, json.dumps(graph)], text=True)
         self.assertEqual(json.loads(output), [
-            ["adapter", "source"], sorted(set(graph) - {"source"}), sorted(graph)
+            ["adapter", "source"], sorted(set(graph) - {"source"}), sorted(graph),
+            sorted(set(graph) - {"adapter"})
         ])
 
     def test_core_without_adapter_in_all_languages(self):
@@ -276,7 +282,7 @@ class Guide(unittest.TestCase):
                 code = (sample / filename).read_text()
                 header, *sections = re.split(r"^(?:// )?#{12} (\w+)\.\w+\n", code, flags=re.M)
                 parts = dict(zip(sections[::2], sections[1::2]))
-                self.assertEqual(set(parts), {"core", "adapter"})
+                self.assertEqual(set(parts), {"core", "adapter", "app"})
                 (dest / filename).write_text(header + parts["core"])
             command = ("from module_boundaries import preview; "
                        "assert preview(lambda key: b'abc', 'k', 2) == b'ab'")

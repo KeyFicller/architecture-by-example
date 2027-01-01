@@ -10,9 +10,9 @@ Explore recurring software design problems through interactive diagrams. Change 
 
 ### [01 · Change Propagation](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-Why must callers change when an implementation changes?
+Why can a change leak through an interface?
 
-[![Reverse one dependency and trace the impact.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![See which callers change when the source starts returning chunks.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">

@@ -1,5 +1,5 @@
 import { Loader } from "../patterns/batch_loading/batch_loading.ts";
-import { assemble, preview } from "../patterns/module_boundaries/module_boundaries.ts";
+import { adapt, preview, run } from "../patterns/module_boundaries/module_boundaries.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
 import { Loop } from "../patterns/event_loop/loop.ts";
@@ -133,7 +133,7 @@ Deno.test("a page table preserves order across scattered and contiguous frames",
 });
 
 Deno.test("the adapter preserves chunks even if the source reuses a buffer", () => {
-  const read = assemble(function* (key) {
+  const read = adapt(function* (key) {
     const buffer = new Uint8Array(1);
     for (const c of key) {
       buffer[0] = Number(c);
@@ -141,6 +141,8 @@ Deno.test("the adapter preserves chunks even if the source reuses a buffer", () 
     }
   });
   if (read("123").join() !== "1,2,3" || read("").length) throw Error("chunk order");
+  if (run(() => [Uint8Array.of(1), Uint8Array.of(2, 3)], "key", 2).join() !== "1,2")
+    throw Error("wiring");
   if (preview(read, "123", 2).join() !== "1,2") throw Error("prefix");
 });
 

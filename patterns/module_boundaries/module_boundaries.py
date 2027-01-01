@@ -10,5 +10,9 @@ def preview(read: Read, key: str, limit: int) -> bytes:
 # @to_implement Fetch yields the chunks for one key in order.
 Fetch = Callable[[str], Iterable[bytes]]
 
-def assemble(fetch: Fetch) -> Read:
+def adapt(fetch: Fetch) -> Read:
     return lambda key: b"".join(fetch(key))
+
+############ app.py
+def run(fetch: Fetch, key: str, limit: int) -> bytes:
+    return preview(adapt(fetch), key, limit)

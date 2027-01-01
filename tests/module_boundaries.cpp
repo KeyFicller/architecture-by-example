@@ -2,12 +2,14 @@
 #include <cassert>
 
 int main() {
-    auto read = assemble([](const std::string& key) {
+    auto fetch = [](const std::string& key) {
         return std::vector<std::string>{"a", "", key};
-    });
+    };
+    auto read = adapt(fetch);
+    assert(run(fetch, "bc", 2) == "ab");
     assert(core::preview(read, "bc", 2) == "ab");
     assert(read("bc") == "abc");
     assert(read(std::string("\0b", 2)) == std::string("a\0b", 3));
-    auto empty = assemble([](const std::string&) { return std::vector<std::string>{}; });
+    auto empty = adapt([](const std::string&) { return std::vector<std::string>{}; });
     assert(empty("key").empty());
 }

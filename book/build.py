@@ -39,7 +39,7 @@ LINKS = {
     "chapter-01": {
         "contract": ("using Read =", "Read = Callable", "type Read ="),
         "caller": ("return read(key)", "return read(key)", "return read(key)"),
-        "wire": ("core::Read assemble(", "def assemble(", "function assemble("),
+        "wire": ("preview(adapt(fetch)", "preview(adapt(fetch)", "preview(adapt(fetch)"),
         "notify": ("value += chunk", 'b"".join(fetch(key))', "Uint8Array.from(bytes(key))"),
     },
     "skyframe": {
