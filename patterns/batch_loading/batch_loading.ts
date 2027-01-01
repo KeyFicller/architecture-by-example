@@ -1,15 +1,26 @@
-// ############ contract.ts
-// @to_implement FetchMany reads one batch. Omit missing keys.
+// ############ source.ts
+// @to_implement Fetch distinct keys. Omit missing keys.
 export type FetchMany<K, V> = (keys: readonly K[]) => Promise<ReadonlyMap<K, V>>;
 
 // ############ loader.ts
-export async function load<K, V>(keys: readonly K[], limit: number, fetchMany: FetchMany<K, V>) {
-  if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError("Invalid limit");
-  const unique = [...new Set(keys)];
-  const found = new Map<K, V>();
-  for (let i = 0; i < unique.length; i += limit) {
-    const batch = unique.slice(i, i + limit);
-    for (const [k, v] of await fetchMany(batch)) found.set(k, v);
+export class Loader<K, V> {
+  private pending = new Map<K, PromiseWithResolvers<V | undefined>>();
+
+  read(key: K) {
+    if (!this.pending.has(key))
+      this.pending.set(key, Promise.withResolvers<V | undefined>());
+    return this.pending.get(key)!.promise;
   }
-  return keys.map(key => found.get(key));
+
+  async flush(fetchMany: FetchMany<K, V>) {
+    if (!this.pending.size) return;
+    const batch = this.pending;
+    this.pending = new Map();
+    try {
+      const rows = await fetchMany([...batch.keys()]);
+      for (const [key, ticket] of batch) ticket.resolve(rows.get(key));
+    } catch (error) {
+      for (const ticket of batch.values()) ticket.reject(error);
+    }
+  }
 }

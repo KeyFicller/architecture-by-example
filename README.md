@@ -19,9 +19,9 @@ Why must callers change when an implementation changes?
 
 ### [02 · Batch Loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
-Can many reads share one request?
+How can independent modules share one request?
 
-[![Compare request counts with parallel and batched reads.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
+[![Three independent modules register reads before or after dispatch.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
 </td>
 </tr>

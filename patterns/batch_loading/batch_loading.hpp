@@ -1,39 +1,48 @@
 #pragma once
-#include <algorithm>
-#include <cstddef>
+#include <exception>
 #include <functional>
+#include <future>
+#include <map>
 #include <optional>
-#include <stdexcept>
-#include <unordered_map>
-#include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace batching {
-// ############ contract.hpp
-// @to_implement FetchMany reads one batch. Omit missing keys.
+// ############ source.hpp
+// @to_implement Fetch distinct keys. Omit missing keys.
 template<class K, class V>
-using FetchMany = std::function<std::unordered_map<K, V>(const std::vector<K>&)>;
+using FetchMany = std::function<std::map<K, V>(const std::vector<K>&)>;
 
 // ############ loader.hpp
 template<class K, class V>
-std::vector<std::optional<V>> load(
-    const std::vector<K>& keys, std::size_t limit, const FetchMany<K, V>& fetch_many) {
-    if (!limit) throw std::invalid_argument("limit must be positive");
-    std::unordered_set<K> seen;
-    std::vector<K> unique;
-    for (const auto& key : keys)
-        if (seen.insert(key).second) unique.push_back(key);
+class Loader {
+    struct Slot {
+        std::promise<std::optional<V>> result;
+        std::shared_future<std::optional<V>> ticket = result.get_future().share();
+    };
+    std::map<K, Slot> pending;
 
-    std::unordered_map<K, V> found;
-    for (auto first = unique.begin(); first != unique.end();) {
-        auto last = first + std::min<std::size_t>(limit, unique.end() - first);
-        found.merge(fetch_many(std::vector<K>(first, last)));
-        first = last;
+public:
+    auto read(const K& key) {
+        return pending[key].ticket;
     }
 
-    std::vector<std::optional<V>> result(keys.size());
-    for (std::size_t i = 0; i < keys.size(); ++i)
-        if (auto it = found.find(keys[i]); it != found.end()) result[i] = it->second;
-    return result;
-}
+    void flush(const FetchMany<K, V>& fetch_many) {
+        if (pending.empty()) return;
+        auto batch = std::exchange(pending, {});
+        std::vector<K> keys;
+        for (auto& [key, slot] : batch) keys.push_back(key);
+        std::map<K, V> rows;
+        try {
+            rows = fetch_many(keys);
+        } catch (...) {
+            for (auto& [key, slot] : batch) slot.result.set_exception(std::current_exception());
+            return;
+        }
+        for (auto& [key, slot] : batch) {
+            auto it = rows.find(key);
+            slot.result.set_value(it == rows.end() ? std::nullopt : std::optional<V>(it->second));
+        }
+    }
+};
 }

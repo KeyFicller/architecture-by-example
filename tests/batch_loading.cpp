@@ -1,23 +1,31 @@
 #include "patterns/batch_loading/batch_loading.hpp"
 #include <cassert>
+#include <chrono>
+#include <stdexcept>
 
 int main() {
-    using namespace batching;
+    batching::Loader<int, int> loader;
     std::vector<std::vector<int>> calls;
-    FetchMany<int, int> fetch = [&](const std::vector<int>& keys) {
+    std::shared_future<std::optional<int>> late;
+    auto fetch = [&](const std::vector<int>& keys) {
         calls.push_back(keys);
-        std::unordered_map<int, int> rows;
-        for (auto it = keys.rbegin(); it != keys.rend(); ++it)
-            if (*it != 9) rows[*it] = *it * 10;
-        return rows;
+        if (calls.size() == 1) late = loader.read(1);
+        return std::map<int, int>{{1, int(calls.size()) * 10}};
     };
-    assert(load({}, 2, fetch).empty());
-    auto values = load({7, 2, 7, 9, 2, 5}, 2, fetch);
-    assert((calls == std::vector<std::vector<int>>{{7, 2}, {9, 5}}));
-    assert((values == std::vector<std::optional<int>>{70, 20, 70, std::nullopt, 20, 50}));
-    try {
-        load({1}, 0, fetch);
-        assert(false);
-    } catch (const std::invalid_argument&) {}
-    assert(calls.size() == 2);
+    loader.flush(fetch);
+    auto a = loader.read(1), b = loader.read(2), c = loader.read(1);
+    assert(calls.empty() && a.wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
+    loader.flush(fetch);
+    assert(a.get() == 10 && !b.get() && c.get() == 10);
+    assert(late.wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
+    loader.flush(fetch);
+    assert(late.get() == 20);
+    assert((calls == std::vector<std::vector<int>>{{1, 2}, {1}}));
+
+    auto x = loader.read(1), y = loader.read(2);
+    loader.flush([](const auto&) -> std::map<int, int> { throw std::runtime_error("offline"); });
+    for (auto result : {x, y}) {
+        try { result.get(); assert(false); }
+        catch (const std::runtime_error&) {}
+    }
 }

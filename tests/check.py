@@ -1,4 +1,5 @@
 """Verify the published pages and exercise the examples in three languages."""
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 import json
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from book.build import CHAPTERS, PAGES, chapter_html, chapter_path, localize
-from patterns.batch_loading.batch_loading import load
+from patterns.batch_loading.batch_loading import Loader
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
 from patterns.change_pruning.evaluator import Evaluator
@@ -37,6 +38,56 @@ class Links(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in ("a", "img", "script", "link"):
             self.targets.extend(v for k, v in attrs if k in ("href", "src"))
+
+
+class BatchLoading(unittest.IsolatedAsyncioTestCase):
+    async def test_dispatch_boundary(self):
+        loader = Loader()
+        calls = []
+
+        async def fetch(keys):
+            calls.append(keys)
+            return {1: len(calls) * 10}
+
+        await loader.flush(fetch)
+        a, b, c = loader.read(1), loader.read(2), loader.read(1)
+        self.assertFalse(calls or a.done())
+        await loader.flush(fetch)
+        self.assertEqual(await asyncio.gather(a, b, c), [10, None, 10])
+        late = loader.read(1)
+        await loader.flush(fetch)
+        self.assertEqual(await late, 20)
+        self.assertEqual(calls, [[1, 2], [1]])
+
+    async def test_new_read_during_flush(self):
+        loader = Loader()
+        first = loader.read(1)
+
+        async def fetch(keys):
+            nonlocal late
+            late = loader.read(1)
+            return {1: 0}
+
+        late = None
+        await loader.flush(fetch)
+        self.assertEqual(await first, 0)
+        self.assertFalse(late.done())
+        await loader.flush(lambda keys: asyncio.sleep(0, result={1: 20}))
+        self.assertEqual(await late, 20)
+
+    async def test_failure_and_cancellation(self):
+        loader = Loader()
+        a, b, c = loader.read(1), loader.read(2), loader.read(1)
+        a.cancel()
+
+        async def fail(keys):
+            raise RuntimeError("offline")
+
+        await loader.flush(fail)
+        for ticket in (b, c):
+            with self.assertRaisesRegex(RuntimeError, "offline"):
+                await ticket
+        self.assertTrue(a.cancelled())
 
 
 class Guide(unittest.TestCase):
@@ -82,30 +133,6 @@ class Guide(unittest.TestCase):
                 path = urlsplit(url)
                 if path.path and not path.scheme:
                     self.assertTrue((ROOT / path.path).is_file(), url)
-
-    def test_batch_loading(self):
-        keys = [7, 2, 7, 9, 2, 5]
-        for limit, batches in [(2, [[7, 2], [9, 5]]), (3, [[7, 2, 9], [5]]), (10, [[7, 2, 9, 5]])]:
-            calls = []
-
-            def fetch(ids):
-                calls.append(ids)
-                return {k: k * 10 for k in reversed(ids) if k != 9}
-
-            self.assertEqual(load(keys, limit, fetch), [70, 20, 70, None, 20, 50])
-            self.assertEqual(calls, batches)
-
-    def test_batch_edges(self):
-        fetch = Mock(side_effect=RuntimeError("source failed"))
-        self.assertEqual(load([], 1, fetch), [])
-        for invalid in (0, -1):
-            with self.assertRaises(ValueError):
-                load([1], invalid, fetch)
-        fetch.assert_not_called()
-        with self.assertRaisesRegex(RuntimeError, "source failed"):
-            load([0, 1], 1, fetch)
-        fetch.assert_called_once_with([0])
-        self.assertEqual(load([0, 2, 2], 1, lambda ids: {0: 0} if 0 in ids else {}), [0, None, None])
 
     def test_page_table(self):
         for layout in ([1, 3, 5, 7], [1, 2, 3, 4]):

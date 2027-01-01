@@ -1,16 +1,33 @@
-from collections.abc import Callable, Mapping, Sequence
+import asyncio
+from collections.abc import Awaitable, Callable, Mapping
 
-############ contract.py
-# @to_implement FetchMany reads one batch. Omit missing keys.
-FetchMany = Callable[[Sequence], Mapping]
+############ source.py
+# @to_implement Fetch distinct keys. Omit missing keys.
+FetchMany = Callable[[list], Awaitable[Mapping]]
 
 ############ loader.py
-def load(keys: Sequence, limit: int, fetch_many: FetchMany):
-    if limit < 1:
-        raise ValueError("limit must be positive")
-    unique = list(dict.fromkeys(keys))
-    found = {}
-    for start in range(0, len(unique), limit):
-        batch = unique[start:start + limit]
-        found.update(fetch_many(batch))
-    return [found.get(key) for key in keys]
+class Loader:
+    def __init__(self):
+        self.pending = {}
+
+    def read(self, key):
+        if key not in self.pending:
+            self.pending[key] = asyncio.get_running_loop().create_future()
+        return asyncio.shield(self.pending[key])
+
+    async def flush(self, fetch_many: FetchMany):
+        if not self.pending:
+            return
+        batch, self.pending = self.pending, {}
+        try:
+            rows = await fetch_many(list(batch))
+        except asyncio.CancelledError:
+            for ticket in batch.values():
+                ticket.cancel()
+            raise
+        except Exception as error:
+            for ticket in batch.values():
+                ticket.set_exception(error)
+        else:
+            for key, ticket in batch.items():
+                ticket.set_result(rows.get(key))

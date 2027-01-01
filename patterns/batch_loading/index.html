@@ -360,26 +360,36 @@ p+p{margin-top:9px}
 @media(max-width:760px){
  #rule .algorithm li.condition:not(.deep) a{padding-left:3.5em}
 }
-#viewGraph svg{overflow:visible}
-#log,.controls,.stats{display:flex;flex-wrap:wrap;gap:12px}
-.controls{padding:15px 20px;border-bottom:1px solid var(--line)}
-.controls label,.stats>div{flex:1;display:grid;gap:4px;font-size:14px;color:var(--sub)}
-.controls select{width:100%;padding:6px 8px;color:var(--ink);background:#f8faf5;border:1px solid #cad9d0;border-radius:6px;font:inherit;cursor:pointer}
-.stats{margin-bottom:12px}
-.stats strong{font:700 26px/1.35 var(--hand);color:var(--teal)}
-#log{gap:7px;margin-bottom:12px}
-#log code{font:14px/1.6 var(--mono);border-radius:6px;background:#fdf0e6;color:#913813;padding:3px 8px}
-#lab:has(button:last-child[aria-pressed=true]) #log code{background:#e1f0e6;color:var(--teal)}
-#checks{color:var(--ink)}
+#viewText{min-height:0}
+#timeline{display:flex;gap:8px;margin-bottom:14px}
+#timeline div{flex:1;padding:10px 3px;text-align:center;background:#edf4ef;border-radius:6px;border-bottom:2px solid #2d7865;color:var(--teal);font-weight:650}
+#timeline small{display:block;font-size:13px;color:var(--sub);font-weight:500}
+#callers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 20px 14px}
+#callers button,#send,#reset{border-radius:7px;padding:9px 8px;font-weight:650;border:1px solid #b2c7bc}
+#callers button{font:600 16px var(--mono);background:#f5f8f3}
+#callers button:enabled:hover,#reset:hover{background:#e4eee7}
+#callers button:disabled{opacity:1}
+#callers button span{display:block;font:500 14px/1.6 system-ui,sans-serif;margin-top:4px;color:var(--sub)}
+#callers [data-state=waiting]{color:#943808;background:#fff0df;border-color:#e1b896}
+#callers [data-state=done]{color:var(--teal);background:#e2f1e8}
+#callers [data-state=done] span{font-weight:bold;color:var(--teal)}
+.labBar,#log{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.labBar{padding:0 20px 15px;border-bottom:1px solid var(--line)}
+#pending{font-size:15px;flex:1}
+#send{background:#19443d;color:white;padding-inline:19px;font:600 16px var(--mono)}
+#send:disabled,#reset:disabled{opacity:.45;cursor:default}
+#log:not(:empty){gap:7px;margin:8px 0}
+#log code{font:14px/1.6 var(--mono);border-radius:6px;background:#e1f0e6;color:var(--teal);padding:3px 8px}
+#checks{color:var(--ink);margin-bottom:0}
+#reason{font-size:15px;color:var(--sub);margin-top:5px}
 @media(max-width:760px){
- #viewGraph text{font-size:18px}
- .controls{padding:10px 12px}
- .controls label,.stats>div{font-size:12px;min-width:0}
- .stats strong{font-size:18px}
- .controls,.stats{gap:5px}
- .controls label:last-child{flex:1.6}
- .controls select{padding:5px 0}
- #viewText{min-height:96px}
+ #callers{padding:12px 8px;gap:5px}
+ #callers button{padding:9px 0;font-size:clamp(11px,3.3vw,15px)}
+ #callers button span,#timeline small{font-size:12px}
+ #timeline{gap:5px;font-size:14px}
+ .labBar{padding:0 8px 12px;gap:6px}
+ #send,#reset{font-size:13px;padding:7px}
+ #pending,#reason{font-size:13px}
 }
 /* comparison.css */
 #pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
@@ -449,11 +459,11 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>02 · Data access <i></i> Batch loading</div>
-<h1 data-i18n>Can many reads share one request?</h1>
-<p class="answer" data-i18n><strong>Collect first, send once.</strong> One loader can see what individual callers cannot.</p>
+<h1 data-i18n>How can independent modules share one request?</h1>
+<p class="answer" data-i18n><strong>Each module asks for one key.</strong> A shared loader decides when to send the batch.</p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Independent reads</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button>2</button><button>4</button><button>8</button></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>C calls read</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Before dispatch</button><button data-i18n>After dispatch</button></div>
 </div>
 <div aria-live="polite">
 <div class="comparison">
@@ -465,66 +475,61 @@ p+p{margin-top:9px}
 <div class="outcome"><h2></h2><p></p></div>
 </div>
 </div>
-<figcaption><span data-i18n>Requires a bulk read that can accept all the keys at once.</span></figcaption>
+<figcaption data-i18n>One round includes every read registered since the last dispatch. The source must support bulk reads.</figcaption>
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>How do you preserve each caller’s result?</h2>
-<p class="lead" data-i18n><strong>Deduplicate keys, preserve positions.</strong> Match each result to its original slots by key.</p>
+<h2 data-i18n>What does read return before it has any data?</h2>
+<p class="lead" data-i18n><strong>A future.</strong> The caller can keep going. The loader fills in the value when the reply arrives.</p>
 <figure id="views">
-<div class="viewBar" role="group" aria-label="Trace a key" data-i18n="aria-label">
-<button data-i18n>Repeated</button><button data-i18n>Reordered</button><button data-i18n>Missing</button>
+<div class="viewBar" role="group" aria-label="Batch lifecycle" data-i18n="aria-label">
+<button data-i18n>1 · Register</button><button data-i18n>2 · Dispatch</button><button data-i18n>3 · Resolve</button>
 </div>
 <div id="viewGraph"></div>
 <figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
-<p class="hint" data-i18n>Only group independent reads with the same source, permissions and data snapshot. Report a failed batch separately from a missing key.</p>
+<p class="hint" data-i18n>Share a loader only within one data source, permission scope and snapshot.</p>
 </section>
 <section id="mechanism">
-<h2 data-i18n>Why put a limit on a batch?</h2>
-<p class="lead" data-i18n>Larger batches reduce round trips but increase the size of each response.</p>
+<h2 data-i18n>How long should the first caller wait?</h2>
+<p class="lead" data-i18n>A, B and C arrive at 0, 1 and 3 ms. Start a timer on the first read of each batch.</p>
 <div id="probe">
-<div class="controls">
-<label><span data-i18n>Distinct keys</span><select id="rows"><option>10</option><option selected>100</option><option>1000</option></select></label>
-<label><span data-i18n>Batch limit</span><select id="limit"><option>1</option><option>10</option><option selected>50</option><option>100</option><option>1000</option></select></label>
-<label><span data-i18n>Value size</span><select id="fields"><option value="1024">1 KiB</option><option value="64">64 B</option></select></label>
+<div class="viewBar" role="group" aria-label="Wait before dispatch" data-i18n="aria-label">
+<button data-i18n>Send now</button><button data-i18n>Wait 1 ms</button><button data-i18n>Wait 3 ms</button>
 </div>
-<div aria-live="polite"><div class="stats">
-<div><span data-i18n>Requests</span><strong id="trips"></strong></div>
-<div><span data-i18n>Largest batch</span><strong id="peak"></strong></div>
-<div><span data-i18n>Total payload</span><strong id="bytes"></strong></div>
-</div><p id="scopeText"></p></div>
+<div aria-live="polite"><div id="timeline"></div><p id="scopeText"></p></div>
 </div>
-<p class="hint" data-i18n>One value per key. Sizes exclude protocol overhead.</p>
+<p class="hint" data-i18n>Reads arriving at the deadline join that batch. If B needs A’s result to choose its key, no amount of waiting can combine them.</p>
 </section>
 <section id="experiment">
-<h2 data-i18n>How many requests does one call send?</h2>
-<p class="lead" data-i18n>Pass <code>[1, 2, 1, 3]</code> to <code>load</code> once. Inspect the simulated backend log.</p>
+<h2 data-i18n>Can you serve three callers with one request?</h2>
+<p class="lead" data-i18n>Call read for each module. You decide when to flush.</p>
 <div id="lab">
-<div class="viewBar" role="group" aria-label="Read implementation" data-i18n="aria-label">
-<button data-i18n>Loop inside</button><button data-i18n>Two per batch</button><button data-i18n>One batch</button>
+<div id="callers"><button>A · read(1)<span></span></button><button>B · read(2)<span></span></button><button>C · read(1)<span></span></button></div>
+<div class="labBar"><button id="send">flush()</button><div id="pending"></div><button id="reset" data-i18n>Reset</button></div>
+<div aria-live="polite"><div id="checks"></div><div id="log"></div><p id="reason"></p></div>
 </div>
-<div aria-live="polite"><div id="log" lang="en"></div><div id="checks"></div><p id="reason"></p></div>
-</div>
-<p class="hint" data-i18n>The N + 1 case adds one initial request to discover the N keys. Count it separately.</p>
 </section>
 <section id="rule">
-<h2 data-i18n>Collect, split and restore</h2>
+<h2 data-i18n>One pending result per key, per round</h2>
 <figure class="algorithm">
-<figcaption data-i18n><b>Algorithm 1</b> Bounded batch loading</figcaption>
+<figcaption data-i18n><b>Algorithm 1</b> Deferred batch loading</figcaption>
 <ol lang="en">
-<li><b>function</b> Load(keys, limit, fetchMany)</li>
-<li class="nested"><b>require</b> limit ≥ 1</li>
-<li class="condition input"><a href="#cpp-unique" data-check="unique"><span>unique ← StableDistinct(keys)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested">found ← Map()</li>
-<li class="condition input"><a href="#cpp-chunk" data-check="chunk"><span><b>for</b> batch ∈ Chunks(unique, limit) <b>do</b></span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition input deep"><a href="#cpp-fetch" data-check="fetch"><span>found ← found ∪ fetchMany(batch)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition output"><a href="#cpp-restore" data-check="restore"><span><b>return</b> [found.get(k, Missing) | k ∈ keys]</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>state</b> pending ← Map()</li>
+<li><b>function</b> Read(key)</li>
+<li class="condition input"><a href="#cpp-register" data-check="register"><span><b>return</b> pending.GetOrCreate(key, Future)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Flush()</li>
+<li class="nested"><b>if</b> pending = ∅ <b>then return</b></li>
+<li class="condition input"><a href="#cpp-detach" data-check="detach"><span>batch ← Exchange(pending, Map())</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition input"><a href="#cpp-fetch" data-check="fetch"><span>rows ← FetchMany(Keys(batch))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>for</b> (key, future) ∈ batch <b>do</b></li>
+<li class="condition output deep"><a href="#cpp-resolve" data-check="resolve"><span>Resolve(future, rows.Get(key, Missing))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
+<p class="lead" data-i18n>Share one <code>Loader</code> on a single thread. The application calls <code>flush</code> at the end of each round, before waiting for results.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -535,8 +540,8 @@ p+p{margin-top:9px}
 </section>
 <aside id="references">
 <h2 data-i18n>Further reading</h2>
-<p><a href="https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html#select-in-loading">SQLAlchemy · Select IN loading</a> · <span data-i18n>Collecting parent keys for a second query.</span></p>
-<p><a href="https://github.com/graphql/dataloader#batch-function">DataLoader · Batch function</a> · <span data-i18n>Restoring order and missing results.</span></p>
+<p><a href="https://github.com/graphql/dataloader#batch-scheduling">DataLoader · Batch scheduling</a> · <span data-i18n>Choosing when to dispatch a batch.</span></p>
+<p><a href="https://github.com/graphql/dataloader#batch-function">DataLoader · Batch function</a> · <span data-i18n>Matching results to individual reads.</span></p>
 </aside>
 </main>
 <footer><a href="../module_boundaries/index.html#design" data-i18n>← 01 · Change propagation</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../event_loop/index.html#design" data-i18n>03 · Event loop →</a></footer>
@@ -572,61 +577,64 @@ const translate = (() => {
     "Logic": "算法",
     "Batch loading · Architecture by Example": "批量读取 · Architecture by Example",
     "02 · Data access <i><\/i> Batch loading": "02 · 数据访问 <i><\/i> 批量读取",
-    "Trace a key": "追踪一个 ID",
-    "Why put a limit on a batch?": "既然能合并，为什么还要分批？",
-    "Largest batch": "最大单批响应",
-    "Read implementation": "读取方式",
-    "Loop inside": "内部循环",
-    "One batch": "一次查完",
-    "<b>Algorithm 1<\/b> Bounded batch loading": "<b>算法 1<\/b> 分批读取与回填",
     "Further reading": "参考资料",
-    "Collecting parent keys for a second query.": "收集主键，统一查询关联记录。",
-    "Restoring order and missing results.": "恢复顺序，处理缺失的结果。",
     "← 01 · Change propagation": "← 01 · 控制变更传播",
     "↑ Back to diagram": "↑ 回到图解",
     "03 · Event loop →": "03 · 事件循环 →",
     "Source": "数据源",
-    "Loader": "批量读取器",
-    "Reply": "返回",
-    "Values": "回填",
-    "Independent reads": "独立读取次数",
-    "How do you preserve each caller’s result?": "请求合并了，结果怎么分？",
-    "Repeated": "重复",
-    "Reordered": "乱序",
-    "Missing": "缺失",
-    "Only group independent reads with the same source, permissions and data snapshot. Report a failed batch separately from a missing key.": "只合并数据源、权限和读视图一致的独立读取。缺少一个键就留空，整批失败则报错。",
-    "Larger batches reduce round trips but increase the size of each response.": "批次越大，往返越少，单次响应也越大。",
-    "Distinct keys": "不同键数",
-    "Batch limit": "每批上限",
-    "Value size": "每项大小",
-    "Requests": "请求次数",
-    "Total payload": "总数据量",
-    "One value per key. Sizes exclude protocol overhead.": "假设每个键对应一份结果，忽略协议开销。",
-    "The N + 1 case adds one initial request to discover the N keys. Count it separately.": "常见的 N + 1 问题还包括最初获取键列表的那一次请求。",
-    "Collect, split and restore": "去重、分批、回填",
-    "{0} reads": "{0} 次读取",
-    "Batch": "合并",
-    "Batch · 1 request": "批量 · 1 个请求",
-    "Parallel · {0} requests": "并发 · {0} 个请求",
-    "Keys": "输入键",
-    "No 2": "缺 2",
-    "Key 1 was read once. Its value fills both positions.": "键 1 只查一次，结果 10 填回两个位置。",
-    "Key 3 arrived first but belongs last.": "键 3 最先返回，却要填在最后。",
-    "Key 2 is missing. Keep its slot so the remaining results stay aligned.": "键 2 没有结果，保留空位，后面的结果才不会错位。",
-    "Requests · {0}": "{0} 个请求",
-    "A loop inside the method still sends a request for each key.": "方法内部逐个发请求，键 1 被查了两次。",
-    "Three distinct keys split into two batches. Order is preserved.": "三个不同的键分两批查，回填顺序不变。",
-    "One request returns two records and fills four slots.": "一次请求，返回两条记录，保留四个位置。",
-    "Two per batch": "每批两个",
-    "<strong>Collect first, send once.<\/strong> One loader can see what individual callers cannot.": "<strong>先收集，再发送。<\/strong>由共享的读取器合并请求。",
-    "Sending at the same time overlaps the waits. Each read still sends a request.": "等待可以重叠，请求仍逐个发出。",
-    "One request carries all the keys. Each caller still gets its own result.": "所有键一起发，结果再分给各个调用方。",
-    "Requires a bulk read that can accept all the keys at once.": "前提是数据源支持一次读完所有键。",
-    "<strong>Deduplicate keys, preserve positions.<\/strong> Match each result to its original slots by key.": "<strong>键去重，位置保留。<\/strong>按键查结果，按原顺序回填。",
-    "Last batch size · {0}. The total payload stays the same.": "最后一批有 {0} 个键。只改每批上限，总数据量不变。",
-    "How many requests does one call send?": "调用一次，后端收到几个请求？",
-    "Pass <code>[1, 2, 1, 3]<\/code> to <code>load<\/code> once. Inspect the simulated backend log.": "把 <code>[1, 2, 1, 3]<\/code> 传给 <code>load<\/code>。切换实现，观察模拟后端的请求记录。",
-    "Can many reads share one request?": "多次读取，<span>能只发一个请求吗？<\/span>"
+    "Loader": "协调器",
+    "How can independent modules share one request?": "模块彼此独立，<span>谁来合并它们的请求？<\/span>",
+    "<strong>Each module asks for one key.<\/strong> A shared loader decides when to send the batch.": "<strong>模块各自决定读什么，协调器统一决定何时发。<\/strong>",
+    "C calls read": "C 何时登记？",
+    "Before dispatch": "首批发出前",
+    "After dispatch": "首批发出后",
+    "One round includes every read registered since the last dispatch. The source must support bulk reads.": "两次发送之间登记的读取属于同一轮。数据源需支持批量读取。",
+    "What does read return before it has any data?": "还没发请求，read 能返回什么？",
+    "<strong>A future.<\/strong> The caller can keep going. The loader fills in the value when the reply arrives.": "<strong>先返回一个 Future。<\/strong>调用方可以继续执行，等结果回来，协调器再填入值。",
+    "1 · Register": "1 · 登记",
+    "2 · Dispatch": "2 · 发出",
+    "3 · Resolve": "3 · 回填",
+    "Share a loader only within one data source, permission scope and snapshot.": "只在数据源、权限和数据快照相同的范围内共享协调器。",
+    "How long should the first caller wait?": "为了少发请求，先来的要等多久？",
+    "A, B and C arrive at 0, 1 and 3 ms. Start a timer on the first read of each batch.": "A、B、C 分别在 0、1、3 毫秒到达。每批从第一笔读取开始计时。",
+    "Send now": "立即发",
+    "Wait 1 ms": "等 1 毫秒",
+    "Wait 3 ms": "等 3 毫秒",
+    "Reads arriving at the deadline join that batch. If B needs A’s result to choose its key, no amount of waiting can combine them.": "恰好在截止时到达的读取算入本批。若 B 要拿到 A 的结果才知道读什么，等再久也合不成一批。",
+    "Can you serve three callers with one request?": "你能用一个请求满足三个模块吗？",
+    "Call read for each module. You decide when to flush.": "替三个模块分别调用 read。由你决定何时调用 flush。",
+    "Reset": "重来",
+    "One pending result per key, per round": "同一轮内，相同的键共享结果",
+    "<b>Algorithm 1<\/b> Deferred batch loading": "<b>算法 1<\/b> 延迟发送与批量读取",
+    "Share one <code>Loader<\/code> on a single thread. The application calls <code>flush<\/code> at the end of each round, before waiting for results.": "在同一线程里共享一个 <code>Loader<\/code>。应用在每轮结束时调用 <code>flush<\/code>，再等待结果。",
+    "Direct · 3 requests": "各自发送 · 3 个请求",
+    "Shared · 2 requests": "统一发送 · 2 个请求",
+    "Shared · 1 request": "统一发送 · 1 个请求",
+    "The loader has already sent keys 1 and 2. C needs a second request for 1.": "键 1 和 2 已经发出。C 晚了一步，只能在下一轮再读一次键 1。",
+    "The loader sees all three reads. It sends keys 1 and 2 together and shares the first result with A and C.": "协调器看到三次读取，只发一次请求。键 1 的结果由 A 和 C 共享。",
+    "Callers": "调用方",
+    "Idle": "空闲",
+    "Three reads, two pending results. A and C wait on the same key. No request has left the loader.": "三次读取，只建两份待填结果。A 和 C 都等键 1。此时还没有发出请求。",
+    "Flush takes the pending keys and starts a fresh round before sending. New reads cannot join a batch in flight.": "flush 先取走本轮的登记表，换上空表，再批量读取。此后登记的读取进入下一轮。",
+    "The source returns key 2 first. The loader matches by key, so B gets 20 while A and C both get 10.": "数据源先返回键 2。协调器按键回填，B 拿到 20，A 和 C 都拿到 10。",
+    "Send at {0} ms": "第 {0} 毫秒发出",
+    "3 requests. A sends immediately. C reads key 1 again.": "3 个请求。A 不用等，C 需要再读一次键 1。",
+    "2 requests. A waits 1 ms for B. C starts a new batch at 3 ms.": "2 个请求。A 等了 1 毫秒，和 B 一起发出。C 在第 3 毫秒另起一批。",
+    "1 request. A waits 3 ms so all three reads can share the trip.": "1 个请求。A 多等 3 毫秒，换来三次读取一起发出。",
+    "Waiting": "等待结果",
+    "Register": "登记",
+    "Pending keys": "待发的键",
+    "Requests sent · {0}": "已发出 {0} 个请求",
+    "Three callers, two keys, one request.": "三个调用方，两个键，一个请求。",
+    "Try again. Register all three reads before the first flush.": "再试一次。在第一次 flush 前登记完三次读取。",
+    "Send now or let another caller join this batch.": "现在发出，或让其他模块加入这一批。",
+    "Only flush sends a request.": "只有 flush 才会发出请求。",
+    "Choosing when to dispatch a batch.": "如何控制一批请求的发送时机。",
+    "Matching results to individual reads.": "如何把批量结果分给各个调用方。",
+    "Batch lifecycle": "批次生命周期",
+    "Wait before dispatch": "发送前等待时间",
+    "Each module reads once, yet the system fetches key 1 twice.": "每个模块都只读一次，系统却把键 1 读了两遍。",
+    "All three reads are registered. Send the pending keys.": "三个模块都已登记，点击 flush 发出待处理的键。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -735,47 +743,47 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "batch_loading.hpp", "code": "#pragma once\n#include <algorithm>\n#include <cstddef>\n#include <functional>\n#include <optional>\n#include <stdexcept>\n#include <unordered_map>\n#include <unordered_set>\n#include <vector>\n\nnamespace batching {\n// ############ contract.hpp\n// @to_implement FetchMany reads one batch. Omit missing keys.\ntemplate<class K, class V>\nusing FetchMany = std::function<std::unordered_map<K, V>(const std::vector<K>&)>;\n\n// ############ loader.hpp\ntemplate<class K, class V>\nstd::vector<std::optional<V>> load(\n    const std::vector<K>& keys, std::size_t limit, const FetchMany<K, V>& fetch_many) {\n    if (!limit) throw std::invalid_argument(\"limit must be positive\");\n    std::unordered_set<K> seen;\n    std::vector<K> unique;\n    for (const auto& key : keys)\n        if (seen.insert(key).second) unique.push_back(key);\n\n    std::unordered_map<K, V> found;\n    for (auto first = unique.begin(); first != unique.end();) {\n        auto last = first + std::min<std::size_t>(limit, unique.end() - first);\n        found.merge(fetch_many(std::vector<K>(first, last)));\n        first = last;\n    }\n\n    std::vector<std::optional<V>> result(keys.size());\n    for (std::size_t i = 0; i < keys.size(); ++i)\n        if (auto it = found.find(keys[i]); it != found.end()) result[i] = it->second;\n    return result;\n}\n}\n", "checks": {"24": "unique", "28": "chunk", "29": "fetch", "35": "restore"}}, {"name": "batch_loading.py", "code": "from collections.abc import Callable, Mapping, Sequence\n\n############ contract.py\n# @to_implement FetchMany reads one batch. Omit missing keys.\nFetchMany = Callable[[Sequence], Mapping]\n\n############ loader.py\ndef load(keys: Sequence, limit: int, fetch_many: FetchMany):\n    if limit < 1:\n        raise ValueError(\"limit must be positive\")\n    unique = list(dict.fromkeys(keys))\n    found = {}\n    for start in range(0, len(unique), limit):\n        batch = unique[start:start + limit]\n        found.update(fetch_many(batch))\n    return [found.get(key) for key in keys]\n", "checks": {"10": "unique", "13": "chunk", "14": "fetch", "15": "restore"}}, {"name": "batch_loading.ts", "code": "// ############ contract.ts\n// @to_implement FetchMany reads one batch. Omit missing keys.\nexport type FetchMany<K, V> = (keys: readonly K[]) => Promise<ReadonlyMap<K, V>>;\n\n// ############ loader.ts\nexport async function load<K, V>(keys: readonly K[], limit: number, fetchMany: FetchMany<K, V>) {\n  if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError(\"Invalid limit\");\n  const unique = [...new Set(keys)];\n  const found = new Map<K, V>();\n  for (let i = 0; i < unique.length; i += limit) {\n    const batch = unique.slice(i, i + limit);\n    for (const [k, v] of await fetchMany(batch)) found.set(k, v);\n  }\n  return keys.map(key => found.get(key));\n}\n", "checks": {"7": "unique", "10": "chunk", "11": "fetch", "13": "restore"}}];
+ const files=[{"name": "batch_loading.hpp", "code": "#pragma once\n#include <exception>\n#include <functional>\n#include <future>\n#include <map>\n#include <optional>\n#include <utility>\n#include <vector>\n\nnamespace batching {\n// ############ source.hpp\n// @to_implement Fetch distinct keys. Omit missing keys.\ntemplate<class K, class V>\nusing FetchMany = std::function<std::map<K, V>(const std::vector<K>&)>;\n\n// ############ loader.hpp\ntemplate<class K, class V>\nclass Loader {\n    struct Slot {\n        std::promise<std::optional<V>> result;\n        std::shared_future<std::optional<V>> ticket = result.get_future().share();\n    };\n    std::map<K, Slot> pending;\n\npublic:\n    auto read(const K& key) {\n        return pending[key].ticket;\n    }\n\n    void flush(const FetchMany<K, V>& fetch_many) {\n        if (pending.empty()) return;\n        auto batch = std::exchange(pending, {});\n        std::vector<K> keys;\n        for (auto& [key, slot] : batch) keys.push_back(key);\n        std::map<K, V> rows;\n        try {\n            rows = fetch_many(keys);\n        } catch (...) {\n            for (auto& [key, slot] : batch) slot.result.set_exception(std::current_exception());\n            return;\n        }\n        for (auto& [key, slot] : batch) {\n            auto it = rows.find(key);\n            slot.result.set_value(it == rows.end() ? std::nullopt : std::optional<V>(it->second));\n        }\n    }\n};\n}\n", "checks": {"26": "register", "31": "detach", "36": "fetch", "43": "resolve"}}, {"name": "batch_loading.py", "code": "import asyncio\nfrom collections.abc import Awaitable, Callable, Mapping\n\n############ source.py\n# @to_implement Fetch distinct keys. Omit missing keys.\nFetchMany = Callable[[list], Awaitable[Mapping]]\n\n############ loader.py\nclass Loader:\n    def __init__(self):\n        self.pending = {}\n\n    def read(self, key):\n        if key not in self.pending:\n            self.pending[key] = asyncio.get_running_loop().create_future()\n        return asyncio.shield(self.pending[key])\n\n    async def flush(self, fetch_many: FetchMany):\n        if not self.pending:\n            return\n        batch, self.pending = self.pending, {}\n        try:\n            rows = await fetch_many(list(batch))\n        except asyncio.CancelledError:\n            for ticket in batch.values():\n                ticket.cancel()\n            raise\n        except Exception as error:\n            for ticket in batch.values():\n                ticket.set_exception(error)\n        else:\n            for key, ticket in batch.items():\n                ticket.set_result(rows.get(key))\n", "checks": {"15": "register", "20": "detach", "22": "fetch", "32": "resolve"}}, {"name": "batch_loading.ts", "code": "// ############ source.ts\n// @to_implement Fetch distinct keys. Omit missing keys.\nexport type FetchMany<K, V> = (keys: readonly K[]) => Promise<ReadonlyMap<K, V>>;\n\n// ############ loader.ts\nexport class Loader<K, V> {\n  private pending = new Map<K, PromiseWithResolvers<V | undefined>>();\n\n  read(key: K) {\n    if (!this.pending.has(key))\n      this.pending.set(key, Promise.withResolvers<V | undefined>());\n    return this.pending.get(key)!.promise;\n  }\n\n  async flush(fetchMany: FetchMany<K, V>) {\n    if (!this.pending.size) return;\n    const batch = this.pending;\n    this.pending = new Map();\n    try {\n      const rows = await fetchMany([...batch.keys()]);\n      for (const [key, ticket] of batch) ticket.resolve(rows.get(key));\n    } catch (error) {\n      for (const ticket of batch.values()) ticket.reject(error);\n    }\n  }\n}\n", "checks": {"11": "register", "16": "detach", "19": "fetch", "20": "resolve"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
-  const keys=[1,2,1,3];
-  const records=new Map([[3,30],[1,10]]);
-  const unique=[...new Set(keys)];
+  const keys=[1,2,1], names=['A','B','C'];
   const ink='#294d43', gray='#61766e', green='#146650', rust='#ad461b';
   const paper='#fffefa', mint='#dcf2e5', peach='#ffe0c2';
-  let trace=0, mode=0;
   const choose=(group,i)=>$$(group+' button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
   const bind=(group,fn)=>$$(group+' button').forEach((b,i)=>b.onclick=()=>fn(i));
   const text=(x,y,v,c=ink,cls='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="${c}" class="${cls}">${v}</text>`;
-  const path=(d,c,t=2)=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  function show(id,w,h,svg,label){
-    $(id).innerHTML=`<svg role="img" aria-label="${label}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+  function arrow(x,y,end,to,color,delay=0) {
+    const mid=(x+end)/2,dx=end>x?-7:7;
+    return `<path d="M${x} ${y} C${mid} ${y-1} ${mid} ${to+1} ${end} ${to} l${dx} -4 m${-dx} 4 ${dx} 4" stroke="${color}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="dispatch" style="--delay:${delay}ms"/>`;
   }
 
-  let volume=1;
+  let late=0,step=0,wait=1;
   function story(){
-    choose('#options',volume);
-    const n=[2,4,8][volume];
-    const small=narrow.matches,w=small?426:650,h=small?147:184,cy=h/2;
-    const x=small?66:100,mid=w/2,right=w-x,bw=small?109:150;
-    const span=h-60,start=x+bw/2+5,end=right-bw/2-7;
-    const lineY=i=>cy+span*((i+.5)/n-.5);
-    const stroke=(d,c,delay=0)=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="dispatch" style="--delay:${delay}ms"/>`;
+    choose('#options',late);
+    const small=narrow.matches,w=small?422:650,h=180,mid=small?202:302;
+    const x=small?58:92,box=small?108:150,src=w-(small?46:75),sw=small?82:130;
+    const start=x+box/2+4,end=src-sw/2-6,bw=small?106:151;
     $$('.comparison').forEach((row,i)=>{
-      const c=i?green:rust;
-      const send=(a,y)=>stroke(`M${a} ${y} Q${(a+end)/2} ${y-2} ${end} ${y} l-7 -4 m7 4 -7 4`,c,i?360:0);
-      const bw2=small?73:108;
-      let svg=sketchBox(10+i,x,cy,bw,span+27,gray,paper,false)+text(x,cy,T('{0} reads',n))+
-        sketchBox(12+i,right,cy,bw,span+27,c,i?mint:peach,true)+text(right,cy,T('Source'),c);
-      for(let j=0;j<n;j++){
-        const y=lineY(j);
-        if(i)svg+=stroke(`M${start} ${y} C${start+25} ${y} ${mid-bw2/2-30} ${cy} ${mid-bw2/2} ${cy}`,green);
-        else svg+=send(start,y);
+      const color=i?green:rust;
+      let svg=sketchBox(10+i,src,90,sw,138,color,i?mint:peach,true)+text(src,90,T('Source'),color);
+      keys.forEach((k,j)=>{
+        const y=31+j*59,after=late&&j===2;
+        svg+=sketchBox(15+3*i+j,x,y,box,41,after?rust:gray,after?peach:paper,false)+
+          text(x,y,`${names[j]}  read(${k})`,after?rust:ink)+
+          arrow(start,y,i?mid-bw/2-5:end,i?48+j*42:y,after?rust:color,after?700:0);
+      });
+      if(i){
+        svg+=sketchBox(24,mid,90,bw,132,green,mint,true)+text(mid,late?46:55,T('Loader'),green)
+          +text(mid,late?74:91,late?'1 → A':'1 → A, C',ink,'label')+text(mid,late?98:119,'2 → B',ink,'label');
+        if(late)svg+=text(mid,132,'1 → C',rust,'label');
+        const send=(y,label,c,d)=>arrow(mid+bw/2+4,y,end,y,c,d)+text((mid+bw/2+end)/2,y-16,label,c,'label');
+        svg+=send(late?70:91,'[1, 2]',green,370);
+        if(late)svg+=send(135,'[1]',rust,1000);
       }
-      if(i)svg+=sketchBox(16,mid,cy,bw2,small?48:58,green,mint,true)+text(mid,cy,T('Batch'),green)+send(mid+bw2/2+5,cy);
-      const title=i?T('Batch · 1 request'):T('Parallel · {0} requests',n);
-      const body=i?T('One request carries all the keys. Each caller still gets its own result.'):
-        T('Sending at the same time overlaps the waits. Each read still sends a request.');
+      const title=!i?T('Direct · 3 requests'):late?T('Shared · 2 requests'):T('Shared · 1 request');
+      const body=!i?T('Each module reads once, yet the system fetches key 1 twice.'):
+        late?T('The loader has already sent keys 1 and 2. C needs a second request for 1.'):
+        T('The loader sees all three reads. It sends keys 1 and 2 together and shares the first result with A and C.');
       row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
       row.querySelector('h2').textContent=title;
       row.querySelector('p').textContent=body;
@@ -783,80 +791,93 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     });
   }
 
-  // Track one ID through the unordered reply and back to its original slots.
   function views(){
-    const small=narrow.matches, w=small?410:880,h=small?256:298;
-    const start=small?79:172, pitch=(w-start-10)/keys.length, mid=(w+start-10)/2;
-    const top=small?34:39, center=h/2, bottom=h-top, bh=small?33:42;
-    const key=[1,3,2][trace], missing=!records.has(key), color=missing?rust:green;
-    const col=i=>start+(i+.5)*pitch;
-    const replies=[...records.keys()], cell=i=>mid+(i-(missing?1:.5))*pitch*1.29;
-    const ix=replies.indexOf(key), target=cell(missing?2:ix);
+    choose('#views',step);
+    const small=narrow.matches,w=small?420:850,h=256;
+    const x=small?58:101,bw=small?108:159,mid=w/2,mw=small?119:210;
+    const left=x+bw/2+6,right=w-left,a=mid-mw/2-6,b=w-a;
+    const back=step===2;
     let svg='';
-    [T('Keys'),T('Reply'),T('Values')].forEach((v,i)=>{
-      svg+=text(start/2,[top,center,bottom][i],v,gray);
+    const box=(id,x,y,width,label,active)=>sketchBox(id,x,y,width,45,active?green:gray,active?mint:paper,active)+text(x,y,label,active?green:ink);
+    [T('Callers'),T('Loader'),T('Source')].forEach((s,i)=>svg+=text([x,mid,w-x][i],23,s,gray));
+    keys.forEach((key,i)=>{
+      const y=71+i*72,ty=key===1?106:189;
+      svg+=box(40+i,x,y,bw,names[i]+(back?' = '+key*10:' read('+key+')'),back);
+      svg+=back?arrow(a,ty,left,y,green,400):arrow(left,y,a,ty,step?gray:green);
     });
-    function node(id,x,y,bw,label,lit){
-      return sketchBox(id,x,y,bw,bh,lit?color:'#a3b3aa',lit?(missing?peach:mint):paper,lit)+text(x,y,label,lit?color:gray);
-    }
-    keys.forEach((k,i)=>{
-      const x=col(i),lit=k===key;
-      if(lit){
-        const a=top+bh/2+5,to=center-bh/2-6,d=bottom-bh/2-6;
-        const from=h-to;
-        svg+='<g class="route">'+path(`M${x} ${a} C${x} ${a+26} ${target} ${to-24} ${target} ${to} M${target} ${from} C${target} ${from+22} ${x} ${d-26} ${x} ${d} l-5 -8 m5 8 5 -8`,color,2.6)+'</g>';
-      }
-      svg+=node(40+i,x,top,pitch*.76,k,lit)+node(50+i,x,bottom,pitch*.76,records.get(k)??'—',lit);
+    [1,2].forEach((k,i)=>{
+      const y=106+i*83;
+      svg+=box(44+i,mid,y,mw,back?k+' : '+k*10:k===1?'1 → A, C':'2 → B',step===0);
     });
-    replies.forEach((k,i)=>svg+=node(60+i,cell(i),center,pitch*1.12,k+' : '+records.get(k),k===key));
-    if(missing){
-      svg+=`<rect x="${target-pitch*.56}" y="${center-bh/2}" width="${pitch*1.12}" height="${bh}" rx="7" fill="${paper}" stroke="${rust}" stroke-width="2" stroke-dasharray="4 4"/>`;
-      svg+=text(target,center,T('No 2'),rust);
-    }
+    if(!step)svg+=box(46,w-x,146,bw,T('Idle'),false);
+    else if(!back)svg+=arrow(b,146,right,146,green,230)+box(46,w-x,146,bw,'[1, 2]',true);
+    else [2,1].forEach((k,i)=>{
+      const y=106+i*83;
+      svg+=box(46+i,w-x,y,bw,k+' : '+k*10,true)+arrow(right,y,b,295-y,green);
+    });
     const detail=[
-      T('Key 1 was read once. Its value fills both positions.'),
-      T('Key 3 arrived first but belongs last.'),
-      T('Key 2 is missing. Keep its slot so the remaining results stay aligned.')
-    ][trace];
-    show('#viewGraph',w,h,svg,detail.replace(/<[^>]*>/g,''));
-    $('#viewText').innerHTML=detail;
-    choose('#views',trace);
+      T('Three reads, two pending results. A and C wait on the same key. No request has left the loader.'),
+      T('Flush takes the pending keys and starts a fresh round before sending. New reads cannot join a batch in flight.'),
+      T('The source returns key 2 first. The loader matches by key, so B gets 20 while A and C both get 10.')
+    ][step];
+    $('#viewGraph').innerHTML=`<svg role="img" aria-label="${detail}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+    $('#viewText').textContent=detail;
   }
 
-  const size=n=>n<1024?n+' B':n/1024+' KiB';
   function probe(){
-    const n=Number($('#rows').value),limit=Number($('#limit').value),fields=Number($('#fields').value);
-    const batches=Math.ceil(n/limit);
-    $('#trips').textContent=batches;
-    $('#peak').textContent=size(Math.min(n,limit)*fields);
-    $('#bytes').textContent=size(n*fields);
-    $('#scopeText').textContent=T('Last batch size · {0}. The total payload stays the same.',n-(batches-1)*limit);
+    choose('#probe',wait);
+    const ms=[0,1,3][wait], batches=[];
+    [0,1,3].forEach((t,i)=>{
+      if(!batches.length||t>batches.at(-1).end)batches.push({end:t+ms,names:[]});
+      batches.at(-1).names.push(names[i]);
+    });
+    $('#timeline').innerHTML=batches.map(x=>`<div>${x.names.join(' + ')}<small>${T('Send at {0} ms',x.end)}</small></div>`).join('');
+    $('#scopeText').textContent=[
+      T('3 requests. A sends immediately. C reads key 1 again.'),
+      T('2 requests. A waits 1 ms for B. C starts a new batch at 3 ms.'),
+      T('1 request. A waits 3 ms so all three reads can share the trip.')
+    ][wait];
   }
 
-  function lab(){
-    const calls=[];
-    function fetchMany(ids){
-      calls.push(ids);
-      return [...records].filter(([k])=>ids.includes(k));
-    }
-    const found=new Map(), input=mode===0?keys:unique,limit=[1,2,unique.length][mode];
-    for(let start=0;start<input.length;start+=limit){
-      for(const [k,v] of fetchMany(input.slice(start,start+limit)))found.set(k,v);
-    }
-    const result=keys.map(k=>found.get(k)??'—');
-    $('#log').innerHTML=calls.map(ids=>'<code>read('+ids.join(', ')+')</code>').join('');
-    $('#checks').textContent=T('Requests · {0}',calls.length)+' → '+result.join(' · ');
-    $('#reason').textContent=[
-      T('A loop inside the method still sends a request for each key.'),
-      T('Three distinct keys split into two batches. Order is preserved.'),
-      T('One request returns two records and fills four slots.')
-    ][mode];
-    choose('#lab',mode);
+  // A manual round. Only the coordinator knows which callers share a key.
+  const pending=new Map(), results=new Map(), calls=[];
+  function read(i){
+    const key=keys[i];
+    if(!pending.has(key))pending.set(key,[]);
+    pending.get(key).push(i);
+    lab();
   }
-  bind('#options',i=>{volume=i;story()});
-  bind('#views',i=>{trace=i;views()});
-  bind('#lab',i=>{mode=i;lab()});
-  $('#probe').onchange=probe;
+  function flush(){
+    if(!pending.size)return;
+    const batch=new Map(pending);
+    pending.clear();
+    calls.push([...batch.keys()]);
+    for(const [key,callers] of batch)for(const i of callers)results.set(i,key*10);
+    lab();
+  }
+  function lab(){
+    $$('#callers button').forEach((el,i)=>{
+      const done=results.has(i), waiting=pending.get(keys[i])?.includes(i);
+      el.disabled=Boolean(done||waiting);
+      el.dataset.state=done?'done':waiting?'waiting':'ready';
+      el.querySelector('span').textContent=done?'= '+results.get(i):waiting?T('Waiting'):T('Register');
+    });
+    $('#send').disabled=!pending.size;
+    $('#reset').disabled=!pending.size&&!calls.length;
+    $('#pending').textContent=T('Pending keys')+'  '+([...pending.keys()].join(', ')||'—');
+    $('#checks').textContent=T('Requests sent · {0}',calls.length);
+    $('#log').innerHTML=calls.map(ids=>'<code>fetchMany(['+ids.join(', ')+'])</code>').join('');
+    $('#reason').textContent=results.size===3?
+      (calls.length===1?T('Three callers, two keys, one request.'):T('Try again. Register all three reads before the first flush.')):
+      results.size+Array.from(pending.values()).flat().length===3?T('All three reads are registered. Send the pending keys.'):
+      pending.size?T('Send now or let another caller join this batch.'):T('Only flush sends a request.');
+  }
+  bind('#options',i=>{late=i;story()});
+  bind('#views',i=>{step=i;views()});
+  bind('#probe',i=>{wait=i;probe()});
+  bind('#callers',read);
+  $('#send').onclick=flush;
+  $('#reset').onclick=()=>{calls.length=0;pending.clear();results.clear();lab()};
   function render(){story();views();probe();lab()}
   narrow.addEventListener('change',render);
   document.addEventListener('localechange',render);

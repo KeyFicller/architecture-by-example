@@ -1,4 +1,4 @@
-import { load } from "../patterns/batch_loading/batch_loading.ts";
+import { Loader } from "../patterns/batch_loading/batch_loading.ts";
 import { assemble, preview } from "../patterns/module_boundaries/module_boundaries.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
@@ -144,20 +144,30 @@ Deno.test("the adapter preserves chunks even if the source reuses a buffer", () 
   if (preview(read, "123", 2).join() !== "1,2") throw Error("prefix");
 });
 
-Deno.test("deduplicate before splitting and restore the original slots", async () => {
+Deno.test("only reads registered before dispatch share the batch", async () => {
+  const loader = new Loader<number, number>();
   const calls: number[][] = [];
   const fetch = async (keys: readonly number[]) => {
     calls.push([...keys]);
-    return new Map([...keys].reverse().filter(k => k !== 9).map(k => [k, k * 10]));
+    return new Map([[1, calls.length * 10]]);
   };
-  await load([], 2, fetch);
-  const values = await load([7, 2, 7, 9, 2, 5], 2, fetch);
-  if (JSON.stringify(calls) !== "[[7,2],[9,5]]") throw Error("batch plan");
-  if (values.join() !== "70,20,70,,20,50" || values[3] !== undefined) throw Error("slots");
-  try {
-    await load([1], 0, fetch);
-    throw Error("accepted zero batch size");
-  } catch (err) {
-    if (!(err instanceof RangeError)) throw err;
-  }
+  await loader.flush(fetch);
+  const a = loader.read(1), b = loader.read(2), c = loader.read(1);
+  if (calls.length) throw Error("early dispatch");
+  const first = loader.flush(fetch);
+  const late = loader.read(1);
+  await first;
+  await loader.flush(fetch);
+  if (JSON.stringify(calls) !== "[[1,2],[1]]") throw Error("wrong batches");
+  if (await a !== 10 || await b !== undefined || await c !== 10 || await late !== 20)
+    throw Error("wrong delivery");
+});
+
+Deno.test("batch failure rejects all waiting callers", async () => {
+  const loader = new Loader<number, number>();
+  const tickets = [loader.read(1), loader.read(2), loader.read(1)];
+  const offline = Error("offline");
+  await loader.flush(() => Promise.reject(offline));
+  for (const result of await Promise.allSettled(tickets))
+    if (result.status !== "rejected" || result.reason !== offline) throw Error("failure lost");
 });

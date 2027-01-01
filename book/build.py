@@ -47,10 +47,10 @@ LINKS = {
         "output": ("!added && !equal", "            elif not self.equal", "      } else if (!this.equal"),
     },
     "chapter-02": {
-        "unique": ("seen.insert(key)", "dict.fromkeys(keys)", "new Set(keys)"),
-        "chunk": ("auto last = ", "batch = unique[", "batch = unique.slice"),
-        "fetch": ("found.merge(fetch_many", "found.update(fetch_many", "await fetchMany"),
-        "restore": ("auto it = found.find", "found.get(key)", "found.get(key)"),
+        "register": ("return pending[key].ticket", "return asyncio.shield", "return this.pending.get"),
+        "detach": ("std::exchange(pending", "batch, self.pending", "const batch = this.pending"),
+        "fetch": ("rows = fetch_many", "rows = await fetch_many", "rows = await fetchMany"),
+        "resolve": ("slot.result.set_value", "ticket.set_result", "ticket.resolve"),
     },
     "work-stealing": {
         "local": ("claim(queues.at", "[worker].pop()", '.claim("back")'),
