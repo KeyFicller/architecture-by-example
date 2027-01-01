@@ -6,11 +6,11 @@
 <script>
 // Old chapter bookmarks can include both a reading language and a code location.
 const pages = {
-  'chapter-01.html': 'module_boundaries',
+  'chapter-01.html': 'rule_ownership',
   'chapter-02.html': 'batch_loading',
-  'chapter-03.html': 'event_loop',
-  'chapter-04.html': 'bounded_queue',
-  'chapter-05.html': 'paged_allocation'
+  'chapter-03.html': 'optimistic_locking',
+  'chapter-04.html': 'tracing',
+  'chapter-05.html': 'event_loop'
 };
 const file = location.pathname.split('/').pop();
 if (Object.hasOwn(pages, file)) {

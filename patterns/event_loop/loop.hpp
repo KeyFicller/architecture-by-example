@@ -20,11 +20,17 @@ public:
         ready.push_back(std::move(task));
     }
 
-    void wait_for(Start start, Task resume) {
+    Task wait_for(Start start, Task resume) {
         auto pending = std::make_shared<Task>(std::move(resume));
-        start([this, pending] {
-            if (*pending) post(std::exchange(*pending, Task{}));
+        auto queued = std::make_shared<bool>(false);
+        start([this, pending, queued] {
+            if (!*pending || std::exchange(*queued, true)) return;
+            post([pending] {
+                auto task = std::exchange(*pending, Task{});
+                if (task) task();
+            });
         });
+        return [pending] { *pending = {}; };
     }
 
     bool run_one() {

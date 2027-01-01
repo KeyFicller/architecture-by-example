@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n>Event Loop · Architecture by Example</title>
+<title data-i18n>Event loop and cancellation · Architecture by Example</title>
 <style>
 /* Fallback for systems without Comic Sans MS.
 Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
@@ -462,7 +462,7 @@ p+p{margin-top:9px}
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>03 · Asynchronous I/O <i></i> Event loop</div>
+<div class="tag" data-i18n>05 · Asynchronous I/O <i></i> Event loop and cancellation</div>
 <h1 data-i18n>If only A needs data, why does B have to wait?</h1>
 <p class="answer" data-i18n>One thread. B is ready when A starts I/O. <strong>While A waits, the thread can run B.</strong></p>
 <figure id="pattern">
@@ -505,11 +505,12 @@ p+p{margin-top:9px}
 <p class="hint" data-i18n>A callback runs until it returns. Split long computations into shorter steps or move them to a worker.</p>
 </section>
 <section id="experiment">
-<h2 data-i18n>Does waking A run it immediately?</h2>
-<p class="lead" data-i18n>B is already queued. Signal that A’s data is ready, then run one task at a time.</p>
+<h2 data-i18n>Can A still be cancelled after it wakes?</h2>
+<p class="lead" data-i18n>Cancel A before or after the data arrives. Run the queue one step at a time.</p>
 <div id="lab">
 <div class="labBar">
 <button id="wake" data-i18n>Signal I/O completion</button>
+<button id="cancel" data-i18n>Cancel A</button>
 <button id="run" data-i18n>Run next</button>
 <button id="reset" data-i18n>Reset</button>
 </div>
@@ -521,7 +522,7 @@ p+p{margin-top:9px}
 </div>
 </section>
 <section id="rule">
-<h2 data-i18n>Wake once, run in queue order</h2>
+<h2 data-i18n>Queue once, check again at execution</h2>
 <figure class="algorithm">
 <figcaption data-i18n><b>Algorithm 1</b> Event loop</figcaption>
 <ol lang="en">
@@ -529,8 +530,12 @@ p+p{margin-top:9px}
 <li><b>function</b> Post(task)</li>
 <li class="condition input"><a href="#cpp-post" data-check="post"><span>ready.PushBack(task)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li><b>function</b> WaitFor(start, resume)</li>
-<li class="condition input"><a href="#cpp-wake" data-check="wake"><span>wake ← Once(λ(). Post(resume))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition input"><a href="#cpp-wake" data-check="wake"><span>wake ← Once(λ(). EnqueueIfActive(resume))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li class="condition input"><a href="#cpp-start" data-check="start"><span>start(wake)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition output"><a href="#cpp-cancel" data-check="cancel"><span><b>return</b> λ(). Cancel(resume)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> EnqueueIfActive(resume)</li>
+<li class="nested"><b>if</b> Active(resume) <b>then</b></li>
+<li class="deep">Post(λ(). RunIfActive(resume))</li>
 <li><b>function</b> RunOne()</li>
 <li class="nested"><b>if</b> ready.Empty() <b>then return</b> false</li>
 <li class="nested">task ← ready.PopFront()</li>
@@ -542,6 +547,7 @@ p+p{margin-top:9px}
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
 <p class="lead" data-i18n>Deliver events on the loop thread. Run one task per turn and wait for events when the queue is empty. Keep the loop alive until all callbacks return.</p>
+<p class="lead" data-i18n>Each wait returns a cancellation callback. A parent cancels its children by invoking their callbacks on the loop thread. This skips pending work. Stopping the I/O itself requires driver support.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -556,7 +562,7 @@ p+p{margin-top:9px}
 <p><a href="https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.call_soon">asyncio · call_soon</a> · <span data-i18n>Scheduling callbacks in registration order.</span></p>
 </aside>
 </main>
-<footer><a href="../batch_loading/index.html#design" data-i18n>← 02 · Batch loading</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../bounded_queue/index.html#design" data-i18n>04 · Bounded queue →</a></footer>
+<footer><a href="../tracing/index.html#design" data-i18n>← 04 · Distributed tracing</a><a href="#design" data-i18n>↑ Back to diagram</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -590,7 +596,6 @@ const translate = (() => {
     "Event Loop · Architecture by Example": "事件循环 · Architecture by Example",
     "Event loop stages": "事件循环的执行步骤",
     "B’s callback duration": "B 的回调耗时",
-    "03 · Asynchronous I/O <i><\/i> Event loop": "03 · 异步 I/O <i><\/i> 事件循环",
     "If only A needs data, why does B have to wait?": "A 在等数据，<span>为什么 B 也得等？<\/span>",
     "One thread. B is ready when A starts I/O. <strong>While A waits, the thread can run B.<\/strong>": "只有一条线程。A 发起 I/O 时，B 已就绪。<strong>A 等数据，线程先执行 B。<\/strong>",
     "A’s I/O time": "A 等数据的时间",
@@ -607,22 +612,17 @@ const translate = (() => {
     "B runs for 2 ms": "B 执行 2 ms",
     "B runs for 6 ms": "B 执行 6 ms",
     "A callback runs until it returns. Split long computations into shorter steps or move them to a worker.": "事件循环无法抢占正在执行的回调。长计算可以拆成短步骤，或交给其他工作线程。",
-    "Does waking A run it immediately?": "唤醒 A，它就会立刻执行吗？",
-    "B is already queued. Signal that A’s data is ready, then run one task at a time.": "B 已在队首。先通知 A 的数据到了，再逐个执行队列里的任务。",
     "Signal I/O completion": "通知数据已到",
     "Run next": "执行下一项",
     "Reset": "重来",
     "Ready queue": "就绪队列",
     "Completed": "已完成",
-    "Wake once, run in queue order": "只入队一次，按顺序执行",
     "<b>Algorithm 1<\/b> Event loop": "<b>算法 1<\/b> 事件循环",
     "Deliver events on the loop thread. Run one task per turn and wait for events when the queue is empty. Keep the loop alive until all callbacks return.": "在事件循环所在的线程上投递事件。每轮执行一个任务，队列为空时等待事件。所有回调结束前，保持循环实例存活。",
     "Further reading": "参考资料",
     "How a worker handles I/O, timers and posted events.": "工作进程如何处理 I/O、定时器和排队的事件。",
     "Scheduling callbacks in registration order.": "按登记顺序调度回调。",
-    "← 02 · Batch loading": "← 02 · 批量读取",
     "↑ Back to diagram": "↑ 回到图解",
-    "04 · Bounded queue →": "04 · 有界队列 →",
     "A waits for data": "A 等数据",
     "Idle": "空闲",
     "Blocked": "阻塞",
@@ -658,7 +658,20 @@ const translate = (() => {
     "That notification was already handled. A cannot enter the queue twice.": "这次通知已经处理过，A 不会重复入队。",
     "B finished first. A resumed once, on the same thread.": "B 先完成，A 在同一条线程上恢复了一次。",
     "No task is ready. The loop can sleep until the data arrives.": "队列空了。事件循环可以休眠，等数据到达。",
-    "B has finished. A is next.": "B 已完成，下一项是 A。"
+    "B has finished. A is next.": "B 已完成，下一项是 A。",
+    "← 04 · Distributed tracing": "← 04 · 分布式追踪",
+    "05 · Asynchronous I/O <i><\/i> Event loop and cancellation": "05 · 异步 I/O <i><\/i> 事件循环与取消",
+    "Can A still be cancelled after it wakes?": "A 已经入队了，还能取消吗？",
+    "Cancel A before or after the data arrives. Run the queue one step at a time.": "试试在数据到达前、到达后分别取消 A，再逐项执行队列。",
+    "Cancel A": "取消 A",
+    "Event loop and cancellation · Architecture by Example": "事件循环与取消 · Architecture by Example",
+    "Queue once, check again at execution": "只入队一次，执行前再检查",
+    "Each wait returns a cancellation callback. A parent cancels its children by invoking their callbacks on the loop thread. This skips pending work. Stopping the I/O itself requires driver support.": "每次等待都会返回取消函数。父任务在循环线程上逐个调用子任务的取消函数，跳过尚未执行的回调。要中止底层 I/O，还需要驱动支持。",
+    "Late data ignored. A cannot resume.": "数据晚到了。A 已取消，不会恢复执行。",
+    "The queue entry was consumed. The cancelled callback never ran.": "取出了队列项，跳过了已取消的 A。",
+    "B finished. A stays cancelled.": "B 已完成。A 仍处于取消状态。",
+    "A is still queued. Its slot will be skipped when the loop reaches it.": "A 还在队列里。轮到它时会跳过回调。",
+    "Cancelled before the data arrived. Signal completion to test a late event.": "数据到达前已取消。试着发送一次迟到的通知。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -699,7 +712,7 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"], #references a[href^="../"]')) {
       const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
@@ -767,7 +780,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n// ############ io.hpp\nusing Task = std::function<void()>;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nusing Start = std::function<void(Task wake)>;\n\n// ############ loop.hpp\nclass Loop {\npublic:\n    using Task = event_loop::Task;\n    using Start = event_loop::Start;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    void wait_for(Start start, Task resume) {\n        auto pending = std::make_shared<Task>(std::move(resume));\n        start([this, pending] {\n            if (*pending) post(std::exchange(*pending, Task{}));\n        });\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n}\n", "checks": {"19": "post", "24": "start", "25": "wake", "33": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\n############ io.py\nTask = Callable[[], None]\n# @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nStart = Callable[[Task], None]\n\n############ loop.py\nclass Loop:\n    def __init__(self):\n        self._ready = deque()\n\n    def post(self, task: Task):\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task):\n        pending: Task | None = resume\n\n        def wake():\n            nonlocal pending\n            if pending is not None:\n                task, pending = pending, None\n                self.post(task)\n\n        start(wake)\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n", "checks": {"14": "post", "25": "start", "23": "wake", "31": "run"}}, {"name": "loop.ts", "code": "// ############ io.ts\ntype Task = () => void;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\ntype Start = (wake: Task) => void;\n\n// ############ loop.ts\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task) {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task) {\n    let pending: Task | undefined = resume;\n    start(() => {\n      if (!pending) return;\n      const task = pending;\n      pending = undefined;\n      this.post(task);\n    });\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n", "checks": {"10": "post", "15": "start", "19": "wake", "26": "run"}}];
+ const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n// ############ io.hpp\nusing Task = std::function<void()>;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nusing Start = std::function<void(Task wake)>;\n\n// ############ loop.hpp\nclass Loop {\npublic:\n    using Task = event_loop::Task;\n    using Start = event_loop::Start;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    Task wait_for(Start start, Task resume) {\n        auto pending = std::make_shared<Task>(std::move(resume));\n        auto queued = std::make_shared<bool>(false);\n        start([this, pending, queued] {\n            if (!*pending || std::exchange(*queued, true)) return;\n            post([pending] {\n                auto task = std::exchange(*pending, Task{});\n                if (task) task();\n            });\n        });\n        return [pending] { *pending = {}; };\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n}\n", "checks": {"19": "post", "25": "start", "27": "wake", "32": "cancel", "39": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\n############ io.py\nTask = Callable[[], None]\n# @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nStart = Callable[[Task], None]\n\n############ loop.py\nclass Loop:\n    def __init__(self):\n        self._ready = deque()\n\n    def post(self, task: Task):\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> Task:\n        pending: Task | None = resume\n        queued = False\n\n        def cancel():\n            nonlocal pending\n            pending = None\n\n        def run():\n            callback = pending\n            cancel()\n            if callback is not None:\n                callback()\n\n        def wake():\n            nonlocal queued\n            if not queued and pending is not None:\n                queued = True\n                self.post(run)\n\n        start(wake)\n        return cancel\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n", "checks": {"14": "post", "36": "start", "34": "wake", "37": "cancel", "43": "run"}}, {"name": "loop.ts", "code": "// ############ io.ts\ntype Task = () => void;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\ntype Start = (wake: Task) => void;\n\n// ############ loop.ts\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task) {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task) {\n    let pending: Task | undefined = resume;\n    let queued = false;\n    start(() => {\n      if (!pending || queued) return;\n      queued = true;\n      this.post(() => {\n        const task = pending;\n        pending = undefined;\n        task?.();\n      });\n    });\n    return () => { pending = undefined; };\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n", "checks": {"10": "post", "16": "start", "19": "wake", "25": "cancel", "31": "run"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
   const ink='#294d43',gray='#61766e',green='#126651',rust='#ab4214';
@@ -867,16 +880,19 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       T('B finishes at 2 ms. The thread is free when A’s data arrives.');
   }
 
-  let ready,done,pending,message;
+  let ready,done,pending,cancelled,message;
   function reset(){
     ready=['B'];
     done=[];
     pending='A';
+    cancelled=false;
     message=()=>T('A is waiting for I/O. B can run now.');
     lab();
   }
   function wake(){
-    if(pending){
+    if(cancelled){
+      message=()=>T('Late data ignored. A cannot resume.');
+    }else if(pending){
       ready.push(pending);
       pending=null;
       message=ready.length===2?
@@ -890,9 +906,14 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   function runOne(){
     if(!ready.length)return;
     const task=ready.shift();
+    if(cancelled&&task==='A'){
+      message=()=>T('The queue entry was consumed. The cancelled callback never ran.');
+      return lab();
+    }
     done.push(task);
     message=task==='A'?
       ()=>T('B finished first. A resumed once, on the same thread.'):
+      cancelled?()=>T('B finished. A stays cancelled.'):
       pending?()=>T('No task is ready. The loop can sleep until the data arrives.'):
         ()=>T('B has finished. A is next.');
     lab();
@@ -901,7 +922,8 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     function list(tasks){
       return tasks.length?tasks.map(id=>'<b>'+id+'</b>').join(' → '):T('Empty');
     }
-    $('#queue').innerHTML=list(ready);
+    $('#queue').innerHTML=list(ready.map(t=>t==='A'&&cancelled?'A ×':t));
+    $('#cancel').disabled=cancelled||done.includes('A');
     $('#done').innerHTML=list(done);
     $('#run').disabled=!ready.length;
     $('#reason').textContent=message();
@@ -910,6 +932,14 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   bind('#views',i=>{stage=i;views()});
   bind('#probe',i=>{longTask=i;probe()});
   $('#wake').onclick=wake;
+  $('#cancel').onclick=()=>{
+    cancelled=true;
+    pending=null;
+    message=ready.includes('A')?
+      ()=>T('A is still queued. Its slot will be skipped when the loop reaches it.'):
+      ()=>T('Cancelled before the data arrived. Signal completion to test a late event.');
+    lab();
+  };
   $('#run').onclick=runOne;
   $('#reset').onclick=reset;
   function render(){story();views();probe();lab()}
@@ -926,12 +956,12 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
-   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
-   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename try catch for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try finally except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected try finally'
  };
- const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
- const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Store Submit Context Span Snapshot Clock Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
+ const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#(?=include|pragma|\s|#).*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
    for(const m of line.matchAll(tokens)){

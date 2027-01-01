@@ -531,6 +531,7 @@ p+p{margin-top:9px}
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
 <p class="lead" data-i18n>Share one <code>Loader</code> on a single thread. The application calls <code>flush</code> at the end of each round, before waiting for results.</p>
+<p class="lead" data-i18n>With 100 distinct keys and a limit of 25 per batch, one round takes 4 requests. To limit memory, split large batches and fetch only the fields you need.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -545,7 +546,7 @@ p+p{margin-top:9px}
 <p><a href="https://github.com/graphql/dataloader#batch-function">DataLoader · Batch function</a> · <span data-i18n>Matching results to individual reads.</span></p>
 </aside>
 </main>
-<footer><a href="../module_boundaries/index.html#design" data-i18n>← 01 · Change propagation</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../event_loop/index.html#design" data-i18n>03 · Event loop →</a></footer>
+<footer><a href="../rule_ownership/index.html#design" data-i18n>← 01 · Rule ownership</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../optimistic_locking/index.html#design" data-i18n>03 · Optimistic locking →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -579,9 +580,7 @@ const translate = (() => {
     "Batch loading · Architecture by Example": "批量读取 · Architecture by Example",
     "02 · Data access <i><\/i> Batch loading": "02 · 数据访问 <i><\/i> 批量读取",
     "Further reading": "参考资料",
-    "← 01 · Change propagation": "← 01 · 控制变更传播",
     "↑ Back to diagram": "↑ 回到图解",
-    "03 · Event loop →": "03 · 事件循环 →",
     "Source": "数据源",
     "Loader": "协调器",
     "Before dispatch": "首批发出前",
@@ -638,7 +637,10 @@ const translate = (() => {
     "Fetch {0} again": "再读键 {0}",
     "Fetch {0}": "读键 {0}",
     "A, B and C send separate requests. Key 1 is fetched twice.": "A、B、C 各发一个请求，键 1 被读了两次。",
-    "The source must support bulk reads. Share a loader only within one permission scope and snapshot.": "数据源需支持批量读取。只有权限与数据快照相同的读取才能共享协调器。"
+    "The source must support bulk reads. Share a loader only within one permission scope and snapshot.": "数据源需支持批量读取。只有权限与数据快照相同的读取才能共享协调器。",
+    "← 01 · Rule ownership": "← 01 · 规则归属",
+    "03 · Optimistic locking →": "03 · 乐观锁 →",
+    "With 100 distinct keys and a limit of 25 per batch, one round takes 4 requests. To limit memory, split large batches and fetch only the fields you need.": "一轮读取 100 个不同的键，每批最多 25 个，就要发 4 次请求。为控制内存占用，大批次要拆分，并且只取需要的字段。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -679,7 +681,7 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"], #references a[href^="../"]')) {
       const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
@@ -923,12 +925,12 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
-   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
-   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename try catch for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try finally except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected try finally'
  };
- const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
- const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Store Submit Context Span Snapshot Clock Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
+ const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#(?=include|pragma|\s|#).*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
    for(const m of line.matchAll(tokens)){

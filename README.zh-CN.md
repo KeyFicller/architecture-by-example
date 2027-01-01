@@ -8,11 +8,11 @@
 <tr>
 <td width="50%" valign="top">
 
-### [01 · 控制变更传播](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+### [01 · 规则归属](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
 
-一处格式变化，为什么三个模块都得改？
+改一条规则，为什么两个模块都得改？
 
-[![三个模块分别拼接，还是让适配器统一拼接？](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![两个入口各自校验时结果不一致，交给同一模块后结果一致。](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
@@ -28,31 +28,31 @@
 <tr>
 <td width="50%" valign="top">
 
-### [03 · 事件循环](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
+### [03 · 乐观锁](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
 
-A 在等数据，为什么 B 也得等？
+两次加一，为什么只加了一次？
 
-[![同一条线程上，对比阻塞调用和事件循环中 B 的完成时间。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
+[![核对版本，阻止基于旧值的写入覆盖第一次加一。](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
 
-### [04 · 有界队列](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=zh-CN#design)
+### [04 · 分布式追踪](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
 
-请求积压过多，需要在队满时拒绝新请求。
+请求 X 慢在哪一步？
 
-[![同一波请求下，有界队列拒绝超出容量的新请求。](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=zh-CN#design)
+[![通过父子调用关系找出请求 X 中耗时 80 毫秒的那一步。](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
 
 </td>
 </tr>
 <tr>
 <td colspan="2" valign="top">
 
-### [05 · 分页分配](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=zh-CN#design)
+### [05 · 事件循环与取消](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
-空闲内存总量足够，却找不到一块足够大的连续空间。
+A 在等数据，为什么 B 也得等？
 
-[![三个逻辑页分别映射到空闲的 1、3、5 号页框。](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=zh-CN#design)
+[![同一条线程上，A 等待时，B 可以先执行。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
 </td>
 </tr>

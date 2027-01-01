@@ -13,12 +13,17 @@ export class Loop {
 
   waitFor(start: Start, resume: Task) {
     let pending: Task | undefined = resume;
+    let queued = false;
     start(() => {
-      if (!pending) return;
-      const task = pending;
-      pending = undefined;
-      this.post(task);
+      if (!pending || queued) return;
+      queued = true;
+      this.post(() => {
+        const task = pending;
+        pending = undefined;
+        task?.();
+      });
     });
+    return () => { pending = undefined; };
   }
 
   runOne(): boolean {

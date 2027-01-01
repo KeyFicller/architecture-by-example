@@ -455,7 +455,7 @@ p+p{margin-top:9px}
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>01 · Module boundaries <i></i> Change propagation</div>
+<div class="tag" data-i18n>Module boundaries <i></i> Change propagation</div>
 <h1 data-i18n>Why does one format change affect three callers?</h1>
 <p class="answer" data-i18n>Three modules need <code>ABC</code>. The source now sends <code>A</code> and <code>BC</code> separately. <strong>Who joins the pieces?</strong></p>
 <figure id="pattern">
@@ -550,7 +550,7 @@ p+p{margin-top:9px}
 </p>
 </aside>
 </main>
-<footer><a href="#design" data-i18n>↑ Back to diagram</a><a href="../batch_loading/index.html#design" data-i18n>02 · Batch loading →</a></footer>
+<footer><a href="../../index.html" data-i18n>← All chapters</a><a href="#design" data-i18n>↑ Back to diagram</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -582,7 +582,6 @@ const translate = (() => {
     "Costs": "取舍",
     "Test": "验证",
     "Logic": "算法",
-    "01 · Module boundaries <i><\/i> Change propagation": "01 · 模块边界 <i><\/i> 控制变更传播",
     "<b>Algorithm 1<\/b> Dependency inversion": "<b>算法 1<\/b> 依赖倒置",
     "Further reading": "参考资料",
     "Ports, adapters and testing the inside in isolation.": "端口、适配器与独立测试。",
@@ -592,7 +591,6 @@ const translate = (() => {
     "Pass": "通过",
     "Fail": "失败",
     "↑ Back to diagram": "↑ 回到图解",
-    "02 · Batch loading →": "02 · 批量读取 →",
     "Caller": "调用方",
     "Interface": "接口",
     "Source": "数据源",
@@ -654,7 +652,9 @@ const translate = (() => {
     "Only the adapter changes": "只改适配器",
     "Each caller must join A and BC because read() returns two chunks.": "read() 返回两块数据，三个调用方都得拼接 A 和 BC。",
     "The adapter joins A and BC. All three callers still receive ABC.": "适配器拼接 A 和 BC。三个调用方拿到的仍是 ABC。",
-    "All three callers receive ABC as one value.": "三个调用方拿到的都是完整的 ABC。"
+    "All three callers receive ABC as one value.": "三个调用方拿到的都是完整的 ABC。",
+    "Module boundaries <i><\/i> Change propagation": "模块边界 <i><\/i> 控制变更传播",
+    "← All chapters": "← 全部章节"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -695,7 +695,7 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"], #references a[href^="../"]')) {
       const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
@@ -973,12 +973,12 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
-   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
-   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename try catch for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try finally except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected try finally'
  };
- const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
- const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Store Submit Context Span Snapshot Clock Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
+ const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#(?=include|pragma|\s|#).*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
    for(const m of line.matchAll(tokens)){

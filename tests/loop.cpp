@@ -1,5 +1,6 @@
 #include "patterns/event_loop/loop.hpp"
 #include <cassert>
+#include <initializer_list>
 #include <utility>
 
 int main() {
@@ -25,4 +26,15 @@ int main() {
     loop.wait_for([](auto notify) { notify(); }, [&] { result = 3; });
     assert(result == 21);
     assert(loop.run_one() && result == 3);
+
+    for (bool queued : {false, true}) {
+        auto cancel = loop.wait_for([&](auto notify) { wake = notify; },
+                                    [&] { assert(false); });
+        if (queued) wake();
+        cancel();
+        cancel();
+        wake();
+        assert(loop.run_one() == queued);
+        assert(!loop.run_one());
+    }
 }

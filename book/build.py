@@ -18,17 +18,20 @@ def localize(html, page):
 
 
 CHAPTERS = {
-    "chapter-01": "patterns/module_boundaries/module_boundaries",
+    "chapter-01": "patterns/rule_ownership/owner",
     "chapter-02": "patterns/batch_loading/batch_loading",
-    "chapter-03": "patterns/event_loop/loop",
-    "chapter-04": "patterns/bounded_queue/bounded_queue",
-    "chapter-05": "patterns/paged_allocation/page_pool",
+    "chapter-03": "patterns/optimistic_locking/versioned",
+    "chapter-04": "patterns/tracing/trace",
+    "chapter-05": "patterns/event_loop/loop",
 }
 
 
 # Keep standalone guides buildable when their chapter slot changes.
 PAGES = {
     **CHAPTERS,
+    "adapters": "patterns/module_boundaries/module_boundaries",
+    "bounded-queue": "patterns/bounded_queue/bounded_queue",
+    "paging": "patterns/paged_allocation/page_pool",
     "skyframe": "patterns/change_pruning/evaluator",
     "work-stealing": "patterns/work_stealing/work_stealing",
 }
@@ -37,6 +40,22 @@ PAGES = {
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
+        "entry": ("return submit(amount)",) * 3,
+        "guard": ("if (amount >", "if amount >", "if (amount >"),
+        "write": ("write(amount)",) * 3,
+    },
+    "chapter-03": {
+        "read": ("snap = store.read", "version = store.read", "snap = store.read"),
+        "try": ("return store.commit",) * 3,
+        "check": ("version != expected", "self._state[1] !=", "#version !=="),
+        "publish": ("++version", "self._state = (new_value", "this.#version++"),
+    },
+    "chapter-04": {
+        "context": ("current{caller.trace", "current = Context", "current = { trace"),
+        "call": ("work(current)",) * 3,
+        "emit": ("emit({current", "emit(Span", "emit({ current"),
+    },
+    "adapters": {
         "contract": ("using Read =", "Read = Callable", "type Read ="),
         "caller": ("return read(key)", "return read(key)", "return read(key)"),
         "wire": ("preview(adapt(fetch)", "preview(adapt(fetch)", "preview(adapt(fetch)"),
@@ -56,17 +75,18 @@ LINKS = {
         "local": ("claim(queues.at", "[worker].pop()", '.claim("back")'),
         "steal": ("claim(peer,", "[peer].popleft()", '.claim("front")'),
     },
-    "chapter-03": {
+    "chapter-05": {
         "post": ("ready.push_back", "self._ready.append", "this.ready.push"),
         "start": ("start([this", "start(wake)", "start(() =>"),
-        "wake": ("post(std::exchange", "self.post(task)", "this.post(task)"),
+        "wake": ("post([pending]", "self.post(run)", "this.post(() =>"),
+        "cancel": ("return [pending]", "return cancel", "return () =>"),
         "run": ("    task();", "    task()", "    task();"),
     },
-    "chapter-04": {
+    "bounded-queue": {
         "limit": ("items.size() >=", "self._items.put_nowait(", "this.count >="),
         "take": ("items.front()", "self._items.get_nowait(", "const item = this.slots"),
     },
-    "chapter-05": {
+    "paging": {
         "map": ("frame = free.back()", "table[page] = self._free.pop()", "table[page] = this.free.pop()"),
         "lookup": ("return tables.at(key)", "return self._tables[key][page]", "return table[page]"),
     },
@@ -89,8 +109,8 @@ def chapter_html(name):
     page = chapter_path(name)
     html = localize(page.read_text(encoding="utf-8"), name)
     files = []
-    for asset in ("reader.css", "comparison.css", "playback.js", "source.js"):
-        if asset in ("comparison.css", "playback.js") and f"/* {asset} */" not in html:
+    for asset in ("reader.css", "comparison.css", "playback.js", "diagram.js", "source.js"):
+        if asset in ("comparison.css", "playback.js", "diagram.js") and f"/* {asset} */" not in html:
             continue
         html = embed(html, asset, (ROOT / "book" / asset).read_text(encoding="utf-8"))
     if set(re.findall(r'<a [^>]*data-check="(.*?)"', html)) != LINKS[name].keys():

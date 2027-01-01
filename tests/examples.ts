@@ -1,3 +1,6 @@
+import { owner, handle } from "../patterns/rule_ownership/owner.ts";
+import { Store, attempt } from "../patterns/optimistic_locking/versioned.ts";
+import { observe } from "../patterns/tracing/trace.ts";
 import { Loader } from "../patterns/batch_loading/batch_loading.ts";
 import { adapt, preview, run } from "../patterns/module_boundaries/module_boundaries.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
@@ -172,4 +175,48 @@ Deno.test("batch failure rejects all waiting callers", async () => {
   await loader.flush(() => Promise.reject(offline));
   for (const result of await Promise.allSettled(tickets))
     if (result.status !== "rejected" || result.reason !== offline) throw Error("failure lost");
+});
+
+Deno.test("entries share a guarded write", () => {
+  const written: number[] = [];
+  const submit = owner(8, n => written.push(n));
+  for (const entry of [submit, submit]) {
+    if (handle(9, entry) || !handle(8, entry)) throw Error("policy");
+  }
+  if (written.join() !== "8,8") throw Error("write");
+});
+
+Deno.test("a retry must read a fresh snapshot", async () => {
+  const store = new Store(0);
+  const add = async (value: number) => value + 1;
+  const results = await Promise.all([attempt(store, add), attempt(store, add)]);
+  if (results[0] === results[1]) throw Error("expected one conflict");
+  if (!await attempt(store, add) || store.read().value !== 2) throw Error("retry");
+});
+
+Deno.test("overlapping traces keep separate parents and failures", async () => {
+  const events: string[] = [];
+  const emit = (s: {current: { trace: string }, parent: string, failed: boolean}) =>
+    events.push([s.current.trace, s.parent, s.failed].join("/"));
+  const failure = Error("B");
+  const results = await Promise.allSettled(["X", "Y"].map(trace =>
+    observe({ trace, id: "" }, "1", "A", emit, ctx =>
+      observe(ctx, "2", "B", emit, async () => {
+        if (trace === "X") throw failure;
+      }))));
+  if (results[0].status !== "rejected" || results[0].reason !== failure) throw Error("masked");
+  if (events.sort().join() !== "X//true,X/1/true,Y//false,Y/1/false") throw Error(events.join());
+});
+
+Deno.test("cancellation suppresses both late notifications and queued callbacks", () => {
+  const loop = new Loop();
+  for (const queued of [false, true]) {
+    let wake!: () => void;
+    const cancel = loop.waitFor(notify => wake = notify, () => { throw Error("resumed"); });
+    if (queued) wake();
+    cancel();
+    cancel();
+    wake();
+    if (loop.runOne() !== queued || loop.runOne()) throw Error("unexpected queue");
+  }
 });

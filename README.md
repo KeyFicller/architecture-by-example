@@ -8,51 +8,51 @@ Explore recurring software design problems through interactive diagrams. Change 
 <tr>
 <td width="50%" valign="top">
 
-### [01 · Change Propagation](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+### [01 · Rule ownership](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
 
-Why does one format change affect three callers?
+Why does one rule change require edits in two modules?
 
-[![Compare joining chunks in each caller with joining them in one adapter.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![Two entrances enforce different limits until one owner controls both writes.](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
 
-### [02 · Batch Loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
+### [02 · Batch loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
 Can three independent reads share one request?
 
-[![Compare three separate requests with a shared batch.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
+[![Three reads share one batch request.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-### [03 · Event Loop](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
+### [03 · Optimistic locking](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
 
-If only A needs data, why does B have to wait?
+Why do two increments sometimes add up to one?
 
-[![Compare when B finishes on one thread with a blocking call and an event loop.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
+[![A stale update overwrites an increment unless the store checks the version.](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
 
-### [04 · Bounded Queue](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=en#design)
+### [04 · Distributed tracing](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
 
-Requests outpace workers, and rejecting excess work is acceptable.
+Which call slowed down request X?
 
-[![Two queues face the same burst. One limits the backlog by refusing excess requests.](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/bounded_queue/index.html?lang=en#design)
+[![Parent links identify the slow call in request X.](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
 
 </td>
 </tr>
 <tr>
 <td colspan="2" valign="top">
 
-### [05 · Paged Allocation](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=en#design)
+### [05 · Event loop and cancellation](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 
-There is enough free memory in total, but no single gap is large enough for the allocation.
+If only A needs data, why does B have to wait?
 
-[![Three logical pages map to free frames 1, 3 and 5.](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/paged_allocation/index.html?lang=en#design)
+[![B runs while A waits for I/O on one thread.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 
 </td>
 </tr>

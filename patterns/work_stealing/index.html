@@ -424,7 +424,7 @@ h1,h2{text-wrap:balance}
 </div>
 </section>
 </main>
-<footer><a href="../module_boundaries/index.html#design" data-i18n>← 01 · Change propagation</a><a href="#design" data-i18n>Back to diagram ↑</a><a href="../event_loop/index.html#design" data-i18n>03 · Event loop →</a></footer>
+<footer><a href="../../index.html" data-i18n>← All chapters</a><a href="#design" data-i18n>Back to diagram ↑</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -487,7 +487,6 @@ const translate = (() => {
     "Worker 2 takes the oldest task. One task remains queued on worker 1.": "线程 2 取走了最早入队的任务。线程 1 的队列里还剩一个任务。",
     "Worker 2 takes the last ready task at tick two. Both workers are busy.": "时刻 2，线程 2 取走了最后一个任务。两个线程都在执行任务。",
     "Both workers finish at tick three instead of tick five.": "两个线程都在时刻 3 完成，原计划在时刻 5 完成。",
-    "03 · Event loop →": "03 · 事件循环 →",
     "Worker 1’s tasks": "线程 1 的任务",
     "3 + 1 + 1 ticks": "3 + 1 + 1 格",
     "5 ticks": "5 格",
@@ -501,8 +500,8 @@ const translate = (() => {
     "Two ticks of work remain inside the running task.": "剩下的 2 格工作仍在执行中的任务里。",
     "Both schedules finish at tick 5. Nothing was available to steal.": "没有可窃取的任务。两种调度都在时刻 5 完成。",
     "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio<\/a>　The scheduler described by Tokio tries to steal half a queue at once. Taking a batch can save repeated trips to the same queue.": "<a href=\"https://tokio.rs/blog/2019-10-scheduler\" target=\"_blank\" rel=\"noopener\">Tokio<\/a>　图里每次取一个任务。Tokio 的调度器尝试一次取走对方队列中一半的任务，减少反复访问同一队列的开销。",
-    "← 01 · Change propagation": "← 01 · 控制变更传播",
-    "Task scheduling <i><\/i> Work stealing": "任务调度 <i><\/i> 工作窃取"
+    "Task scheduling <i><\/i> Work stealing": "任务调度 <i><\/i> 工作窃取",
+    "← All chapters": "← 全部章节"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -543,7 +542,7 @@ const translate = (() => {
     }
     items.forEach(apply => apply());
     // Local files can have separate storage. Pass the language across chapters.
-    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"]')) {
+    for (const link of document.querySelectorAll('a.brand, a.chapter, footer a[href*="index.html"], #references a[href^="../"]')) {
       const path = link.getAttribute('href').split(/[?#]/)[0];
       const url = new URL(link.href);
       url.searchParams.set('lang', locale);
@@ -851,12 +850,12 @@ function playDiagram(times, draw) {
  const links=$$('.algorithm [data-check]');
  let active,feedback;
  const keywords={
-   cpp:'namespace struct class public protected private using template explicit const return if void auto typename for enum else throw static static_assert bool this virtual override',
-   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try except continue',
-   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected get'
+   cpp:'namespace struct class public protected private using template explicit const return if void auto typename try catch for enum else throw static static_assert bool this virtual override',
+   python:'from import class def return if not or for in pass None self with raise range else nonlocal True False try finally except continue',
+   typescript:'type class private constructor get return this if const export new readonly for let throw true false else undefined abstract override extends protected try finally'
  };
- const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
- const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#.*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
+ const types=new Set('A T U F N Node Input Derived Visited Value Output Versions Equal Inputs Task Start Loop ReadyQueues Store Submit Context Span Snapshot Clock Queue Deque Claim Map Set Callable Any tuple Full BoundedQueue Result deque bool int number string boolean void optional Generic TypeVar Lock Empty'.split(' '));
+ const tokens=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*|#(?=include|pragma|\s|#).*|\b(?:[A-Za-z_]\w*|\d+)\b/g;
  function highlight(line,words){
    let i=0,out='';
    for(const m of line.matchAll(tokens)){

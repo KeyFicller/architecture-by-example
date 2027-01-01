@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from book.build import CHAPTERS, PAGES, chapter_html, chapter_path, localize
+from patterns.optimistic_locking.versioned import Store, attempt
+from patterns.rule_ownership.owner import owner, handle
+from patterns.tracing.trace import Context, observe
 from patterns.batch_loading.batch_loading import Loader
 from patterns.bounded_queue.bounded_queue import BoundedQueue
 from patterns.event_loop.loop import Loop
@@ -108,6 +111,75 @@ class Guide(unittest.TestCase):
                     path = urlsplit(url)
                     if path.path and not path.scheme:
                         self.assertTrue((page.parent / path.path).is_file(), url)
+
+    def test_chapter_order_and_navigation(self):
+        paths = [chapter_path(key) for key in CHAPTERS]
+        home = (ROOT / "index.html").read_text()
+        self.assertEqual(re.findall(r'<a class="chapter" href="(.*?)#design"', home),
+                         [str(p.relative_to(ROOT)) for p in paths])
+        for i, path in enumerate(paths):
+            html = path.read_text()
+            self.assertIn(f'class="tag" data-i18n>{i+1:02} · ', html)
+            footer = html.split("<footer>")[1].split("</footer>")[0]
+            self.assertEqual(re.findall(r'href="../(.*?)/index.html#design"', footer),
+                             [p.parent.name for j, p in enumerate(paths) if abs(i - j) == 1])
+
+    def test_only_owner_writes(self):
+        writes = []
+        submit = owner(8, writes.append)
+        for entry in (submit, submit):
+            self.assertFalse(handle(9, entry))
+            self.assertTrue(handle(8, entry))
+        self.assertEqual(writes, [8, 8])
+
+    def test_concurrent_commits(self):
+        store = Store(0)
+        ready = Barrier(2)
+
+        def change(value):
+            ready.wait(timeout=5)
+            return value + 1
+
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(lambda _: attempt(store, change), range(2)))
+        self.assertEqual(sorted(results), [False, True])
+        self.assertTrue(attempt(store, lambda n: n + 1))
+        self.assertEqual(store.read(), (2, 2))
+        self.assertTrue(store.commit(2, 0))
+        self.assertFalse(store.commit(0, 1))  # Same value, different version.
+
+    def test_trace_preserves_parent_and_failure(self):
+        spans = []
+
+        def fail(ctx):
+            raise ValueError("B failed")
+
+        def call(ctx):
+            observe(ctx, "2", "B", spans.append, fail)
+
+        with self.assertRaisesRegex(ValueError, "B failed"):
+            observe(Context("X", ""), "1", "A", spans.append, call)
+        observe(Context("Y", ""), "1", "A", spans.append, lambda _: None)
+        self.assertEqual([(s.current.trace, s.parent, s.failed) for s in spans],
+                         [("X", "1", True), ("X", "", True), ("Y", "", False)])
+        self.assertTrue(all(s.elapsed_ns >= 0 for s in spans))
+
+    def test_cancel_children_before_and_after_wake(self):
+        loop = Loop()
+        events, done = [], []
+        children = [loop.wait_for(events.append, lambda: done.append("A")) for _ in range(2)]
+        events[0]()
+        for cancel in children:
+            cancel()
+            cancel()
+        for wake in events:
+            wake()
+        loop.post(lambda: done.append("B"))
+        self.assertTrue(loop.run_one())  # Skip the cancelled queue entry.
+        self.assertEqual(done, [])
+        self.assertTrue(loop.run_one())
+        self.assertFalse(loop.run_one())
+        self.assertEqual(done, ["B"])
 
     def test_legacy_bookmarks(self):
         redirects = (ROOT / "404.html").read_text(encoding="utf-8")
@@ -207,7 +279,7 @@ class Guide(unittest.TestCase):
         self.assertEqual(queue.take(), results.index(True))
 
     def test_event_loop_timeline(self):
-        html = chapter_path("chapter-03").read_text()
+        html = chapter_path("chapter-05").read_text()
         script = html[html.index("  function schedule("):html.index("  function story()")]
         script += """
             const cases = [[4, 2, true], [4, 2, false], [8, 2, true], [8, 2, false], [4, 6, false]];
@@ -265,13 +337,13 @@ class Guide(unittest.TestCase):
             self.assertEqual(run(lambda _: parts, "k", 2), preview(lambda _: b"abc", "k", 2))
 
     def test_extension_points(self):
-        for chapter in ("chapter-01", "chapter-02", "chapter-03"):
+        for chapter in CHAPTERS:
             for ext in ("py", "ts", "hpp"):
                 path = ROOT / f"{PAGES[chapter]}.{ext}"
                 self.assertEqual(path.read_text().count("@to_implement"), 1, path)
 
     def test_diagram_change_scope_and_cycle(self):
-        html = chapter_path("chapter-01").read_text()
+        html = chapter_path("adapters").read_text()
         graph, _ = json.JSONDecoder().raw_decode(html.split("const stable=", 1)[1])
         script = html[html.index("  function impact("):html.index("  function select(")]
         script += """

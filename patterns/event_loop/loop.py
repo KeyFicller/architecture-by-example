@@ -14,16 +14,28 @@ class Loop:
     def post(self, task: Task):
         self._ready.append(task)
 
-    def wait_for(self, start: Start, resume: Task):
+    def wait_for(self, start: Start, resume: Task) -> Task:
         pending: Task | None = resume
+        queued = False
+
+        def cancel():
+            nonlocal pending
+            pending = None
+
+        def run():
+            callback = pending
+            cancel()
+            if callback is not None:
+                callback()
 
         def wake():
-            nonlocal pending
-            if pending is not None:
-                task, pending = pending, None
-                self.post(task)
+            nonlocal queued
+            if not queued and pending is not None:
+                queued = True
+                self.post(run)
 
         start(wake)
+        return cancel
 
     def run_one(self) -> bool:
         if not self._ready:
