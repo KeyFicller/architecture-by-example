@@ -1,11 +1,11 @@
-import { owner, handle } from "../patterns/rule_ownership/owner.ts";
+import { owner, handle, assemble } from "../patterns/rule_ownership/owner.ts";
 import { Store, attempt } from "../patterns/optimistic_locking/versioned.ts";
-import { observe } from "../patterns/tracing/trace.ts";
+import { observe, rebuild } from "../patterns/tracing/trace.ts";
 import { Loader } from "../patterns/batch_loading/batch_loading.ts";
 import { adapt, preview, run } from "../patterns/module_boundaries/module_boundaries.ts";
 import { PagePool } from "../patterns/paged_allocation/page_pool.ts";
 import { BoundedQueue } from "../patterns/bounded_queue/bounded_queue.ts";
-import { Loop } from "../patterns/event_loop/loop.ts";
+import { Loop, cancelGroup } from "../patterns/event_loop/loop.ts";
 import { Evaluator } from "../patterns/change_pruning/evaluator.ts";
 import { ReadyQueues } from "../patterns/work_stealing/work_stealing.ts";
 
@@ -183,6 +183,8 @@ Deno.test("entries share a guarded write", () => {
   for (const entry of [submit, submit]) {
     if (handle(9, entry) || !handle(8, entry)) throw Error("policy");
   }
+  const entry = assemble(8, n => written.push(n));
+  if (entry(9)) throw Error("bypassed owner");
   if (written.join() !== "8,8") throw Error("write");
 });
 
@@ -219,4 +221,29 @@ Deno.test("cancellation suppresses both late notifications and queued callbacks"
     wake();
     if (loop.runOne() !== queued || loop.runOne()) throw Error("unexpected queue");
   }
+});
+
+Deno.test("collector links by trace and parent even if the parent arrives last", () => {
+  const child = {current: {trace:"X", id:"2"}, parent:"1", name:"B", elapsedMs:2, failed:true};
+  const root = {current: {trace:"X", id:"1"}, parent:"", name:"A", elapsedMs:4, failed:true};
+  const other = {...child, current: {trace:"Y", id:"2"}};
+  for (const spans of [[child, other, root], [root, child, other]]) {
+    const index = rebuild(spans);
+    if (index.get("X")?.get("1")?.[0] !== child ||
+        index.get("Y")?.get("1")?.[0] !== other ||
+        index.get("X")?.get("")?.[0] !== root) throw Error("broken parent link");
+  }
+});
+
+Deno.test("cancel siblings together while independent work continues", () => {
+  const loop = new Loop();
+  let late!: () => void;
+  const done: string[] = [];
+  loop.post(() => done.push("B"));
+  const first = loop.waitFor(wake => wake(), () => done.push("A1"));
+  const second = loop.waitFor(wake => late = wake, () => done.push("A2"));
+  cancelGroup([first, second]);
+  late();
+  while (loop.runOne()) { /* drain */ }
+  if (done.join() !== "B") throw Error("incorrect group cancellation");
 });

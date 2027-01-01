@@ -30,3 +30,12 @@ def observe(caller: Context, span_id: str, name: str, emit: Emit,
         failed = False
     finally:
         emit(Span(current, caller.id, name, monotonic_ns() - start, failed))
+
+
+############ collector.py
+def rebuild(spans: list[Span]) -> dict[Context, list[Span]]:
+    children = {}
+    for span in spans:
+        parent = Context(span.current.trace, span.parent)
+        children.setdefault(parent, []).append(span)
+    return children

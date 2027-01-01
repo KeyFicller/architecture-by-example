@@ -10,16 +10,16 @@ Explore recurring software design problems through interactive diagrams. Change 
 
 ### [01 · Rule ownership](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
 
-Why does one rule change require edits in two modules?
+Why can a new entry point bypass a shared rule?
 
-[![Two entrances enforce different limits until one owner controls both writes.](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
+[![A direct write can bypass a shared check. Only the owner gets write access.](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [02 · Batch loading](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
-Can three independent reads share one request?
+How can independent readers send one request?
 
 [![Three reads share one batch request.](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=en#design)
 
@@ -30,18 +30,18 @@ Can three independent reads share one request?
 
 ### [03 · Optimistic locking](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
 
-Why do two increments sometimes add up to one?
+Can you compute without holding the write lock?
 
-[![A stale update overwrites an increment unless the store checks the version.](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
+[![Compare time spent waiting for a lock with time spent redoing stale work.](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [04 · Distributed tracing](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
 
-Which call slowed down request X?
+The same module ran twice. Which call was slow?
 
-[![Parent links identify the slow call in request X.](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
+[![Out-of-order records produce the same call tree when each carries its parent ID.](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=en#design)
 
 </td>
 </tr>
@@ -50,7 +50,7 @@ Which call slowed down request X?
 
 ### [05 · Event loop and cancellation](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 
-If only A needs data, why does B have to wait?
+Why does one waiting task block the whole thread?
 
 [![B runs while A waits for I/O on one thread.](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=en#design)
 

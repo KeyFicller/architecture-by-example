@@ -17,3 +17,9 @@ def owner(limit: int, write: Callable[[int], None]) -> Submit:
 ############ entry.py
 def handle(amount: int, submit: Submit) -> bool:
     return submit(amount)
+
+
+############ assembly.py
+def assemble(limit: int, write: Callable[[int], None]) -> Submit:
+    submit = owner(limit, write)
+    return lambda amount: handle(amount, submit)

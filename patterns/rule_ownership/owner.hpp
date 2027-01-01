@@ -17,4 +17,10 @@ inline Submit owner(int limit, std::function<void(int)> write) {
 inline bool handle(int amount, const Submit& submit) {
     return submit(amount);
 }
+
+// ############ assembly.hpp
+inline Submit assemble(int limit, std::function<void(int)> write) {
+    auto submit = owner(limit, write);
+    return [submit](int amount) { return handle(amount, submit); };
+}
 }

@@ -22,11 +22,11 @@ sys.path.insert(0, str(ROOT))
 
 from book.build import CHAPTERS, PAGES, chapter_html, chapter_path, localize
 from patterns.optimistic_locking.versioned import Store, attempt
-from patterns.rule_ownership.owner import owner, handle
-from patterns.tracing.trace import Context, observe
+from patterns.rule_ownership.owner import assemble, owner, handle
+from patterns.tracing.trace import Context, Span, observe, rebuild
 from patterns.batch_loading.batch_loading import Loader
 from patterns.bounded_queue.bounded_queue import BoundedQueue
-from patterns.event_loop.loop import Loop
+from patterns.event_loop.loop import Loop, cancel_group
 from patterns.change_pruning.evaluator import Evaluator
 from patterns.module_boundaries.module_boundaries import adapt, preview, run
 from patterns.paged_allocation.page_pool import PagePool
@@ -132,6 +132,47 @@ class Guide(unittest.TestCase):
             self.assertTrue(handle(8, entry))
         self.assertEqual(writes, [8, 8])
 
+    def test_entries_receive_only_submit(self):
+        writes = []
+        for limit, accepted in ((10, True), (8, False)):
+            entry = assemble(limit, writes.append)
+            self.assertEqual(entry(9), accepted)
+        self.assertEqual(writes, [9])
+        for ext in ("hpp", "py", "ts"):
+            code = (ROOT / f"patterns/rule_ownership/owner.{ext}").read_text()
+            entry_section = code.split("############ entry.")[1].split("############ assembly.")[0]
+            self.assertNotRegex(entry_section, r"\b(write|owner|import|include)\b")
+
+    def test_lock_vs_retry_timeline(self):
+        html = chapter_path("chapter-03").read_text()
+        start = html.index("  function race(")
+        script = html[start:html.index("  controls(", start)]
+        script += """
+            const runs = [1, 5, 7].flatMap(t => [false, true].map(mode => {
+                const {aEnd, bEnd} = race(t, mode);
+                return [aEnd, bEnd];
+            }));
+            console.log(JSON.stringify(runs));
+        """
+        output = subprocess.check_output(["deno", "eval", script], text=True)
+        self.assertEqual(json.loads(output), [
+            [6, 8], [12, 3], [6, 8], [6, 9], [6, 9], [6, 9]
+        ])
+
+    def test_rebuild_out_of_order_spans(self):
+        from itertools import permutations
+        spans = [Span(Context("X", "1"), "", "A", 90, False),
+                 Span(Context("X", "2"), "1", "B", 10, False),
+                 Span(Context("X", "3"), "1", "C", 80, False),
+                 Span(Context("X", "4"), "3", "B", 70, True)]
+        other = Span(Context("Y", "4"), "3", "B", 5, False)
+        for order in permutations(spans):
+            index = rebuild([other, *order])
+            self.assertCountEqual(index[Context("X", "1")], spans[1:3])
+            self.assertEqual(index[Context("X", "3")], [spans[3]])
+            self.assertEqual(index[Context("Y", "3")], [other])
+        self.assertEqual(rebuild([spans[3]])[Context("X", "3")], [spans[3]])
+
     def test_concurrent_commits(self):
         store = Store(0)
         ready = Barrier(2)
@@ -169,9 +210,8 @@ class Guide(unittest.TestCase):
         events, done = [], []
         children = [loop.wait_for(events.append, lambda: done.append("A")) for _ in range(2)]
         events[0]()
-        for cancel in children:
-            cancel()
-            cancel()
+        cancel_group(children)
+        cancel_group(children)
         for wake in events:
             wake()
         loop.post(lambda: done.append("B"))

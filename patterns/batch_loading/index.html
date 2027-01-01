@@ -460,19 +460,19 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>02 · Data access <i></i> Batch loading</div>
-<h1 data-i18n>Can three independent reads share one request?</h1>
-<p class="answer" data-i18n>A and C both need key 1. B needs key 2. <strong>Modules choose what to read. The loader chooses when to send.</strong></p>
+<h1 data-i18n>How can independent readers send one request?</h1>
+<p class="answer" data-i18n>Each module sees only its own key. <strong>Let modules declare what they need. Let one loader see all the keys and decide when to send.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>When does C read?</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Before dispatch</button><button data-i18n>After dispatch</button></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>C reads</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Key 1</button><button data-i18n>Key 3</button><button data-i18n>Key 1 later</button></div>
 </div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Each read sends a request immediately</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Each module sends immediately</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>The loader collects reads before sending</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>One loader dispatches the batch</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
@@ -481,7 +481,7 @@ p+p{margin-top:9px}
 </section>
 <section id="principle">
 <h2 data-i18n>What does read return before it has any data?</h2>
-<p class="lead" data-i18n><strong>A future.</strong> The caller can keep going. The loader fills in the value when the reply arrives.</p>
+<p class="lead" data-i18n><strong>A future.</strong> A and C ask for key 1, B asks for key 2. They register first and wait only after dispatch.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-label="Batch lifecycle" data-i18n="aria-label">
 <button data-i18n>1 · Register</button><button data-i18n>2 · Dispatch</button><button data-i18n>3 · Resolve</button>
@@ -504,7 +504,7 @@ p+p{margin-top:9px}
 </section>
 <section id="experiment">
 <h2 data-i18n>Can you serve three callers with one request?</h2>
-<p class="lead" data-i18n>Call read for each module. You decide when to flush.</p>
+<p class="lead" data-i18n>Try sending after each read. Reset and move the same flush to the end. The modules ask for exactly the same keys.</p>
 <div id="lab">
 <div id="callers"><button>A · read(1)<span></span></button><button>B · read(2)<span></span></button><button>C · read(1)<span></span></button></div>
 <div class="labBar"><button id="send">flush()</button><div id="pending"></div><button id="reset" data-i18n>Reset</button></div>
@@ -583,10 +583,7 @@ const translate = (() => {
     "↑ Back to diagram": "↑ 回到图解",
     "Source": "数据源",
     "Loader": "协调器",
-    "Before dispatch": "首批发出前",
-    "After dispatch": "首批发出后",
     "What does read return before it has any data?": "还没发请求，read 能返回什么？",
-    "<strong>A future.<\/strong> The caller can keep going. The loader fills in the value when the reply arrives.": "<strong>先返回一个 Future。<\/strong>调用方可以继续执行，等结果回来，协调器再填入值。",
     "1 · Register": "1 · 登记",
     "2 · Dispatch": "2 · 发出",
     "3 · Resolve": "3 · 回填",
@@ -597,7 +594,6 @@ const translate = (() => {
     "Wait 3 ms": "等 3 毫秒",
     "Reads arriving at the deadline join that batch. If B needs A’s result to choose its key, no amount of waiting can combine them.": "恰好在截止时到达的读取算入本批。若 B 要拿到 A 的结果才知道读什么，等再久也合不成一批。",
     "Can you serve three callers with one request?": "你能用一个请求满足三个模块吗？",
-    "Call read for each module. You decide when to flush.": "替三个模块分别调用 read。由你决定何时调用 flush。",
     "Reset": "重来",
     "One pending result per key, per round": "同一轮内，相同的键共享结果",
     "<b>Algorithm 1<\/b> Deferred batch loading": "<b>算法 1<\/b> 延迟发送与批量读取",
@@ -615,8 +611,6 @@ const translate = (() => {
     "Register": "登记",
     "Pending keys": "待发的键",
     "Requests sent · {0}": "已发出 {0} 个请求",
-    "Three callers, two keys, one request.": "三个调用方，两个键，一个请求。",
-    "Try again. Register all three reads before the first flush.": "再试一次。在第一次 flush 前登记完三次读取。",
     "Send now or let another caller join this batch.": "现在发出，或让其他模块加入这一批。",
     "Only flush sends a request.": "只有 flush 才会发出请求。",
     "Choosing when to dispatch a batch.": "如何控制一批请求的发送时机。",
@@ -624,13 +618,7 @@ const translate = (() => {
     "Batch lifecycle": "批次生命周期",
     "Wait before dispatch": "发送前等待时间",
     "All three reads are registered. Send the pending keys.": "三个模块都已登记，点击 flush 发出待处理的键。",
-    "Can three independent reads share one request?": "三个模块各读一次，<span>能只发一个请求吗？<\/span>",
-    "A and C both need key 1. B needs key 2. <strong>Modules choose what to read. The loader chooses when to send.<\/strong>": "A 和 C 都要读键 1，B 要读键 2。<strong>模块决定读什么，协调器决定何时发。<\/strong>",
-    "When does C read?": "C 何时读取？",
-    "Each read sends a request immediately": "每个模块各自发送",
-    "The loader collects reads before sending": "协调器先收集，再合并发送",
     "C arrives after the first request has left. The loader must fetch key 1 again.": "C 来晚了。第一批已经发出，协调器只能再读一次键 1。",
-    "A and C share the result for key 1. The loader sends keys 1 and 2 in one request.": "A 和 C 共享键 1 的结果。协调器把键 1 和键 2 放进同一个请求。",
     "1 request": "数据源收到 1 个请求",
     "{0} requests": "数据源收到 {0} 个请求",
     "Fetch {0} and {1}": "一起读键 {0} 和 {1}",
@@ -640,7 +628,23 @@ const translate = (() => {
     "The source must support bulk reads. Share a loader only within one permission scope and snapshot.": "数据源需支持批量读取。只有权限与数据快照相同的读取才能共享协调器。",
     "← 01 · Rule ownership": "← 01 · 规则归属",
     "03 · Optimistic locking →": "03 · 乐观锁 →",
-    "With 100 distinct keys and a limit of 25 per batch, one round takes 4 requests. To limit memory, split large batches and fetch only the fields you need.": "一轮读取 100 个不同的键，每批最多 25 个，就要发 4 次请求。为控制内存占用，大批次要拆分，并且只取需要的字段。"
+    "With 100 distinct keys and a limit of 25 per batch, one round takes 4 requests. To limit memory, split large batches and fetch only the fields you need.": "一轮读取 100 个不同的键，每批最多 25 个，就要发 4 次请求。为控制内存占用，大批次要拆分，并且只取需要的字段。",
+    "How can independent readers send one request?": "各模块独立读取，怎么合成一次请求？",
+    "Each module sees only its own key. <strong>Let modules declare what they need. Let one loader see all the keys and decide when to send.<\/strong>": "每个模块只知道自己要读什么。<strong>把需求交给同一个协调器，由它决定何时发送。<\/strong>",
+    "C reads": "C 的读取",
+    "Key 1": "读键 1",
+    "Key 3": "读键 3",
+    "Key 1 later": "晚读键 1",
+    "Each module sends immediately": "每次读取立即发请求",
+    "One loader dispatches the batch": "协调器先收集，再统一发送",
+    "Three distinct keys still fit in one request. Batching works even when there is nothing to deduplicate.": "三个键都不同，仍然只发一次请求。即使无重复可消除，也能批量读取。",
+    "Fetch 1, 2, 3": "读键 1、2、3",
+    "Three requests for three distinct keys.": "三个不同的键各发一次请求。",
+    "<strong>A future.<\/strong> A and C ask for key 1, B asks for key 2. They register first and wait only after dispatch.": "<strong>先返回一个 Future。<\/strong>A 和 C 要键 1，B 要键 2。先登记完所有需求，发出请求后再等结果。",
+    "Try sending after each read. Reset and move the same flush to the end. The modules ask for exactly the same keys.": "先试试读一次发一次。重来后，把发送移到最后。三个模块的读取需求始终不变。",
+    "Three reads, two distinct keys, one trip. Deduplication saves a key. Batching saves a trip.": "三次读取，两个键，一次往返。去重少读一个键，合批再省一次往返。",
+    "Each flush closes a batch. Move it later to give independent reads a chance to join.": "每次发送都会结束一批。把发送往后移，独立读取才有机会合并。",
+    "A and C share one result for key 1. The loader also fetches key 2 in the same trip.": "A 和 C 共享键 1 的结果。协调器再把键 2 放进同一次请求。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -763,17 +767,19 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     return `<path d="M${x} ${y} C${mid} ${y-1} ${mid} ${to+1} ${end} ${to} l${dx} -4 m${-dx} 4 ${dx} 4" stroke="${color}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="dispatch" style="--delay:${delay}ms"/>`;
   }
 
-  let late=0,step=0,wait=1;
+  let scenario=0,step=0,wait=1;
   // Keep callers fixed. Only reads registered before a dispatch can share a trip.
   function story(){
-    choose('#options',late);
+    choose('#options',scenario);
+    const late=scenario===2,keys=[1,2,scenario===1?3:1];
     const small=narrow.matches,w=small?460:960,h=172;
     const x=small?62:135,mid=small?217:462,right=small?380:803;
     const cw=small?111:206,bw=small?134:238,rw=small?146:256;
     const y=i=>31+55*i, start=x+cw/2+5, end=right-rw/2-6;
-    const detail=late?
+    const detail=scenario===1?
+      T('Three distinct keys still fit in one request. Batching works even when there is nothing to deduplicate.'):late?
       T('C arrives after the first request has left. The loader must fetch key 1 again.'):
-      T('A and C share the result for key 1. The loader sends keys 1 and 2 in one request.');
+      T('A and C share one result for key 1. The loader also fetches key 2 in the same trip.');
     $('#pattern figcaption').textContent=detail;
 
     $$('.comparison').forEach((row,shared)=>{
@@ -809,7 +815,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
             svg+='</g>';
           });
         }
-        const label=batch.length>1?T('Fetch {0} and {1}',...batch):
+        const label=batch.length===3?T('Fetch 1, 2, 3'):batch.length>1?T('Fetch {0} and {1}',...batch):
           repeat?T('Fetch {0} again',batch[0]):T('Fetch {0}',batch[0]);
         batch.forEach(k=>sent.add(k));
         const sendAt=delay+(shared?520:0);
@@ -820,7 +826,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       });
       const count=rounds.length===1?T('1 request'):T('{0} requests',rounds.length);
       row.querySelector('strong').textContent=count;
-      const description=shared?detail:T('A, B and C send separate requests. Key 1 is fetched twice.');
+      const description=shared?detail:scenario===1?T('Three requests for three distinct keys.'):T('A, B and C send separate requests. Key 1 is fetched twice.');
       row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
     });
   }
@@ -902,11 +908,11 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     $('#checks').textContent=T('Requests sent · {0}',calls.length);
     $('#log').innerHTML=calls.map(ids=>'<code>fetchMany(['+ids.join(', ')+'])</code>').join('');
     $('#reason').textContent=results.size===3?
-      (calls.length===1?T('Three callers, two keys, one request.'):T('Try again. Register all three reads before the first flush.')):
+      (calls.length===1?T('Three reads, two distinct keys, one trip. Deduplication saves a key. Batching saves a trip.'):T('Each flush closes a batch. Move it later to give independent reads a chance to join.')):
       results.size+Array.from(pending.values()).flat().length===3?T('All three reads are registered. Send the pending keys.'):
       pending.size?T('Send now or let another caller join this batch.'):T('Only flush sends a request.');
   }
-  bind('#options',i=>{late=i;story()});
+  bind('#options',i=>{scenario=i;story()});
   bind('#views',i=>{step=i;views()});
   bind('#probe',i=>{wait=i;probe()});
   bind('#callers',read);

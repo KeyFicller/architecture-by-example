@@ -33,3 +33,8 @@ export class Loop {
     return true;
   }
 }
+
+// ############ parent.ts
+export function cancelGroup(children: Task[]) {
+  for (const cancel of children) cancel();
+}

@@ -10,16 +10,16 @@
 
 ### [01 · 规则归属](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
 
-改一条规则，为什么两个模块都得改？
+规则已经共用，为什么新入口还能绕过它？
 
-[![两个入口各自校验时结果不一致，交给同一模块后结果一致。](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
+[![入口能绕过公共校验。收回直接写入权，规则才能覆盖所有路径。](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/rule_ownership/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [02 · 批量读取](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=zh-CN#design)
 
-三个模块各读一次，能只发一个请求吗？
+各模块独立读取，怎么合成一次请求？
 
 [![三次独立读取怎样合成一个请求？](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/batch_loading/index.html?lang=zh-CN#design)
 
@@ -30,18 +30,18 @@
 
 ### [03 · 乐观锁](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
 
-两次加一，为什么只加了一次？
+计算很慢，必须一直锁住数据吗？
 
-[![核对版本，阻止基于旧值的写入覆盖第一次加一。](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
+[![对比持锁等待和版本冲突后重算的代价。](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/optimistic_locking/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
 
 ### [04 · 分布式追踪](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
 
-请求 X 慢在哪一步？
+谁发起了那次慢调用？
 
-[![通过父子调用关系找出请求 X 中耗时 80 毫秒的那一步。](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
+[![记录到达顺序不同，按父调用标识还原出的调用树相同。](https://keyficller.github.io/architecture-by-example/patterns/tracing/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/tracing/index.html?lang=zh-CN#design)
 
 </td>
 </tr>
@@ -50,7 +50,7 @@
 
 ### [05 · 事件循环与取消](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 
-A 在等数据，为什么 B 也得等？
+一个任务等数据，为什么整条线程都停了？
 
 [![同一条线程上，A 等待时，B 可以先执行。](https://keyficller.github.io/architecture-by-example/patterns/event_loop/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/event_loop/index.html?lang=zh-CN#design)
 

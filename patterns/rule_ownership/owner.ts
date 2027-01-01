@@ -14,3 +14,9 @@ export function owner(limit: number, write: (amount: number) => void): Submit {
 export function handle(amount: number, submit: Submit) {
   return submit(amount);
 }
+
+// ############ assembly.ts
+export function assemble(limit: number, write: (amount: number) => void): Submit {
+  const submit = owner(limit, write);
+  return amount => handle(amount, submit);
+}

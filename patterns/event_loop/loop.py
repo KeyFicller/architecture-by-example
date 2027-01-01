@@ -43,3 +43,9 @@ class Loop:
         task = self._ready.popleft()
         task()
         return True
+
+
+############ parent.py
+def cancel_group(children: list[Task]):
+    for cancel in children:
+        cancel()

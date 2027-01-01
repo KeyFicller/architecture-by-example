@@ -447,18 +447,18 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>03 · Concurrent writes <i></i> Optimistic locking</div>
-<h1 data-i18n>Why do two increments sometimes add up to one?</h1>
-<p class="answer" data-i18n>A and B each add 1 to a counter. <strong>Accept a write only if the version it read is still current.</strong></p>
+<h1 data-i18n>Can you compute without holding the write lock?</h1>
+<p class="answer" data-i18n>A and B update one record. A needs 6 ms and B needs 2 ms. <strong>Compute on a snapshot. Commit only if its version still matches.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>B reads</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Before A writes</button><button data-i18n>After A writes</button></div></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>B arrives at</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>1 ms</button><button data-i18n>5 ms</button><button data-i18n>7 ms</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Last write wins</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Hold the lock while computing</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Check the version</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Check only at commit</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
@@ -466,32 +466,32 @@ p+p{margin-top:9px}
 </figure>
 </section>
 <section id="principle">
-<h2 id="viewsTitle" data-i18n>Where does the check belong?</h2>
-<p class="lead" data-i18n>Two clients can both pass a check and then both write. <strong>The store must compare and update in one atomic operation.</strong></p>
+<h2 id="viewsTitle" data-i18n>What stops a stale write?</h2>
+<p class="lead" data-i18n>A reads v0. B commits before A finishes. <strong>The store must compare and write atomically.</strong> A separate check leaves time for another writer to slip in.</p>
 <figure id="views">
-<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Read</button><button data-i18n>2 · A commits</button><button data-i18n>3 · B tries</button></div>
+<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Snapshot</button><button data-i18n>2 · B commits</button><button data-i18n>3 · A tries</button></div>
 <div id="viewGraph"></div><figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="mechanism">
-<h2 id="probeTitle" data-i18n>When does retrying cost too much?</h2>
-<p class="lead" data-i18n>Each writer reads the same version and tries once. Only one can commit.</p>
+<h2 id="probeTitle" data-i18n>How much work gets discarded?</h2>
+<p class="lead" data-i18n>Every writer spends 6 ms computing from the same version and tries once. Only the first commit succeeds.</p>
 <div id="probe">
-<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>2 writers</button><button data-i18n>5 writers</button><button data-i18n>20 writers</button></div>
+<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>1 writer</button><button data-i18n>2 writers</button><button data-i18n>10 writers</button></div>
 <div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
 </div>
-<p class="hint" data-i18n>Frequent conflicts waste work. Serialize hot writes or use an atomic increment when the operation is that simple.</p>
+<p class="hint" data-i18n>Frequent conflicts favor serialization. Retry only replayable operations. If a user must resolve the conflict, return it to them.</p>
 </section>
 <section id="experiment">
-<h2 id="labTitle" data-i18n>Can B reuse its old answer?</h2>
-<p class="lead" data-i18n>A has committed 1. B still holds the value 1 computed from 0. Choose what B does next.</p>
+<h2 id="labTitle" data-i18n>Can A just change the version number?</h2>
+<p class="lead" data-i18n>A computed a result from v0. B has already committed v1. Choose what A submits.</p>
 <div id="lab">
-<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>Resend</button><button data-i18n>Refresh version only</button><button data-i18n>Read and recompute</button></div>
+<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>Resend</button><button data-i18n>Relabel as v1</button><button data-i18n>Recompute</button></div>
 <div aria-live="polite"><div id="result"></div><p id="reason"></p></div>
 </div>
 </section>
 <section id="rule">
-<h2 data-i18n>Compute outside, compare inside</h2>
+<h2 data-i18n>Keep the exclusive step short</h2>
 <figure class="algorithm">
 <figcaption data-i18n><b>Algorithm 1</b> Conditional commit</figcaption>
 <ol lang="en">
@@ -507,7 +507,7 @@ p+p{margin-top:9px}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p class="lead" data-i18n>Use immutable values and a non-repeating version per record. A failed attempt returns false. Recompute only if the operation can be replayed safely. For shared storage, run Commit there.</p>
+<p class="lead" data-i18n>Read an immutable value and its version together. Attempt returns false on conflict. For multiple processes, implement Commit in the shared store with a non-repeating version.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -518,8 +518,8 @@ p+p{margin-top:9px}
 </section>
 <aside id="references">
 <h2 data-i18n>Further reading</h2>
-<p><a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL · Read Committed</a> · <span data-i18n>How a concurrent update causes a write condition to be rechecked.</span></p>
-<p><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match">HTTP · If-Match</a> · <span data-i18n>Making a write conditional on a previously seen representation.</span></p>
+<p><a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL · Read Committed</a> · <span data-i18n>Rechecking a condition after another writer commits.</span></p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match">HTTP · If-Match</a> · <span data-i18n>Rejecting an update based on an old representation.</span></p>
 </aside>
 </main>
 <footer><a href="../batch_loading/index.html#design" data-i18n>← 02 · Batch loading</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../tracing/index.html#design" data-i18n>04 · Distributed tracing →</a></footer>
@@ -555,63 +555,62 @@ const translate = (() => {
     "Logic": "算法",
     "Optimistic locking · Architecture by Example": "乐观锁 · Architecture by Example",
     "03 · Concurrent writes <i><\/i> Optimistic locking": "03 · 并发写入 <i><\/i> 乐观锁",
-    "Why do two increments sometimes add up to one?": "两次加一，为什么只加了一次？",
-    "A and B each add 1 to a counter. <strong>Accept a write only if the version it read is still current.<\/strong>": "A 和 B 各给计数器加 1。<strong>提交时，只有读到的版本仍是当前版本，才能写入。<\/strong>",
-    "B reads": "B 读取的时机",
-    "Before A writes": "A 写入前",
-    "After A writes": "A 写入后",
-    "Last write wins": "直接覆盖",
-    "Check the version": "核对版本",
-    "Where does the check belong?": "版本该由谁检查？",
-    "Two clients can both pass a check and then both write. <strong>The store must compare and update in one atomic operation.<\/strong>": "先查版本再发写请求，两个客户端都可能通过检查。<strong>存储层必须把比较和写入合成一个原子操作。<\/strong>",
-    "1 · Read": "1 · 读取",
-    "2 · A commits": "2 · A 提交",
-    "3 · B tries": "3 · B 提交",
-    "When does retrying cost too much?": "重试的代价有多大？",
-    "Each writer reads the same version and tries once. Only one can commit.": "所有写入者读到相同版本，各提交一次。只有一个能成功。",
+    "Can you compute without holding the write lock?": "计算很慢，必须一直锁住数据吗？",
+    "A and B update one record. A needs 6 ms and B needs 2 ms. <strong>Compute on a snapshot. Commit only if its version still matches.<\/strong>": "A 和 B 修改同一条记录。A 要算 6 ms，B 只要 2 ms。<strong>用快照计算，提交时检查版本，过期就拒绝写入。<\/strong>",
+    "B arrives at": "B 到达时刻",
+    "Hold the lock while computing": "持锁计算",
+    "Check only at commit": "提交时核对版本",
+    "What stops a stale write?": "谁能阻止旧结果覆盖新数据？",
+    "A reads v0. B commits before A finishes. <strong>The store must compare and write atomically.<\/strong> A separate check leaves time for another writer to slip in.": "A 读到 v0，计算期间 B 先提交。<strong>存储必须原子地比较和写入。<\/strong>若分成两步，检查通过后还可能有人抢先写入。",
+    "1 · Snapshot": "1 · 读快照",
+    "2 · B commits": "2 · B 提交",
+    "3 · A tries": "3 · A 提交",
+    "How much work gets discarded?": "冲突会浪费多少计算？",
+    "Every writer spends 6 ms computing from the same version and tries once. Only the first commit succeeds.": "每个写入者基于同一版本各算 6 ms，各提交一次。只有第一个能成功。",
+    "1 writer": "1 个写入者",
     "2 writers": "2 个写入者",
-    "5 writers": "5 个写入者",
-    "20 writers": "20 个写入者",
-    "Frequent conflicts waste work. Serialize hot writes or use an atomic increment when the operation is that simple.": "冲突频繁时，大量计算会白做。可以让热点写入排队执行。若只需加一，直接用原子自增。",
-    "Can B reuse its old answer?": "B 能直接重交旧结果吗？",
-    "A has committed 1. B still holds the value 1 computed from 0. Choose what B does next.": "A 已写入 1。B 手里还有基于 0 算出的结果 1。选择 B 下一步的操作。",
+    "10 writers": "10 个写入者",
+    "Frequent conflicts favor serialization. Retry only replayable operations. If a user must resolve the conflict, return it to them.": "冲突频繁时，排队执行可能更省。只有可以安全重放的操作才适合重算，需要人工决定的冲突应交还用户。",
+    "Can A just change the version number?": "A 只换个版本号行不行？",
+    "A computed a result from v0. B has already committed v1. Choose what A submits.": "A 的结果基于 v0，B 已提交 v1。选择 A 接下来怎么做。",
     "Resend": "原样重交",
-    "Refresh version only": "只换版本号",
-    "Read and recompute": "重读再计算",
-    "Compute outside, compare inside": "在外部计算，在存储内部比较",
+    "Relabel as v1": "只换版本号",
+    "Recompute": "重读再算",
+    "Keep the exclusive step short": "把独占时间缩到提交这一步",
     "<b>Algorithm 1<\/b> Conditional commit": "<b>算法 1<\/b> 条件提交",
-    "Use immutable values and a non-repeating version per record. A failed attempt returns false. Recompute only if the operation can be replayed safely. For shared storage, run Commit there.": "使用不可变值，每条记录的版本号不能重复。提交失败返回 false，只有可安全重放的操作才能重算。跨进程时，必须由共享存储执行条件写入。",
+    "Read an immutable value and its version together. Attempt returns false on conflict. For multiple processes, implement Commit in the shared store with a non-repeating version.": "一次读出不可变值和版本。尝试提交失败时返回 false。跨进程时由共享存储执行条件写入，版本号不可重复。",
     "Further reading": "参考资料",
-    "How a concurrent update causes a write condition to be rechecked.": "并发更新时如何重新检查写入条件。",
-    "Making a write conditional on a previously seen representation.": "用先前读到的标识约束写入。",
+    "Rechecking a condition after another writer commits.": "并发更新时如何重新检查写入条件。",
+    "Rejecting an update based on an old representation.": "拒绝基于旧版本的更新。",
     "← 02 · Batch loading": "← 02 · 批量读取",
     "↑ Back to diagram": "↑ 回到图解",
     "04 · Distributed tracing →": "04 · 分布式追踪 →",
-    "Both read 0": "都读到 0",
-    "A reads 0": "A 读到 0",
-    "A writes 1": "A 写入 1",
-    "B reads 1": "B 读到 1",
-    "B retries": "B 重试",
-    "B writes {0}": "B 写入 {0}",
-    "After A": "A 写入后",
-    "Stale write rejected": "拒绝旧版本",
-    "B still uses 0": "B 仍用旧值 0",
-    "Final value · {0}": "最终值 · {0}",
-    "B calculated 1 from 0. Rejecting that write lets B read 1 and compute 2 on retry.": "B 的 1 是用旧值 0 算的。拒绝这次写入后，B 重读到 1，再加一才得到 2。",
-    "B already sees A’s write. Both paths reach 2 without a retry.": "B 读到的已经是 A 写入的 1。两种方案都能得到 2，无需重试。",
-    "Read v0": "读 v0",
-    "Store": "存储",
-    "Holds v0": "持有 v0",
-    "Both clients read value 0 at version v0. Each independently computes 1.": "A、B 都读到值 0、版本 v0，各自算出 1。",
-    "A submits 1 with v0. The store changes the value and version together.": "A 带着 v0 提交 1。存储同时把值改成 1，把版本推进到 v1。",
-    "B submits 1 with v0. The store now holds v1, so it rejects B without changing anything.": "B 也带着 v0 提交 1。存储已经是 v1，拒绝 B，值和版本都保持不变。",
-    "Attempts": "提交次数",
-    "Committed": "成功",
+    "B saves 5 ms of waiting. A loses its first result and spends another 6 ms recomputing.": "B 少等了 5 ms。A 的旧结果被拒绝，只能重读，再算 6 ms。",
+    "B saves 1 ms of waiting but loses 2 ms of work. This time the lock wins.": "B 少等 1 ms，却白算了 2 ms。这一次，排队反而更快。",
+    "B reads after A commits. Neither design needs to wait or retry.": "B 读取时 A 已提交。两种方案都无须等待或重算。",
+    "Run": "计算",
+    "Compute": "计算",
+    "Stale": "作废",
+    "Discarded": "计算作废",
+    "Retry": "重算",
+    "Wait": "等锁",
+    "B finishes at {0} ms": "B 在 {0} ms 完成",
+    "A finishes at {0} ms.": "A 在 {0} ms 完成。",
+    "Reads v0": "读取 v0",
+    "Writes v1": "写入 v1",
+    "v0 rejected": "v0 被拒绝",
+    "A releases the lock after reading. Its calculation still depends on v0.": "读完快照，A 就释放锁。但它的计算结果仍依赖 v0。",
+    "B finishes first. The store replaces the value and advances the version together.": "B 先完成。存储在写入结果的同时把版本推进到 v1。",
+    "A submits a result based on v0. The store rejects it and preserves B’s update.": "A 带着 v0 提交。存储拒绝过期结果，保留 B 的修改。",
+    "Commits": "成功",
     "Conflicts": "冲突",
-    "{0} writers must start over or report a conflict.": "有 {0} 个写入者需要重做或报告冲突。",
-    "Rejected. Retrying the same stale version cannot succeed.": "拒绝。旧版本再提交多少次也不会匹配。",
-    "Accepted, but one increment is lost. The version must describe the value used in the calculation.": "写入成功，却又丢了一次加一。版本号必须对应计算时实际读到的值。",
-    "Accepted. B read 1 at v1 and recomputed 2. Both increments survive.": "写入成功。B 读取 v1 的值 1，重新算出 2。两次加一都保留了。"
+    "Wasted work": "白算的时间",
+    "Total compute time across all writers, excluding retries.": "这里累加各写入者浪费的计算时间，不含后续重试。",
+    "new result": "新结果",
+    "old result": "旧结果",
+    "Rejected. The store still holds B’s v1.": "版本不符，拒绝提交。B 的结果仍在。",
+    "Accepted, but B’s change is lost. The calculation still used v0.": "提交成功，却覆盖了 B 的修改。A 声称读过 v1，实际用的还是 v0。",
+    "A reads v1 and computes again. Only now does the result include B’s change.": "A 读到 v1 后重新计算。新结果这才包含 B 的修改。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -787,59 +786,66 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     $('#scopeText').textContent=reason;
   }
 /* END diagram.js */
+  // Milliseconds. The model ignores the short read and commit operations.
+  function race(arrival,optimistic){
+    const bStart=optimistic?arrival:Math.max(6,arrival);
+    const aLoses=optimistic&&bStart+2<6;
+    const bLoses=optimistic&&bStart<6&&!aLoses;
+    return {bStart,aLoses,bLoses,aEnd:aLoses?12:6,bEnd:bStart+(bLoses?4:2)};
+  }
   controls('#options',i=>{
-    const before=i===0, b=before?0:1;
-    function race({add,box,arrow,w,small},guarded){
-      const conflict=guarded&&before,lost=!guarded&&before;
-      const bw=small?122:218,x=w/6,y=w/2,z=w-x;
-      const first=before?T('Both read 0'):T('A reads 0');
-      const second=before?T('A writes 1'):T('B reads 1');
-      const third=conflict?T('B retries'):T('B writes {0}',b+1);
-      const total=lost?1:2;
-      box(x,84,bw,first,ink,before?'A · B':T('A writes 1'));
-      arrow(x+bw/2+5,84,y-bw/2-5);
-      box(y,84,bw,second,ink,before?'0 + 1 = 1':T('After A'),1);
-      arrow(y+bw/2+5,84,z-bw/2-5,84,lost?rust:green,1);
-      box(z,84,bw,third,lost?rust:green,conflict?'1 + 1 = 2':b+' + 1 = '+total,2);
-      if(before){
-        const label=guarded?T('Stale write rejected'):T('B still uses 0');
-        returnNote(label);
+    const arrival=[1,5,7][i];
+    const detail=[
+      T('B saves 5 ms of waiting. A loses its first result and spends another 6 ms recomputing.'),
+      T('B saves 1 ms of waiting but loses 2 ms of work. This time the lock wins.'),
+      T('B reads after A commits. Neither design needs to wait or retry.')
+    ][i];
+    function timeline({add,small,w},optimistic){
+      const {bStart,aLoses,bLoses,aEnd,bEnd}=race(arrival,optimistic);
+      const pad=small?43:68,x=t=>pad+t*(w-pad-30)/12;
+      for(let t=0;t<=12;t+=2){
+        add(`<path stroke="#b6c8bc" stroke-dasharray="4 4" d="M${x(t)} 18V129"/>`+text(x(t),146,t===12?'12 ms':t,gray,'label'));
       }
-      function returnNote(label){
-        const c=guarded?green:rust;
-        const gap=small?86:128;
-        const d=`M${x} 39V20H${y-gap} M${y+gap} 20H${z}v19l-5 -7m5 7 5 -7`;
-        add(`<path d="${d}" stroke="${c}" stroke-width="2" stroke-linejoin="round" fill="none"/>`+text(y,19,label,c,'label'));
+      add(text(pad/2,43,'A')+text(pad/2,105,'B'));
+      function bar(id,y,from,to,label,c){
+        const mid=(x(from)+x(to))/2;
+        add(`<g class="wave" data-from="${from}" data-to="${to}" style="--delay:${from*70}ms">`+
+          sketchBox(20*Number(optimistic)+id,mid,y,x(to)-x(from)-6,44,c,c===rust?peach:c===green?mint:paper,c!==ink,c!==ink)+
+          text(mid,y,label,c,'label')+'</g>');
       }
-      return [T('Final value · {0}',total),first+' → '+second+' → '+third];
+      const work=small?T('Run'):T('Compute'),lost=small?T('Stale'):T('Discarded'),again=T('Retry');
+      bar(1,43,0,6,aLoses?lost:work,aLoses?rust:ink);
+      if(aLoses)bar(2,43,6,aEnd,again,green);
+      if(bStart>arrival)bar(3,105,arrival,bStart,small&&arrival===5?'…':T('Wait'),rust);
+      bar(4,105,bStart,bStart+2,bLoses?lost:work,bLoses?rust:green);
+      if(bLoses)bar(5,105,bStart+2,bEnd,again,green);
+      add(`<path d="M${x(arrival)} 75v58" stroke="${gray}" stroke-width="2.5"/>`);
+      return [T('B finishes at {0} ms',bEnd),T('A finishes at {0} ms.',aEnd)];
     }
-    $$('.comparison').forEach((row,j)=>compare(row,j,race));
-    $('#pattern figcaption').textContent=before?
-      T('B calculated 1 from 0. Rejecting that write lets B read 1 and compute 2 on retry.'):
-      T('B already sees A’s write. Both paths reach 2 without a retry.');
+    $$('.comparison').forEach((row,j)=>compare(row,j,timeline));
+    $('#pattern figcaption').textContent=detail;
   });
   controls('#views',i=>{
-    const stale=i===2;
-    sequence([['A · B',T('Read v0')],[T('Store'),i?'1 · v1':'0 · v0'],['B',stale?'v0 ≠ v1':T('Holds v0'),rust]],i,[
-      T('Both clients read value 0 at version v0. Each independently computes 1.'),
-      T('A submits 1 with v0. The store changes the value and version together.'),
-      T('B submits 1 with v0. The store now holds v1, so it rejects B without changing anything.')
+    sequence([['A',T('Reads v0')],['B',T('Writes v1')],['A',T('v0 rejected'),rust]],i,[
+      T('A releases the lock after reading. Its calculation still depends on v0.'),
+      T('B finishes first. The store replaces the value and advances the version together.'),
+      T('A submits a result based on v0. The store rejects it and preserves B’s update.')
     ][i]);
   });
   controls('#probe',i=>{
-    const n=[2,5,20][i];
-    metrics([[T('Attempts'),n],[T('Committed'),1],[T('Conflicts'),n-1,true]],
-      T('{0} writers must start over or report a conflict.',n-1));
+    const n=[1,2,10][i];
+    metrics([[T('Commits'),1],[T('Conflicts'),n-1],[T('Wasted work'),(n-1)*6+' ms',n>1]],
+      T('Total compute time across all writers, excluding retries.'));
   });
   controls('#lab',i=>{
-    const expected=i?1:0,next=i===2?2:1;
-    const ok=expected===1;
-    $('#result').textContent=`Commit(v${expected}, ${next}) → ${ok?next+' · v2':'1 · v1'}`;
+    const expected=i?1:0;
+    const result=i===2?T('new result'):T('old result');
+    $('#result').textContent=`Commit(v${expected}, ${result}) → ${expected?'v2':'v1'}`;
     $('#result').classList.toggle('bad',i!==2);
     $('#reason').textContent=[
-      T('Rejected. Retrying the same stale version cannot succeed.'),
-      T('Accepted, but one increment is lost. The version must describe the value used in the calculation.'),
-      T('Accepted. B read 1 at v1 and recomputed 2. Both increments survive.')
+      T('Rejected. The store still holds B’s v1.'),
+      T('Accepted, but B’s change is lost. The calculation still used v0.'),
+      T('A reads v1 and computes again. Only now does the result include B’s change.')
     ][i];
   });
 })();

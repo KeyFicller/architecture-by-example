@@ -23,3 +23,16 @@ export async function observe(
     emit({ current, parent: caller.id, name, elapsedMs: performance.now() - start, failed });
   }
 }
+
+// ############ collector.ts
+export function rebuild(spans: Span[]) {
+  const traces = new Map<string, Map<string, Span[]>>();
+  for (const span of spans) {
+    const { trace } = span.current;
+    if (!traces.has(trace)) traces.set(trace, new Map());
+    const children = traces.get(trace)!;
+    if (!children.has(span.parent)) children.set(span.parent, []);
+    children.get(span.parent)!.push(span);
+  }
+  return traces;
+}

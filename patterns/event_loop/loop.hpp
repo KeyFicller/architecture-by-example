@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include <deque>
 #include <functional>
 #include <memory>
@@ -44,4 +45,9 @@ public:
 private:
     std::deque<Task> ready;
 };
+
+// ############ parent.hpp
+inline void cancel_group(const std::vector<Task>& children) {
+    for (const auto& cancel : children) cancel();
+}
 }

@@ -40,6 +40,7 @@ PAGES = {
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
+        "bind": ("submit = owner(limit, write)",) * 3,
         "entry": ("return submit(amount)",) * 3,
         "guard": ("if (amount >", "if amount >", "if (amount >"),
         "write": ("write(amount)",) * 3,
@@ -51,6 +52,7 @@ LINKS = {
         "publish": ("++version", "self._state = (new_value", "this.#version++"),
     },
     "chapter-04": {
+        "group": ("].push_back(span)", "children.setdefault", "!.push(span)"),
         "context": ("current{caller.trace", "current = Context", "current = { trace"),
         "call": ("work(current)",) * 3,
         "emit": ("emit({current", "emit(Span", "emit({ current"),
@@ -76,6 +78,7 @@ LINKS = {
         "steal": ("claim(peer,", "[peer].popleft()", '.claim("front")'),
     },
     "chapter-05": {
+        "group": ("cancel : children", "for cancel in children", "cancel of children"),
         "post": ("ready.push_back", "self._ready.append", "this.ready.push"),
         "start": ("start([this", "start(wake)", "start(() =>"),
         "wake": ("post([pending]", "self.post(run)", "this.post(() =>"),

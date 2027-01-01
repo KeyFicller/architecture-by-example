@@ -27,6 +27,12 @@ int main() {
     assert(result == 21);
     assert(loop.run_one() && result == 3);
 
+    auto first = loop.wait_for([](auto notify) { notify(); }, [] { assert(false); });
+    auto second = loop.wait_for([&](auto notify) { wake = notify; }, [] { assert(false); });
+    event_loop::cancel_group({first, second});
+    wake();
+    assert(loop.run_one() && !loop.run_one());
+
     for (bool queued : {false, true}) {
         auto cancel = loop.wait_for([&](auto notify) { wake = notify; },
                                     [&] { assert(false); });

@@ -378,6 +378,7 @@ p+p{margin-top:9px}
  #pattern .drawing text.label{font-size:16px}
  #pattern #options:lang(en){flex:0 0 auto}
 }
+#views #viewGraph svg{max-height:285px}
 /* comparison.css */
 #pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
 .choiceBar>span{color:var(--sub)}
@@ -447,18 +448,18 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>04 · Observability <i></i> Distributed tracing</div>
-<h1 data-i18n>Which call slowed down request X?</h1>
-<p class="answer" data-i18n>X and Y both call B and C in parallel. Both take 90 ms. <strong>Pass the trace ID and the calling span’s ID at every hop.</strong></p>
+<h1 data-i18n>The same module ran twice. Which call was slow?</h1>
+<p class="answer" data-i18n>A calls B and C. C also calls B. The records arrive out of order. <strong>Record each call’s identity and its parent so the collector can reconnect them.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Slow call in X</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>B</button><button data-i18n>C</button></div></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Arrival order</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Shuffled</button><button data-i18n>Root first</button><button data-i18n>Root last</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Separate logs</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Durations only</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Calls grouped by parent</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Rebuild by parent ID</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
@@ -466,34 +467,34 @@ p+p{margin-top:9px}
 </figure>
 </section>
 <section id="principle">
-<h2 id="viewsTitle" data-i18n>Why carry two IDs?</h2>
-<p class="lead" data-i18n>The trace ID groups calls. The parent ID tells you who called whom. <strong>A module can appear twice in the same request.</strong></p>
+<h2 id="viewsTitle" data-i18n>How can a child arrive before its parent?</h2>
+<p class="lead" data-i18n>The trace ID groups one request. Each call gets its own span ID. <strong>Pass both IDs to the next call. It records the sender’s span ID as its parent.</strong></p>
 <figure id="views">
-<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Start</button><button data-i18n>2 · Pass context</button><button data-i18n>3 · Rebuild</button></div>
+<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · B arrives</button><button data-i18n>2 · Add A</button><button data-i18n>3 · Add B</button><button data-i18n>4 · Add C</button></div>
 <div id="viewGraph"></div><figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="mechanism">
-<h2 id="probeTitle" data-i18n>Why not add the durations?</h2>
-<p class="lead" data-i18n>B takes 80 ms, C takes 10 ms. The caller spends another 10 ms outside these calls.</p>
+<h2 id="probeTitle" data-i18n>Which branch is worth speeding up?</h2>
+<p class="lead" data-i18n>A spends 10 ms locally. Its direct call to B takes 10 ms. C takes 80 ms including its own 70 ms call to B.</p>
 <div id="probe">
-<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>Parallel calls</button><button data-i18n>Sequential calls</button></div>
+<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>Parallel</button><button data-i18n>Serial</button><button data-i18n>Faster direct B</button></div>
 <div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
 </div>
-<p class="hint" data-i18n>Each recorded call costs time and space. Sample whole traces where possible. Missing spans can hide the critical path.</p>
+<p class="hint" data-i18n>Parent IDs explain causality. To measure overlap in a real trace, record start and end times as well. Missing spans leave holes.</p>
 </section>
 <section id="experiment">
 <h2 id="labTitle" data-i18n>What if a queue drops the context?</h2>
-<p class="lead" data-i18n>A sends a job to B through a queue. B fails. The queue always delivers the job. Change only the metadata.</p>
+<p class="lead" data-i18n>C dispatches the slow B through a queue. B reports a failure. Change the metadata that travels with the job.</p>
 <div id="lab">
-<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>No context</button><button data-i18n>Trace ID only</button><button data-i18n>Both IDs</button></div>
+<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>No context</button><button data-i18n>Trace only</button><button data-i18n>Trace and parent</button></div>
 <div aria-live="polite"><div id="result"></div><p id="reason"></p></div>
 </div>
 </section>
 <section id="rule">
-<h2 data-i18n>Create a span at each hop</h2>
+<h2 data-i18n>Record locally, reconstruct at the collector</h2>
 <figure class="algorithm">
-<figcaption data-i18n><b>Algorithm 1</b> Trace one call</figcaption>
+<figcaption data-i18n><b>Algorithm 1</b> Collect spans by parent</figcaption>
 <ol lang="en">
 <li><b>function</b> Observe(caller, id, name, work)</li>
 <li class="condition input"><a href="#cpp-context" data-check="context"><span>ctx ← (caller.trace, id)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
@@ -504,12 +505,17 @@ p+p{margin-top:9px}
 <li class="deep">failed ← false</li>
 <li class="nested"><b>finally</b></li>
 <li class="condition output deep"><a href="#cpp-emit" data-check="emit"><span>Emit(ctx, caller.id, name, Clock() − start, failed)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Rebuild(spans)</li>
+<li class="nested">children ← MultiMap()</li>
+<li class="nested"><b>for</b> s ∈ spans <b>do</b></li>
+<li class="condition input deep"><a href="#cpp-group" data-check="group"><span>children[s.trace, s.parent].Add(s)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>return</b> children</li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p class="lead" data-i18n>Start with a fresh trace ID and an empty parent ID. Give each call a unique span ID. Pass the current context in the next message. Export must never mask the original failure.</p>
+<p class="lead" data-i18n>Use a fresh trace ID and an empty parent at the root. Index by trace and parent. Children can wait in their bucket for an absent parent. Export must not throw.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -557,52 +563,55 @@ const translate = (() => {
     "Logic": "算法",
     "Distributed tracing · Architecture by Example": "分布式追踪 · Architecture by Example",
     "04 · Observability <i><\/i> Distributed tracing": "04 · 可观测性 <i><\/i> 分布式追踪",
-    "Which call slowed down request X?": "请求 X 慢在哪一步？",
-    "X and Y both call B and C in parallel. Both take 90 ms. <strong>Pass the trace ID and the calling span’s ID at every hop.<\/strong>": "X 和 Y 都并行调用 B、C，都耗时 90 ms。<strong>每一跳都带上追踪标识和父调用标识。<\/strong>",
-    "Slow call in X": "给 X 的哪一步加延迟",
-    "Separate logs": "各模块独立记录",
-    "Calls grouped by parent": "按父子关系还原调用",
-    "Why carry two IDs?": "为什么要传两个标识？",
-    "The trace ID groups calls. The parent ID tells you who called whom. <strong>A module can appear twice in the same request.<\/strong>": "追踪标识把同一次请求的记录归到一起，父调用标识还原调用关系。<strong>一次请求可能两次经过同一个模块。<\/strong>",
-    "1 · Start": "1 · 入口",
-    "2 · Pass context": "2 · 传递上下文",
-    "3 · Rebuild": "3 · 还原",
-    "Why not add the durations?": "为什么不能把耗时相加？",
-    "B takes 80 ms, C takes 10 ms. The caller spends another 10 ms outside these calls.": "B 用了 80 ms，C 用了 10 ms。调用方自己还要花 10 ms。",
-    "Parallel calls": "并行调用",
-    "Sequential calls": "串行调用",
-    "Each recorded call costs time and space. Sample whole traces where possible. Missing spans can hide the critical path.": "每条记录都要占用时间和空间。尽量按整条链路采样，缺失的片段可能掩盖关键路径。",
-    "What if a queue drops the context?": "队列丢了上下文会怎样？",
-    "A sends a job to B through a queue. B fails. The queue always delivers the job. Change only the metadata.": "A 通过队列给 B 发任务，B 执行失败。任务都会送达，试着只改变随任务传递的信息。",
+    "The same module ran twice. Which call was slow?": "谁发起了那次慢调用？",
+    "A calls B and C. C also calls B. The records arrive out of order. <strong>Record each call’s identity and its parent so the collector can reconnect them.<\/strong>": "A 调用 B 和 C，C 又调用了一次 B。两次 B 的记录乱序到达。<strong>每次调用记下自己的编号和父调用编号，收集端就能还原调用树。<\/strong>",
+    "Arrival order": "记录到达顺序",
+    "Shuffled": "乱序",
+    "Root first": "入口先到",
+    "Root last": "入口最后到",
+    "Durations only": "只记模块和耗时",
+    "Rebuild by parent ID": "按父调用编号连线",
+    "How can a child arrive before its parent?": "子调用先到，怎么连线？",
+    "The trace ID groups one request. Each call gets its own span ID. <strong>Pass both IDs to the next call. It records the sender’s span ID as its parent.<\/strong>": "用追踪标识区分请求，再给每次调用编号。<strong>调用方把追踪标识和自己的编号传下去。接收方记下父编号，再为自己分配新编号。<\/strong>",
+    "1 · B arrives": "1 · 收到 B",
+    "2 · Add A": "2 · 收到 A",
+    "3 · Add B": "3 · 收到 B",
+    "4 · Add C": "4 · 收到 C",
+    "Which branch is worth speeding up?": "优化哪一支才会更快？",
+    "A spends 10 ms locally. Its direct call to B takes 10 ms. C takes 80 ms including its own 70 ms call to B.": "A 自己用 10 ms，直接调用 B 花 10 ms，调用 C 花 80 ms。C 的 80 ms 已包含它调用 B 的 70 ms。",
+    "Parallel": "并行",
+    "Serial": "串行",
+    "Faster direct B": "并行，直接调用 B 减半",
+    "Parent IDs explain causality. To measure overlap in a real trace, record start and end times as well. Missing spans leave holes.": "父编号只能说明调用关系。要判断实际重叠时间，还得记录起止时刻。采样丢失的片段会留下缺口。",
+    "What if a queue drops the context?": "队列漏传上下文会怎样？",
+    "C dispatches the slow B through a queue. B reports a failure. Change the metadata that travels with the job.": "C 通过队列发起那次慢调用，B 报错。只改变随任务传递的信息，看能否定位到 C。",
     "No context": "不传上下文",
-    "Trace ID only": "只传追踪标识",
-    "Both IDs": "传两个标识",
-    "Create a span at each hop": "每一跳记录一次调用",
-    "<b>Algorithm 1<\/b> Trace one call": "<b>算法 1<\/b> 追踪一次调用",
-    "Start with a fresh trace ID and an empty parent ID. Give each call a unique span ID. Pass the current context in the next message. Export must never mask the original failure.": "入口生成追踪标识，父调用标识留空。每次调用分配唯一的片段标识，把当前上下文放入下一条消息。记录失败不能掩盖原始异常。",
+    "Trace only": "只传追踪标识",
+    "Trace and parent": "再传父编号",
+    "Record locally, reconstruct at the collector": "各自记录，集中还原",
+    "<b>Algorithm 1<\/b> Collect spans by parent": "<b>算法 1<\/b> 按父编号归集调用",
+    "Use a fresh trace ID and an empty parent at the root. Index by trace and parent. Children can wait in their bucket for an absent parent. Export must not throw.": "入口生成追踪标识，父编号留空。按追踪标识和父编号分组，父记录未到时仍保留子记录。导出函数不得抛出异常。",
     "Further reading": "参考资料",
     "Transmitting context across process boundaries.": "如何跨进程传递上下文。",
     "Reconstructing a trace from spans.": "用调用片段还原一次请求。",
     "← 03 · Optimistic locking": "← 03 · 乐观锁",
     "↑ Back to diagram": "↑ 回到图解",
     "05 · Event loop and cancellation →": "05 · 事件循环与取消 →",
-    "B or C?": "是 B 还是 C？",
-    "Both B and C logged one slow call. Neither record names its parent.": "B 和 C 各有一条慢记录，都没有标明调用方。",
-    "Request X waited 80 ms for {0}.": "请求 X 等了 {0} 共 80 ms。",
-    "The six durations are identical in both views. The links show which 80 ms call belongs to X.": "两张图的六个耗时完全相同。沿着连线，能看出哪次 80 ms 属于 X。",
-    "X · parent 1": "X · 父调用 1",
-    "X · parent 2": "X · 父调用 2",
-    "In this trace, request X starts in A. Its first span is 1, with no parent.": "这条链路从 A 开始。追踪标识是 X，第一个调用片段编号为 1，没有父调用。",
-    "A sends (X, 1). B creates span 2 under parent 1 and forwards (X, 2).": "A 传出 (X, 1)。B 新建片段 2，记下父调用 1，再传出 (X, 2)。",
-    "B calls B again. Even if span 3 arrives first, parent 2 identifies the second B as a child of the first.": "B 又调用了 B。即使片段 3 最先到达，父调用 2 也表明第二个 B 由第一个 B 调用。",
-    "Child calls": "子调用",
-    "Caller only": "自身耗时",
+    "Parent {0}": "父编号 {0}",
+    "Root": "入口",
+    "A or C?": "A 还是 C？",
+    "A calls B for 10 ms. C calls B for 70 ms.": "A 调用 B 花 10 ms，C 调用 B 花 70 ms。",
+    "Shuffle the records. The slow B always belongs to C because its parent ID stays the same.": "改变记录到达的顺序，耗时 70 ms 的那次 B 仍然属于 C。父编号决定了它们如何连接。",
+    "B reports first. Store call 4 under parent 3, even though 3 has yet to arrive.": "先收到 B 的记录 4。父编号是 3，即使还没收到 3，也先把它存到 3 名下。",
+    "A is the root, call 1. Call 4 is still waiting for 3. Attaching it to A would invent a link.": "A 是入口 1。记录 4 仍在等 3，不能因为收到了 A 就把它连到 A。",
+    "The second B record names parent 1. It belongs directly under A.": "另一条 B 的记录写着父编号 1，因此直接连到 A。",
+    "C arrives last with ID 3 and parent 1. Both missing edges are now known.": "最后收到 C。它的编号是 3，父编号是 1。连上 A 和 C，再把等候的 B 接到 C 下。",
     "Total": "总耗时",
-    "C starts after B finishes. Both calls contribute their full duration.": "B 结束后 C 才开始，两段等待都计入总耗时。",
-    "Both calls start together. C finishes while B is running. Making C faster cannot shorten this request.": "两者同时开始，B 还在运行时 C 已经结束。此时加速 C 不会让请求更快。",
-    "B creates trace Y. Searching for X misses the failure entirely.": "B 新建追踪 Y。搜索 X 时，完全看不到 B 的失败。",
-    "B appears in trace X, but its caller is unknown. Timestamps alone cannot prove A sent it.": "能在 X 中看到 B 失败了，但不知道是谁调用了 B。时间接近不能证明任务来自 A。",
-    "B records A as its parent. The collector can attach the failure to the exact call that sent the job.": "B 记录 A 为父调用。收集端可以把失败定位到发出任务的那次调用。"
+    "C starts after B. A waits for both in sequence. Do not count C’s child twice.": "直接调用 B 结束后 C 才开始。两段等待相加，C 内部的 70 ms 不再重复计入。",
+    "Both calls start together. Making the short branch faster saves no time while C still takes 80 ms.": "两支同时开始。只要 C 还要 80 ms，缩短另一支就无法让请求提前完成。",
+    "B starts trace Y. Searching X misses the failure entirely.": "B 新建追踪 Y。搜索 X 时，完全看不到 B 的失败。",
+    "B belongs to X, but the record cannot tell whether A or C called it.": "能在 X 中看到 B 失败了，单凭这条记录无法判断是谁发起了调用。",
+    "The failed B names parent 3 in trace X. That identifies C even if C reports last.": "失败的 B 记录了追踪 X 中的父编号 3。即使 C 最后才上报，也能定位到它。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -711,7 +720,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "trace.hpp", "code": "#pragma once\n#include <chrono>\n#include <functional>\n#include <string>\n\nnamespace tracing {\n// ############ context.hpp\nusing Clock = std::chrono::steady_clock;\nstruct Context { std::string trace, id; };\nstruct Span {\n    Context current;\n    std::string parent, name;\n    Clock::duration elapsed;\n    bool failed;\n};\n\n// ############ scope.hpp\n// @to_implement Export completed spans without throwing.\nusing Emit = std::function<void(Span)>;\n\ntemplate<class Work>\nvoid observe(Context caller, std::string id, std::string name, Emit emit, Work work) {\n    Context current{caller.trace, id};\n    auto start = Clock::now();\n    auto finish = [&](bool failed) {\n        emit({current, caller.id, name, Clock::now() - start, failed});\n    };\n    try {\n        work(current);\n    } catch (...) {\n        finish(true);\n        throw;\n    }\n    finish(false);\n}\n}\n", "checks": {"22": "context", "28": "call", "25": "emit"}}, {"name": "trace.py", "code": "from collections.abc import Callable\nfrom time import monotonic_ns\nfrom typing import NamedTuple\n\n############ context.py\nclass Context(NamedTuple):\n    trace: str\n    id: str\n\n\nclass Span(NamedTuple):\n    current: Context\n    parent: str\n    name: str\n    elapsed_ns: int\n    failed: bool\n\n\n############ scope.py\n# @to_implement Export completed spans without raising.\nEmit = Callable[[Span], None]\n\ndef observe(caller: Context, span_id: str, name: str, emit: Emit,\n            work: Callable[[Context], None]):\n    current = Context(caller.trace, span_id)\n    start = monotonic_ns()\n    failed = True\n    try:\n        work(current)\n        failed = False\n    finally:\n        emit(Span(current, caller.id, name, monotonic_ns() - start, failed))\n", "checks": {"24": "context", "28": "call", "31": "emit"}}, {"name": "trace.ts", "code": "// ############ context.ts\ntype Context = Readonly<{ trace: string; id: string }>;\ntype Span = {\n  current: Context; parent: string; name: string;\n  elapsedMs: number; failed: boolean;\n};\n\n// ############ scope.ts\n// @to_implement Export completed spans without throwing.\ntype Emit = (span: Span) => void;\n\nexport async function observe(\n  caller: Context, id: string, name: string, emit: Emit,\n  work: (current: Context) => Promise<void>,\n) {\n  const current = { trace: caller.trace, id };\n  const start = performance.now();\n  let failed = true;\n  try {\n    await work(current);\n    failed = false;\n  } finally {\n    emit({ current, parent: caller.id, name, elapsedMs: performance.now() - start, failed });\n  }\n}\n", "checks": {"15": "context", "19": "call", "22": "emit"}}];
+ const files=[{"name": "trace.hpp", "code": "#pragma once\n#include <map>\n#include <utility>\n#include <vector>\n#include <chrono>\n#include <functional>\n#include <string>\n\nnamespace tracing {\n// ############ context.hpp\nusing Clock = std::chrono::steady_clock;\nstruct Context { std::string trace, id; };\nstruct Span {\n    Context current;\n    std::string parent, name;\n    Clock::duration elapsed;\n    bool failed;\n};\n\n// ############ scope.hpp\n// @to_implement Export completed spans without throwing.\nusing Emit = std::function<void(Span)>;\n\ntemplate<class Work>\nvoid observe(Context caller, std::string id, std::string name, Emit emit, Work work) {\n    Context current{caller.trace, id};\n    auto start = Clock::now();\n    auto finish = [&](bool failed) {\n        emit({current, caller.id, name, Clock::now() - start, failed});\n    };\n    try {\n        work(current);\n    } catch (...) {\n        finish(true);\n        throw;\n    }\n    finish(false);\n}\n\n// ############ collector.hpp\nusing Index = std::map<std::pair<std::string, std::string>, std::vector<Span>>;\ninline Index rebuild(const std::vector<Span>& spans) {\n    Index children;\n    for (const auto& span : spans)\n        children[{span.current.trace, span.parent}].push_back(span);\n    return children;\n}\n}\n", "checks": {"44": "group", "25": "context", "31": "call", "28": "emit"}}, {"name": "trace.py", "code": "from collections.abc import Callable\nfrom time import monotonic_ns\nfrom typing import NamedTuple\n\n############ context.py\nclass Context(NamedTuple):\n    trace: str\n    id: str\n\n\nclass Span(NamedTuple):\n    current: Context\n    parent: str\n    name: str\n    elapsed_ns: int\n    failed: bool\n\n\n############ scope.py\n# @to_implement Export completed spans without raising.\nEmit = Callable[[Span], None]\n\ndef observe(caller: Context, span_id: str, name: str, emit: Emit,\n            work: Callable[[Context], None]):\n    current = Context(caller.trace, span_id)\n    start = monotonic_ns()\n    failed = True\n    try:\n        work(current)\n        failed = False\n    finally:\n        emit(Span(current, caller.id, name, monotonic_ns() - start, failed))\n\n\n############ collector.py\ndef rebuild(spans: list[Span]) -> dict[Context, list[Span]]:\n    children = {}\n    for span in spans:\n        parent = Context(span.current.trace, span.parent)\n        children.setdefault(parent, []).append(span)\n    return children\n", "checks": {"39": "group", "24": "context", "28": "call", "31": "emit"}}, {"name": "trace.ts", "code": "// ############ context.ts\ntype Context = Readonly<{ trace: string; id: string }>;\ntype Span = {\n  current: Context; parent: string; name: string;\n  elapsedMs: number; failed: boolean;\n};\n\n// ############ scope.ts\n// @to_implement Export completed spans without throwing.\ntype Emit = (span: Span) => void;\n\nexport async function observe(\n  caller: Context, id: string, name: string, emit: Emit,\n  work: (current: Context) => Promise<void>,\n) {\n  const current = { trace: caller.trace, id };\n  const start = performance.now();\n  let failed = true;\n  try {\n    await work(current);\n    failed = false;\n  } finally {\n    emit({ current, parent: caller.id, name, elapsedMs: performance.now() - start, failed });\n  }\n}\n\n// ############ collector.ts\nexport function rebuild(spans: Span[]) {\n  const traces = new Map<string, Map<string, Span[]>>();\n  for (const span of spans) {\n    const { trace } = span.current;\n    if (!traces.has(trace)) traces.set(trace, new Map());\n    const children = traces.get(trace)!;\n    if (!children.has(span.parent)) children.set(span.parent, []);\n    children.get(span.parent)!.push(span);\n  }\n  return traces;\n}\n", "checks": {"34": "group", "15": "context", "19": "call", "22": "emit"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
 /* diagram.js */
@@ -778,56 +787,75 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     $('#scopeText').textContent=reason;
   }
 /* END diagram.js */
-  controls('#options',i=>{
-    const slow=i?'C':'B';
-    const records=['X','Y'].flatMap((parent,j)=>['B','C'].map((name,k)=>({
-      parent,name,ms:k===(j===0?i:1-i)?80:10
-    })));
-    function logs({box,arrow,w,small},linked){
-      const bw=small?112:214,x=w/6,y=w/2,z=w-x;
-      if(!linked){
-        [x,y,z].forEach((cx,j)=>{
-          const logs=j?records.filter(r=>r.name===(j===1?'B':'C')).sort((a,b)=>b.ms-a.ms):
-            [{name:'X',ms:90},{name:'Y',ms:90}];
-          logs.forEach(({name,ms},k)=>box(cx,k?121:47,bw,name+' '+ms+' ms',ms===80?rust:ink));
-        });
-        return [T('B or C?'),T('Both B and C logged one slow call. Neither record names its parent.')];
-      }
-      ['X','Y'].forEach((id,j)=>{
-        const cx=j?w*.73:w*.23, left=cx-w*.128,right=cx+w*.122;
-        const bw=small?93:174;
-        box(left,84,bw,id,j?gray:green,'90 ms');
-        records.filter(r=>r.parent===id).forEach(({name,ms},k)=>{
-          const line=k?121:47,c=j?gray:ms===80?rust:ink;
-          arrow(left+bw/2+5,84,right-bw/2-5,line,c);
-          box(right,line,bw,name+' '+ms+' ms',c,'',1);
-        });
-      });
-      return ['X → '+slow+' · 80 ms',T('Request X waited 80 ms for {0}.',slow)];
+  // Two calls share a name but have different parents.
+  const spans=[
+    {id:1,parent:0,name:'A',ms:90},
+    {id:2,parent:1,name:'B',ms:10},
+    {id:3,parent:1,name:'C',ms:80},
+    {id:4,parent:3,name:'B',ms:70}
+  ];
+  const orders=[[4,1,2,3],[1,2,3,4],[2,4,3,1]];
+  function collect(ids){
+    return ids.map(id=>spans.find(s=>s.id===id));
+  }
+  function tree(graph,records,showIds){
+    const {box,arrow,w,small}=graph;
+    const bw=small?120:206,edge=bw/2+5;
+    const byId=new Map(records.map(s=>[s.id,s]));
+    // Reserve the same positions while missing parents arrive.
+    const pos=[[0,0],[w/6,86],[w/2,45],[w/2,130],[w*5/6,130]];
+    for(const s of records){
+      if(!byId.has(s.parent))continue;
+      const [x,y]=pos[s.parent], [tx,ty]=pos[s.id];
+      arrow(x+edge,y,tx-edge,ty,s.ms===70?rust:green,1);
     }
-    $$('.comparison').forEach((row,j)=>compare(row,j,logs));
-    $('#pattern figcaption').textContent=T('The six durations are identical in both views. The links show which 80 ms call belongs to X.');
+    for(const {id,parent,name,ms} of records){
+      const [x,y]=pos[id],orphan=parent&&!byId.has(parent);
+      const label=showIds?name+' · '+id:name+' '+ms+' ms';
+      const note=showIds?(parent?T('Parent {0}',parent):T('Root')):'';
+      box(x,y,bw,label,orphan||(!showIds&&id===4)?rust:id===3?green:ink,note,0);
+    }
+  }
+  controls('#options',i=>{
+    const records=collect(orders[i]);
+    function trace(graph,linked){
+      const {box,w,small}=graph;
+      if(!linked){
+        records.forEach(({name,ms},j)=>box(w*(2*j+1)/8,84,small?96:178,name,ms===70?rust:ink,ms+' ms',j));
+        return [T('A or C?'),records.map(s=>s.name+' '+s.ms+' ms').join(', ')];
+      }
+      tree(graph,records,false);
+      return ['C → B · 70 ms',T('A calls B for 10 ms. C calls B for 70 ms.')];
+    }
+    $$('.comparison').forEach((row,j)=>compare(row,j,trace));
+    $('#pattern figcaption').textContent=T('Shuffle the records. The slow B always belongs to C because its parent ID stays the same.');
   });
   controls('#views',i=>{
-    sequence([['A · 1','X'],['B · 2',T('X · parent 1')],['B · 3',T('X · parent 2')]],i,[
-      T('In this trace, request X starts in A. Its first span is 1, with no parent.'),
-      T('A sends (X, 1). B creates span 2 under parent 1 and forwards (X, 2).'),
-      T('B calls B again. Even if span 3 arrives first, parent 2 identifies the second B as a child of the first.')
-    ][i]);
+    const graph=canvas(2);
+    const records=collect(orders[0].slice(0,i+1));
+    tree(graph,records,true);
+    const desc=[
+      T('B reports first. Store call 4 under parent 3, even though 3 has yet to arrive.'),
+      T('A is the root, call 1. Call 4 is still waiting for 3. Attaching it to A would invent a link.'),
+      T('The second B record names parent 1. It belongs directly under A.'),
+      T('C arrives last with ID 3 and parent 1. Both missing edges are now known.')
+    ][i];
+    graph.draw($('#viewGraph'),desc,178);
+    $('#viewText').textContent=desc;
   });
   controls('#probe',i=>{
-    const wait=i?80+10:Math.max(80,10);
-    metrics([[T('Child calls'),wait+' ms'],[T('Caller only'),'10 ms'],[T('Total'),wait+10+' ms']],
-      i?T('C starts after B finishes. Both calls contribute their full duration.'):
-        T('Both calls start together. C finishes while B is running. Making C faster cannot shorten this request.'));
+    const direct=i===2?5:10,wait=i===1?direct+80:Math.max(direct,80);
+    metrics([['A → B',direct+' ms'],['A → C','80 ms'],[T('Total'),wait+10+' ms']],
+      i===1?T('C starts after B. A waits for both in sequence. Do not count C’s child twice.'):
+      T('Both calls start together. Making the short branch faster saves no time while C still takes 80 ms.'));
   });
   controls('#lab',i=>{
-    $('#result').textContent=['X · A     ?     Y · B','X · A     ?     X · B','X · A   →   X · B'][i]+'   ×';
+    $('#result').textContent=['X · C     ?     Y · B','X · C     ?     X · B','X · C (3)   →   X · B (4)'][i]+'   ×';
     $('#result').classList.toggle('bad',i!==2);
     $('#reason').textContent=[
-      T('B creates trace Y. Searching for X misses the failure entirely.'),
-      T('B appears in trace X, but its caller is unknown. Timestamps alone cannot prove A sent it.'),
-      T('B records A as its parent. The collector can attach the failure to the exact call that sent the job.')
+      T('B starts trace Y. Searching X misses the failure entirely.'),
+      T('B belongs to X, but the record cannot tell whether A or C called it.'),
+      T('The failed B names parent 3 in trace X. That identifies C even if C reports last.')
     ][i];
   });
 })();

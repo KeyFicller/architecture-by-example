@@ -447,18 +447,18 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>01 · Module boundaries <i></i> Rule ownership</div>
-<h1 data-i18n>Why does one rule change require edits in two modules?</h1>
-<p class="answer" data-i18n>The limit drops from 10 to 8. A gets the update. B misses it. <strong>Give one module sole authority to accept a write.</strong></p>
+<h1 data-i18n>Why can a new entry point bypass a shared rule?</h1>
+<p class="answer" data-i18n>The limit is 8. A checks it. B writes directly. <strong>Give both entries a submit operation. Only the module enforcing the rule can write.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Submit the same amount</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>9</button><button data-i18n>8</button><button data-i18n>10</button></div></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Both submit</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>9</button><button data-i18n>8</button></div></div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Each entry decides</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Any entry can write</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>One module decides</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Only the owner can write</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
@@ -466,34 +466,34 @@ p+p{margin-top:9px}
 </figure>
 </section>
 <section id="principle">
-<h2 id="viewsTitle" data-i18n>Would a shared check be enough?</h2>
-<p class="lead" data-i18n>A caller with direct write access can skip a shared check. <strong>Give callers only Submit. Keep Write inside the owner.</strong></p>
+<h2 id="viewsTitle" data-i18n>Which dependency breaks the guarantee?</h2>
+<p class="lead" data-i18n>The entry translates input. The owner decides whether to store it. <strong>Check the dependency graph at build time.</strong></p>
 <figure id="views">
-<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Entry</button><button data-i18n>2 · Decision</button><button data-i18n>3 · Write</button></div>
+<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Public API</button><button data-i18n>2 · Private write</button><button data-i18n>3 · Bypass</button></div>
 <div id="viewGraph"></div><figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
 </section>
 <section id="mechanism">
-<h2 id="probeTitle" data-i18n>What changes when you add an entry?</h2>
-<p class="lead" data-i18n>Count the places that must change when the limit changes again.</p>
+<h2 id="probeTitle" data-i18n>What still has to change together?</h2>
+<p class="lead" data-i18n>Five entries share one owner. Change the limit, then change the required inputs.</p>
 <div id="probe">
-<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>2 entries</button><button data-i18n>5 entries</button><button data-i18n>10 entries</button></div>
+<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>Change the limit</button><button data-i18n>Require a new field</button></div>
 <div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
 </div>
-<p class="hint" data-i18n>Group rules that must change together. Keep independent policies separate, even if their limits match today.</p>
+<p class="hint" data-i18n>An extra boundary pays off when the rule changes independently of its callers. Keep unrelated rules separate even if their limits match today.</p>
 </section>
 <section id="experiment">
-<h2 id="labTitle" data-i18n>Can a new entry bypass the rule?</h2>
-<p class="lead" data-i18n>Entry C submits 9 without checking the limit. Choose which operation it receives.</p>
+<h2 id="labTitle" data-i18n>What does entry C need to know?</h2>
+<p class="lead" data-i18n>C always submits 9. Change the limit inside the owner without editing C.</p>
 <div id="lab">
-<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>Give C Submit</button><button data-i18n>Give C Write</button></div>
+<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>Limit 10</button><button data-i18n>Limit 8</button></div>
 <div aria-live="polite"><div id="result"></div><p id="reason"></p></div>
 </div>
 </section>
 <section id="rule">
-<h2 data-i18n>Only the owner can write</h2>
+<h2 data-i18n>Give callers a decision, keep the write private</h2>
 <figure class="algorithm">
-<figcaption data-i18n><b>Algorithm 1</b> Pass a restricted operation</figcaption>
+<figcaption data-i18n><b>Algorithm 1</b> Restrict write access</figcaption>
 <ol lang="en">
 <li><b>function</b> Handle(amount, submit)</li>
 <li class="condition input"><a href="#cpp-entry" data-check="entry"><span><b>return</b> submit(amount)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
@@ -501,12 +501,15 @@ p+p{margin-top:9px}
 <li class="condition input"><a href="#cpp-guard" data-check="guard"><span><b>if</b> amount &gt; limit <b>then return</b> false</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li class="condition output"><a href="#cpp-write" data-check="write"><span>Write(amount)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li class="nested"><b>return</b> true</li>
+<li><b>function</b> Assemble(limit, write)</li>
+<li class="condition input"><a href="#cpp-bind" data-check="bind"><span>submit ← Owner(limit, write)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="nested"><b>return</b> λ(amount). Handle(amount, submit)</li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p class="lead" data-i18n>Wire both entries to the same Submit. Keep the storage dependency private and reject direct imports from entry modules in CI.</p>
+<p class="lead" data-i18n>At startup, bind the private write operation once. Give each entry the same Submit. This assumes entries cannot obtain another storage handle.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -554,52 +557,54 @@ const translate = (() => {
     "Logic": "算法",
     "Rule ownership · Architecture by Example": "规则归属 · Architecture by Example",
     "01 · Module boundaries <i><\/i> Rule ownership": "01 · 模块边界 <i><\/i> 规则归属",
-    "Why does one rule change require edits in two modules?": "改一条规则，为什么两个模块都得改？",
-    "The limit drops from 10 to 8. A gets the update. B misses it. <strong>Give one module sole authority to accept a write.<\/strong>": "上限从 10 降到 8。A 改了，B 漏了。<strong>让同一个模块决定能不能写入。<\/strong>",
-    "Submit the same amount": "两个入口都提交",
-    "Each entry decides": "各入口自行判断",
-    "One module decides": "统一交给规则模块",
-    "Would a shared check be enough?": "抽一个公共函数就够了吗？",
-    "A caller with direct write access can skip a shared check. <strong>Give callers only Submit. Keep Write inside the owner.<\/strong>": "只要入口能直接写，就可以跳过公共校验。<strong>入口只能调用提交接口，写入权限留在规则模块内部。<\/strong>",
-    "1 · Entry": "1 · 入口",
-    "2 · Decision": "2 · 决策",
-    "3 · Write": "3 · 写入",
-    "What changes when you add an entry?": "多一个入口，维护成本差多少？",
-    "Count the places that must change when the limit changes again.": "上限再改一次，数一数要改几个地方。",
-    "2 entries": "两个入口",
-    "5 entries": "五个入口",
-    "10 entries": "十个入口",
-    "Group rules that must change together. Keep independent policies separate, even if their limits match today.": "只有必须一起变化的规则才归同一个模块。两条规则碰巧上限相同，不代表它们应该合并。",
-    "Can a new entry bypass the rule?": "新入口能绕过规则吗？",
-    "Entry C submits 9 without checking the limit. Choose which operation it receives.": "入口 C 不做校验，直接提交 9。选择它能调用的接口。",
-    "Give C Submit": "只给 C 提交接口",
-    "Give C Write": "给 C 直接写入权限",
-    "Only the owner can write": "只有规则模块能写入",
-    "<b>Algorithm 1<\/b> Pass a restricted operation": "<b>算法 1<\/b> 只传递受限操作",
-    "Wire both entries to the same Submit. Keep the storage dependency private and reject direct imports from entry modules in CI.": "组装时，把同一个提交接口交给两个入口。存储依赖留在模块内部，持续集成时检查并禁止入口直接引用存储模块。",
+    "Why can a new entry point bypass a shared rule?": "规则已经共用，为什么新入口还能绕过它？",
+    "The limit is 8. A checks it. B writes directly. <strong>Give both entries a submit operation. Only the module enforcing the rule can write.<\/strong>": "上限是 8。入口 A 先校验，入口 B 直接写。<strong>两个入口都只能提交，写入权留给执行规则的模块。<\/strong>",
+    "Both submit": "两个入口都提交",
+    "Any entry can write": "入口可以直接写",
+    "Only the owner can write": "只有规则模块能写",
+    "Which dependency breaks the guarantee?": "哪条依赖会让规则失效？",
+    "The entry translates input. The owner decides whether to store it. <strong>Check the dependency graph at build time.<\/strong>": "入口负责转换输入，规则模块决定是否写入。<strong>构建时检查依赖，禁止入口绕过规则模块访问存储。<\/strong>",
+    "1 · Public API": "1 · 公共接口",
+    "2 · Private write": "2 · 私有写入",
+    "3 · Bypass": "3 · 越界依赖",
+    "What still has to change together?": "哪些改动仍会波及所有入口？",
+    "Five entries share one owner. Change the limit, then change the required inputs.": "五个入口共用一个规则模块。分别修改上限和提交接口，看看谁需要跟着改。",
+    "Change the limit": "改上限",
+    "Require a new field": "新增必填字段",
+    "An extra boundary pays off when the rule changes independently of its callers. Keep unrelated rules separate even if their limits match today.": "当规则经常独立于调用方变化时，这层边界才值得维护。两条规则碰巧上限相同，也不必合并。",
+    "What does entry C need to know?": "入口 C 需要知道上限吗？",
+    "C always submits 9. Change the limit inside the owner without editing C.": "C 始终提交 9。只改规则模块的上限，观察 C 的结果。",
+    "Limit 10": "上限 10",
+    "Limit 8": "上限 8",
+    "Give callers a decision, keep the write private": "入口只能提交，写入留在内部",
+    "<b>Algorithm 1<\/b> Restrict write access": "<b>算法 1<\/b> 限制写入权限",
+    "At startup, bind the private write operation once. Give each entry the same Submit. This assumes entries cannot obtain another storage handle.": "启动时把写入函数交给规则模块，再把同一个提交接口分发给各入口。前提是入口无法另行取得存储连接。",
     "Further reading": "参考资料",
     "Isolating format changes behind an adapter.": "用适配器隔离格式变化。",
     "Checking dependencies between packages.": "检查包之间的依赖。",
     "↑ Back to diagram": "↑ 回到图解",
     "02 · Batch loading →": "02 · 批量读取 →",
-    "Accept": "通过",
-    "Reject": "拒绝",
-    "Limit {0}": "上限 {0}",
-    "Disagree": "结果不一致",
-    "Agree": "结果一致",
-    "B still accepts {0} under the old rule. With one owner, a single edit covers both entries.": "B 仍按旧规则放行了 {0}。只有一个模块做决定时，改一处就能覆盖两个入口。",
-    "Both limits allow 8. A passing test at 8 hides the missed change. Try 9.": "两个上限都允许 8。只测 8 发现不了漏改，试试 9。",
-    "Entry B": "入口 B",
+    "Written": "已写入",
+    "Rejected": "已拒绝",
+    "Bypass": "跳过校验",
+    "Both written": "均写入",
+    "Both rejected": "均拒绝",
+    "B slips through": "B 违规写入",
+    "Both designs accept 8. A valid input cannot reveal the bypass. Try 9.": "两种设计都允许写入 8。只测合法输入发现不了旁路，试试 9。",
+    "The rule is identical. Removing the direct path from B to storage makes the check unavoidable.": "两张图用的是同一条规则。断开 B 到存储的直达路径，校验才无法绕过。",
+    "Entry": "入口",
     "Owner": "规则模块",
     "Storage": "存储",
-    "B translates its request to an amount. It has no handle to storage.": "B 把请求转换为数值。它拿不到存储接口。",
-    "The owner applies the current rule to every submission, regardless of entry.": "无论请求来自哪个入口，规则模块都用当前上限判断。",
-    "Only accepted values reach storage. Both the decision and the write live behind Submit.": "只有通过校验的值才能写入。判断和写入都在提交接口内部。",
-    "Local checks": "分散校验",
-    "One owner": "统一校验",
-    "With one owner, entries depend on the same contract. Changing that contract can still affect all {0}.": "统一校验后，入口只依赖提交接口。如果改的是接口本身，{0} 个入口仍可能都要改。",
-    "9 was written. A direct path to storage makes the rule optional.": "9 已写入。只要存在直达存储的路径，校验就可以被跳过。",
-    "Rejected. C never learned the limit, yet it still obeys it.": "拒绝写入。C 完全不知道上限是多少，规则依然生效。"
+    "Forbidden import": "禁止直接引用",
+    "The entry depends only on Submit. It can request a change without knowing the rule.": "入口只依赖提交接口。它可以提出修改请求，无须知道规则。",
+    "Only the owner receives Write. A rejected request stops here.": "只有规则模块拿到写入函数。未通过校验的请求到此为止。",
+    "A direct import restores the bypass. Fail the build even if every test input currently passes.": "只要直接引用存储，旁路就重新出现。即使所有样例都通过，也应让构建失败。",
+    "Owner edits": "规则模块改动",
+    "Entries affected": "受影响的入口",
+    "Each caller must supply the new field. A breaking contract change still spreads.": "每个调用方都得补交新字段。接口不兼容时，改动仍会扩散。",
+    "The input stays the same. Only the module that owns the rule changes.": "输入不变，只有规则模块需要改。",
+    "C still submits 9. The new limit applies without changing C.": "C 依旧提交 9。入口代码一行没改，新上限已经生效。",
+    "C passes along the amount. Only the owner compares 9 to 10.": "C 只传数值。只有规则模块比较 9 和 10。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -708,7 +713,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "owner.hpp", "code": "#pragma once\n#include <functional>\n\nnamespace rules {\n// ############ owner.hpp\nusing Submit = std::function<bool(int)>;\n// @to_implement Supply the private write operation at assembly time.\ninline Submit owner(int limit, std::function<void(int)> write) {\n    return [=](int amount) {\n        if (amount > limit) return false;\n        write(amount);\n        return true;\n    };\n}\n\n// ############ entry.hpp\ninline bool handle(int amount, const Submit& submit) {\n    return submit(amount);\n}\n}\n", "checks": {"17": "entry", "9": "guard", "10": "write"}}, {"name": "owner.py", "code": "from collections.abc import Callable\n\n############ owner.py\nSubmit = Callable[[int], bool]\n\n# @to_implement Supply the private write operation at assembly time.\ndef owner(limit: int, write: Callable[[int], None]) -> Submit:\n    def submit(amount: int) -> bool:\n        if amount > limit:\n            return False\n        write(amount)\n        return True\n\n    return submit\n\n\n############ entry.py\ndef handle(amount: int, submit: Submit) -> bool:\n    return submit(amount)\n", "checks": {"18": "entry", "8": "guard", "10": "write"}}, {"name": "owner.ts", "code": "// ############ owner.ts\ntype Submit = (amount: number) => boolean;\n\n// @to_implement Supply the private write operation at assembly time.\nexport function owner(limit: number, write: (amount: number) => void): Submit {\n  return (amount) => {\n    if (amount > limit) return false;\n    write(amount);\n    return true;\n  };\n}\n\n// ############ entry.ts\nexport function handle(amount: number, submit: Submit) {\n  return submit(amount);\n}\n", "checks": {"14": "entry", "6": "guard", "7": "write"}}];
+ const files=[{"name": "owner.hpp", "code": "#pragma once\n#include <functional>\n\nnamespace rules {\n// ############ owner.hpp\nusing Submit = std::function<bool(int)>;\n// @to_implement Supply the private write operation at assembly time.\ninline Submit owner(int limit, std::function<void(int)> write) {\n    return [=](int amount) {\n        if (amount > limit) return false;\n        write(amount);\n        return true;\n    };\n}\n\n// ############ entry.hpp\ninline bool handle(int amount, const Submit& submit) {\n    return submit(amount);\n}\n\n// ############ assembly.hpp\ninline Submit assemble(int limit, std::function<void(int)> write) {\n    auto submit = owner(limit, write);\n    return [submit](int amount) { return handle(amount, submit); };\n}\n}\n", "checks": {"22": "bind", "17": "entry", "9": "guard", "10": "write"}}, {"name": "owner.py", "code": "from collections.abc import Callable\n\n############ owner.py\nSubmit = Callable[[int], bool]\n\n# @to_implement Supply the private write operation at assembly time.\ndef owner(limit: int, write: Callable[[int], None]) -> Submit:\n    def submit(amount: int) -> bool:\n        if amount > limit:\n            return False\n        write(amount)\n        return True\n\n    return submit\n\n\n############ entry.py\ndef handle(amount: int, submit: Submit) -> bool:\n    return submit(amount)\n\n\n############ assembly.py\ndef assemble(limit: int, write: Callable[[int], None]) -> Submit:\n    submit = owner(limit, write)\n    return lambda amount: handle(amount, submit)\n", "checks": {"23": "bind", "18": "entry", "8": "guard", "10": "write"}}, {"name": "owner.ts", "code": "// ############ owner.ts\ntype Submit = (amount: number) => boolean;\n\n// @to_implement Supply the private write operation at assembly time.\nexport function owner(limit: number, write: (amount: number) => void): Submit {\n  return (amount) => {\n    if (amount > limit) return false;\n    write(amount);\n    return true;\n  };\n}\n\n// ############ entry.ts\nexport function handle(amount: number, submit: Submit) {\n  return submit(amount);\n}\n\n// ############ assembly.ts\nexport function assemble(limit: number, write: (amount: number) => void): Submit {\n  const submit = owner(limit, write);\n  return amount => handle(amount, submit);\n}\n", "checks": {"19": "bind", "14": "entry", "6": "guard", "7": "write"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
 /* diagram.js */
@@ -776,47 +781,57 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   }
 /* END diagram.js */
   controls('#options',i=>{
-    const amount=[9,8,10][i],limit=8;
-    const verdict=max=>amount<=max?T('Accept'):T('Reject');
-    const split=amount>limit;
-    function routes({box,arrow,w,small},shared){
-      const bw=small?102:196,x=w/6,y=w/2,z=w-x;
-      const rule=max=>T('Limit {0}',max);
-      for(const [j,line] of [45,123].entries()){
-        const stale=!shared&&j===1, max=stale?10:limit;
-        const c=stale&&split?rust:shared?green:ink;
-        box(x,line,bw,(j?'B':'A')+' · '+amount);
-        const mid=shared?84:line;
-        arrow(x+bw/2+7,line,y-bw/2-7,mid,gray,0);
-        if(!shared||!j)box(y,mid,bw,rule(max),shared?green:stale?rust:ink,'',1);
-        arrow(y+bw/2+7,mid,z-bw/2-7,line,c,1);
-        box(z,line,bw,verdict(max),c,'',2);
+    const amount=[9,8][i],allowed=amount<=8;
+    const check=T('Limit 8'),written=T('Written'),blocked=T('Rejected');
+    function routes({box,arrow,w,small,add},owner){
+      const bw=small?108:195,x=w/6,y=w/2,z=w-x,half=bw/2+6;
+      const c=allowed?green:ink;
+      box(x,45,bw,'A · '+amount);
+      box(x,123,bw,'B · '+amount);
+      const mid=owner?84:45;
+      arrow(x+half,45,y-half,mid);
+      if(owner)arrow(x+half,123,y-half,mid);
+      box(y,mid,bw,check,owner?green:ink,'',1);
+      arrow(y+half,mid,z-half,mid,c,1);
+      box(z,mid,bw,allowed?written:blocked,c,'',2);
+      if(!owner){
+        arrow(x+half,123,z-half,123,rust);
+        add(text(y,104,T('Bypass'),rust,'label'));
+        box(z,123,bw,written,rust,'',2);
       }
-      return [!shared&&split?T('Disagree'):T('Agree'),'A → '+verdict(limit)+', B → '+verdict(shared?limit:10)];
+      return [allowed?T('Both written'):owner?T('Both rejected'):T('B slips through'),
+        'A → '+(allowed?written:blocked)+', B → '+(!owner||allowed?written:blocked)];
     }
     $$('.comparison').forEach((row,j)=>compare(row,j,routes));
-    $('#pattern figcaption').textContent=split?
-      T('B still accepts {0} under the old rule. With one owner, a single edit covers both entries.',amount):
-      T('Both limits allow 8. A passing test at 8 hides the missed change. Try 9.');
+    $('#pattern figcaption').textContent=allowed?
+      T('Both designs accept 8. A valid input cannot reveal the bypass. Try 9.'):
+      T('The rule is identical. Removing the direct path from B to storage makes the check unavoidable.');
   });
   controls('#views',i=>{
-    sequence([[T('Entry B'),'Submit(8)'],[T('Owner'),'8 ≤ 8'],[T('Storage'),'Write(8)']],i,[
-      T('B translates its request to an amount. It has no handle to storage.'),
-      T('The owner applies the current rule to every submission, regardless of entry.'),
-      T('Only accepted values reach storage. Both the decision and the write live behind Submit.')
-    ][i]);
+    const {box,arrow,draw,w,small,add}=canvas(2),bw=small?120:212,h=bw/2+5;
+    const x=w/6,y=w/2,z=w-x;
+    box(x,112,bw,T('Entry'));
+    box(y,112,bw,T('Owner'));
+    box(z,112,bw,T('Storage'));
+    arrow(x+h,112,y-h,112,i===0?green:gray);
+    arrow(y+h,112,z-h,112,i===1?green:gray);
+    if(i===2){
+      add(`<path d="M${x} 80V52H${z}V80l-5 -8m5 8 5 -8" fill="none" stroke="${rust}" stroke-width="2.4" stroke-dasharray="6 3"/>`+
+        text(y,22,T('Forbidden import'),rust)+text(y,52,'×',rust));
+    }else add(text(i?(y+z)/2:(x+y)/2,57,i?'Write':'Submit',green));
+    const desc=[T('The entry depends only on Submit. It can request a change without knowing the rule.'),
+      T('Only the owner receives Write. A rejected request stops here.'),
+      T('A direct import restores the bypass. Fail the build even if every test input currently passes.')][i];
+    draw($('#viewGraph'),desc,164);
+    $('#viewText').textContent=desc;
   });
-  controls('#probe',i=>{
-    const n=[2,5,10][i];
-    metrics([[T('Local checks'),n,true],[T('One owner'),1]],
-      T('With one owner, entries depend on the same contract. Changing that contract can still affect all {0}.',n));
-  });
+  controls('#probe',i=>metrics([[T('Owner edits'),1],[T('Entries affected'),i?5:0,!!i]],
+    i?T('Each caller must supply the new field. A breaking contract change still spreads.'):
+      T('The input stays the same. Only the module that owns the rule changes.')));
   controls('#lab',i=>{
-    $('#result').textContent=i?'C → Write(9)':'C → Submit(9)';
-    $('#result').classList.toggle('bad',!!i);
-    $('#reason').textContent=i?
-      T('9 was written. A direct path to storage makes the rule optional.'):
-      T('Rejected. C never learned the limit, yet it still obeys it.');
+    const limit=i?8:10;
+    $('#result').textContent='C → Submit(9) → '+(9<=limit?T('Written'):T('Rejected'));
+    $('#reason').textContent=i?T('C still submits 9. The new limit applies without changing C.'):T('C passes along the amount. Only the owner compares 9 to 10.');
   });
 })();
 /* source.js */

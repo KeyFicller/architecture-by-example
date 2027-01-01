@@ -446,6 +446,12 @@ p+p{margin-top:9px}
 }
 /* END comparison.css */
 #pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
+#capacity{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:10px 0}
+#capacity div{border-radius:7px;padding:10px 4px;font-size:14px;color:var(--sub);background:#edf4ef}
+#capacity div:first-child{background:#fff0df}
+#capacity strong{display:block;font:700 23px/1.5 var(--hand)}
+#capacity div:first-child strong{color:#a34117}
+@media(max-width:760px){#capacity div{font-size:12px}#capacity strong{font-size:18px}#scale button{font-size:12px}}
 </style>
 </head>
 <body id="top">
@@ -463,19 +469,19 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>05 · Asynchronous I/O <i></i> Event loop and cancellation</div>
-<h1 data-i18n>If only A needs data, why does B have to wait?</h1>
-<p class="answer" data-i18n>One thread. B is ready when A starts I/O. <strong>While A waits, the thread can run B.</strong></p>
+<h1 data-i18n>Why does one waiting task block the whole thread?</h1>
+<p class="answer" data-i18n>A waits for I/O. B is ready. <strong>Save the next step of A and release the thread to run B.</strong></p>
 <figure id="pattern">
 <div class="choiceBar"><span id="changeLabel" data-i18n>A’s I/O time</span>
 <div id="options" role="group" aria-labelledby="changeLabel"><button>4 ms</button><button>8 ms</button></div>
 </div>
 <div aria-live="polite">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Blocking · B waits for A to finish</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Blocking · A keeps the thread</h2><strong class="edit"></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Event loop · B runs while A waits</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Event loop · the thread is shared</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
@@ -483,8 +489,8 @@ p+p{margin-top:9px}
 </figure>
 </section>
 <section id="principle">
-<h2 data-i18n>Who remembers where A left off?</h2>
-<p class="lead" data-i18n>A registers its next step when it starts I/O. <strong>When the data arrives, that step goes back into the ready queue.</strong></p>
+<h2 data-i18n>How can one thread serve 100 waiting tasks?</h2>
+<p class="lead" data-i18n>Each pending operation stores a callback. <strong>Only ready callbacks compete for the thread.</strong> Follow one of them, A, while B runs.</p>
 <figure id="views">
 <div class="viewBar" role="group" aria-label="Event loop stages" data-i18n="aria-label">
 <button data-i18n>1 · Yield</button><button data-i18n>2 · Run B</button><button data-i18n>3 · Wake A</button><button data-i18n>4 · Resume A</button>
@@ -492,6 +498,11 @@ p+p{margin-top:9px}
 <div id="viewGraph"></div>
 <figcaption id="viewText" aria-live="polite"></figcaption>
 </figure>
+<div id="scale" class="viewBar" role="group" aria-label="Waiting tasks" data-i18n="aria-label">
+<button data-i18n>1 waiting</button><button data-i18n>10 waiting</button><button data-i18n>100 waiting</button>
+</div>
+<div id="capacity" aria-live="polite"></div>
+<p class="hint" data-i18n>Count the threads needed to keep B running. The loop stores one callback per wait. If all wake together, they still run one at a time.</p>
 </section>
 <section id="mechanism">
 <h2 data-i18n>What if B is still running when the data arrives?</h2>
@@ -505,16 +516,17 @@ p+p{margin-top:9px}
 <p class="hint" data-i18n>A callback runs until it returns. Split long computations into shorter steps or move them to a worker.</p>
 </section>
 <section id="experiment">
-<h2 data-i18n>Can A still be cancelled after it wakes?</h2>
-<p class="lead" data-i18n>Cancel A before or after the data arrives. Run the queue one step at a time.</p>
+<h2 data-i18n>When A is cancelled, which callbacks can still run?</h2>
+<p class="lead" data-i18n>A has two children. A1 is queued behind B. A2 is waiting for data. Cancel A, signal A2, then drain the queue.</p>
 <div id="lab">
 <div class="labBar">
-<button id="wake" data-i18n>Signal I/O completion</button>
+<button id="wake" data-i18n>Wake A2</button>
 <button id="cancel" data-i18n>Cancel A</button>
 <button id="run" data-i18n>Run next</button>
 <button id="reset" data-i18n>Reset</button>
 </div>
 <div aria-live="polite">
+<div class="lineup"><span data-i18n>Children of A</span><div id="children"></div></div>
 <div class="lineup"><span data-i18n>Ready queue</span><div id="queue"></div></div>
 <div class="lineup"><span data-i18n>Completed</span><div id="done"></div></div>
 <p id="reason"></p>
@@ -536,6 +548,8 @@ p+p{margin-top:9px}
 <li><b>function</b> EnqueueIfActive(resume)</li>
 <li class="nested"><b>if</b> Active(resume) <b>then</b></li>
 <li class="deep">Post(λ(). RunIfActive(resume))</li>
+<li><b>function</b> CancelGroup(children)</li>
+<li class="condition input"><a href="#cpp-group" data-check="group"><span><b>for</b> cancel ∈ children <b>do</b> cancel()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li><b>function</b> RunOne()</li>
 <li class="nested"><b>if</b> ready.Empty() <b>then return</b> false</li>
 <li class="nested">task ← ready.PopFront()</li>
@@ -547,7 +561,7 @@ p+p{margin-top:9px}
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
 <p class="lead" data-i18n>Deliver events on the loop thread. Run one task per turn and wait for events when the queue is empty. Keep the loop alive until all callbacks return.</p>
-<p class="lead" data-i18n>Each wait returns a cancellation callback. A parent cancels its children by invoking their callbacks on the loop thread. This skips pending work. Stopping the I/O itself requires driver support.</p>
+<p class="lead" data-i18n>Keep the cancellation handles returned by child waits. Cancelling the group skips pending callbacks. Running code must cooperate, and aborting the I/O requires driver support.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -593,16 +607,9 @@ const translate = (() => {
     "Costs": "取舍",
     "Test": "验证",
     "Logic": "算法",
-    "Event Loop · Architecture by Example": "事件循环 · Architecture by Example",
     "Event loop stages": "事件循环的执行步骤",
     "B’s callback duration": "B 的回调耗时",
-    "If only A needs data, why does B have to wait?": "A 在等数据，<span>为什么 B 也得等？<\/span>",
-    "One thread. B is ready when A starts I/O. <strong>While A waits, the thread can run B.<\/strong>": "只有一条线程。A 发起 I/O 时，B 已就绪。<strong>A 等数据，线程先执行 B。<\/strong>",
     "A’s I/O time": "A 等数据的时间",
-    "Blocking · B waits for A to finish": "阻塞调用 · B 要等 A 做完",
-    "Event loop · B runs while A waits": "事件循环 · 趁 A 等待，先执行 B",
-    "Who remembers where A left off?": "A 让出线程后，谁记得接下来要做什么？",
-    "A registers its next step when it starts I/O. <strong>When the data arrives, that step goes back into the ready queue.<\/strong>": "A 发起非阻塞 I/O 时，先登记下一步要做的事。<strong>数据到达后，把这一步放回就绪队列。<\/strong>",
     "1 · Yield": "1 · 让出",
     "2 · Run B": "2 · 执行 B",
     "3 · Wake A": "3 · 唤醒 A",
@@ -612,7 +619,6 @@ const translate = (() => {
     "B runs for 2 ms": "B 执行 2 ms",
     "B runs for 6 ms": "B 执行 6 ms",
     "A callback runs until it returns. Split long computations into shorter steps or move them to a worker.": "事件循环无法抢占正在执行的回调。长计算可以拆成短步骤，或交给其他工作线程。",
-    "Signal I/O completion": "通知数据已到",
     "Run next": "执行下一项",
     "Reset": "重来",
     "Ready queue": "就绪队列",
@@ -633,7 +639,7 @@ const translate = (() => {
     "B cannot start until A finishes.": "A 做完后，B 才能开始。",
     "A finishes at {0} ms either way. With the event loop, B finishes {1} ms earlier.": "A 的完成时间都是 {0} ms。事件循环让 B 提前 {1} ms 完成。",
     "Empty": "空",
-    "Waiting": "等数据",
+    "Waiting": "等待",
     "Free": "已让出",
     "Data ready": "数据已到",
     "Resume A": "恢复 A",
@@ -652,26 +658,41 @@ const translate = (() => {
     "Extra wait": "额外等待",
     "B holds the thread until 6 ms. A waits another 2 ms even though the data is ready.": "B 到第 6 毫秒才交还线程。数据已经到了，A 还得多等 2 毫秒。",
     "B finishes at 2 ms. The thread is free when A’s data arrives.": "B 在第 2 毫秒结束。数据到达时，线程已经空闲。",
-    "A is waiting for I/O. B can run now.": "A 在等数据，B 随时可以执行。",
-    "A joins the queue behind B. Waking A does not run it.": "A 排在 B 后面。唤醒只让 A 入队。",
-    "A is now ready. Run the next task to resume it.": "A 已就绪。执行下一项即可恢复 A。",
-    "That notification was already handled. A cannot enter the queue twice.": "这次通知已经处理过，A 不会重复入队。",
-    "B finished first. A resumed once, on the same thread.": "B 先完成，A 在同一条线程上恢复了一次。",
-    "No task is ready. The loop can sleep until the data arrives.": "队列空了。事件循环可以休眠，等数据到达。",
-    "B has finished. A is next.": "B 已完成，下一项是 A。",
     "← 04 · Distributed tracing": "← 04 · 分布式追踪",
     "05 · Asynchronous I/O <i><\/i> Event loop and cancellation": "05 · 异步 I/O <i><\/i> 事件循环与取消",
-    "Can A still be cancelled after it wakes?": "A 已经入队了，还能取消吗？",
-    "Cancel A before or after the data arrives. Run the queue one step at a time.": "试试在数据到达前、到达后分别取消 A，再逐项执行队列。",
     "Cancel A": "取消 A",
     "Event loop and cancellation · Architecture by Example": "事件循环与取消 · Architecture by Example",
     "Queue once, check again at execution": "只入队一次，执行前再检查",
-    "Each wait returns a cancellation callback. A parent cancels its children by invoking their callbacks on the loop thread. This skips pending work. Stopping the I/O itself requires driver support.": "每次等待都会返回取消函数。父任务在循环线程上逐个调用子任务的取消函数，跳过尚未执行的回调。要中止底层 I/O，还需要驱动支持。",
-    "Late data ignored. A cannot resume.": "数据晚到了。A 已取消，不会恢复执行。",
-    "The queue entry was consumed. The cancelled callback never ran.": "取出了队列项，跳过了已取消的 A。",
-    "B finished. A stays cancelled.": "B 已完成。A 仍处于取消状态。",
-    "A is still queued. Its slot will be skipped when the loop reaches it.": "A 还在队列里。轮到它时会跳过回调。",
-    "Cancelled before the data arrived. Signal completion to test a late event.": "数据到达前已取消。试着发送一次迟到的通知。"
+    "Why does one waiting task block the whole thread?": "一个任务等数据，为什么整条线程都停了？",
+    "A waits for I/O. B is ready. <strong>Save the next step of A and release the thread to run B.<\/strong>": "A 在等数据，B 已经就绪。<strong>记住 A 接下来要做的事，让线程先去执行 B。<\/strong>",
+    "Blocking · A keeps the thread": "阻塞调用 · A 占住线程",
+    "Event loop · the thread is shared": "事件循环 · 任务共用线程",
+    "How can one thread serve 100 waiting tasks?": "一条线程能管理多少个任务？",
+    "Each pending operation stores a callback. <strong>Only ready callbacks compete for the thread.<\/strong> Follow one of them, A, while B runs.": "每个等待中的任务只需登记下一步。<strong>只有就绪的回调才参与调度。<\/strong>以其中一个任务 A 为例，看它如何与 B 共用线程。",
+    "1 waiting": "1 个任务等待",
+    "10 waiting": "10 个任务等待",
+    "100 waiting": "100 个任务等待",
+    "Count the threads needed to keep B running. The loop stores one callback per wait. If all wake together, they still run one at a time.": "把执行 B 的线程也算上。事件循环为每个等待保留一个回调。即使同时就绪，回调仍要逐个执行。",
+    "Waiting tasks": "等待任务数",
+    "When A is cancelled, which callbacks can still run?": "取消 A 后，谁还会执行？",
+    "A has two children. A1 is queued behind B. A2 is waiting for data. Cancel A, signal A2, then drain the queue.": "A 有两个子任务。A1 已排在 B 后面，A2 还在等数据。试着先取消 A，再通知 A2，最后执行队列。",
+    "Wake A2": "唤醒 A2",
+    "Children of A": "A 的子任务",
+    "One thread per wait": "每个等待各占一条线程",
+    "{0} threads": "{0} 条线程",
+    "{0} callbacks": "{0} 个等待回调",
+    "1 thread": "1 条线程",
+    "B is independent. Cancelling A must leave B alone.": "B 与 A 无关。取消 A 不应影响 B。",
+    "A2 joins the tail. Waking a child does not run it.": "A2 加入队尾。唤醒只负责入队。",
+    "Late data ignored. A2 has been cancelled.": "通知迟到了。A2 已取消，不再入队。",
+    "The notification was already handled. A2 cannot enter twice.": "通知已经处理过，A2 不会重复入队。",
+    "Skipped {0}. Its queue slot remained, but its callback never ran.": "跳过 {0}。队列项还在，但回调没有执行。",
+    "{0} ran. Cancellation cannot undo completed work.": "{0} 已执行。取消操作无法撤回已经完成的工作。",
+    "Queued": "已入队",
+    "Cancelled": "已取消",
+    "Done": "已完成",
+    "Queued children will be skipped. Waiting children ignore late events. B is unaffected.": "已入队的子任务会被跳过，仍在等待的子任务忽略迟到的通知。B 不受影响。",
+    "Keep the cancellation handles returned by child waits. Cancelling the group skips pending callbacks. Running code must cooperate, and aborting the I/O requires driver support.": "父任务保留每次等待返回的取消函数。整组取消会跳过未执行的回调。运行中的代码需要主动配合，中止底层 I/O 还需驱动支持。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -780,7 +801,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   </g>`;
 }
 
- const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n// ############ io.hpp\nusing Task = std::function<void()>;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nusing Start = std::function<void(Task wake)>;\n\n// ############ loop.hpp\nclass Loop {\npublic:\n    using Task = event_loop::Task;\n    using Start = event_loop::Start;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    Task wait_for(Start start, Task resume) {\n        auto pending = std::make_shared<Task>(std::move(resume));\n        auto queued = std::make_shared<bool>(false);\n        start([this, pending, queued] {\n            if (!*pending || std::exchange(*queued, true)) return;\n            post([pending] {\n                auto task = std::exchange(*pending, Task{});\n                if (task) task();\n            });\n        });\n        return [pending] { *pending = {}; };\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n}\n", "checks": {"19": "post", "25": "start", "27": "wake", "32": "cancel", "39": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\n############ io.py\nTask = Callable[[], None]\n# @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nStart = Callable[[Task], None]\n\n############ loop.py\nclass Loop:\n    def __init__(self):\n        self._ready = deque()\n\n    def post(self, task: Task):\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> Task:\n        pending: Task | None = resume\n        queued = False\n\n        def cancel():\n            nonlocal pending\n            pending = None\n\n        def run():\n            callback = pending\n            cancel()\n            if callback is not None:\n                callback()\n\n        def wake():\n            nonlocal queued\n            if not queued and pending is not None:\n                queued = True\n                self.post(run)\n\n        start(wake)\n        return cancel\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n", "checks": {"14": "post", "36": "start", "34": "wake", "37": "cancel", "43": "run"}}, {"name": "loop.ts", "code": "// ############ io.ts\ntype Task = () => void;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\ntype Start = (wake: Task) => void;\n\n// ############ loop.ts\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task) {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task) {\n    let pending: Task | undefined = resume;\n    let queued = false;\n    start(() => {\n      if (!pending || queued) return;\n      queued = true;\n      this.post(() => {\n        const task = pending;\n        pending = undefined;\n        task?.();\n      });\n    });\n    return () => { pending = undefined; };\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n", "checks": {"10": "post", "16": "start", "19": "wake", "25": "cancel", "31": "run"}}];
+ const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <vector>\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n// ############ io.hpp\nusing Task = std::function<void()>;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nusing Start = std::function<void(Task wake)>;\n\n// ############ loop.hpp\nclass Loop {\npublic:\n    using Task = event_loop::Task;\n    using Start = event_loop::Start;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    Task wait_for(Start start, Task resume) {\n        auto pending = std::make_shared<Task>(std::move(resume));\n        auto queued = std::make_shared<bool>(false);\n        start([this, pending, queued] {\n            if (!*pending || std::exchange(*queued, true)) return;\n            post([pending] {\n                auto task = std::exchange(*pending, Task{});\n                if (task) task();\n            });\n        });\n        return [pending] { *pending = {}; };\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n\n// ############ parent.hpp\ninline void cancel_group(const std::vector<Task>& children) {\n    for (const auto& cancel : children) cancel();\n}\n}\n", "checks": {"50": "group", "20": "post", "26": "start", "28": "wake", "33": "cancel", "40": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\n############ io.py\nTask = Callable[[], None]\n# @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nStart = Callable[[Task], None]\n\n############ loop.py\nclass Loop:\n    def __init__(self):\n        self._ready = deque()\n\n    def post(self, task: Task):\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> Task:\n        pending: Task | None = resume\n        queued = False\n\n        def cancel():\n            nonlocal pending\n            pending = None\n\n        def run():\n            callback = pending\n            cancel()\n            if callback is not None:\n                callback()\n\n        def wake():\n            nonlocal queued\n            if not queued and pending is not None:\n                queued = True\n                self.post(run)\n\n        start(wake)\n        return cancel\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n\n\n############ parent.py\ndef cancel_group(children: list[Task]):\n    for cancel in children:\n        cancel()\n", "checks": {"49": "group", "14": "post", "36": "start", "34": "wake", "37": "cancel", "43": "run"}}, {"name": "loop.ts", "code": "// ############ io.ts\ntype Task = () => void;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\ntype Start = (wake: Task) => void;\n\n// ############ loop.ts\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task) {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task) {\n    let pending: Task | undefined = resume;\n    let queued = false;\n    start(() => {\n      if (!pending || queued) return;\n      queued = true;\n      this.post(() => {\n        const task = pending;\n        pending = undefined;\n        task?.();\n      });\n    });\n    return () => { pending = undefined; };\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n\n// ############ parent.ts\nexport function cancelGroup(children: Task[]) {\n  for (const cancel of children) cancel();\n}\n", "checks": {"38": "group", "10": "post", "16": "start", "19": "wake", "25": "cancel", "31": "run"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
   const ink='#294d43',gray='#61766e',green='#126651',rust='#ab4214';
@@ -880,50 +901,53 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       T('B finishes at 2 ms. The thread is free when A’s data arrives.');
   }
 
-  let ready,done,pending,cancelled,message;
+  let count=2;
+  function capacity(){
+    choose('#scale',count);
+    const n=[1,10,100][count];
+    const rows=[
+      [T('One thread per wait'),T('{0} threads',n+1)],
+      [T('{0} callbacks',n),T('1 thread')]
+    ];
+    $('#capacity').innerHTML=rows.map(([label,v])=>'<div>'+label+'<strong>'+v+'</strong></div>').join('');
+  }
+
+  let ready,done,children,message;
   function reset(){
-    ready=['B'];
+    ready=['B','A1'];
     done=[];
-    pending='A';
-    cancelled=false;
-    message=()=>T('A is waiting for I/O. B can run now.');
+    children={A1:'queued',A2:'waiting'};
+    message=()=>T('B is independent. Cancelling A must leave B alone.');
     lab();
   }
   function wake(){
-    if(cancelled){
-      message=()=>T('Late data ignored. A cannot resume.');
-    }else if(pending){
-      ready.push(pending);
-      pending=null;
-      message=ready.length===2?
-        ()=>T('A joins the queue behind B. Waking A does not run it.'):
-        ()=>T('A is now ready. Run the next task to resume it.');
-    }else{
-      message=()=>T('That notification was already handled. A cannot enter the queue twice.');
-    }
+    if(children.A2==='waiting'){
+      ready.push('A2');
+      children.A2='queued';
+      message=()=>T('A2 joins the tail. Waking a child does not run it.');
+    }else message=children.A2==='cancelled'?
+      ()=>T('Late data ignored. A2 has been cancelled.'):
+      ()=>T('The notification was already handled. A2 cannot enter twice.');
     lab();
   }
   function runOne(){
-    if(!ready.length)return;
     const task=ready.shift();
-    if(cancelled&&task==='A'){
-      message=()=>T('The queue entry was consumed. The cancelled callback never ran.');
-      return lab();
+    if(!task)return;
+    if(children[task]==='cancelled'){
+      message=()=>T('Skipped {0}. Its queue slot remained, but its callback never ran.',task);
+    }else{
+      done.push(task);
+      if(task!=='B')children[task]='done';
+      message=()=>T('{0} ran. Cancellation cannot undo completed work.',task);
     }
-    done.push(task);
-    message=task==='A'?
-      ()=>T('B finished first. A resumed once, on the same thread.'):
-      cancelled?()=>T('B finished. A stays cancelled.'):
-      pending?()=>T('No task is ready. The loop can sleep until the data arrives.'):
-        ()=>T('B has finished. A is next.');
     lab();
   }
   function lab(){
-    function list(tasks){
-      return tasks.length?tasks.map(id=>'<b>'+id+'</b>').join(' → '):T('Empty');
-    }
-    $('#queue').innerHTML=list(ready.map(t=>t==='A'&&cancelled?'A ×':t));
-    $('#cancel').disabled=cancelled||done.includes('A');
+    const list=tasks=>tasks.length?tasks.map(id=>'<b>'+id+'</b>').join(' → '):T('Empty');
+    const labels={waiting:T('Waiting'),queued:T('Queued'),cancelled:T('Cancelled'),done:T('Done')};
+    $('#children').innerHTML=Object.entries(children).map(([id,status])=>'<b>'+id+' · '+labels[status]+'</b>').join('');
+    $('#queue').innerHTML=list(ready.map(t=>children[t]==='cancelled'?t+' ×':t));
+    $('#cancel').disabled=Object.values(children).every(s=>s==='done'||s==='cancelled');
     $('#done').innerHTML=list(done);
     $('#run').disabled=!ready.length;
     $('#reason').textContent=message();
@@ -931,18 +955,16 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   bind('#options',i=>{wait=i;story()});
   bind('#views',i=>{stage=i;views()});
   bind('#probe',i=>{longTask=i;probe()});
+  bind('#scale',i=>{count=i;capacity()});
   $('#wake').onclick=wake;
   $('#cancel').onclick=()=>{
-    cancelled=true;
-    pending=null;
-    message=ready.includes('A')?
-      ()=>T('A is still queued. Its slot will be skipped when the loop reaches it.'):
-      ()=>T('Cancelled before the data arrived. Signal completion to test a late event.');
+    for(const id in children)if(children[id]!=='done')children[id]='cancelled';
+    message=()=>T('Queued children will be skipped. Waiting children ignore late events. B is unaffected.');
     lab();
   };
   $('#run').onclick=runOne;
   $('#reset').onclick=reset;
-  function render(){story();views();probe();lab()}
+  function render(){story();views();capacity();probe();lab()}
   narrow.addEventListener('change',render);
   document.addEventListener('localechange',render);
   reset();

@@ -1,4 +1,7 @@
 #pragma once
+#include <map>
+#include <utility>
+#include <vector>
 #include <chrono>
 #include <functional>
 #include <string>
@@ -32,5 +35,14 @@ void observe(Context caller, std::string id, std::string name, Emit emit, Work w
         throw;
     }
     finish(false);
+}
+
+// ############ collector.hpp
+using Index = std::map<std::pair<std::string, std::string>, std::vector<Span>>;
+inline Index rebuild(const std::vector<Span>& spans) {
+    Index children;
+    for (const auto& span : spans)
+        children[{span.current.trace, span.parent}].push_back(span);
+    return children;
 }
 }
