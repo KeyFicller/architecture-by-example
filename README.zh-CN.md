@@ -10,9 +10,9 @@
 
 ### [01 · Shopify · 模块化单体](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-拿掉后台表单，买家还能结账吗？
+只改一个模块，为什么要重测整个系统？
 
-[![移除后台表单，打破依赖环，再改变两个功能的加载方式。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![同样修改商品目录，对比紧耦合单体、模块化单体和微服务的影响范围与部署边界。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">

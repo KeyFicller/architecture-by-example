@@ -302,7 +302,7 @@ h1,h2{text-wrap:balance}
 #step{font-weight:600;font-variant-numeric:tabular-nums}
 #restart{white-space:nowrap;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
 #restart:disabled{visibility:hidden}
-.note h2{font-size:23px;line-height:1.32;margin:0 0 10px}
+.note h3{font-size:23px;line-height:1.32;margin:0 0 10px}
 .note p{font-size:16px;line-height:1.65}
 .note strong{color:inherit;background:linear-gradient(transparent 54%,#fae0bf 54%)}
 .fail{color:#a53915}
@@ -351,7 +351,7 @@ h1,h2{text-wrap:balance}
 }
 @media(max-width:980px){
  .note{padding:17px;gap:12px}
- .note h2{font-size:20px}
+ .note h3{font-size:20px}
  .note p{font-size:15px}
 }
 @media(max-width:760px){
@@ -362,7 +362,7 @@ h1,h2{text-wrap:balance}
  #patternGraph .small,#patternGraph .band{font-size:15px}
  .note{border-left:none;border-top:1px solid var(--line);padding:12px 15px;gap:9px}
  .note>div[aria-live]{min-height:102px}
- .note h2{font-size:19px;margin-bottom:5px}
+ .note h3{font-size:19px;margin-bottom:5px}
  .note p{font-size:14px;line-height:1.55}
  .progress{font-size:13px}
  .stepper button{font-size:14px}
@@ -394,8 +394,9 @@ h1,h2{text-wrap:balance}
 #systemMap .boundary{font-size:18px;font-weight:bold;paint-order:stroke;stroke:#fffefa;stroke-width:7px;stroke-linejoin:round}
 #systemMap .tier{font-size:17px;fill:#48665c}
 #systemMap [role=button]{cursor:pointer;outline:none}
-#systemMap [role=button]:is(:hover,:focus-visible) .focusRing{stroke:#bd4b1b;stroke-width:2.4}
-#systemMap [role=button]:hover text{fill:#a23c15}
+#systemMap [role=button]:hover .focusRing{stroke:#406a61;stroke-width:1.7;stroke-dasharray:4 4}
+#systemMap [role=button]:focus-visible .focusRing{stroke:#bd4b1b;stroke-width:2.4}
+#systemMap [role=button]:hover text{fill:#143f35}
 #systemMap .muted{opacity:.43}
 #overview figcaption{border-top:1px solid var(--line);min-height:73px}
 #mapSummary{font-size:16px;line-height:1.55;color:#243d37}
@@ -447,12 +448,94 @@ h1,h2{text-wrap:balance}
  html{scroll-padding-top:100px}
 }
 @media(max-width:370px){
- .top nav:lang(en){font-size:11px;gap:3px}
+ .top nav:lang(en){font-size:11px;gap:2px}
  .note>div[aria-live]:lang(zh-CN){min-height:118px}
  #views button:lang(en){font-size:11.5px;padding-inline:1px}
 }
 @media(max-width:540px){
- #design h1:lang(zh-CN){text-wrap:wrap;word-break:keep-all;line-break:strict}
+ #design h1:lang(zh-CN){line-break:strict}
+}
+/* Each column keeps the same coordinates. The outer frames are deployable units. */
+#comparison{border:1px solid #c7d7ce;border-radius:12px;overflow:hidden;background:#fffefa}
+.changeBar,#changes,.key,#layouts button{display:flex;align-items:center}
+.changeBar{gap:10px;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+#changes{gap:4px;font-size:15px}
+#changes span{margin-right:6px;color:var(--sub)}
+#changes button{padding:5px 14px;border-radius:6px;color:#445b53;font-weight:600}
+#changes button[aria-pressed=true]{background:#174b40;color:white}
+#changes button[aria-pressed=false]{background:#edf2ed}
+.key{gap:18px;font-size:14px;color:#425b53}
+.key span:before{display:inline-block;content:"";width:13px;height:10px;vertical-align:middle;margin:0 6px 2px 0;border-radius:3px;border:1.6px solid #ac461b;background:#ffddba;transform:rotate(-4deg)}
+.key span+span:before{background:#ccebdc;border-color:#12624f;transform:rotate(4deg)}
+#layouts{display:grid;grid-template-columns:repeat(3,1fr);background:radial-gradient(#d8e1da .8px,transparent 1px) 0 0/19px 19px}
+#layouts button{position:relative;flex-direction:column;min-width:0;padding:12px 8px;gap:1px;font-size:15px;color:var(--sub);border-right:1px solid var(--line)}
+#layouts button:last-child{border:0}
+#layouts button:focus-visible{outline-offset:-5px}
+#layouts button:hover{filter:none;background-color:#edf5ef66}
+#layouts button[aria-pressed=true]{background-color:#e2f2e957;box-shadow:inset 0 3px #176756}
+#layouts b{color:var(--ink);font-size:19px;line-height:1.45}
+#layouts button[aria-pressed=true] b{color:var(--teal)}
+.mini{display:block;width:100%;margin:3px 0}
+.mini svg{display:block;width:100%;max-height:clamp(192px,27vh,244px);overflow:visible}
+.mini text{font:bold 17px var(--hand);text-anchor:middle}
+.scope{font-weight:650;color:#213e39;font-size:17px}
+#insight{align-content:center;border-top:1px solid var(--line);padding:13px 19px;font-size:16px;line-height:1.6;color:#263f38;min-height:78px}
+#insight strong{margin-right:.35em}
+#design .answer{max-width:1000px;font-size:clamp(16px,1.47vw,19px)}
+#design .model{margin-top:8px}
+#design h1 span{display:inline-block}
+#experiment:focus,#mechanism:focus{outline:none}
+#mechanism .lead{max-width:none}
+@media(prefers-reduced-motion:no-preference){
+ .mini .affected{animation:markImpact .35s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes markImpact{from{opacity:.22}to{opacity:1}}
+}
+@media(max-width:960px){
+ #layouts b{font-size:17px}
+ #layouts button{font-size:14px;padding-inline:5px}
+ .scope{font-size:15px}
+ .key{gap:10px;font-size:13px}
+ #insight{font-size:15px}
+}
+@media(max-width:760px){
+ #design .answer{font-size:15px;line-height:1.6}
+ #design h1{font-size:clamp(24px,6.3vw,32px)}
+ #design h1:lang(zh-CN){word-break:keep-all;text-wrap:balance}
+ .changeBar{padding:9px 12px;flex-wrap:wrap;gap:7px}
+ #changes{font-size:14px}
+ #changes button{padding:5px 10px}
+ .key{font-size:12px}
+ #layouts{grid-template-columns:1fr;position:relative;--height:212px;padding:8px 0}
+ #layouts button{border:0;padding:8px 5px 8px 13px;width:46%;min-height:calc(var(--height)/3);align-items:flex-start;position:static;text-align:left}
+ #layouts button[aria-pressed=true]{box-shadow:inset 3px 0 #176756;background:#e5f3ea}
+ #layouts b{font-size:15px}
+ #layouts button,.scope{font-size:13px;line-height:1.45}
+ .mini{display:none;position:absolute;right:1%;top:50%;transform:translateY(-50%);width:52%;margin:0;pointer-events:none}
+ #layouts button[aria-pressed=true] .mini{display:block}
+ .mini svg{max-height:225px}
+ .mini text{font-size:18px}
+ #insight{font-size:14px;padding:10px 12px;min-height:84px}
+}
+@media(max-width:490px){
+ .changeBar{justify-content:center;padding:8px}
+ #layouts{grid-template-columns:repeat(3,1fr);padding:0}
+ #layouts button{padding:7px 1px 9px;align-items:center;width:auto;min-height:0;text-align:center}
+ #layouts button[aria-pressed=true]{box-shadow:inset 0 3px #176756;background:linear-gradient(#e5f3ea 0 42px,transparent 42px)}
+ #layouts b{font-size:14px;line-height:1.35;display:flex;align-items:center;justify-content:center;height:38px;margin-bottom:clamp(188px,53vw,232px)}
+ #layouts b:lang(en){font-size:13px}
+ .mini{top:45px;width:98%;right:1%;height:clamp(188px,53vw,232px);transform:none}
+ .mini svg{height:100%;max-height:none}
+ .mini text{font-size:18px}
+ #layouts button,.scope{font-size:12px}
+ #layouts button:lang(en){font-size:11px}
+ #layouts button:lang(en) span:last-child{line-height:1.4}
+}
+@media(max-width:370px){
+ #layouts b{font-size:13px}
+ #changes{font-size:13px}
+ #changes button{padding-inline:7px}
+ #design .answer{font-size:14px}
+ #design h1:lang(zh-CN){font-size:22px}
 }
 </style>
 </head>
@@ -465,33 +548,35 @@ h1,h2{text-wrap:balance}
 <div class="top">
 <a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
-<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Experiment</a><a href="#principle" data-i18n>Boundaries</a><a href="#experiment" data-i18n>Verification</a><a href="#rule" data-i18n>Algorithm</a><a href="#full-code" data-i18n>Code</a></nav>
+<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Map</a><a href="#principle" data-i18n>Boundaries</a><a href="#mechanism" data-i18n>Lab</a><a href="#experiment" data-i18n>Checks</a><a href="#rule" data-i18n>Logic</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
 <div class="tag" data-i18n>01 · Shopify <i></i> Modular monolith</div>
-<h1 data-i18n>Can buyers check out without the admin forms?</h1>
-<p class="answer" data-i18n>Buyers need the saved settings. Only merchants use the form that edits them.</p>
-<figure id="pattern">
-<div id="patternGraph"></div>
-<figcaption class="note">
-<div class="progress"><span id="step"></span><button id="restart" data-i18n>Start over</button></div>
-<div aria-live="polite" aria-atomic="true">
-<h2 id="question"></h2>
-<p id="why"></p>
+<h1 data-i18n>Why retest the whole system for one change?</h1>
+<p class="answer" data-i18n>Shopify’s goal was to <strong>test packages separately and deploy them together.</strong> Packages declare their dependencies so teams can trace who relies on changed code.</p>
+<figure id="comparison">
+<div class="changeBar">
+<div id="changes" role="group" aria-label="Change an interface" data-i18n="aria-label">
+<span data-i18n>Change</span>
+<button data-change="catalog" aria-pressed="true" data-i18n>Catalog</button>
+<button data-change="shop" aria-pressed="false" data-i18n>Shared shop data</button>
 </div>
-<div class="stepper">
-<button id="prev">←</button>
-<button id="nextStep"></button>
+<div class="key"><span data-i18n>Changed</span><span data-i18n>May be affected</span></div>
 </div>
-</figcaption>
+<div id="layouts" role="group" aria-label="Compare architectures" data-i18n="aria-label">
+<button aria-pressed="false"><b data-i18n>Coupled monolith</b><span class="mini"></span><span class="scope"></span><span data-i18n>One deployment</span></button>
+<button aria-pressed="true"><b data-i18n>Modular monolith</b><span class="mini"></span><span class="scope"></span><span data-i18n>One deployment</span></button>
+<button aria-pressed="false"><b data-i18n>Microservices</b><span class="mini"></span><span class="scope"></span><span data-i18n>Five deployments</span></button>
+</div>
+<figcaption id="insight" aria-live="polite" aria-atomic="true"></figcaption>
 </figure>
-<p class="model" data-i18n>Teaching model based on Shopify’s Checkouts example. Arrows show key dependencies. The failure is simulated.</p>
+<p class="model" data-i18n>In this model, arrows point to dependencies. To plan regression tests, also check shared data and runtime calls.</p>
 </section>
 <section id="principle" tabindex="-1">
-<h2 data-i18n>Where does a module end?</h2>
-<p class="lead" data-i18n>Which team owns the code? What must load together? What ships together? <strong>Each question draws a different boundary.</strong></p>
+<h2 data-i18n>What did Shopify actually split?</h2>
+<p class="lead" data-i18n>Shopify’s <a href="https://shopify.engineering/shopify-monolith">2020 retrospective</a> described over 2.8 million lines of Ruby. How could a team change one feature without understanding it all? Shopify grouped code into <strong>components by business domain</strong> and split those into <strong>packages by what runs together</strong>. The application assembles them at startup.</p>
 <figure id="overview">
 <div class="mapToolbar">
 <div id="views" role="group" aria-label="Architecture view" data-i18n="aria-label">
@@ -507,12 +592,31 @@ h1,h2{text-wrap:balance}
 <button id="advanceView"></button>
 </figcaption>
 </figure>
-<p class="model" data-i18n>Select a feature to isolate it. Select the app entry to load the entire model. Package names and connections are illustrative.</p>
+<p class="model" data-i18n>The full model shows ten packages. Select a lower package to trace its callers or a feature to see what it loads.</p>
 <h3 class="after" data-i18n>Why keep a single deployment?</h3>
 <p data-i18n>Shopify wanted to <a href="https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity">reduce the code a team had to understand</a> without operating a separate service for each component. Checkout can call Inventory in the same process. Splitting them into services would put a network call on that path and require coordinating API versions.</p>
 <p class="choiceText" data-i18n><strong>The trade-off is release independence.</strong> A team can change and test inventory on its own, but releasing or rolling it back still means deploying a version of the whole application. An independent service would give that team its own release schedule.</p>
 </section>
-<section id="experiment">
+<section id="mechanism" tabindex="-1">
+<h2 data-i18n>Can buyers check out without the admin forms?</h2>
+<p class="lead" data-i18n>Read the graph in the other direction. Start from checkout and follow its dependencies. Buyers read the saved settings. Do they need the form that edits them?</p>
+<figure id="pattern">
+<div id="patternGraph"></div>
+<figcaption class="note">
+<div class="progress"><span id="step"></span><button id="restart" data-i18n>Start over</button></div>
+<div aria-live="polite" aria-atomic="true">
+<h3 id="question"></h3>
+<p id="why"></p>
+</div>
+<div class="stepper">
+<button id="prev">←</button>
+<button id="nextStep"></button>
+</div>
+</figcaption>
+</figure>
+<p class="model" data-i18n>Teaching model based on Shopify’s Checkouts example. Arrows show key dependencies. The failure is simulated.</p>
+</section>
+<section id="experiment" tabindex="-1">
 <h2 data-i18n>Can a clean dependency graph still fail at startup?</h2>
 <p class="lead" data-i18n>Keep the forms out of the test. Switch Shop from importing forms directly to loading them by name. Which check still catches the dependency?</p>
 <div id="lab">
@@ -535,8 +639,9 @@ h1,h2{text-wrap:balance}
 <p id="reason"></p>
 </div>
 </div>
-<h3 class="after" data-i18n>What Shopify actually isolated</h3>
-<p data-i18n>Shopify used Checkouts to explain why <a href="https://shopify.engineering/a-packwerk-retrospective">a domain can contain several packages</a>. The team tested isolation on <strong>Platform Essentials</strong>, a base package intended to have no dependencies.</p>
+<h3 class="after" data-i18n>How Shopify caught new dependencies</h3>
+<p data-i18n>Shopify used <a href="https://shopify.engineering/a-packwerk-retrospective">Packwerk</a> to check code against declared package dependencies. Teams could record existing violations and block new ones. Even a public API can introduce a forbidden dependency.</p>
+<p class="choiceText" data-i18n>Shopify used Checkouts to explain why <a href="https://shopify.engineering/a-packwerk-retrospective">a domain can contain several packages</a>. The team tested isolation on <strong>Platform Essentials</strong>, a base package intended to have no dependencies.</p>
 <p class="choiceText" data-i18n>Packwerk reported zero violations. Startup still failed because initializers loaded business code. Moving that setup into the relevant engines fixed startup. Isolated tests exposed more dependencies. It took months to get one package passing in CI.</p>
 </section>
 <section id="rule">
@@ -628,11 +733,11 @@ const translate = (() => {
     "01 · Shopify <i><\/i> Modular monolith": "01 · Shopify <i><\/i> 模块化单体",
     "Admin forms": "后台表单",
     "Inventory": "库存",
-    "Shop identity": "店铺身份",
+    "Shop identity": "店铺信息",
     "How does a shop notify a feature it never imports?": "店铺不引用设置页，改名后怎么通知它？",
     "The application connects both sides at startup. Shop calls a supplied function. Only the application knows that the function refreshes the settings page. The trade-off is that readers must look at the wiring to find the receiver.": "应用入口负责把两端接起来。店铺改名后调用传入的函数，只有入口知道这个函数会刷新商家设置。代价是读代码时，得回到入口才能找到接收方。",
     "<b>Algorithm 1<\/b> Invert a dependency": "<b>算法 1<\/b> 控制反转",
-    "Start with the buyer package. Follow its declared dependencies to Inventory and Shop. Check direct references, then boot with only those three packages. An attempt to load admin forms must fail.": "从买家结账包出发，沿声明的依赖找到库存和店铺身份。先检查跨包引用，再只用这三个包启动测试。若启动过程尝试加载后台表单，测试就会失败。",
+    "Start with the buyer package. Follow its declared dependencies to Inventory and Shop. Check direct references, then boot with only those three packages. An attempt to load admin forms must fail.": "从买家结账包出发，沿声明的依赖找到库存和店铺信息。先检查跨包引用，再只用这三个包启动测试。若启动过程尝试加载后台表单，测试就会失败。",
     "Support": "业务支撑",
     "Foundation": "基础层",
     "Refresh UI": "刷新界面",
@@ -640,7 +745,6 @@ const translate = (() => {
     "Settings": "商家设置",
     "Static check passed": "静态检查通过",
     "<b>Algorithm 2<\/b> Verify a package boundary": "<b>算法 2<\/b> 验证包边界",
-    "Experiment": "实验",
     "Architecture view": "架构视角",
     "Organization": "组织边界",
     "Dependencies": "依赖边界",
@@ -655,7 +759,7 @@ const translate = (() => {
     "Pricing": "定价规则",
     "Platform utilities": "平台工具",
     "Shopify Core · one deployment": "Shopify Core · 统一部署",
-    "One deployment": "统一构建与部署",
+    "One deployment": "1 个部署单元",
     "Start the whole application": "启动完整应用",
     "App entry · wire features": "应用入口 · 组装各功能",
     "Features": "功能包",
@@ -663,13 +767,10 @@ const translate = (() => {
     "Products component": "商品组件",
     "Run {0} alone": "单独运行{0}",
     "Which code belongs together?": "哪些代码归同一个团队维护？",
-    "Which way can dependencies point?": "哪些包可以依赖哪些包？",
     "<strong>{0} · {1} packages.<\/strong> The test also loads {2}. All packages still ship together.": "<strong>{0} · 共 {1} 个包。<\/strong>单独测试还需要{2}。发布时，所有包仍一起上线。",
-    "Show dependencies →": "看依赖方向 →",
     "This sample implements the checkout side of the map, up to the stock check. At startup, <code>app<\/code> connects inventory lookups to buyer checkout and shop changes to the settings UI.": "样板实现总图左侧的结账组件。应用入口 <code>app<\/code> 把库存查询接到买家结账，把店铺改名通知接到商家设置页。",
     "To test buyer checkout in isolation, load only <code>checkout/buyer<\/code>, <code>inventory<\/code> and <code>shop<\/code>. Supply a stock lookup and UI refresh callback. The checker expects an acyclic manifest, resolved references and an isolated test runner.": "单独测试结账前的库存检查，只需 <code>checkout/buyer<\/code>、<code>inventory<\/code> 和 <code>shop<\/code>。库存查询和界面刷新由项目接入。边界检查器需要无环依赖清单、解析后的引用和隔离测试环境。",
     "Can buyers check out without the admin forms?": "拿掉后台表单，买家还能结账吗？",
-    "Buyers need the saved settings. Only merchants use the form that edits them.": "买家结账要读取已保存的设置。只有商家修改设置时，才会用到后台表单。",
     "Checkout team": "结账团队",
     "One package loads both features": "同一个包，两个功能一起加载",
     "One package": "一个包",
@@ -683,28 +784,22 @@ const translate = (() => {
     "Checkout still fails": "结账还是启动不了",
     "Checkout starts": "结账启动成功",
     "Checkout imports Inventory. The test removed a required package.": "结账直接依赖库存。这次移除了必需的包。",
-    "Both Inventory and checkout need Shop identity. The test removed a required package.": "库存和买家结账都依赖店铺身份。这次移除了必需的包。",
+    "Both Inventory and checkout need Shop identity. The test removed a required package.": "库存和买家结账都依赖店铺信息。这次移除了必需的包。",
     "The initializer loads the forms by name. Static analysis missed it. Move that setup into the admin package.": "初始化脚本按名称加载了表单，静态检查没看到这条依赖。把这段初始化逻辑移回后台包即可。",
-    "Checkout starts with Inventory and Shop identity. The admin forms are absent.": "结账只加载库存和店铺身份。即使没有后台表单也能启动。",
+    "Checkout starts with Inventory and Shop identity. The admin forms are absent.": "结账只加载库存和店铺信息。即使没有后台表单也能启动。",
     "Boundaries": "三种边界",
-    "Verification": "验证",
     "Start over": "重来",
     "Teaching model based on Shopify’s Checkouts example. Arrows show key dependencies. The failure is simulated.": "根据 Shopify 的结账案例设计的教学实验。箭头指向依赖的代码，故障为模拟。",
-    "Which team owns the code? What must load together? What ships together? <strong>Each question draws a different boundary.<\/strong>": "谁负责维护？启动时需要哪些代码？上线时一起发布什么？<strong>这三条边界可以各不相同。<\/strong>",
-    "Select a feature to isolate it. Select the app entry to load the entire model. Package names and connections are illustrative.": "点上排功能可以单独测试，点应用入口可以完整启动。图中包名和连线为教学示例。",
     "Can a clean dependency graph still fail at startup?": "依赖检查通过了，怎么还会启动失败？",
     "Leave out": "移除",
-    "What Shopify actually isolated": "Shopify 到底隔离了什么？",
     "Shopify used Checkouts to explain why <a href=\"https://shopify.engineering/a-packwerk-retrospective\">a domain can contain several packages<\/a>. The team tested isolation on <strong>Platform Essentials<\/strong>, a base package intended to have no dependencies.": "Shopify 用结账说明<a href=\"https://shopify.engineering/a-packwerk-retrospective\">一个业务组件为什么可以包含多个包<\/a>。团队实际拿来验证隔离的是基础包 <strong>Platform Essentials<\/strong>，按设计，它应该不依赖任何业务代码。",
     "Packwerk reported zero violations. Startup still failed because initializers loaded business code. Moving that setup into the relevant engines fixed startup. Isolated tests exposed more dependencies. It took months to get one package passing in CI.": "Packwerk 报告零违规，启动却失败了。初始化脚本仍在加载业务代码。团队把这些初始化逻辑移回各自的模块后，应用能启动了，隔离测试又暴露了更多依赖。光让这一个包在持续集成中独立通过测试，就花了几个月。",
     "Shopify found <a href=\"https://shopify.engineering/shopify-monolith\">cycles even between public APIs<\/a>. In the model, moving one call out of Shop breaks the cycle.": "Shopify 发现，即使组件只通过公开接口调用，<a href=\"https://shopify.engineering/shopify-monolith\">依赖依然会成环<\/a>。在开头的实验中，把刷新设置页的调用移出店铺模块，就能断开那个环。",
     "Deployment": "部署边界",
     "What ships in the same release?": "哪些包随同一个版本发布？",
     "<strong>Ownership follows the domain.<\/strong> One team maintains both checkout features, even though each can start separately.": "<strong>组织按业务划分。<\/strong>买家结账和商家设置各自都能单独启动，却由同一个结账团队维护。",
-    "<strong>Dependencies cross team boundaries.<\/strong> Store settings and the product editor both use admin forms. Buyer checkout shares a team with settings but never needs those forms.": "<strong>依赖会跨过团队边界。<\/strong>商家设置和隔壁团队的商品编辑都用后台表单。同一团队的买家结账反而用不到。",
     "<strong>One release · {0} packages.<\/strong> The app wires up all four features. Select one to see how little its test needs.": "<strong>一个版本，共 {0} 个包。<\/strong>应用入口组装四个功能。点一个功能，看看单独测试它要加载哪些包。",
     "Load all packages →": "看部署边界 →",
-    "Check isolation ↓": "验证隔离效果 ↓",
     "One domain, one package?": "一个业务域，一个包？",
     "The checkout team puts both features in one package. Only the settings editor uses forms. Try starting checkout without them.": "结账团队把两个功能放在同一个包里。看图，只有商家设置用到了表单。现在移除表单，只启动买家结账。",
     "Shop imports Settings to refresh the screen after a rename. That pulls forms into checkout via Inventory. Let the app wire up the refresh instead.": "库存依赖店铺。店铺为了在改名后刷新界面，又引用了设置页。顺着红线，结账就间接依赖了表单。试着把刷新逻辑移到应用入口。",
@@ -712,8 +807,6 @@ const translate = (() => {
     "Split and retry →": "拆成两个包，再试一次 →",
     "No arrow leads from checkout to the forms. Look at the orange box. <strong>The package starts both features<\/strong>, so the editor still tries to load the forms.": "顺着箭头，结账已经走不到表单了。再看橙色框。<strong>这个包启动时会初始化两个功能<\/strong>，设置页仍然要加载表单。",
     "Every arrow stayed in place. We changed only what loads together. <strong>One team can own two packages<\/strong> and ship them in one release.": "一条依赖箭头都没改，只改变了哪些代码一起加载。<strong>一个团队可以维护两个包<\/strong>，分别测试，一起发布。",
-    "Where does a module end?": "模块的边界，应该画在哪？",
-    "See the boundaries ↓": "看三种边界 ↓",
     "Merge again": "合回一个包",
     "Shop initialization": "店铺初始化",
     "Skip forms": "不加载表单",
@@ -723,7 +816,48 @@ const translate = (() => {
     "Shop imports forms without declaring them. The static check catches the reference.": "店铺直接引用了表单，却没有声明这条依赖。静态检查就能发现它。",
     "Keep the forms out of the test. Switch Shop from importing forms directly to loading them by name. Which check still catches the dependency?": "拿掉后台表单后，让店铺模块先直接引用表单，再改成按名称加载。哪项检查还能发现这条依赖？",
     "What does this test load?": "单独测试要加载哪些包？",
-    "Same arrows": "依赖关系不变"
+    "Same arrows": "依赖关系不变",
+    "Why retest the whole system for one change?": "只改一个模块，<span>为什么要重测整个系统？<\/span>",
+    "Change an interface": "选择要修改的接口",
+    "Change": "改动接口",
+    "Shared shop data": "店铺信息",
+    "Changed": "改动处",
+    "May be affected": "可能受影响",
+    "Compare architectures": "对比三种架构",
+    "Coupled monolith": "紧耦合单体",
+    "Modular monolith": "模块化单体",
+    "Microservices": "微服务",
+    "Five deployments": "5 个部署单元",
+    "Edit product": "商品编辑",
+    "Shop data": "店铺信息",
+    "Check {0} of {1}": "检查 {0} / {1} 个模块",
+    "What did Shopify actually split?": "Shopify 到底拆分了什么？",
+    "<strong>Same dependencies, separate releases.<\/strong> Splitting the five modules into services leaves the same two to check. The dashed calls now cross the network.": "<strong>改成五个独立服务，仍要检查同样的两处。<\/strong>各服务可以独立发布，代价是虚线所示的调用要经过网络。",
+    "<strong>Both branches use shop data.<\/strong> A change to its contract can reach every module, even without the extra call to the catalog.": "<strong>两条业务路径都用到店铺信息。<\/strong>即使去掉店铺对目录的反向引用，店铺接口的变化也可能影响所有模块。",
+    "<strong>Some changes really are system-wide.<\/strong> Both branches depend on shop data. Removing the cycle cannot remove a dependency the features actually need.": "<strong>这次，五个模块都要检查。<\/strong>两条业务路径确实都需要店铺信息。即使消除了循环依赖，共享接口的变化仍会影响两边。",
+    "<strong>Deployment boundaries cannot protect a shared contract.<\/strong> All five services may need checking. They can deploy separately if their versions remain compatible.": "<strong>独立部署也隔不开共享接口的变化。<\/strong>五个服务都可能受到影响。要分别上线，还得保证新旧版本的接口兼容。",
+    "Try removing the forms ↓": "试着移除后台表单 ↓",
+    "Check startup ↓": "验证启动依赖 ↓",
+    "Shopify used <a href=\"https://shopify.engineering/a-packwerk-retrospective\">Packwerk<\/a> to check code against declared package dependencies. Teams could record existing violations and block new ones. Even a public API can introduce a forbidden dependency.": "Shopify 用 <a href=\"https://shopify.engineering/a-packwerk-retrospective\">Packwerk<\/a> 对照包的依赖声明检查代码。团队可以先记录已有违规，在持续集成中拦住新增违规。一个接口即使公开，也不代表所有包都可以调用它。",
+    "<strong>One fewer dependency, three fewer modules to check.<\/strong> Shop data no longer calls the catalog. Only the catalog and its editor remain in scope. Five separate services would give the same result.": "<strong>少一条依赖，少查三个模块。<\/strong>去掉店铺对商品目录的反向引用，改目录就只牵涉目录和编辑页。再拆成五个服务，检查范围还是这两处。",
+    "<strong>One call pulls checkout into the change.<\/strong> Shop data uses the catalog to format a label. Inventory uses shop data, and checkout uses inventory. Move that formatting to the product editor to break the cycle.": "<strong>为什么改目录还要查结账？<\/strong>店铺为了生成展示文案去调用目录。库存依赖店铺，结账又依赖库存。把这段逻辑移回商品编辑页，就能断开红色箭头。",
+    "In this model, arrows point to dependencies. To plan regression tests, also check shared data and runtime calls.": "教学模型中，箭头指向被依赖的模块。确定回归测试范围时，还要检查共享数据和运行时调用。",
+    "Read the graph in the other direction. Start from checkout and follow its dependencies. Buyers read the saved settings. Do they need the form that edits them?": "反向看依赖，能查出改动会影响谁。正向看依赖，能查出运行一个功能需要什么。买家只读取已保存的设置，为什么要加载编辑设置的表单？",
+    "Lab": "实验",
+    "Checks": "验证",
+    "Logic": "算法",
+    "Map": "架构",
+    "The full model shows ten packages. Select a lower package to trace its callers or a feature to see what it loads.": "展开到十个包。点下方的包反查受影响的功能，点上排功能查看它启动时需要的包。",
+    "If {0} changes, what needs checking?": "改了{0}，要检查哪些功能？",
+    "<strong>{0} · {1} of {2} packages.<\/strong> Follow arrows backward to find the features to check. {3}": "<strong>改动{0}，涉及 {1} / {2} 个包。<\/strong>逆着箭头找到可能受影响的功能。{3}",
+    "Trace a change →": "反查影响范围 →",
+    "Shopify’s <a href=\"https://shopify.engineering/shopify-monolith\">2020 retrospective<\/a> described over 2.8 million lines of Ruby. How could a team change one feature without understanding it all? Shopify grouped code into <strong>components by business domain<\/strong> and split those into <strong>packages by what runs together<\/strong>. The application assembles them at startup.": "据 Shopify 的<a href=\"https://shopify.engineering/shopify-monolith\">2020 年复盘<\/a>，当时的单体已有超过 280 万行 Ruby 代码。开发者怎么才能只理解手头这部分？Shopify 先<strong>按业务划分组件<\/strong>，让团队各自维护。后来又在组件内<strong>按运行需要拆包<\/strong>，由应用入口统一组装。",
+    "Trace a change to {0}": "反查{0}的影响范围",
+    "Two teams share these forms. Buyer checkout does not use them.": "两个团队共用表单，同属结账团队的买家结账却用不到它。",
+    "Features to review include {0}.": "需要检查的功能包括{0}。",
+    "Shopify’s goal was to <strong>test packages separately and deploy them together.<\/strong> Packages declare their dependencies so teams can trace who relies on changed code.": "Shopify 的模块化单体追求<strong>分开测试，统一部署<\/strong>。每个包声明自己依赖谁，改动时就能反查哪些功能可能受影响。",
+    "The full graph includes price preview, which also uses the catalog.": "完整图里除了商品编辑，还要检查价格预览。",
+    "How Shopify caught new dependencies": "Shopify 如何防止依赖重新纠缠？"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -853,19 +987,115 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     return active;
   }
 
+  // Follow references backward from a changed package. The distance also
+  // gives the animation order. A cycle never visits the same package twice.
+  function impact(graph,changed){
+    const callers=Object.fromEntries(Object.keys(graph).map(id=>[id,[]]));
+    for(const [id,targets] of Object.entries(graph)){
+      for(const target of targets)callers[target].push(id);
+    }
+    const depth=new Map([[changed,0]]);
+    for(const [id,level] of depth){
+      for(const caller of callers[id])if(!depth.has(caller))depth.set(caller,level+1);
+    }
+    return depth;
+  }
+
+  function initComparison(){
+    const T=translate, layouts=$$('#layouts button'), changes=$$('#changes button');
+    const points={buyer:[80,40],editor:[250,40],stock:[80,127],catalog:[250,127],shop:[165,218]};
+    const ids=Object.keys(points);
+    let selected=1, changed='catalog';
+
+    // Compare the same slice in all three drawings. The coupled design
+    // adds a single reference. Deployment alone never changes the graph.
+    function project(coupled){
+      const graph=Object.fromEntries(ids.map(id=>[id,deps[id].filter(to=>points[to])]));
+      if(coupled)graph.shop.push('catalog');
+      const edges=ids.flatMap(from=>graph[from]
+        .filter(to=>!(from==='buyer'&&to==='shop'))
+        .map(to=>[from,to]));
+      return {edges,depth:impact(graph,changed)};
+    }
+
+    function diagram(index,model,names){
+      const distributed=index===2;
+      const path=(d,color,width=2,extra='')=>`<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" fill="none" ${extra}/>`;
+      const frame=(x,y,w,h)=>path(`M${x+8} ${y}q${w*.5} -2 ${w-16} 0q9 0 8 9l1 ${h-18}q0 10 -9 9q${-w*.5} 2 ${16-w} 0q-9 0 -8 -10l-1 ${19-h}q0 -10 9 -9z`,'#546861',1.7);
+      let svg='<svg viewBox="0 0 330 258" aria-hidden="true">';
+      if(distributed){
+        for(const [x,y] of Object.values(points))svg+=frame(x-72,y-30,144,60);
+      }else svg+=frame(6,6,318,246);
+      for(const [from,to] of model.edges){
+        const [x,y]=points[from], [tx,ty]=points[to];
+        const back=from==='shop', diag=to==='shop';
+        const onPath=model.depth.get(from)===model.depth.get(to)+1;
+        const color=back?'#ae4318':onPath?'#11634d':'#7d9389';
+        const gap=distributed?32:23;
+        const X=diag?tx+Math.sign(x-tx)*41:tx,Y=ty-gap;
+        const line=back?'M227 218 Q309 214 309 176 Q309 161 287 151':
+          diag?`M${x} ${y+gap} Q${x+Math.sign(tx-x)*4} ${Y-14} ${X} ${Y}`:
+          `M${x} ${y+gap}q2 10 0 ${Y-y-gap}`;
+        const tip=back?'M297 150l-10 1 5 9':
+          diag?`M${X-Math.sign(tx-x)*10} ${Y+2}l${Math.sign(tx-x)*10} -2 ${-Math.sign(tx-x)*4} -9`:`M${X-6} ${Y-8}l6 8 6 -8`;
+        svg+=path(line,color,onPath?2.8:2,distributed?'stroke-dasharray="4 4"':'')+path(tip,color);
+      }
+      ids.forEach((id,i)=>{
+        const [x,y]=points[id], hit=changed===id, active=model.depth.has(id);
+        const stroke=hit?'#a23c10':active?'#11634d':'#64776f';
+        const fill=hit?'#ffe0c1':active?'#d3efdf':'#fafbf7';
+        const timing=active&&!hit?`class="affected" style="--delay:${model.depth.get(id)*100}ms"`:'';
+        svg+=`<g ${timing} data-unit="${id}" data-affected="${active}">`+
+          sketchBox(150+index*5+i,x,y,123,40,stroke,fill,active,hit)+
+          `<text x="${x}" y="${y+6}" fill="${stroke}">${names[id]}</text></g>`;
+      });
+      return svg+'</svg>';
+    }
+
+    function render(){
+      const names={buyer:T('Checkout'),editor:T('Edit product'),stock:T('Inventory'),catalog:T('Catalog'),shop:T('Shop data')};
+      const coupled=project(true),modular=project(false);
+      changes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.change===changed)));
+      layouts.forEach((button,i)=>{
+        const graph=i===0?coupled:modular;
+        button.setAttribute('aria-pressed',String(i===selected));
+        const mini=button.querySelector('.mini');
+        mini.innerHTML=diagram(i,graph,names);
+        mini.setAttribute('role','img');
+        mini.setAttribute('aria-label',graph.edges.map(([a,b])=>names[a]+' → '+names[b]).join(', '));
+        button.querySelector('.scope').textContent=T('Check {0} of {1}',graph.depth.size,ids.length);
+      });
+      const catalog=[
+        T('<strong>One call pulls checkout into the change.</strong> Shop data uses the catalog to format a label. Inventory uses shop data, and checkout uses inventory. Move that formatting to the product editor to break the cycle.'),
+        T('<strong>One fewer dependency, three fewer modules to check.</strong> Shop data no longer calls the catalog. Only the catalog and its editor remain in scope. Five separate services would give the same result.'),
+        T('<strong>Same dependencies, separate releases.</strong> Splitting the five modules into services leaves the same two to check. The dashed calls now cross the network.')
+      ];
+      const shared=[
+        T('<strong>Both branches use shop data.</strong> A change to its contract can reach every module, even without the extra call to the catalog.'),
+        T('<strong>Some changes really are system-wide.</strong> Both branches depend on shop data. Removing the cycle cannot remove a dependency the features actually need.'),
+        T('<strong>Deployment boundaries cannot protect a shared contract.</strong> All five services may need checking. They can deploy separately if their versions remain compatible.')
+      ];
+      $('#insight').innerHTML=(changed==='catalog'?catalog:shared)[selected];
+    }
+    changes.forEach(b=>b.onclick=()=>{changed=b.dataset.change;render();document.dispatchEvent(new Event('changeexample'))});
+    layouts.forEach((b,i)=>b.onclick=()=>{selected=i;render()});
+    document.addEventListener('localechange',render);
+    render();
+  }
+
   // A single layout serves all three views. Only the overlays and selected
   // dependency closure change. The deployment boundary stays in place.
   function initOverview(){
     const T=translate, views=$$('#views button');
     const narrow=matchMedia('(max-width:760px)');
     const teal='#106453', amber='#a24117', ink='#233f39', gray='#61786e';
-    let view=0, feature='app';
+    let view=0, feature='app', changed='catalog';
     const entries=['buyer','settings','editor','preview'];
     const support=['stock','forms','catalog','price'];
     const foundation=['shop','platform'];
 
     function render(refocus=false){
-      const mobile=narrow.matches, org=view===0, runtime=view===2;
+      const mobile=narrow.matches, org=view===0, tracing=view===1, runtime=view===2;
       const names={
         buyer:T('Buyer checkout'),settings:T('Store settings'),
         editor:T('Product editor'),preview:T('Price preview'),
@@ -874,7 +1104,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
         shop:T('Shop identity'),platform:T('Platform utilities')
       };
       const full=runtime&&feature==='app';
-      const active=reachable(deps,full?entries:runtime?[feature]:[]);
+      const active=tracing?impact(deps,changed):reachable(deps,full?entries:runtime?[feature]:[]);
       const w=mobile?404:1000, h=mobile?369:417;
       const x=mobile?[60,153,251,344]:[227,433,651,857];
       const middle=(x[1]+x[2])/2, groups=[(x[0]+x[1])/2,(x[2]+x[3])/2];
@@ -897,7 +1127,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       svg+=label(mobile?81:105,24,'Shopify Core',ink,'boundary');
       svg+=label(w-(mobile?86:123),24,T('One deployment'),ink,'boundary');
       const rootY=mobile?56:58;
-      const muted=runtime&&!full?' class="muted"':'';
+      const muted=!org&&!full?' class="muted"':'';
       const rootWidth=mobile?222:329;
       svg+=`<g role="button" tabindex="0" data-entry="app" aria-pressed="${full}" aria-label="${T('Start the whole application')}"${muted}>`
           +sketchBox(61,middle,rootY,rootWidth,39,amber,'#fff0df',true,full)
@@ -916,7 +1146,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
         svg+='<g'+(runtime&&!active.has(entries[i*2])&&!active.has(entries[i*2+1])?' class="muted"':'')+'>';
         const from=middle+(i?1:-1)*(mobile?79:114);
         const to=cx+(i?1:-1)*(mobile?0:48);
-        svg+=arrow(from,rootY+22,to,top-10,org||full?amber:runtime?'#d1ddd6':gray);
+        svg+=arrow(from,rootY+22,to,top-10,org||full?amber:'#d1ddd6');
         svg+=`<rect x="${cx-width/2}" y="${top}" width="${width}" height="${height}" rx="11" stroke="${color}" stroke-width="${org?2.3:1.6}" stroke-dasharray="7 5" fill="${fill}"/>`;
         svg+=label(cx,top+5,groupText[i],color,'boundary')+'</g>';
       });
@@ -928,43 +1158,47 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       }
       for(const [from,targets] of Object.entries(deps)){
         const a=coords[from];
-        const faint=runtime&&!active.has(from);
+        const faint=!org&&!active.has(from);
         for(const to of targets){
           if(to==='shop'&&entries.includes(from))continue;
           const b=coords[to];
           const direction=Math.sign(b.x-a.x);
           const start=a.x+direction*(mobile?20:43);
           const target=b.x+(to==='shop'&&from==='forms'?0:-direction*(mobile?26:62));
-          const color=org?'#8caaa0':faint?'#d5ddd8':teal;
+          const color=org?'#8caaa0':faint||tracing&&!active.has(to)?'#d5ddd8':teal;
           svg+=arrow(start,a.y+bh/2+(entries.includes(from)?(mobile?11:15):4),target,b.y-bh/2-5,color,entries.includes(from)?0:.24);
         }
       }
       for(const [i,[id,pos]] of Object.entries(coords).entries()){
         const {x:cx,y:cy,width}=pos;
-        const entry=entries.includes(id), selected=runtime&&feature===id;
-        const dim=runtime&&!active.has(id);
+        const entry=entries.includes(id), selected=tracing?id===changed:runtime&&feature===id;
+        const dim=!org&&!active.has(id);
         const blue=org&&i>=2&&i<=3;
         const color=selected?amber:dim?gray:blue?'#345c8b':org&&!entry?gray:teal;
         const fill=selected?'#ffead0':dim?'#fafaf7':blue?'#ddebfa':org&&!entry?'#f5f9f4':'#dff4e8';
-        const attr=entry?`role="button" tabindex="0" data-entry="${id}" aria-label="${T('Run {0} alone',names[id])}" aria-pressed="${selected}"`:'';
-        svg+=`<g ${attr} data-package="${id}" class="${dim?'muted':''}">`;
-        svg+=sketchBox(i+70,cx,cy,width,bh,color,fill,selected||org&&entry||runtime&&!dim,selected);
-        if(entry)svg+=`<rect class="focusRing" x="${cx-width/2-3}" y="${cy-bh/2-3}" width="${width+6}" height="${bh+6}" fill="transparent" rx="9"/>`;
+        const action=entry?T('Run {0} alone',names[id]):T('Trace a change to {0}',names[id]);
+        svg+=`<g role="button" tabindex="0" data-entry="${id}" aria-label="${action}" aria-pressed="${selected}" data-package="${id}" class="${dim?'muted':''}">`;
+        svg+=sketchBox(i+70,cx,cy,width,bh,color,fill,selected||org&&entry||!org&&!dim,selected);
+        svg+=`<rect class="focusRing" x="${cx-width/2-3}" y="${cy-bh/2-3}" width="${width+6}" height="${bh+6}" fill="transparent" rx="9"/>`;
         const words=mobile&&names[id].length>10?names[id].split(' '):[names[id]];
         words.forEach((word,j)=>{svg+=label(cx,cy+(mobile?5:7)+(j-(words.length-1)/2)*17,word,color)});
         svg+='</g>';
       }
       $('#systemMap').innerHTML=svg+'</svg>';
-      if(refocus)$('#systemMap [data-entry="'+feature+'"]').focus({preventScroll:true});
+      if(refocus)$('#systemMap [data-entry="'+(tracing?changed:feature)+'"]').focus({preventScroll:true});
       views.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)));
-      $('#mapQuestion').textContent=[T('Which code belongs together?'),T('Which way can dependencies point?'),full?T('What ships in the same release?'):T('What does this test load?')][view];
-      const detail=runtime&&!full?[...support,...foundation].filter(id=>active.has(id)).map(id=>names[id]).join(document.documentElement.lang==='en'?', ':'、'):'';
+      $('#mapQuestion').textContent=[T('Which code belongs together?'),T('If {0} changes, what needs checking?',names[changed]),full?T('What ships in the same release?'):T('What does this test load?')][view];
+      const list=ids=>ids.filter(id=>active.has(id)).map(id=>names[id]).join(document.documentElement.lang==='en'?', ':'、');
+      const detail=runtime&&!full?list([...support,...foundation]):'';
+      const note=changed==='catalog'?T('The full graph includes price preview, which also uses the catalog.'):
+        changed==='forms'?T('Two teams share these forms. Buyer checkout does not use them.'):
+        T('Features to review include {0}.',list(entries));
       $('#mapSummary').innerHTML=org?
         T('<strong>Ownership follows the domain.</strong> One team maintains both checkout features, even though each can start separately.'):
         full?T('<strong>One release · {0} packages.</strong> The app wires up all four features. Select one to see how little its test needs.',active.size):
         runtime?T('<strong>{0} · {1} packages.</strong> The test also loads {2}. All packages still ship together.',names[feature],active.size,detail):
-        T('<strong>Dependencies cross team boundaries.</strong> Store settings and the product editor both use admin forms. Buyer checkout shares a team with settings but never needs those forms.');
-      $('#advanceView').textContent=[T('Show dependencies →'),T('Load all packages →'),T('Check isolation ↓')][view];
+        T('<strong>{0} · {1} of {2} packages.</strong> Follow arrows backward to find the features to check. {3}',names[changed],active.size,Object.keys(deps).length,note);
+      $('#advanceView').textContent=[T('Trace a change →'),T('Load all packages →'),T('Try removing the forms ↓')][view];
     }
 
     function selectEntry(e){
@@ -972,18 +1206,23 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
       if(!target)return;
       if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
       e.preventDefault();
-      feature=target.dataset.entry;
-      view=2;
+      const id=target.dataset.entry;
+      if(entries.includes(id)||id==='app'){feature=id;view=2}
+      else{changed=id;view=1}
       render(e.type==='keydown');
     }
     $('#systemMap').addEventListener('click',selectEntry);
     $('#systemMap').addEventListener('keydown',selectEntry);
     views.forEach((b,i)=>b.onclick=()=>{view=i;if(i===2)feature='app';render()});
     $('#advanceView').onclick=()=>{
-      if(view===2){location.hash='experiment';return}
+      if(view===2){location.hash='mechanism';$('#mechanism').focus({preventScroll:true});return}
       if(view===1)feature='app';
       view++;render();
     };
+    document.addEventListener('changeexample',()=>{
+      changed=$('#changes [aria-pressed=true]').dataset.change;
+      if(view===1)render();
+    });
     narrow.addEventListener('change',()=>render());
     document.addEventListener('localechange',()=>render());
     render();
@@ -1066,7 +1305,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
         [T('Business flow'),T('One domain, one package?'),T('The checkout team puts both features in one package. Only the settings editor uses forms. Try starting checkout without them.'),T('Remove forms and start →')],
         [T('First boot'),T('Checkout fails to start'),T('Shop imports Settings to refresh the screen after a rename. That pulls forms into checkout via Inventory. Let the app wire up the refresh instead.'),T('Break the cycle →')],
         [T('No cycle'),T('Checkout still fails'),T('No arrow leads from checkout to the forms. Look at the orange box. <strong>The package starts both features</strong>, so the editor still tries to load the forms.'),T('Split and retry →')],
-        [T('Same arrows'),T('Checkout starts'),T('Every arrow stayed in place. We changed only what loads together. <strong>One team can own two packages</strong> and ship them in one release.'),T('See the boundaries ↓')]
+        [T('Same arrows'),T('Checkout starts'),T('Every arrow stayed in place. We changed only what loads together. <strong>One team can own two packages</strong> and ship them in one release.'),T('Check startup ↓')]
       ];
       const [caption,title,detail,action]=steps[phase];
       $('#pattern').dataset.step=phase+1;
@@ -1083,8 +1322,8 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     $('#nextStep').onclick=()=>{
       if(phase<3)seek(phase+1);
       else {
-        location.hash='principle';
-        $('#principle').focus({preventScroll:true});
+        location.hash='experiment';
+        $('#experiment').focus({preventScroll:true});
       }
     };
     $('#prev').onclick=()=>seek(phase-1);
@@ -1116,6 +1355,7 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
     verify();
   }
 
+  initComparison();
   initOverview();
   initExperiment();
 }
