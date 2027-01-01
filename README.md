@@ -10,9 +10,9 @@ Explore the architecture of Shopify, NGINX, vLLM and other widely used systems. 
 
 ### [01 · Shopify · Modular Monolith](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
-Can checkout run without the merchant admin?
+How can modules evolve separately and ship together?
 
-[![Remove the upward dependency, then separate checkout from the settings editor without splitting the deployment.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
+[![Explore the same deployment by ownership, dependencies and what each feature needs to run.](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.en.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=en#design)
 
 </td>
 <td width="50%" valign="top">
