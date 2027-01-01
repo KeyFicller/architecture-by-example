@@ -233,6 +233,31 @@ class Guide(unittest.TestCase):
                 Reference("checkout/buyer", "shop", True), Reference("inventory", "shop", True)]
         self.assertEqual(verify("checkout/buyer", graph, refs, run), "pass")
 
+    def test_checkout_with_and_without_shared_initialization(self):
+        # Keep the feature code identical. Only change what the entry point loads.
+        sample = ROOT / "patterns/module_boundaries"
+        with tempfile.TemporaryDirectory() as sandbox:
+            dest = Path(sandbox) / "module_boundaries"
+            (dest / "checkout").mkdir(parents=True)
+            for name in ("checkout/buyer.py", "checkout/settings.py", "inventory.py", "shop.py"):
+                shutil.copy(sample / name, dest / name)
+
+            def boot(shared):
+                entry = "import module_boundaries.checkout.buyer"
+                if shared:
+                    entry += "\nimport module_boundaries.checkout.settings"
+                return subprocess.run([sys.executable, "-E", "-S", "-c", entry],
+                                      cwd=sandbox, capture_output=True, text=True)
+
+            combined = boot(shared=True)
+            self.assertNotEqual(combined.returncode, 0)
+            self.assertIn("No module named 'module_boundaries.forms'", combined.stderr)
+            isolated = boot(shared=False)
+            self.assertEqual(isolated.returncode, 0, isolated.stderr)
+            shutil.copy(sample / "forms.py", dest)
+            restored = boot(shared=True)
+            self.assertEqual(restored.returncode, 0, restored.stderr)
+
     def test_each_checkout_entry_has_its_own_closure(self):
         graph = json.loads((ROOT / "patterns/module_boundaries/packages.json").read_text())
         for entry, support in (("buyer", "inventory"), ("settings", "forms")):

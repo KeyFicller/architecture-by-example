@@ -10,9 +10,9 @@
 
 ### [01 · Shopify · 模块化单体](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
-如何让模块独立演进，又能统一部署？
+拿掉后台表单，买家还能结账吗？
 
-[![按团队职责、包依赖和运行范围查看同一个应用。选中买家结账，商家设置随即淡出。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
+[![移除后台表单，打破依赖环，再改变两个功能的加载方式。](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/preview.zh-CN.gif)](https://keyficller.github.io/architecture-by-example/patterns/module_boundaries/index.html?lang=zh-CN#design)
 
 </td>
 <td width="50%" valign="top">
