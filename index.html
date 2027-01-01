@@ -66,19 +66,23 @@ a:hover .arrow{color:#bc491b}
    <path stroke="#277966" opacity=".16" d="M1 0V7"/>
   </pattern>
  </defs>
- <g stroke="#537469" fill="#f4f7f1">
-  <path d="M23 24l91 -1 1 39 -92 1z M184 23l92 1 -1 39 -92 -1z M23 108l92 -1 -1 39 -91 1z M184 107l91 1 1 39 -91 -1z"/>
-  <path fill="none" d="M121 44Q148 42 177 43l-9 -6m9 6 -9 7 M121 128Q148 126 177 127l-9 -6m9 6 -9 7"/>
+ <g id="parts" stroke="#537469" fill="#f4f7f1">
+  <path d="M25 26l23 1 -1 32 -22 1z M55 27l39 -1 1 33 -40 1z"/>
  </g>
- <path stroke="#a84415" fill="#ffdfbd" d="M345 23l91 1 -1 39 -91 -1z M345 108l91 -1 -1 39 -91 1z"/>
- <path stroke="#b24b1d" d="M282 43q29 -2 56 0l-10 -7m10 7 -10 7"/>
- <path stroke="#126c57" stroke-width="3" d="M338 128q-26 -2 -56 0l10 -7m-10 7 10 7"/>
- <path fill="url(#hatch)" d="M24 24h90v38H24z M185 24h90v38h-90z"/>
+ <use href="#parts" y="84"/><use href="#parts" x="180"/>
+ <g id="fan" stroke="#537469">
+  <path d="M283 43Q310 43 342 43l-7 -4m7 4 -7 4 M283 43C315 43 306 17 342 17l-7 -4m7 4 -7 4 M283 43C315 43 306 69 342 69l-7 -4m7 4 -7 4"/>
+ </g>
+ <use href="#fan" y="84"/>
+ <path stroke="#537469" d="M102 43q54 -2 95 0l-8 -5m8 5 -8 5 M102 127h22l-7 -5m7 5 -7 5 M176 127h21l-7 -5m7 5 -7 5"/>
+ <path stroke="#a84415" fill="#ffdfbd" d="M131 110l38 -1 -1 35 -37 1z M349 8l85 -1 1 19 -86 1z M349 34l86 -1 -1 20 -85 -1z M349 60l86 -1 -1 20 -85 -1z"/>
+ <path stroke="#126c57" fill="#dff0e7" d="M205 111l69 -1 1 34 -70 -1z M349 92l85 -1 1 19 -86 1z M349 118l86 -1 -1 20 -85 -1z M349 144l86 -1 -1 20 -85 -1z"/>
+ <path fill="url(#hatch)" d="M205 111h69v32h-69z"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>01 · Module boundaries</div>
 <h2 class="title"><span data-i18n>Change propagation</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Why can a change leak through an interface?</p>
+<p data-i18n>Why does one format change affect three callers?</p>
 </div></a>
 <a class="chapter" href="patterns/batch_loading/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -203,7 +207,7 @@ const translate = (() => {
     "02 · Data access": "02 · 数据访问",
     "Batch loading": "批量读取",
     "How can independent modules share one request?": "模块彼此独立，谁来合并它们的请求？",
-    "Why can a change leak through an interface?": "有了接口，为什么调用方还得跟着改？"
+    "Why does one format change affect three callers?": "一处格式变化，为什么三个模块都得改？"
   }
 };
   const key = 'architecture-by-example.locale';

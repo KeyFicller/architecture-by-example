@@ -381,8 +381,6 @@ p+p{margin-top:9px}
  #exposure small{font-size:12px}
 }
 @media(max-width:760px){
- #pattern .drawing text:lang(en){font-size:18px}
- #pattern .drawing text.label:lang(en){font-size:16px}
  #viewGraph text:lang(en){font-size:17px}
 }
 #viewGraph text.fnName{font:15px var(--mono)}
@@ -437,6 +435,39 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
+#pattern .comparison{display:block}
+.flowTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 24px 4px}
+.flowTitle h2{font-size:18px;margin:0;letter-spacing:-.015em}
+.flowTitle strong{font-size:17px;white-space:nowrap}
+.flowTitle .edit{color:#a34117}
+#pattern .drawing{padding:0 12px 6px}
+#pattern .drawing svg{max-height:166px}
+#pattern .drawing .part{font:bold 21px var(--mono)}
+#pattern .drawing .action{font:bold 20px var(--hand)}
+#pattern figcaption{display:block;font-size:15px;text-align:center}
+.answer code,#pattern figcaption code{font:600 .96em var(--mono)}
+@media(max-width:760px){
+ #pattern .choiceBar{justify-content:space-between;flex-wrap:wrap}
+ #pattern .flowTitle{padding:12px 10px 5px;align-items:baseline}
+ #pattern .flowTitle h2{font-size:14px;text-wrap:balance}
+ #pattern .flowTitle strong{font-size:13px}
+ #pattern .flowTitle strong:lang(en){white-space:normal;text-align:right;max-width:42%;text-wrap:balance}
+ #pattern .drawing{padding:0 3px 6px}
+ #pattern .drawing svg{max-height:151px}
+ #pattern .drawing text{font-size:18px}
+ #pattern .drawing .part{font-size:17px}
+ #pattern .drawing .action{font-size:17px}
+ #pattern figcaption{font-size:13px;text-align:left}
+ #pattern #options button:lang(en){font-size:12px;padding-inline:7px}
+ #pattern #options:lang(en){flex:1}
+ #pattern #options button:lang(en){flex:1;white-space:nowrap}
+}
+@media(max-width:370px){
+ #pattern .choiceBar{flex-direction:column;align-items:flex-start;gap:2px}
+ #pattern #options{width:100%}
+ #pattern #options button{flex:1}
+}
+
 @media(max-width:760px){
  #views .viewBar{flex-wrap:wrap;gap:2px}
  #views .viewBar button{flex:auto;padding:6px 3px;font-size:12px}
@@ -458,23 +489,23 @@ p+p{margin-top:9px}
 <main>
 <section id="design">
 <div class="tag" data-i18n>01 · Module boundaries <i></i> Change propagation</div>
-<h1 data-i18n>Why can a change leak through an interface?</h1>
-<p class="answer" data-i18n><strong>Callers define what they need.</strong> An adapter translates what the source provides.</p>
+<h1 data-i18n>Why does one format change affect three callers?</h1>
+<p class="answer" data-i18n>Three modules need <code>ABC</code>. The source now sends <code>A</code> and <code>BC</code> separately. <strong>Who joins the pieces?</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Source returns</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>One value</button><button data-i18n>Chunks</button></div>
+<div class="choiceBar"><span id="changeLabel" data-i18n>Source format</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Before · one value</button><button data-i18n>After · two chunks</button></div>
 </div>
 <div aria-live="polite">
 <div class="comparison">
+<div class="flowTitle"><h2 data-i18n>read() passes the source format through</h2><strong></strong></div>
 <div class="drawing"></div>
-<div class="outcome"><h2></h2><p></p></div>
 </div>
 <div class="comparison">
+<div class="flowTitle"><h2 data-i18n>read() always returns a complete value</h2><strong></strong></div>
 <div class="drawing"></div>
-<div class="outcome"><h2></h2><p></p></div>
 </div>
 </div>
-<figcaption data-i18n>Arrows show code dependencies. Orange marks what changes when the source switches to chunks.</figcaption>
+<figcaption data-i18n>Let callers define what <code>read()</code> returns. The adapter handles changes in the source format.</figcaption>
 </figure>
 </section>
 <section id="principle">
@@ -597,15 +628,9 @@ const translate = (() => {
     "02 · Batch loading →": "02 · 批量读取 →",
     "Caller": "调用方",
     "Interface": "接口",
-    "Module {0}": "模块 {0}",
     "Source": "数据源",
     "Join": "拼接",
     "Pass on": "透传",
-    "Source defines the interface": "接口沿用数据源的类型",
-    "The adapter passes the value through. Modules A, B and C receive one complete value.": "适配器直接传递完整值，三个模块都能使用。",
-    "The source already returns the complete value all three modules need.": "三个模块都要完整值，数据源恰好就返回完整值。",
-    "All three callers must change. The interface now returns chunks, so each module must handle them.": "接口也改成返回分块。原本只接受完整值的三个模块都要改。",
-    "Only the adapter needs to join the chunks. All three callers keep reading a complete value.": "适配器把分块拼成完整值。三个模块的需求没变，代码也不用改。",
     "The caller specifies Read. The adapter implements it. Neither the caller nor Read mentions the adapter.": "调用方规定 Read 返回完整值。适配器实现 Read，调用方和接口都不引用适配器。",
     "The entry point wraps fetch in an adapter and passes the resulting read function to the caller.": "入口用 adapt 包装 fetch，把得到的读取函数传给调用方。只有入口负责选择实现。",
     "Calling read runs the adapter. Control flows toward the source even though the adapter depends on the caller’s contract.": "调用方执行 read 时，实际运行的是适配器。调用从核心走向外部，适配器的源码却依赖核心定义的接口。",
@@ -623,12 +648,8 @@ const translate = (() => {
     "The adapter joins the chunks. The caller still takes the first two bytes.": "适配器拼回完整值。调用方照旧取前两个字节。",
     "The caller works without a source. This checks the caller, not the real adapter.": "即使移除数据源，调用方也能独立运行。这个测试只验证调用方，真实适配器需要另测。",
     "Error": "错误",
-    "Why can a change leak through an interface?": "有了接口，<span>为什么调用方还得跟着改？<\/span>",
-    "<strong>Callers define what they need.<\/strong> An adapter translates what the source provides.": "<strong>调用方定义需要的结果，<\/strong>适配器负责转换格式。",
-    "Source returns": "数据源返回",
     "One value": "完整值",
     "Chunks": "分块",
-    "Arrows show code dependencies. Orange marks what changes when the source switches to chunks.": "箭头表示源码依赖，橙色标出改为分块后要改的代码。",
     "How can the caller use an adapter it never imports?": "调用方不引用适配器，怎么用到它？",
     "<strong>The application passes it in.<\/strong> The caller only knows the read contract.": "<strong>由应用入口传入。<\/strong>调用方只知道读取接口，适配器负责实现它。",
     "1 · Dependencies": "1 · 源码依赖",
@@ -649,10 +670,24 @@ const translate = (() => {
     "Only the entry point needs to know both <code>preview<\/code> and <code>adapt<\/code>.": "只有应用入口需要同时知道 <code>preview<\/code> 和 <code>adapt<\/code>。",
     "Architecture views": "架构视图",
     "Processing requirement": "处理时机",
-    "API": "接口",
-    "Uses type": "引用底层类型",
-    "Callers define the interface": "接口由调用方定义",
-    "App": "应用入口"
+    "App": "应用入口",
+    "Why does one format change affect three callers?": "一处格式变化，<span>为什么三个模块都得改？<\/span>",
+    "Three modules need <code>ABC<\/code>. The source now sends <code>A<\/code> and <code>BC<\/code> separately. <strong>Who joins the pieces?<\/strong>": "三个模块都需要 <code>ABC<\/code>。现在数据源分两次返回 <code>A<\/code> 和 <code>BC<\/code>。<strong>谁来拼接？<\/strong>",
+    "Source format": "数据源格式",
+    "Before · one value": "改动前 · 完整值",
+    "After · two chunks": "改动后 · 分两块",
+    "read() passes the source format through": "read() 原样返回数据源的结果",
+    "read() always returns a complete value": "read() 始终返回完整值",
+    "Let callers define what <code>read()<\/code> returns. The adapter handles changes in the source format.": "由调用方约定 <code>read()<\/code> 返回什么。数据源换格式，只需改适配器。",
+    "Preview": "预览",
+    "Validate": "校验",
+    "Export": "导出",
+    "{0} callers change": "改 {0} 个调用方",
+    "No edits": "无需改动",
+    "Only the adapter changes": "只改适配器",
+    "Each caller must join A and BC because read() returns two chunks.": "read() 返回两块数据，三个调用方都得拼接 A 和 BC。",
+    "The adapter joins A and BC. All three callers still receive ABC.": "适配器拼接 A 和 BC。三个调用方拿到的仍是 ABC。",
+    "All three callers receive ABC as one value.": "三个调用方拿到的都是完整的 ABC。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -793,49 +828,64 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   }
 
   let chunks=1,phase=0,stream=0,backend=1,wiring=0;
+  // Read left to right. The same data reaches the same callers in both designs.
   function story(){
     select('#options',chunks);
-    const small=narrow.matches,w=small?430:650,h=180,y=h/2;
-    const names=['A','B','C'],x=small?38:69,mid=small?143:237,adapt=small?261:412,src=w-(small?52:73);
-    const box=small?95:134,unit=small?61:120;
-    const format=chunks?T('Chunks'):T('One value');
+    const small=narrow.matches,w=small?460:960,y=86;
+    const src=small?40:80,adapter=small?139:296,api=small?239:510,caller=small?381:802;
+    const box=small?75:136,bw=small?146:274,ink='#223e36';
+    const callers=[['A',T('Preview')],['B',T('Validate')],['C',T('Export')]];
     $$('.comparison').forEach((row,i)=>{
-      const graph=i?stable:exposed;
-      const affected=chunks?impact(graph,'source'):new Map();
-      const count=names.filter(id=>affected.has(id)).length;
+      const affected=chunks?impact(i?stable:exposed,'source'):new Map();
+      const count=callers.filter(([id])=>affected.has(id)).length;
+      const title=row.querySelector('strong');
+      title.textContent=!chunks?T('No edits'):count?T('{0} callers change',count):T('Only the adapter changes');
+      title.classList.toggle('edit',count>0);
       let svg='';
-      function node(id,n,cx,cy,bw,bh,name,detail){
-        const changed=affected.has(id),safe=i&&!changed;
-        const color=changed?rust:safe?green:gray;
-        svg+=`<g data-role="${id}" data-affected="${changed}" class="wave" style="--delay:${(affected.get(id)||0)*240}ms">`+
-          sketchBox(10*i+n,cx,cy,bw,bh,color,changed?peach:safe?mint:paper,changed||safe,changed)+
-          text(cx,cy-(detail?16:0),name,color)+(detail?text(cx,cy+16,detail,color,'label'):'')+'</g>';
+      function group(id,content,delay){
+        svg+=`<g data-role="${id}" data-affected="${affected.has(id)}" class="wave" style="--delay:${delay}ms">${content}</g>`;
       }
-      names.forEach((name,j)=>{
-        const cy=31+j*59;
-        node(name,j,x,cy,unit,41,small?name:T('Module {0}',name));
-        svg+=arrow(x+unit/2+3,cy,mid-box/2-4,y+(j-1)*28,affected.has(name)?rust:gray);
-      });
-      node('contract',3,mid,y,box,87,(small?T('API'):T('Interface')),i?T('One value'):format);
-      node('source',4,src,y,box,87,T('Source'),format);
+      function value(id,x,name,split,delay){
+        const width=small?28:46,gap=small?5:8;
+        let parts=text(x,y-35,name,ink);
+        (split?['A','BC']:['ABC']).forEach((v,j)=>{
+          const pos=split?x+(j-.5)*(width+gap)-gap/2:x;
+          const size=split?width+(j?1:-1)*gap:width*2+gap;
+          parts+=sketchBox(20*i+(id==='source'?1:3)+j,pos,y+7,size,small?34:42,gray,paper,false)
+            +text(pos,y+7,v,ink,'part');
+        });
+        group(id,parts,delay);
+      }
+      value('source',src,T('Source'),chunks,0);
+      const wire=(x,u,delay)=>arrow(x+box/2,y+7,u-box/2,y+7,gray,delay);
       if(i){
-        node('adapter',5,adapt,y,box,87,T('Adapter'),chunks?T('Join'):T('Pass on'));
-        svg+=arrow(adapt-box/2-3,y,mid+box/2+4,y,green);
-      }
-      svg+=arrow((i?adapt:mid)+box/2+3,y,src-box/2-4,y,chunks?rust:gray);
-      if(!i)svg+=text((src+mid)/2,y-17,T('Uses type'),chunks?rust:gray,'label');
-      const title=i?T('Callers define the interface'):T('Source defines the interface');
-      const body=!chunks?(i?T('The adapter passes the value through. Modules A, B and C receive one complete value.'):
-        T('The source already returns the complete value all three modules need.')):
-        count?T('All three callers must change. The interface now returns chunks, so each module must handle them.'):
-        T('Only the adapter needs to join the chunks. All three callers keep reading a complete value.');
-      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
-      row.querySelector('h2').textContent=title;
-      row.querySelector('p').textContent=body;
-      row.querySelector('.outcome').classList.toggle('safe',i===1);
+        svg+=wire(src,adapter,0)+wire(adapter,api,260);
+        const color=chunks?rust:gray;
+        group('adapter',text(adapter,y-35,T('Adapter'),ink)
+          +sketchBox(32,adapter,y+7,box-3,small?36:44,color,chunks?peach:paper,!!chunks)
+          +text(adapter,y+7,chunks?T('Join'):T('Pass on'),color,'action'),160);
+      }else svg+=wire(src,api,0);
+      value('contract',api,'read()',affected.has('contract'),350);
+      callers.forEach(([id,name],j)=>{
+        const cy=31+j*55,changed=affected.has(id);
+        const color=changed?rust:chunks?green:gray;
+        svg+=arrow(api+box/2,y+7,caller-bw/2-5,cy,gray,430);
+        let node=sketchBox(40+3*i+j,caller,cy,bw,42,color,changed?peach:chunks?mint:paper,changed)
+          +text(caller+(changed?(small?31:59):0),cy,name,ink);
+        if(changed){
+          const x=caller-16;
+          node+=text(caller-(small?48:81),cy,T('Join'),rust,'action')
+            +arrow(x-(small?7:14),cy,x+(small?6:13),cy,rust,730+j*65);
+        }
+        group(id,node,640+j*65);
+      });
+      const description=chunks?(count?
+        T('Each caller must join A and BC because read() returns two chunks.'):
+        T('The adapter joins A and BC. All three callers still receive ABC.')):
+        T('All three callers receive ABC as one value.');
+      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} ${y*2}">${svg}</svg>`;
     });
   }
-
   function views(){
     select('#views',phase);
     const small=narrow.matches,w=small?424:840,h=250;
