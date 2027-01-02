@@ -40,10 +40,9 @@ PAGES = {
 # One unique source fragment per pseudocode link, in C++, Python and TypeScript.
 LINKS = {
     "chapter-01": {
-        "bind": ("submit = owner(limit, write)",) * 3,
-        "entry": ("return submit(amount)",) * 3,
-        "guard": ("if (amount >", "if amount >", "if (amount >"),
-        "write": ("write(amount)",) * 3,
+        "entry": ("return submit(item)",) * 3,
+        "guard": ("if (!valid(item))", "if not valid(item)", "if (!valid(item))"),
+        "write": ("write(item)",) * 3,
     },
     "chapter-03": {
         "read": ("snap = store.read", "version = store.read", "snap = store.read"),
@@ -112,8 +111,8 @@ def chapter_html(name):
     page = chapter_path(name)
     html = localize(page.read_text(encoding="utf-8"), name)
     files = []
-    for asset in ("reader.css", "comparison.css", "playback.js", "diagram.js", "source.js"):
-        if asset in ("comparison.css", "playback.js", "diagram.js") and f"/* {asset} */" not in html:
+    for asset in ("reader.css", "comparison.css", "lesson.css", "playback.js", "diagram.js", "source.js"):
+        if asset in ("comparison.css", "lesson.css", "playback.js", "diagram.js") and f"/* {asset} */" not in html:
             continue
         html = embed(html, asset, (ROOT / "book" / asset).read_text(encoding="utf-8"))
     if set(re.findall(r'<a [^>]*data-check="(.*?)"', html)) != LINKS[name].keys():

@@ -282,103 +282,6 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
-#design{padding-top:22px}
-#design h1{font-size:clamp(32px,3.4vw,44px);margin:9px 0}
-#design h1:lang(en){font-size:clamp(28px,3vw,39px)}
-#design h1 span{display:inline-block}
-#design h1:lang(zh-CN){word-break:keep-all;text-wrap:wrap}
-.answer{max-width:100%;font-size:18px;margin-bottom:18px}
-#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
-#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
-#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
-.viewBar{display:flex;align-items:center;gap:3px}
-.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
-.viewBar button:hover{background:#f2f6f3}
-.viewBar [aria-pressed=true]{background:#e0efe7;color:#0d5949}
-.hint{margin-top:8px;color:var(--sub);font-size:14px;max-width:none}
-section+section,#principle{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
-section>p,#principle p,#full-code p{max-width:none}
-.lead{margin-bottom:15px}
-p+p{margin-top:9px}
-#views,#probe,#lab{border:1px solid #cfdbd1;border-radius:11px;background:#fffefa;overflow:hidden}
-.viewBar{justify-content:center;border-bottom:1px solid var(--line);padding:8px}
-#viewGraph svg{max-height:322px}
-#viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
-#probe>div:last-child,#lab>div:last-child{padding:16px 20px}
-#reason,#scopeText{font-size:16px}
-.algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
-#references a{font-size:15px;color:var(--teal);font-weight:600}
-#references a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9db5ad}
-#references h2{font-size:21px}
-#references p{font-size:15px}
-@media(prefers-reduced-motion:no-preference){
- .route{animation:stroke .4s ease-out both}
- @keyframes stroke{from{opacity:.25}to{opacity:1}}
-}
-@media(max-width:820px){
- .top{justify-content:space-between;height:auto;min-height:54px;flex-wrap:wrap;padding:8px 0;gap:4px}
- .top nav{order:3;width:100%;margin:0;justify-content:space-around;gap:4px;font-size:13px}
- html{scroll-padding-top:96px}
-}
-@media(max-width:760px){
- #design{padding-top:13px}
- #design h1,#design h1:lang(en){font-size:clamp(24px,6vw,31px);margin:6px 0}
- .answer{font-size:15px;margin-bottom:13px}
- #viewGraph{padding:1px}
- #viewGraph svg{max-height:clamp(210px,31vh,285px)}
- #viewGraph text{font-size:19px}
- #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
- .hint{font-size:12px}
- .viewBar{width:100%}
- .viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
- .viewBar button:lang(en){font-size:12px}
- .viewBar{padding:6px}
- #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
- #scopeText,#reason{font-size:14px}
- section+section,#principle{margin-top:23px;padding-top:19px}
- .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:4.2em}
-}
-@media(max-width:400px){
- .answer{font-size:14px}
- .top nav{font-size:12px;gap:1px}
- .viewBar button:lang(en){font-size:11px}
-}
-@media(max-width:760px) and (max-height:740px){
- #design{padding-top:9px}
- #design h1{font-size:24px;line-height:1.22}
- #design .answer{font-size:14px;line-height:1.45;margin-bottom:9px}
-}
-@media(max-width:365px){
- #design h1{font-size:23px}
-}
-#references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
-
-#rule .algorithm li.condition:not(.deep) a{padding-left:5.2em}
-@media(max-width:760px){
- #rule .algorithm li.condition:not(.deep) a{padding-left:3.5em}
-}
-#viewText{min-height:0}
-#viewGraph svg{max-height:218px}
-#viewGraph .label{font-size:18px}
-#timing{display:flex;gap:8px;margin-bottom:12px}
-#timing div{flex:1;background:#edf4ef;padding:10px 2px;border-radius:6px;text-align:center;font-size:14px;color:var(--sub)}
-#timing strong{display:block;font:700 25px/1.4 var(--hand)}
-#timing .delay{background:#fff0df}
-#timing .delay strong{color:#a34117}
-
-#result{font:700 23px/1.5 var(--hand);color:var(--teal);white-space:pre-wrap}
-#result.bad{color:#a34117}
-#reason{margin-top:6px}
-@media(max-width:760px){
- #result{font-size:18px}
- #timing strong{font-size:18px}
- #timing div{font-size:12px}
- #viewGraph .label{font-size:16px}
- #design h1:lang(zh-CN){word-break:normal;text-wrap:balance}
- #pattern .drawing text.label{font-size:16px}
- #pattern #options:lang(en){flex:0 0 auto}
-}
-#views #viewGraph svg{max-height:285px}
 /* comparison.css */
 #pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
 .choiceBar>span{color:var(--sub)}
@@ -430,7 +333,28 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
-#pattern .flowTitle strong:lang(en){flex-shrink:0;text-align:right}
+/* lesson.css */
+#design{padding-top:22px}
+#design h1{font-size:clamp(30px,3.4vw,42px);margin:8px 0 5px}
+#design .answer{margin-bottom:17px}
+#pattern .drawing svg{max-height:174px}
+#rule .algorithm{margin:0 auto}
+.algorithm li.condition a{padding-left:5.2em}
+.algorithm li.condition.deep a{padding-left:6.8em}
+@media(max-width:760px){
+ #design{padding-top:12px}
+ #design h1{font-size:clamp(22px,6.5vw,32px)}
+ #design .answer{margin-bottom:12px}
+ #pattern .drawing svg{max-height:148px}
+ #pattern .choiceBar{flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap}
+ #pattern #options{width:auto}
+ #pattern .drawing text.label{font-size:16px}
+ .algorithm li.condition a{padding-left:3.5em}
+ .algorithm li.condition.deep a{padding-left:4.75em}
+ #pattern .drawing .label:lang(en){font-size:15px}
+ #pattern .flowTitle strong:lang(en){max-width:44%}
+}
+/* END lesson.css */
 </style>
 </head>
 <body id="top">
@@ -442,69 +366,37 @@ p+p{margin-top:9px}
 <div class="top">
 <a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
-<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Problem</a><a href="#principle" data-i18n>Design</a><a href="#mechanism" data-i18n>Costs</a><a href="#experiment" data-i18n>Test</a><a href="#rule" data-i18n>Logic</a><a href="#full-code" data-i18n>Code</a></nav>
+<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Diagram</a><a href="#rule" data-i18n>Algorithm</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
 <div class="tag" data-i18n>04 · Observability <i></i> Distributed tracing</div>
-<h1 data-i18n>Can the same logs describe two different call trees?</h1>
-<p class="answer" data-i18n>A calls B and C in parallel. C also calls B. <strong>Which caller waited 70 ms for B?</strong></p>
+<h1 data-i18n>Who made the slow call?</h1>
+<p class="answer"><strong data-i18n>Group calls by request ID. Link each call to its parent.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Recorded fields</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Durations</button><button data-i18n>Add trace ID</button><button data-i18n>Add parent ID</button></div></div>
-<div aria-live="polite">
+<div class="choiceBar"><span id="changeLabel" data-i18n>Actual path</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Indirect</button><button data-i18n>Direct</button></div></div>
+<div aria-live="polite" aria-atomic="true">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Candidate 1 · A called the slow B</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Request ID only</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Candidate 2 · C called the slow B</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Include the parent ID</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption aria-live="polite"></figcaption>
 </figure>
-</section>
-<section id="principle">
-<h2 id="viewsTitle" data-i18n>How do you rebuild the tree when children arrive first?</h2>
-<p class="lead" data-i18n>The trace ID groups one request. Each call gets its own span ID. <strong>Pass both IDs to the next call. It records the sender’s span ID as its parent.</strong></p>
-<figure id="views">
-<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · B arrives</button><button data-i18n>2 · Add A</button><button data-i18n>3 · Add B</button><button data-i18n>4 · Add C</button></div>
-<div id="viewGraph"></div><figcaption id="viewText" aria-live="polite"></figcaption>
-</figure>
-</section>
-<section id="mechanism">
-<h2 id="probeTitle" data-i18n>Which branch is worth speeding up?</h2>
-<p class="lead" data-i18n>In the second tree, A spends 10 ms locally. It calls B for 10 ms and C for 80 ms. C’s 80 ms already includes 70 ms in B.</p>
-<div id="probe">
-<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>Parallel</button><button data-i18n>Serial</button><button data-i18n>Faster direct B</button></div>
-<div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
-</div>
-<p class="hint" data-i18n>Parent IDs explain causality. To measure overlap in a real trace, record start and end times as well. Missing spans leave holes.</p>
-</section>
-<section id="experiment">
-<h2 id="labTitle" data-i18n>What if a queue drops the context?</h2>
-<p class="lead" data-i18n>C dispatches the slow B through a queue. B reports a failure. Change the metadata that travels with the job.</p>
-<div id="lab">
-<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>No context</button><button data-i18n>Trace only</button><button data-i18n>Trace and parent</button></div>
-<div aria-live="polite"><div id="result"></div><p id="reason"></p></div>
-</div>
 </section>
 <section id="rule">
-<h2 data-i18n>Record locally, reconstruct at the collector</h2>
 <figure class="algorithm">
-<figcaption data-i18n><b>Algorithm 1</b> Collect spans by parent</figcaption>
+<figcaption data-i18n><b>Algorithm 1</b> Link calls by parent</figcaption>
 <ol lang="en">
-<li><b>function</b> Observe(caller, id, name, work)</li>
-<li class="condition input"><a href="#cpp-context" data-check="context"><span>ctx ← (caller.trace, id)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested">start ← Clock()</li>
-<li class="nested">failed ← true</li>
-<li class="nested"><b>try</b></li>
-<li class="condition input deep"><a href="#cpp-call" data-check="call"><span>work(ctx)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="deep">failed ← false</li>
-<li class="nested"><b>finally</b></li>
-<li class="condition output deep"><a href="#cpp-emit" data-check="emit"><span>Emit(ctx, caller.id, name, Clock() − start, failed)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li><b>function</b> Observe(caller, id, work)</li>
+<li class="condition input"><a href="#cpp-context" data-check="context"><span>current ← (caller.trace, id)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition input"><a href="#cpp-call" data-check="call"><span><b>try</b> work(current)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition output"><a href="#cpp-emit" data-check="emit"><span><b>finally</b> Emit(current, caller.id)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li><b>function</b> Rebuild(spans)</li>
 <li class="nested">children ← MultiMap()</li>
 <li class="nested"><b>for</b> s ∈ spans <b>do</b></li>
@@ -515,7 +407,7 @@ p+p{margin-top:9px}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p class="lead" data-i18n>Use a fresh trace ID and an empty parent at the root. Index by trace and parent. Children can wait in their bucket for an absent parent. Export must not throw.</p>
+<p data-i18n>Pass the request ID and current call ID across each service boundary.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -524,13 +416,8 @@ p+p{margin-top:9px}
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
 </div>
 </section>
-<aside id="references">
-<h2 data-i18n>Further reading</h2>
-<p><a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry · Context propagation</a> · <span data-i18n>Transmitting context across process boundaries.</span></p>
-<p><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry · Traces</a> · <span data-i18n>Reconstructing a trace from spans.</span></p>
-</aside>
 </main>
-<footer><a href="../optimistic_locking/index.html#design" data-i18n>← 03 · Optimistic locking</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../event_loop/index.html#design" data-i18n>05 · Event loop and cancellation →</a></footer>
+<footer><a href="../optimistic_locking/index.html#design" data-i18n>← 03 · Optimistic locking</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../event_loop/index.html#design" data-i18n>05 · Event loop →</a></footer>
 <script>
 /* LOCALE */
 // Embedded at build time so each page also works on its own under file://.
@@ -557,69 +444,29 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
-    "Problem": "问题",
-    "Costs": "取舍",
-    "Test": "验证",
-    "Logic": "算法",
     "Distributed tracing · Architecture by Example": "分布式追踪 · Architecture by Example",
     "04 · Observability <i><\/i> Distributed tracing": "04 · 可观测性 <i><\/i> 分布式追踪",
-    "The trace ID groups one request. Each call gets its own span ID. <strong>Pass both IDs to the next call. It records the sender’s span ID as its parent.<\/strong>": "用追踪标识区分请求，再给每次调用编号。<strong>调用方把追踪标识和自己的编号传下去。接收方记下父编号，再为自己分配新编号。<\/strong>",
-    "1 · B arrives": "1 · 收到 B",
-    "2 · Add A": "2 · 收到 A",
-    "3 · Add B": "3 · 收到 B",
-    "4 · Add C": "4 · 收到 C",
-    "Which branch is worth speeding up?": "优化哪一支才会更快？",
-    "Parallel": "并行",
-    "Serial": "串行",
-    "Faster direct B": "并行，直接调用 B 减半",
-    "Parent IDs explain causality. To measure overlap in a real trace, record start and end times as well. Missing spans leave holes.": "父编号只能说明调用关系。要判断实际重叠时间，还得记录起止时刻。采样丢失的片段会留下缺口。",
-    "What if a queue drops the context?": "队列漏传上下文会怎样？",
-    "C dispatches the slow B through a queue. B reports a failure. Change the metadata that travels with the job.": "C 通过队列发起那次慢调用，B 报错。只改变随任务传递的信息，看能否定位到 C。",
-    "No context": "不传上下文",
-    "Trace only": "只传追踪标识",
-    "Trace and parent": "再传父编号",
-    "Record locally, reconstruct at the collector": "各自记录，集中还原",
-    "<b>Algorithm 1<\/b> Collect spans by parent": "<b>算法 1<\/b> 按父编号归集调用",
-    "Use a fresh trace ID and an empty parent at the root. Index by trace and parent. Children can wait in their bucket for an absent parent. Export must not throw.": "入口生成追踪标识，父编号留空。按追踪标识和父编号分组，父记录未到时仍保留子记录。导出函数不得抛出异常。",
-    "Further reading": "参考资料",
-    "Transmitting context across process boundaries.": "如何跨进程传递上下文。",
-    "Reconstructing a trace from spans.": "用调用片段还原一次请求。",
     "← 03 · Optimistic locking": "← 03 · 乐观锁",
     "↑ Back to diagram": "↑ 回到图解",
-    "05 · Event loop and cancellation →": "05 · 事件循环与取消 →",
-    "Parent {0}": "父编号 {0}",
-    "Root": "入口",
-    "B reports first. Store call 4 under parent 3, even though 3 has yet to arrive.": "先收到 B 的记录 4。父编号是 3，即使还没收到 3，也先把它存到 3 名下。",
-    "A is the root, call 1. Call 4 is still waiting for 3. Attaching it to A would invent a link.": "A 是入口 1。记录 4 仍在等 3，不能因为收到了 A 就把它连到 A。",
-    "The second B record names parent 1. It belongs directly under A.": "另一条 B 的记录写着父编号 1，因此直接连到 A。",
-    "C arrives last with ID 3 and parent 1. Both missing edges are now known.": "最后收到 C。它的编号是 3，父编号是 1。连上 A 和 C，再把等候的 B 接到 C 下。",
-    "Total": "总耗时",
-    "C starts after B. A waits for both in sequence. Do not count C’s child twice.": "直接调用 B 结束后 C 才开始。两段等待相加，C 内部的 70 ms 不再重复计入。",
-    "Both calls start together. Making the short branch faster saves no time while C still takes 80 ms.": "两支同时开始。只要 C 还要 80 ms，缩短另一支就无法让请求提前完成。",
-    "B starts trace Y. Searching X misses the failure entirely.": "B 新建追踪 Y。搜索 X 时，完全看不到 B 的失败。",
-    "B belongs to X, but the record cannot tell whether A or C called it.": "能在 X 中看到 B 失败了，单凭这条记录无法判断是谁发起了调用。",
-    "The failed B names parent 3 in trace X. That identifies C even if C reports last.": "失败的 B 记录了追踪 X 中的父编号 3。即使 C 最后才上报，也能定位到它。",
-    "Can the same logs describe two different call trees?": "同一份日志，两棵调用树？",
-    "Durations": "耗时",
-    "Add trace ID": "加请求号",
-    "Add parent ID": "加父编号",
-    "A calls B and C in parallel. C also calls B. <strong>Which caller waited 70 ms for B?<\/strong>": "A 并行调用 B 和 C，C 也调用 B。<strong>两次 B 都有耗时记录。谁等了 B 整整 70 ms？<\/strong>",
-    "Recorded fields": "记录内容",
-    "Candidate 1 · A called the slow B": "可能一 · A 发起慢调用",
-    "Candidate 2 · C called the slow B": "可能二 · C 发起慢调用",
-    "Trace X": "请求 X",
-    "#{0} · parent {1}": "#{0} · 父编号 {1}",
-    "#1 · root": "#1 · 入口",
-    "Fits": "符合记录",
-    "Wrong parent": "父编号不符",
-    "Matches": "唯一匹配",
-    "C calls B for 70 ms.": "C 调用 B 耗时 70 ms。",
-    "A calls B for 70 ms.": "A 调用 B 耗时 70 ms。",
-    "Swap the two B calls. Every duration still fits. Would adding the request ID settle it?": "对调两次 B，四条耗时仍然全部吻合。再记下请求号，能排除一棵树吗？",
-    "Both calls belong to X. The request ID groups the records but still leaves two possible callers.": "两个 B 都属于请求 X。请求号能把记录归到一起，仍然分不出谁调用了谁。",
-    "The slow call #4 recorded parent #3, which is C. Without that link, sorting the same records cannot recover it.": "慢调用 4 记下了父编号 3，对应 C。执行时丢掉这条关系，事后怎么排序也补不回来。",
-    "How do you rebuild the tree when children arrive first?": "子调用先上报，怎样还原调用树？",
-    "In the second tree, A spends 10 ms locally. It calls B for 10 ms and C for 80 ms. C’s 80 ms already includes 70 ms in B.": "看第二棵树。A 自己花 10 ms，直接调用 B 花 10 ms，调用 C 花 80 ms。C 的 80 ms 已包含它调用 B 的 70 ms。"
+    "05 · Event loop →": "05 · 事件循环 →",
+    "Who made the slow call?": "谁发起了这次慢调用？",
+    "Group calls by request ID. Link each call to its parent.": "用请求编号归组，用父调用编号连线。",
+    "Actual path": "实际路径",
+    "Indirect": "间接调用",
+    "Direct": "直接调用",
+    "Request ID only": "只记请求编号",
+    "Include the parent ID": "再记父调用编号",
+    "<b>Algorithm 1<\/b> Link calls by parent": "<b>算法 1<\/b> 还原调用关系",
+    "Pass the request ID and current call ID across each service boundary.": "跨服务调用时，传递请求编号和当前调用编号。",
+    "Entry": "入口",
+    "Relay": "中间层",
+    "Slow call": "慢调用",
+    "Root": "起点",
+    "Same trace": "同一请求",
+    "From {0}": "来自{0}",
+    "Unknown caller": "无法判断",
+    "The slow call records {0} as its parent.": "慢调用的父调用是{0}。",
+    "All three calls share a request ID. The caller is unknown.": "三个调用属于同一请求，无法确定谁发起了慢调用。"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -736,14 +583,13 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   const paper='#fffefa', mint='#ddf2e5', peach='#ffdfc2';
   const text=(x,y,v,c=ink,cls='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="${c}" class="${cls}">${v}</text>`;
 
-  // Each diagram has its own clip paths and reveal order.
   function canvas(slot){
     const small=narrow.matches,w=small?460:960;
     let svg='',id=slot*20;
-    function box(x,y,bw,label,c=ink,note='',step=0){
+    function box(x,y,bw,label,c=ink,note='',step=0,h=note?76:50){
       const lit=c===green||c===rust;
       svg+=`<g class="wave" style="--delay:${step*145}ms">`+
-        sketchBox(++id,x,y,bw,note?73:49,c,c===green?mint:c===rust?peach:paper,lit,lit)+
+        sketchBox(++id,x,y,bw,h,c,c===green?mint:c===rust?peach:paper,lit,lit)+
         text(x,note?y-14:y,label,c)+(note?text(x,y+14,note,c,'label'):'')+'</g>';
     }
     function arrow(x,y,end,to=y,c=gray,step=0){
@@ -752,151 +598,61 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
         <path pathLength="1" class="dispatch" style="--delay:${step*145}ms" d="M${x} ${y} C${mid} ${y-2} ${mid} ${to+1} ${end} ${to}"/>
         <path d="M${end-8} ${to-5}l8 5-8 5"/></g>`;
     }
-    function draw(el,desc,h=168){
-      el.innerHTML=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+    function draw(el,description){
+      el.innerHTML=`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} 180">${svg}</svg>`;
     }
     return {small,w,box,arrow,draw,add:s=>svg+=s};
   }
 
-  function compare(row,i,render){
-    const graph=canvas(i),[result,description]=render(graph,!!i);
-    row.querySelector('strong').textContent=result;
-    graph.draw(row.querySelector('.drawing'),description+' '+result);
-  }
-
-  function sequence(items,step,caption){
-    const {box,arrow,draw,w,small}=canvas(2);
-    const bw=small?128:222;
-    items.forEach(([name,value,accent],i)=>{
-      const x=w*(i*2+1)/6;
-      if(i)arrow(x-w/3+bw/2+6,67,x-bw/2-6,67,i<=step?green:gray,i-1);
-      box(x,67,bw,name,i===step?accent||green:ink,value,i);
-    });
-    draw($('#viewGraph'),caption,134);
-    $('#viewText').textContent=caption;
-  }
-
-  function controls(selector,render){
-    const buttons=$$(selector+' button');
-    let index=0;
-    function select(i){
-      index=i;
-      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-      render(i);
+  function comparison(render){
+    const buttons=$$('#options button');
+    let selected=0;
+    function update(){
+      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selected)));
+      $$('.comparison').forEach((panel,row)=>{
+        const graph=canvas(row);
+        const [result,description,warn]=render(graph,row===1,selected);
+        const outcome=panel.querySelector('strong');
+        outcome.textContent=result;
+        outcome.classList.toggle('edit',!!warn);
+        graph.draw(panel.querySelector('.drawing'),description);
+      });
     }
-    buttons.forEach((b,i)=>b.onclick=()=>select(i));
-    narrow.addEventListener('change',()=>select(index));
-    document.addEventListener('localechange',()=>select(index));
-    select(0);
-  }
-  function metrics(items,reason){
-    $('#timing').innerHTML=items.map(([title,value,warn])=>
-      `<div class="${warn?'delay':''}">${title}<strong>${value}</strong></div>`).join('');
-    $('#scopeText').textContent=reason;
+    buttons.forEach((button,i)=>button.onclick=()=>{selected=i;update()});
+    narrow.addEventListener('change',update);
+    document.addEventListener('localechange',update);
+    update();
   }
 /* END diagram.js */
-  // Two calls share a name but have different parents.
-  const spans=[
-    {id:1,parent:0,name:'A',ms:90},
-    {id:2,parent:1,name:'B',ms:10},
-    {id:3,parent:1,name:'C',ms:80},
-    {id:4,parent:3,name:'B',ms:70}
-  ];
-  function collect(ids){
-    return ids.map(id=>spans.find(s=>s.id===id));
+  // The trace and span IDs stay fixed. Only the slow call's parent changes.
+  function spans(direct){
+    return [
+      {id:'Entry',parent:null},
+      {id:'Relay',parent:'Entry'},
+      {id:'Slow call',parent:direct?'Entry':'Relay'}
+    ];
   }
-  function tree(graph,records){
-    const {box,arrow,w,small}=graph;
-    const bw=small?120:206,edge=bw/2+5;
-    const byId=new Map(records.map(s=>[s.id,s]));
-    // Reserve the same positions while missing parents arrive.
-    const pos=[[0,0],[w/6,86],[w/2,45],[w/2,130],[w*5/6,130]];
-    for(const s of records){
-      if(!byId.has(s.parent))continue;
-      const [x,y]=pos[s.parent], [tx,ty]=pos[s.id];
-      arrow(x+edge,y,tx-edge,ty,s.ms===70?rust:green,1);
+  comparison(({box,arrow,w,small,add},linked,direct)=>{
+    const records=spans(direct),caller=records[2].parent;
+    const x=w*.15,z=w-x,bw=small?118:190,edge=bw/2+7;
+    const positions=new Map([['Entry',x],['Relay',w/2],['Slow call',z]]);
+    if(!linked){
+      for(const mid of [(x+w/2)/2,(z+w/2)/2])add(text(mid,91,'?',rust));
     }
-    for(const {id,parent,name} of records){
-      const [x,y]=pos[id],orphan=parent&&!byId.has(parent);
-      const label=name+' · '+id;
-      const note=parent?T('Parent {0}',parent):T('Root');
-      box(x,y,bw,label,orphan?rust:id===3?green:ink,note,0);
-    }
-  }
-  // Identical local observations, two possible assignments of parent IDs.
-  function candidate(swapped){
-    return spans.map(s=>swapped&&s.name==='B'?{...s,parent:s.parent===1?3:1}:s);
-  }
-  controls('#options',i=>{
-    const known=i===2;
-    function compareTrees({box,arrow,w,small,add},second){
-      const bw=small?122:224,edge=bw/2+6;
-      const records=candidate(!second);
-      const x=w/6,y=w/2,z=w-x;
-      const source=spans.find(s=>s.ms===70);
-      const slow=records.find(s=>s.id===source.id);
-      const mismatch=known&&slow.parent!==source.parent;
-      const pos=s=>s.name==='A'?[x,84]:s.name==='C'?[y,125]:s.parent===1?[y,41]:[z,125];
-      for(const s of records){
-        const p=records.find(r=>r.id===s.parent);
-        if(!p)continue;
-        const [a,b]=pos(p),[c,d]=pos(s);
-        const hot=s.ms===70;
-        arrow(a+edge,b,c-edge,d,hot?known&&!mismatch?green:rust:gray);
-        if(known&&s.parent!==spans.find(r=>r.id===s.id).parent){
-          const cx=(a+c)/2,cy=(b+d)/2;
-          add(`<path d="M${cx-7} ${cy-7}l14 14m0 -14 -14 14" stroke="${rust}" stroke-width="4" stroke-linecap="round"/>`);
-        }
+    for(const {id,parent} of records){
+      const to=positions.get(id),from=positions.get(parent);
+      if(linked && parent){
+        if(id==='Slow call'&&direct){
+          add(`<g stroke="${green}" stroke-width="2.6" stroke-linecap="round" fill="none">
+            <path class="dispatch" pathLength="1" style="--delay:145ms" d="M${x} 61 Q${x} 18 ${w/2} 18 T${z} 61"/>
+            <path d="M${z-6} 52l6 9 6-9"/></g>`);
+        }else arrow(from+edge,104,to-edge,104,id==='Slow call'?green:gray,1);
       }
-      for(const s of records){
-        const [a,b]=pos(s);
-        const label=s.name+' '+s.ms+' ms';
-        const actual=spans.find(r=>r.id===s.id);
-        const note=i===0?'':i===1?T('Trace X'):actual.parent?
-          T('#{0} · parent {1}',s.id,actual.parent):T('#1 · root');
-        const accent=s.ms===70?known&&!mismatch?green:rust:ink;
-        box(a,b,bw,label,accent,note,s.id===1?0:s.parent===1?1:2);
-      }
-      return [!known?T('Fits'):mismatch?T('Wrong parent'):T('Matches'),
-        second?T('C calls B for 70 ms.'):T('A calls B for 70 ms.')];
+      const note=linked?(parent?T('From {0}',T(parent)):T('Root')):T('Same trace');
+      box(to,linked?104:90,bw,T(id),linked&&id===caller?green:ink,note);
     }
-    $$('.comparison').forEach((row,j)=>{
-      compare(row,j,compareTrees);
-      row.querySelector('strong').classList.toggle('edit',known&&!j);
-    });
-    $('#pattern figcaption').textContent=[
-      T('Swap the two B calls. Every duration still fits. Would adding the request ID settle it?'),
-      T('Both calls belong to X. The request ID groups the records but still leaves two possible callers.'),
-      T('The slow call #4 recorded parent #3, which is C. Without that link, sorting the same records cannot recover it.')
-    ][i];
-  });
-  controls('#views',i=>{
-    const graph=canvas(2);
-    const records=collect([4,1,2,3].slice(0,i+1));
-    tree(graph,records);
-    const desc=[
-      T('B reports first. Store call 4 under parent 3, even though 3 has yet to arrive.'),
-      T('A is the root, call 1. Call 4 is still waiting for 3. Attaching it to A would invent a link.'),
-      T('The second B record names parent 1. It belongs directly under A.'),
-      T('C arrives last with ID 3 and parent 1. Both missing edges are now known.')
-    ][i];
-    graph.draw($('#viewGraph'),desc,178);
-    $('#viewText').textContent=desc;
-  });
-  controls('#probe',i=>{
-    const direct=i===2?5:10,wait=i===1?direct+80:Math.max(direct,80);
-    metrics([['A → B',direct+' ms'],['A → C','80 ms'],[T('Total'),wait+10+' ms']],
-      i===1?T('C starts after B. A waits for both in sequence. Do not count C’s child twice.'):
-      T('Both calls start together. Making the short branch faster saves no time while C still takes 80 ms.'));
-  });
-  controls('#lab',i=>{
-    $('#result').textContent=['X · C     ?     Y · B','X · C     ?     X · B','X · C (3)   →   X · B (4)'][i]+'   ×';
-    $('#result').classList.toggle('bad',i!==2);
-    $('#reason').textContent=[
-      T('B starts trace Y. Searching X misses the failure entirely.'),
-      T('B belongs to X, but the record cannot tell whether A or C called it.'),
-      T('The failed B names parent 3 in trace X. That identifies C even if C reports last.')
-    ][i];
+    return [linked?T('From {0}',T(caller)):T('Unknown caller'),
+      linked?T('The slow call records {0} as its parent.',T(caller)):T('All three calls share a request ID. The caller is unknown.'),!linked];
   });
 })();
 /* source.js */

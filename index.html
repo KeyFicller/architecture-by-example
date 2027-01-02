@@ -57,7 +57,7 @@ a:hover .arrow{color:#bc491b}
 </div></header>
 <main>
 <h1 data-i18n>Architecture patterns</h1>
-<p data-i18n>Explore recurring software design problems through interactive diagrams. Change one architectural decision, trace its effects, and see where the trade-offs appear.</p>
+<p data-i18n>One engineering problem, two designs. Change one condition and compare the results.</p>
 <div class="chapters">
 <a class="chapter" href="patterns/rule_ownership/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -75,7 +75,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>01 · Module boundaries</div>
 <h2 class="title"><span data-i18n>Rule ownership</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Both pass the tests. Are they equally safe?</p>
+<p data-i18n>How can every write be checked?</p>
 </div></a>
 <a class="chapter" href="patterns/batch_loading/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -93,21 +93,28 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>02 · Data access</div>
 <h2 class="title"><span data-i18n>Batch loading</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Can starting later finish sooner?</p>
+<p data-i18n>Can three reads share one request?</p>
 </div></a>
 <a class="chapter" href="patterns/optimistic_locking/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
- <path stroke="#cbd8ce" stroke-dasharray="4 5" stroke-width="1.5" d="M26 12v146M94 13v146M162 12v146M230 12v146M298 12v146M366 12v146M434 12v146"/>
- <path stroke="#537469" fill="#f4f7f1" d="M30 16l195 -1 1 27 -196 1z"/>
- <path stroke="#a84415" fill="#ffdfbd" d="M64 50l160 1 1 27 -162 -1z M30 92l195 -1 1 27 -196 1z"/>
- <path stroke="#126c57" fill="#ddf2e5" d="M235 50l59 1v27l-59 -1z M235 92l194 -1 1 27 -196 1z M64 126l59 1v27l-60 -1z"/>
- <path fill="url(#hatch)" d="M235 92h194v26H235z M64 126h59v27H64z"/>
- <path stroke="#a84415" d="M117 98l16 14m0 -14 -16 14"/>
+ <g stroke="#537469" fill="#f4f7f1">
+  <path d="M24 17l99 -1 1 53 -100 1zM182 16l98 2 -1 51 -98 1z"/>
+  <path d="M24 101l99 -1 1 53 -100 1zM182 100l98 2 -1 51 -98 1z"/>
+ </g>
+ <path stroke="#537469" d="M62 42h24M218 34h24m-24 17h24M62 126h24M218 118h24m-24 17h24 M131 42h42l-8 -5m8 5 -8 5 M131 126h42l-8 -5m8 5 -8 5"/>
+ <path stroke="#a84415" d="M288 42h42l-8 -5m8 5 -8 5"/>
+ <path stroke="#a84415" fill="#ffdfbd" d="M339 17l97 -1 -1 52 -97 2z"/>
+ <path stroke="#a84415" d="M376 43h24"/>
+ <path stroke="#126c57" stroke-dasharray="5 5" d="M288 126h42"/>
+ <path stroke="#126c57" d="M302 119l14 14m0 -14 -14 14"/>
+ <path stroke="#126c57" fill="#ddf2e5" d="M339 101l97 -1 -1 52 -97 2z"/>
+ <path fill="url(#hatch)" d="M339 101h96v52h-96z"/>
+ <path stroke="#126c57" d="M375 118h24m-24 17h24"/>
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>03 · Concurrent writes</div>
 <h2 class="title"><span data-i18n>Optimistic locking</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Does less waiting mean faster writes?</p>
+<p data-i18n>How can we avoid overwriting someone else’s changes?</p>
 </div></a>
 <a class="chapter" href="patterns/tracing/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -121,7 +128,7 @@ a:hover .arrow{color:#bc491b}
 <div class="caption">
 <div class="tag" data-i18n>04 · Observability</div>
 <h2 class="title"><span data-i18n>Distributed tracing</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Can the same logs describe two different call trees?</p>
+<p data-i18n>Who made the slow call?</p>
 </div></a>
 <a class="chapter" href="patterns/event_loop/index.html#design">
 <svg class="sketch" viewBox="0 0 460 170" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -135,8 +142,8 @@ a:hover .arrow{color:#bc491b}
 </svg>
 <div class="caption">
 <div class="tag" data-i18n>05 · Asynchronous I/O</div>
-<h2 class="title"><span data-i18n>Event loop and cancellation</span><span class="arrow" aria-hidden="true">→</span></h2>
-<p data-i18n>Where does a task live while it waits?</p>
+<h2 class="title"><span data-i18n>Event loop</span><span class="arrow" aria-hidden="true">→</span></h2>
+<p data-i18n>Must a thread wait for data?</p>
 </div></a>
 </div>
 </main>
@@ -167,7 +174,7 @@ const translate = (() => {
     "Download": "下载",
     "Source code": "源代码",
     "Architecture patterns": "架构模式",
-    "Explore recurring software design problems through interactive diagrams. Change one architectural decision, trace its effects, and see where the trade-offs appear.": "从常见的工程难题出发，用交互图拆解软件架构。改变一个设计决策，观察它的影响，理解背后的取舍。",
+    "One engineering problem, two designs. Change one condition and compare the results.": "一个工程问题，两种架构设计。改变一个条件，看结果有何不同。",
     "01 · Module boundaries": "01 · 模块边界",
     "Rule ownership": "规则归属",
     "02 · Data access": "02 · 数据访问",
@@ -177,12 +184,12 @@ const translate = (() => {
     "04 · Observability": "04 · 可观测性",
     "Distributed tracing": "分布式追踪",
     "05 · Asynchronous I/O": "05 · 异步 I/O",
-    "Event loop and cancellation": "事件循环与取消",
-    "Both pass the tests. Are they equally safe?": "测试都通过了，规则就可靠吗？",
-    "Can starting later finish sooner?": "晚一点发请求，反而更快？",
-    "Does less waiting mean faster writes?": "少等锁，写入就一定更快吗？",
-    "Can the same logs describe two different call trees?": "同一份日志，两棵调用树？",
-    "Where does a task live while it waits?": "线程让出去了，任务还在吗？"
+    "Event loop": "事件循环",
+    "How can every write be checked?": "怎样让写入绕不过校验？",
+    "Can three reads share one request?": "三次读取能只发一次请求吗？",
+    "How can we avoid overwriting someone else’s changes?": "怎样避免覆盖别人的修改？",
+    "Who made the slow call?": "谁发起了这次慢调用？",
+    "Must a thread wait for data?": "等数据时，线程也得等吗？"
   }
 };
   const key = 'architecture-by-example.locale';

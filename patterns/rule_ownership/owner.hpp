@@ -1,26 +1,27 @@
 #pragma once
-#include <functional>
 
 namespace rules {
 // ############ owner.hpp
-using Submit = std::function<bool(int)>;
-// @to_implement Supply the private write operation at assembly time.
-inline Submit owner(int limit, std::function<void(int)> write) {
-    return [=](int amount) {
-        if (amount > limit) return false;
-        write(amount);
+template<class Valid, class Write>
+auto owner(Valid valid, Write write) {
+    return [=](const auto& item) {
+        if (!valid(item)) return false;
+        write(item);
         return true;
     };
 }
 
 // ############ entry.hpp
-inline bool handle(int amount, const Submit& submit) {
-    return submit(amount);
+template<class Submit, class T>
+bool handle(const T& item, const Submit& submit) {
+    return submit(item);
 }
 
 // ############ assembly.hpp
-inline Submit assemble(int limit, std::function<void(int)> write) {
-    auto submit = owner(limit, write);
-    return [submit](int amount) { return handle(amount, submit); };
+// @to_implement Supply the rule and a private database writer.
+template<class Valid, class Write>
+auto assemble(Valid valid, Write write) {
+    auto submit = owner(valid, write);
+    return [submit](const auto& item) { return handle(item, submit); };
 }
 }

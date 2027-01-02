@@ -179,11 +179,12 @@ Deno.test("batch failure rejects all waiting callers", async () => {
 
 Deno.test("entries share a guarded write", () => {
   const written: number[] = [];
-  const submit = owner(8, n => written.push(n));
+  const valid = (n: number) => n <= 8;
+  const submit = owner(valid, n => written.push(n));
   for (const entry of [submit, submit]) {
     if (handle(9, entry) || !handle(8, entry)) throw Error("policy");
   }
-  const entry = assemble(8, n => written.push(n));
+  const entry = assemble(valid, n => written.push(n));
   if (entry(9)) throw Error("bypassed owner");
   if (written.join() !== "8,8") throw Error("write");
 });

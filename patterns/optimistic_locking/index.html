@@ -282,102 +282,6 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
-#design{padding-top:22px}
-#design h1{font-size:clamp(32px,3.4vw,44px);margin:9px 0}
-#design h1:lang(en){font-size:clamp(28px,3vw,39px)}
-#design h1 span{display:inline-block}
-#design h1:lang(zh-CN){word-break:keep-all;text-wrap:wrap}
-.answer{max-width:100%;font-size:18px;margin-bottom:18px}
-#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
-#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
-#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
-.viewBar{display:flex;align-items:center;gap:3px}
-.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
-.viewBar button:hover{background:#f2f6f3}
-.viewBar [aria-pressed=true]{background:#e0efe7;color:#0d5949}
-.hint{margin-top:8px;color:var(--sub);font-size:14px;max-width:none}
-section+section,#principle{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
-section>p,#principle p,#full-code p{max-width:none}
-.lead{margin-bottom:15px}
-p+p{margin-top:9px}
-#views,#probe,#lab{border:1px solid #cfdbd1;border-radius:11px;background:#fffefa;overflow:hidden}
-.viewBar{justify-content:center;border-bottom:1px solid var(--line);padding:8px}
-#viewGraph svg{max-height:322px}
-#viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
-#probe>div:last-child,#lab>div:last-child{padding:16px 20px}
-#reason,#scopeText{font-size:16px}
-.algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
-#references a{font-size:15px;color:var(--teal);font-weight:600}
-#references a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9db5ad}
-#references h2{font-size:21px}
-#references p{font-size:15px}
-@media(prefers-reduced-motion:no-preference){
- .route{animation:stroke .4s ease-out both}
- @keyframes stroke{from{opacity:.25}to{opacity:1}}
-}
-@media(max-width:820px){
- .top{justify-content:space-between;height:auto;min-height:54px;flex-wrap:wrap;padding:8px 0;gap:4px}
- .top nav{order:3;width:100%;margin:0;justify-content:space-around;gap:4px;font-size:13px}
- html{scroll-padding-top:96px}
-}
-@media(max-width:760px){
- #design{padding-top:13px}
- #design h1,#design h1:lang(en){font-size:clamp(24px,6vw,31px);margin:6px 0}
- .answer{font-size:15px;margin-bottom:13px}
- #viewGraph{padding:1px}
- #viewGraph svg{max-height:clamp(210px,31vh,285px)}
- #viewGraph text{font-size:19px}
- #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
- .hint{font-size:12px}
- .viewBar{width:100%}
- .viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
- .viewBar button:lang(en){font-size:12px}
- .viewBar{padding:6px}
- #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
- #scopeText,#reason{font-size:14px}
- section+section,#principle{margin-top:23px;padding-top:19px}
- .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:4.2em}
-}
-@media(max-width:400px){
- .answer{font-size:14px}
- .top nav{font-size:12px;gap:1px}
- .viewBar button:lang(en){font-size:11px}
-}
-@media(max-width:760px) and (max-height:740px){
- #design{padding-top:9px}
- #design h1{font-size:24px;line-height:1.22}
- #design .answer{font-size:14px;line-height:1.45;margin-bottom:9px}
-}
-@media(max-width:365px){
- #design h1{font-size:23px}
-}
-#references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
-
-#rule .algorithm li.condition:not(.deep) a{padding-left:5.2em}
-@media(max-width:760px){
- #rule .algorithm li.condition:not(.deep) a{padding-left:3.5em}
-}
-#viewText{min-height:0}
-#viewGraph svg{max-height:218px}
-#viewGraph .label{font-size:18px}
-#timing{display:flex;gap:8px;margin-bottom:12px}
-#timing div{flex:1;background:#edf4ef;padding:10px 2px;border-radius:6px;text-align:center;font-size:14px;color:var(--sub)}
-#timing strong{display:block;font:700 25px/1.4 var(--hand)}
-#timing .delay{background:#fff0df}
-#timing .delay strong{color:#a34117}
-
-#result{font:700 23px/1.5 var(--hand);color:var(--teal);white-space:pre-wrap}
-#result.bad{color:#a34117}
-#reason{margin-top:6px}
-@media(max-width:760px){
- #result{font-size:18px}
- #timing strong{font-size:18px}
- #timing div{font-size:12px}
- #viewGraph .label{font-size:16px}
- #design h1:lang(zh-CN){word-break:normal;text-wrap:balance}
- #pattern .drawing text.label{font-size:16px}
- #pattern #options:lang(en){flex:0 0 auto}
-}
 /* comparison.css */
 #pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
 .choiceBar>span{color:var(--sub)}
@@ -429,13 +333,28 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
-#pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0}
-#pattern .flowTitle strong{display:flex;gap:16px;text-align:right}
-#pattern .flowTitle .tie{color:var(--sub)}
+/* lesson.css */
+#design{padding-top:22px}
+#design h1{font-size:clamp(30px,3.4vw,42px);margin:8px 0 5px}
+#design .answer{margin-bottom:17px}
+#pattern .drawing svg{max-height:174px}
+#rule .algorithm{margin:0 auto}
+.algorithm li.condition a{padding-left:5.2em}
+.algorithm li.condition.deep a{padding-left:6.8em}
 @media(max-width:760px){
- #pattern .flowTitle strong:lang(en),#pattern .flowTitle strong:lang(zh-CN){flex-direction:column;gap:1px;max-width:none}
- #pattern .flowTitle{align-items:center}
+ #design{padding-top:12px}
+ #design h1{font-size:clamp(22px,6.5vw,32px)}
+ #design .answer{margin-bottom:12px}
+ #pattern .drawing svg{max-height:148px}
+ #pattern .choiceBar{flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap}
+ #pattern #options{width:auto}
+ #pattern .drawing text.label{font-size:16px}
+ .algorithm li.condition a{padding-left:3.5em}
+ .algorithm li.condition.deep a{padding-left:4.75em}
+ #pattern .drawing .label:lang(en){font-size:15px}
+ #pattern .flowTitle strong:lang(en){max-width:44%}
 }
+/* END lesson.css */
 </style>
 </head>
 <body id="top">
@@ -447,59 +366,32 @@ p+p{margin-top:9px}
 <div class="top">
 <a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
-<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Problem</a><a href="#principle" data-i18n>Design</a><a href="#mechanism" data-i18n>Costs</a><a href="#experiment" data-i18n>Test</a><a href="#rule" data-i18n>Logic</a><a href="#full-code" data-i18n>Code</a></nav>
+<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Diagram</a><a href="#rule" data-i18n>Algorithm</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
 <div class="tag" data-i18n>03 · Concurrent writes <i></i> Optimistic locking</div>
-<h1 data-i18n>Does less waiting mean faster writes?</h1>
-<p class="answer" data-i18n>A starts at 0 and needs 6 ms. B needs only 2 ms. Both update one record. <strong>Change when B arrives.</strong></p>
+<h1 data-i18n>How can we avoid overwriting someone else’s changes?</h1>
+<p class="answer"><strong data-i18n>The store writes only if the version you read is still current.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>B arrives at</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button>1 ms</button><button>5 ms</button><button>7 ms</button></div></div>
-<div aria-live="polite">
+<div class="choiceBar"><span id="changeLabel" data-i18n>Before you save</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Another write</button><button data-i18n>No change</button></div></div>
+<div aria-live="polite" aria-atomic="true">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Hold the lock while computing</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Write unconditionally</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Check the version at commit</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Write only on a match</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption aria-live="polite"></figcaption>
 </figure>
-</section>
-<section id="principle">
-<h2 id="viewsTitle" data-i18n>What did B invalidate?</h2>
-<p class="lead" data-i18n>When B arrives at 1 ms, A is still computing from v0. <strong>Every result depends on the snapshot it used.</strong> The store must compare the version and publish the result atomically.</p>
-<figure id="views">
-<div class="viewBar" role="group" aria-labelledby="viewsTitle"><button data-i18n>1 · Snapshot</button><button data-i18n>2 · B commits</button><button data-i18n>3 · A tries</button></div>
-<div id="viewGraph"></div><figcaption id="viewText" aria-live="polite"></figcaption>
-</figure>
-</section>
-<section id="mechanism">
-<h2 id="probeTitle" data-i18n>How much work gets discarded?</h2>
-<p class="lead" data-i18n>Every writer spends 6 ms computing from the same version and tries once. Only the first commit succeeds.</p>
-<div id="probe">
-<div class="viewBar" role="group" aria-labelledby="probeTitle"><button data-i18n>1 writer</button><button data-i18n>2 writers</button><button data-i18n>10 writers</button></div>
-<div aria-live="polite"><div id="timing"></div><p id="scopeText"></p></div>
-</div>
-<p class="hint" data-i18n>Frequent conflicts favor serialization. Retry only replayable operations. If a user must resolve the conflict, return it to them.</p>
-</section>
-<section id="experiment">
-<h2 id="labTitle" data-i18n>Can A just change the version number?</h2>
-<p class="lead" data-i18n>A computed a result from v0. B has already committed v1. Choose what A submits.</p>
-<div id="lab">
-<div class="viewBar" role="group" aria-labelledby="labTitle"><button data-i18n>Resend</button><button data-i18n>Relabel as v1</button><button data-i18n>Recompute</button></div>
-<div aria-live="polite"><div id="result"></div><p id="reason"></p></div>
-</div>
 </section>
 <section id="rule">
-<h2 data-i18n>Keep the exclusive step short</h2>
 <figure class="algorithm">
-<figcaption data-i18n><b>Algorithm 1</b> Conditional commit</figcaption>
+<figcaption data-i18n><b>Algorithm 1</b> Conditional write</figcaption>
 <ol lang="en">
 <li><b>function</b> Attempt(change)</li>
 <li class="condition input"><a href="#cpp-read" data-check="read"><span>(value, v) ← Read()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
@@ -513,7 +405,7 @@ p+p{margin-top:9px}
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p class="lead" data-i18n>Read an immutable value and its version together. Attempt returns false on conflict. For multiple processes, implement Commit in the shared store with a non-repeating version.</p>
+<p data-i18n>The store checks and writes in one atomic step. On conflict, read again before retrying.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -522,11 +414,6 @@ p+p{margin-top:9px}
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
 </div>
 </section>
-<aside id="references">
-<h2 data-i18n>Further reading</h2>
-<p><a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL · Read Committed</a> · <span data-i18n>Rechecking a condition after another writer commits.</span></p>
-<p><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match">HTTP · If-Match</a> · <span data-i18n>Rejecting an update based on an old representation.</span></p>
-</aside>
 </main>
 <footer><a href="../batch_loading/index.html#design" data-i18n>← 02 · Batch loading</a><a href="#design" data-i18n>↑ Back to diagram</a><a href="../tracing/index.html#design" data-i18n>04 · Distributed tracing →</a></footer>
 <script>
@@ -555,70 +442,31 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
-    "Problem": "问题",
-    "Costs": "取舍",
-    "Test": "验证",
-    "Logic": "算法",
     "Optimistic locking · Architecture by Example": "乐观锁 · Architecture by Example",
     "03 · Concurrent writes <i><\/i> Optimistic locking": "03 · 并发写入 <i><\/i> 乐观锁",
-    "B arrives at": "B 到达时刻",
-    "Hold the lock while computing": "持锁计算",
-    "1 · Snapshot": "1 · 读快照",
-    "2 · B commits": "2 · B 提交",
-    "3 · A tries": "3 · A 提交",
-    "How much work gets discarded?": "冲突会浪费多少计算？",
-    "Every writer spends 6 ms computing from the same version and tries once. Only the first commit succeeds.": "每个写入者基于同一版本各算 6 ms，各提交一次。只有第一个能成功。",
-    "1 writer": "1 个写入者",
-    "2 writers": "2 个写入者",
-    "10 writers": "10 个写入者",
-    "Frequent conflicts favor serialization. Retry only replayable operations. If a user must resolve the conflict, return it to them.": "冲突频繁时，排队执行可能更省。只有可以安全重放的操作才适合重算，需要人工决定的冲突应交还用户。",
-    "Can A just change the version number?": "A 只换个版本号行不行？",
-    "A computed a result from v0. B has already committed v1. Choose what A submits.": "A 的结果基于 v0，B 已提交 v1。选择 A 接下来怎么做。",
-    "Resend": "原样重交",
-    "Relabel as v1": "只换版本号",
-    "Recompute": "重读再算",
-    "Keep the exclusive step short": "把独占时间缩到提交这一步",
-    "<b>Algorithm 1<\/b> Conditional commit": "<b>算法 1<\/b> 条件提交",
-    "Read an immutable value and its version together. Attempt returns false on conflict. For multiple processes, implement Commit in the shared store with a non-repeating version.": "一次读出不可变值和版本。尝试提交失败时返回 false。跨进程时由共享存储执行条件写入，版本号不可重复。",
-    "Further reading": "参考资料",
-    "Rechecking a condition after another writer commits.": "并发更新时如何重新检查写入条件。",
-    "Rejecting an update based on an old representation.": "拒绝基于旧版本的更新。",
     "← 02 · Batch loading": "← 02 · 批量读取",
     "↑ Back to diagram": "↑ 回到图解",
     "04 · Distributed tracing →": "04 · 分布式追踪 →",
-    "Run": "计算",
-    "Compute": "计算",
-    "Stale": "作废",
-    "Discarded": "计算作废",
-    "Retry": "重算",
-    "Wait": "等锁",
-    "A finishes at {0} ms.": "A 在 {0} ms 完成。",
-    "Reads v0": "读取 v0",
-    "Writes v1": "写入 v1",
-    "v0 rejected": "v0 被拒绝",
-    "A releases the lock after reading. Its calculation still depends on v0.": "读完快照，A 就释放锁。但它的计算结果仍依赖 v0。",
-    "B finishes first. The store replaces the value and advances the version together.": "B 先完成。存储在写入结果的同时把版本推进到 v1。",
-    "A submits a result based on v0. The store rejects it and preserves B’s update.": "A 带着 v0 提交。存储拒绝过期结果，保留 B 的修改。",
-    "Commits": "成功",
-    "Conflicts": "冲突",
-    "Wasted work": "白算的时间",
-    "Total compute time across all writers, excluding retries.": "这里累加各写入者浪费的计算时间，不含后续重试。",
-    "new result": "新结果",
-    "old result": "旧结果",
-    "Rejected. The store still holds B’s v1.": "版本不符，拒绝提交。B 的结果仍在。",
-    "Accepted, but B’s change is lost. The calculation still used v0.": "提交成功，却覆盖了 B 的修改。A 声称读过 v1，实际用的还是 v0。",
-    "A reads v1 and computes again. Only now does the result include B’s change.": "A 读到 v1 后重新计算。新结果这才包含 B 的修改。",
-    "Does less waiting mean faster writes?": "少等锁，写入就一定更快吗？",
-    "A starts at 0 and needs 6 ms. B needs only 2 ms. Both update one record. <strong>Change when B arrives.<\/strong>": "A 从第 0 毫秒开始算，要算 6 ms。B 只需 2 ms。两者都更新同一条记录。<strong>只改变 B 的到达时刻。<\/strong>",
-    "Check the version at commit": "提交时核对版本",
-    "B gains 5 ms, but A must start over. Together they finish 4 ms later. Try moving B to 5 ms.": "B 提前了 5 ms，A 却要重算。两项都完成时，反而晚了 4 ms。试试第 5 毫秒。",
-    "B skips 1 ms of waiting but discards 2 ms of work. Even B now finishes later.": "B 少等了 1 ms，却白算了 2 ms。这次连 B 自己都更晚完成。",
-    "A has already committed. Without overlap, neither design needs to wait or redo work.": "A 已经提交。没有重叠，两种设计都不用等锁或重算。",
-    "B at {0} ms, both at {1} ms": "B 在 {0} ms 完成，全部在 {1} ms 完成",
-    "B · {0} ms": "B 完成 {0} ms",
-    "Both · {0} ms": "全部完成 {0} ms",
-    "What did B invalidate?": "B 先提交，A 的结果为何要作废？",
-    "When B arrives at 1 ms, A is still computing from v0. <strong>Every result depends on the snapshot it used.<\/strong> The store must compare the version and publish the result atomically.": "B 在第 1 毫秒到达时，A 还在用 v0 计算。<strong>结果依赖于计算时读到的快照。<\/strong>存储必须把版本比较和写入合成一个原子操作。"
+    "How can we avoid overwriting someone else’s changes?": "怎样避免覆盖别人的修改？",
+    "The store writes only if the version you read is still current.": "存储层核对版本，没变才写入。",
+    "Before you save": "提交前",
+    "Another write": "有人改过",
+    "No change": "无人改动",
+    "Write unconditionally": "直接写入",
+    "Write only on a match": "版本一致才写入",
+    "<b>Algorithm 1<\/b> Conditional write": "<b>算法 1<\/b> 条件写入",
+    "The store checks and writes in one atomic step. On conflict, read again before retrying.": "检查和写入必须是一个原子操作。冲突后先重读，再重算。",
+    "Version {0}": "第 {0} 版",
+    "You read": "你读到的",
+    "At commit": "提交时",
+    "Saved": "写入成功",
+    "Rejected": "拒绝写入",
+    "Change lost": "覆盖了新值",
+    "Change kept": "保留了新值",
+    "Your write overwrites the newer version.": "你的写入覆盖了别人的修改。",
+    "The version is unchanged. Your write succeeds.": "版本未变，写入成功。",
+    "The version changed. The store refuses your write.": "版本已变，存储层拒绝本次写入。",
+    "No conflict": "没有冲突"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -735,14 +583,13 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
   const paper='#fffefa', mint='#ddf2e5', peach='#ffdfc2';
   const text=(x,y,v,c=ink,cls='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="${c}" class="${cls}">${v}</text>`;
 
-  // Each diagram has its own clip paths and reveal order.
   function canvas(slot){
     const small=narrow.matches,w=small?460:960;
     let svg='',id=slot*20;
-    function box(x,y,bw,label,c=ink,note='',step=0){
+    function box(x,y,bw,label,c=ink,note='',step=0,h=note?76:50){
       const lit=c===green||c===rust;
       svg+=`<g class="wave" style="--delay:${step*145}ms">`+
-        sketchBox(++id,x,y,bw,note?73:49,c,c===green?mint:c===rust?peach:paper,lit,lit)+
+        sketchBox(++id,x,y,bw,h,c,c===green?mint:c===rust?peach:paper,lit,lit)+
         text(x,note?y-14:y,label,c)+(note?text(x,y+14,note,c,'label'):'')+'</g>';
     }
     function arrow(x,y,end,to=y,c=gray,step=0){
@@ -751,127 +598,51 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
         <path pathLength="1" class="dispatch" style="--delay:${step*145}ms" d="M${x} ${y} C${mid} ${y-2} ${mid} ${to+1} ${end} ${to}"/>
         <path d="M${end-8} ${to-5}l8 5-8 5"/></g>`;
     }
-    function draw(el,desc,h=168){
-      el.innerHTML=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
+    function draw(el,description){
+      el.innerHTML=`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} 180">${svg}</svg>`;
     }
     return {small,w,box,arrow,draw,add:s=>svg+=s};
   }
 
-  function compare(row,i,render){
-    const graph=canvas(i),[result,description]=render(graph,!!i);
-    row.querySelector('strong').textContent=result;
-    graph.draw(row.querySelector('.drawing'),description+' '+result);
-  }
-
-  function sequence(items,step,caption){
-    const {box,arrow,draw,w,small}=canvas(2);
-    const bw=small?128:222;
-    items.forEach(([name,value,accent],i)=>{
-      const x=w*(i*2+1)/6;
-      if(i)arrow(x-w/3+bw/2+6,67,x-bw/2-6,67,i<=step?green:gray,i-1);
-      box(x,67,bw,name,i===step?accent||green:ink,value,i);
-    });
-    draw($('#viewGraph'),caption,134);
-    $('#viewText').textContent=caption;
-  }
-
-  function controls(selector,render){
-    const buttons=$$(selector+' button');
-    let index=0;
-    function select(i){
-      index=i;
-      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-      render(i);
+  function comparison(render){
+    const buttons=$$('#options button');
+    let selected=0;
+    function update(){
+      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selected)));
+      $$('.comparison').forEach((panel,row)=>{
+        const graph=canvas(row);
+        const [result,description,warn]=render(graph,row===1,selected);
+        const outcome=panel.querySelector('strong');
+        outcome.textContent=result;
+        outcome.classList.toggle('edit',!!warn);
+        graph.draw(panel.querySelector('.drawing'),description);
+      });
     }
-    buttons.forEach((b,i)=>b.onclick=()=>select(i));
-    narrow.addEventListener('change',()=>select(index));
-    document.addEventListener('localechange',()=>select(index));
-    select(0);
-  }
-  function metrics(items,reason){
-    $('#timing').innerHTML=items.map(([title,value,warn])=>
-      `<div class="${warn?'delay':''}">${title}<strong>${value}</strong></div>`).join('');
-    $('#scopeText').textContent=reason;
+    buttons.forEach((button,i)=>button.onclick=()=>{selected=i;update()});
+    narrow.addEventListener('change',update);
+    document.addEventListener('localechange',update);
+    update();
   }
 /* END diagram.js */
-  // Milliseconds. The model ignores the short read and commit operations.
-  function race(arrival,optimistic){
-    const bStart=optimistic?arrival:Math.max(6,arrival);
-    const aLoses=optimistic&&bStart+2<6;
-    const bLoses=optimistic&&bStart<6&&!aLoses;
-    return {bStart,aLoses,bLoses,aEnd:aLoses?12:6,bEnd:bStart+(bLoses?4:2)};
+  function commit(readVersion,currentVersion,conditional){
+    const conflict=readVersion!==currentVersion;
+    const accepted=!conditional||!conflict;
+    return {accepted,overwritten:accepted&&conflict,version:accepted?currentVersion+1:currentVersion};
   }
-  controls('#options',i=>{
-    const arrival=[1,5,7][i];
-    const detail=[
-      T('B gains 5 ms, but A must start over. Together they finish 4 ms later. Try moving B to 5 ms.'),
-      T('B skips 1 ms of waiting but discards 2 ms of work. Even B now finishes later.'),
-      T('A has already committed. Without overlap, neither design needs to wait or redo work.')
-    ][i];
-    function timeline({add,small,w},optimistic){
-      const {bStart,aLoses,bLoses,aEnd,bEnd}=race(arrival,optimistic);
-      const pad=small?43:68,x=t=>pad+t*(w-pad-30)/12;
-      for(let t=0;t<=12;t+=2){
-        add(`<path stroke="#b6c8bc" stroke-dasharray="4 4" d="M${x(t)} 18V129"/>`+text(x(t),146,t===12?'12 ms':t,gray,'label'));
-      }
-      add(text(pad/2,43,'A')+text(pad/2,105,'B'));
-      function bar(id,y,from,to,label,c){
-        const mid=(x(from)+x(to))/2;
-        add(`<g class="wave" data-from="${from}" data-to="${to}" style="--delay:${from*70}ms">`+
-          sketchBox(20*Number(optimistic)+id,mid,y,x(to)-x(from)-6,44,c,c===rust?peach:c===green?mint:paper,c!==ink,c!==ink)+
-          text(mid,y,label,c,'label')+'</g>');
-      }
-      const work=small?T('Run'):T('Compute'),lost=small?T('Stale'):T('Discarded'),again=T('Retry');
-      bar(1,43,0,6,aLoses?lost:work,aLoses?rust:ink);
-      if(aLoses)bar(2,43,6,aEnd,again,green);
-      if(bStart>arrival)bar(3,105,arrival,bStart,small&&arrival===5?'…':T('Wait'),rust);
-      bar(4,105,bStart,bStart+2,bLoses?lost:work,bLoses?rust:green);
-      if(bLoses)bar(5,105,bStart+2,bEnd,again,green);
-      add(`<path d="M${x(arrival)} 75v58" stroke="${gray}" stroke-width="2.5"/>`);
-      const end=Math.max(aEnd,bEnd);
-      return [T('B at {0} ms, both at {1} ms',bEnd,end),
-        T('A finishes at {0} ms.',aEnd)];
-    }
-    const runs=[race(arrival,false),race(arrival,true)];
-    const ends=runs.map(r=>Math.max(r.aEnd,r.bEnd));
-    $$('.comparison').forEach((row,j)=>{
-      compare(row,j,timeline);
-      const result=row.querySelector('strong');
-      result.classList.remove('edit');
-      result.replaceChildren();
-      const metric=(label,value,other)=>{
-        const span=document.createElement('span');
-        span.textContent=label;
-        span.className=value>other?'edit':value===other?'tie':'';
-        result.append(span);
-      };
-      metric(T('B · {0} ms',runs[j].bEnd),runs[j].bEnd,runs[1-j].bEnd);
-      metric(T('Both · {0} ms',ends[j]),ends[j],ends[1-j]);
-    });
-    $('#pattern figcaption').textContent=detail;
-  });
-  controls('#views',i=>{
-    sequence([['A',T('Reads v0')],['B',T('Writes v1')],['A',T('v0 rejected'),rust]],i,[
-      T('A releases the lock after reading. Its calculation still depends on v0.'),
-      T('B finishes first. The store replaces the value and advances the version together.'),
-      T('A submits a result based on v0. The store rejects it and preserves B’s update.')
-    ][i]);
-  });
-  controls('#probe',i=>{
-    const n=[1,2,10][i];
-    metrics([[T('Commits'),1],[T('Conflicts'),n-1],[T('Wasted work'),(n-1)*6+' ms',n>1]],
-      T('Total compute time across all writers, excluding retries.'));
-  });
-  controls('#lab',i=>{
-    const expected=i?1:0;
-    const result=i===2?T('new result'):T('old result');
-    $('#result').textContent=`Commit(v${expected}, ${result}) → ${expected?'v2':'v1'}`;
-    $('#result').classList.toggle('bad',i!==2);
-    $('#reason').textContent=[
-      T('Rejected. The store still holds B’s v1.'),
-      T('Accepted, but B’s change is lost. The calculation still used v0.'),
-      T('A reads v1 and computes again. Only now does the result include B’s change.')
-    ][i];
+  comparison(({box,arrow,w,small,add},conditional,unchanged)=>{
+    const read=1,current=unchanged?read:read+1;
+    const {accepted,overwritten,version}=commit(read,current,conditional);
+    const x=w*.15,z=w-x,bw=small?115:196,edge=bw/2+7;
+    const color=overwritten?rust:green;
+    const label=v=>T('Version {0}',v);
+    box(x,92,bw,T('You read'),ink,label(read));
+    arrow(x+edge,92,w/2-edge);
+    box(w/2,92,bw,T('At commit'),ink,label(current),1);
+    arrow(w/2+edge,92,z-edge,92,color,2);
+    if(conditional)add(text((w/2+z)/2,small?39:62,read+(accepted?' = ':' ≠ ')+current,color,'label'));
+    box(z,92,bw,T(accepted?'Saved':'Rejected'),color,label(version),3);
+    return [T(overwritten?'Change lost':accepted?'No conflict':'Change kept'),
+      T(overwritten?'Your write overwrites the newer version.':accepted?'The version is unchanged. Your write succeeds.':'The version changed. The store refuses your write.'),overwritten];
   });
 })();
 /* source.js */

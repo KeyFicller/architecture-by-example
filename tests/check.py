@@ -124,9 +124,23 @@ class Guide(unittest.TestCase):
             self.assertEqual(re.findall(r'href="../(.*?)/index.html#design"', footer),
                              [p.parent.name for j, p in enumerate(paths) if abs(i - j) == 1])
 
+    def test_gallery_questions_match_chapters(self):
+        home = (ROOT / "index.html").read_text()
+        english = (ROOT / "README.md").read_text()
+        chinese = (ROOT / "README.zh-CN.md").read_text()
+        catalog = json.loads((ROOT / "book/zh-CN.json").read_text())
+        for name in CHAPTERS:
+            with self.subTest(chapter=name):
+                html = chapter_path(name).read_text()
+                title = re.search(r"<h1 data-i18n>(.*?)</h1>", html).group(1)
+                self.assertIn(f"<p data-i18n>{title}</p>", home)
+                self.assertIn(title, english)
+                self.assertEqual(catalog[name][title], catalog["index"][title])
+                self.assertIn(catalog[name][title], chinese)
+
     def test_only_owner_writes(self):
         writes = []
-        submit = owner(8, writes.append)
+        submit = owner(lambda n: n <= 8, writes.append)
         for entry in (submit, submit):
             self.assertFalse(handle(9, entry))
             self.assertTrue(handle(8, entry))
@@ -135,7 +149,7 @@ class Guide(unittest.TestCase):
     def test_entries_receive_only_submit(self):
         writes = []
         for limit, accepted in ((10, True), (8, False)):
-            entry = assemble(limit, writes.append)
+            entry = assemble(lambda n: n <= limit, writes.append)
             self.assertEqual(entry(9), accepted)
         self.assertEqual(writes, [9])
         for ext in ("hpp", "py", "ts"):
@@ -143,55 +157,38 @@ class Guide(unittest.TestCase):
             entry_section = code.split("############ entry.")[1].split("############ assembly.")[0]
             self.assertNotRegex(entry_section, r"\b(write|owner|import|include)\b")
 
-    def test_batch_window_and_serial_connection(self):
-        html = chapter_path("chapter-02").read_text()
-        script = html[html.index("  function plan("):html.index("  let scenario=")]
-        script += """
-            const examples = [0, 1, 3, 9].map(delay =>
-                plan(delay).map(b => [b.reads.join(""), b.deadline, b.start, b.end]));
-            console.log(JSON.stringify(examples));
-        """
-        output = subprocess.check_output(["deno", "eval", script], text=True)
-        self.assertEqual(json.loads(output), [
-            [["A", 0, 0, 4], ["B", 1, 4, 8], ["C", 3, 8, 12]],
-            [["AB", 1, 1, 5], ["C", 4, 5, 9]],
-            [["ABC", 3, 3, 7]],
-            [["ABC", 9, 9, 13]],
+    def diagram_result(self, chapter, expression):
+        html = chapter_path(chapter).read_text()
+        model = html.split("/* END diagram.js */", 1)[1].split("  comparison(", 1)[0]
+        script = model + f"console.log(JSON.stringify({expression}));"
+        return json.loads(subprocess.check_output(["deno", "eval", script], text=True))
+
+    def test_batch_dispatch_boundary(self):
+        groups = self.diagram_result("chapter-02", """
+            [false, true].flatMap(combine =>
+                [false, true].map(late => batches(combine, late)))
+        """)
+        self.assertEqual(groups, [
+            [[1], [2], [3]], [[1], [2], [3]], [[1, 2, 3]], [[1, 2], [3]]
         ])
 
-    def test_durations_cannot_identify_a_parent(self):
-        html = chapter_path("chapter-04").read_text()
-        start = html.index("  const spans=")
-        script = html[start:html.index("  controls(", start)]
-        script += "console.log(JSON.stringify([candidate(true), candidate(false), spans]));"
-        first, second, recorded = json.loads(subprocess.check_output(
-            ["deno", "eval", script], text=True))
-
-        def durations(tree):
-            return sorted((s["name"], s["ms"]) for s in tree)
-
-        def slow_parent(tree):
-            return next(s["parent"] for s in tree if s["name"] == "B" and s["ms"] == 70)
-
-        self.assertEqual(durations(first), durations(second))
-        self.assertEqual((slow_parent(first), slow_parent(second)), (1, 3))
-        self.assertEqual(second, recorded)
-
-    def test_lock_vs_retry_timeline(self):
-        html = chapter_path("chapter-03").read_text()
-        start = html.index("  function race(")
-        script = html[start:html.index("  controls(", start)]
-        script += """
-            const runs = [1, 5, 7].flatMap(t => [false, true].map(mode => {
-                const {aEnd, bEnd} = race(t, mode);
-                return [aEnd, bEnd];
-            }));
-            console.log(JSON.stringify(runs));
-        """
-        output = subprocess.check_output(["deno", "eval", script], text=True)
-        self.assertEqual(json.loads(output), [
-            [6, 8], [12, 3], [6, 8], [6, 9], [6, 9], [6, 9]
+    def test_conditional_write_keeps_newer_version(self):
+        runs = self.diagram_result("chapter-03", """
+            [false, true].flatMap(conditional => [1, 2].map(current =>
+                commit(1, current, conditional)))
+        """)
+        saved = dict(accepted=True, overwritten=False, version=2)
+        self.assertEqual(runs, [
+            saved, dict(accepted=True, overwritten=True, version=3),
+            saved, dict(accepted=False, overwritten=False, version=2)
         ])
+
+    def test_trace_needs_parent_information(self):
+        direct, indirect = self.diagram_result("chapter-04", "[spans(true), spans(false)]")
+        self.assertEqual([s["id"] for s in direct], [s["id"] for s in indirect])
+        self.assertEqual(direct[:-1], indirect[:-1])
+        self.assertEqual(direct[-1]["parent"], direct[0]["id"])
+        self.assertEqual(indirect[-1]["parent"], indirect[1]["id"])
 
     def test_rebuild_out_of_order_spans(self):
         from itertools import permutations
@@ -353,20 +350,18 @@ class Guide(unittest.TestCase):
         self.assertEqual(queue.take(), results.index(True))
 
     def test_event_loop_timeline(self):
-        html = chapter_path("chapter-05").read_text()
-        script = html[html.index("  function schedule("):html.index("  function story()")]
-        script += """
-            const cases = [[4, 2, true], [4, 2, false], [8, 2, true], [8, 2, false], [4, 6, false]];
-            console.log(JSON.stringify(cases.map(args => {
+        runs = self.diagram_result("chapter-05", """
+            [[4, 2, true], [4, 2, false], [8, 2, true], [8, 2, false],
+             [4, 6, false], [4, 6, true]].map(args => {
                 const {aStart, aEnd, bStart, bEnd} = schedule(...args);
                 return [aStart, aEnd, bStart, bEnd];
-            })));
-        """
-        output = subprocess.check_output(["deno", "eval", script], text=True)
-        self.assertEqual(json.loads(output), [
+            })
+        """)
+        self.assertEqual(runs, [
             [4, 6, 6, 8], [4, 6, 0, 2],
             [8, 10, 10, 12], [8, 10, 0, 2],
             [6, 8, 0, 6],  # The loop cannot preempt B when I/O completes at 4.
+            [4, 6, 6, 12],
         ])
 
     def test_wait_and_resume(self):

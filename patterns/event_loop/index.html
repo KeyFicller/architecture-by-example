@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n>Event loop and cancellation · Architecture by Example</title>
+<title data-i18n>Event loop · Architecture by Example</title>
 <style>
 /* Fallback for systems without Comic Sans MS.
 Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
@@ -282,118 +282,6 @@ h1,h2{text-wrap:balance}
 #rule .system{max-width:810px;margin:18px auto 0;font-size:15px;color:var(--sub)}
 .system a{font-weight:620;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ab6a9}
 /* END reader.css */
-#design{padding-top:22px}
-#design h1{font-size:clamp(32px,3.4vw,44px);margin:9px 0}
-#design h1:lang(en){font-size:clamp(28px,3vw,39px)}
-#design h1 span{display:inline-block}
-#design h1:lang(zh-CN){word-break:keep-all;text-wrap:wrap}
-.answer{max-width:100%;font-size:18px;margin-bottom:18px}
-#viewGraph{background:radial-gradient(#d2dfd6 .9px,transparent 1px) 0 0/18px 18px,#fffefa;display:grid;align-items:center;padding:6px}
-#viewGraph svg{display:block;width:100%;max-height:365px;min-width:0}
-#viewGraph text{font:bold 21px var(--hand);text-anchor:middle}
-.viewBar{display:flex;align-items:center;gap:3px}
-.viewBar button{font-weight:600;color:#40625a;font-size:14px;border-radius:6px;padding:7px 13px;line-height:1.45}
-.viewBar button:hover{background:#f2f6f3}
-.viewBar [aria-pressed=true]{background:#e0efe7;color:#0d5949}
-.hint{margin-top:8px;color:var(--sub);font-size:14px;max-width:none}
-section+section,#principle{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
-section>p,#principle p,#full-code p{max-width:none}
-.lead{margin-bottom:15px}
-p+p{margin-top:9px}
-#views,#probe,#lab{border:1px solid #cfdbd1;border-radius:11px;background:#fffefa;overflow:hidden}
-.viewBar{justify-content:center;border-bottom:1px solid var(--line);padding:8px}
-#viewGraph svg{max-height:322px}
-#viewText{padding:13px 20px;min-height:80px;line-height:1.65;border-top:1px solid var(--line)}
-#probe>div:last-child,#lab>div:last-child{padding:16px 20px}
-#reason,#scopeText{font-size:16px}
-.algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:6.8em}
-#references a{font-size:15px;color:var(--teal);font-weight:600}
-#references a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9db5ad}
-#references h2{font-size:21px}
-#references p{font-size:15px}
-@media(prefers-reduced-motion:no-preference){
- .route{animation:stroke .4s ease-out both}
- @keyframes stroke{from{opacity:.25}to{opacity:1}}
-}
-@media(max-width:820px){
- .top{justify-content:space-between;height:auto;min-height:54px;flex-wrap:wrap;padding:8px 0;gap:4px}
- .top nav{order:3;width:100%;margin:0;justify-content:space-around;gap:4px;font-size:13px}
- html{scroll-padding-top:96px}
-}
-@media(max-width:760px){
- #design{padding-top:13px}
- #design h1,#design h1:lang(en){font-size:clamp(24px,6vw,31px);margin:6px 0}
- .answer{font-size:15px;margin-bottom:13px}
- #viewGraph{padding:1px}
- #viewGraph svg{max-height:clamp(210px,31vh,285px)}
- #viewGraph text{font-size:19px}
- #design h1:lang(en){font-size:clamp(22px,5.7vw,28px)}
- .hint{font-size:12px}
- .viewBar{width:100%}
- .viewBar button{flex:1;align-self:stretch;font-size:13px;padding:7px 2px}
- .viewBar button:lang(en){font-size:12px}
- .viewBar{padding:6px}
- #viewText,#probe>div:last-child,#lab>div:last-child{font-size:14px;padding:11px 13px}
- #scopeText,#reason{font-size:14px}
- section+section,#principle{margin-top:23px;padding-top:19px}
- .algorithm li.condition.deep a,.algorithm li.deep:not(.condition){padding-left:4.2em}
-}
-@media(max-width:400px){
- .answer{font-size:14px}
- .top nav{font-size:12px;gap:1px}
- .viewBar button:lang(en){font-size:11px}
-}
-@media(max-width:760px) and (max-height:740px){
- #design{padding-top:9px}
- #design h1{font-size:24px;line-height:1.22}
- #design .answer{font-size:14px;line-height:1.45;margin-bottom:9px}
-}
-@media(max-width:365px){
- #design h1{font-size:23px}
-}
-#references{border-top:1px solid var(--line);padding-top:23px;margin-top:34px}
-
-#rule .algorithm li.condition:not(.deep) a{padding-left:5.2em}
-@media(max-width:760px){
- #rule .algorithm li.condition:not(.deep) a{padding-left:3.5em}
-}
-#viewText{min-height:0}
-#viewGraph svg{max-height:218px}
-#viewGraph .label{font-size:18px}
-#timing{display:flex;gap:8px;margin-bottom:12px}
-#timing div{flex:1;background:#edf4ef;padding:10px 2px;border-radius:6px;text-align:center;font-size:14px;color:var(--sub)}
-#timing strong{display:block;font:700 25px/1.4 var(--hand)}
-#timing .delay{background:#fff0df}
-#timing .delay strong{color:#a34117}
-.labBar,.lineup,.lineup div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.labBar{padding:12px 20px;border-bottom:1px solid var(--line)}
-.labBar button{border-radius:7px;padding:7px 14px;font-size:15px;font-weight:600;border:1px solid #b2c7bc}
-#wake{background:#19443d;color:#fff}
-#reset{margin-left:auto}
-.lineup{min-height:45px}
-.lineup>span{width:110px;color:var(--sub)}
-.lineup div{font:600 19px var(--hand)}
-.lineup b{min-width:48px;text-align:center;background:#eff1ec;padding:4px 10px;border-radius:6px}
-#done b{background:#e1f0e6;color:var(--teal)}
-#reason{margin-top:10px;color:var(--sub)}
-@media(max-width:760px){
- #timing{gap:5px}
- #timing div{font-size:12px}
- #timing strong{font-size:20px}
- .labBar{padding:10px 8px;gap:5px}
- .labBar button{font-size:13px;padding:7px 9px}
- .labBar button:lang(en){font-size:12px;padding-inline:6px}
- .lineup>span{width:92px}
- .lineup b{min-width:38px}
- #viewGraph .label{font-size:16px}
-}
-
-@media(max-width:760px){
- #pattern .drawing .segment{font-size:16px}
- #pattern .drawing .action{font-size:16px}
- #pattern #options:lang(en){flex:none}
- #pattern .flowTitle strong:lang(en){white-space:nowrap;flex-shrink:0;max-width:none}
-}
 /* comparison.css */
 #pattern .choiceBar{display:flex;gap:14px;align-items:center;padding:10px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line)}
 .choiceBar>span{color:var(--sub)}
@@ -445,16 +333,28 @@ p+p{margin-top:9px}
  #pattern .choiceBar{gap:6px;padding-inline:8px}
 }
 /* END comparison.css */
-#pattern .flowTitle strong:lang(en){flex-shrink:0;text-align:right}
-#capacity{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:10px 0}
-#capacity div{border-radius:7px;padding:10px 4px;font-size:14px;color:var(--sub);background:#edf4ef}
-#capacity div:first-child{background:#fff0df}
-#capacity strong{display:block;font:700 23px/1.5 var(--hand)}
-#capacity div:first-child strong{color:#a34117}
-@media(max-width:760px){#capacity div{font-size:12px}#capacity strong{font-size:18px}#scale button{font-size:12px}}
-#turn{margin-bottom:12px;border-radius:8px}
-#turn svg{max-height:142px}
-@media(max-width:760px){#turn{padding:2px}#turn text{font-size:16px}}
+/* lesson.css */
+#design{padding-top:22px}
+#design h1{font-size:clamp(30px,3.4vw,42px);margin:8px 0 5px}
+#design .answer{margin-bottom:17px}
+#pattern .drawing svg{max-height:174px}
+#rule .algorithm{margin:0 auto}
+.algorithm li.condition a{padding-left:5.2em}
+.algorithm li.condition.deep a{padding-left:6.8em}
+@media(max-width:760px){
+ #design{padding-top:12px}
+ #design h1{font-size:clamp(22px,6.5vw,32px)}
+ #design .answer{margin-bottom:12px}
+ #pattern .drawing svg{max-height:148px}
+ #pattern .choiceBar{flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap}
+ #pattern #options{width:auto}
+ #pattern .drawing text.label{font-size:16px}
+ .algorithm li.condition a{padding-left:3.5em}
+ .algorithm li.condition.deep a{padding-left:4.75em}
+ #pattern .drawing .label:lang(en){font-size:15px}
+ #pattern .flowTitle strong:lang(en){max-width:44%}
+}
+/* END lesson.css */
 </style>
 </head>
 <body id="top">
@@ -466,104 +366,51 @@ p+p{margin-top:9px}
 <div class="top">
 <a class="brand" lang="en" href="../../index.html"><svg aria-hidden="true" viewBox="0 0 32 33"><path d="M0 24 16 16 32 24 16 32Z" fill="#203536"/><path d="M0 16 16 8 32 16 16 24Z" fill="#e8a177"/><path d="M0 8 16 0 32 8 16 16Z" fill="#cf5126"/></svg>Architecture by Example</a>
 
-<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Problem</a><a href="#principle" data-i18n>Design</a><a href="#mechanism" data-i18n>Costs</a><a href="#experiment" data-i18n>Test</a><a href="#rule" data-i18n>Logic</a><a href="#full-code" data-i18n>Code</a></nav>
+<nav aria-label="Chapter" data-i18n="aria-label"><a href="#design" data-i18n>Diagram</a><a href="#rule" data-i18n>Algorithm</a><a href="#full-code" data-i18n>Code</a></nav>
 <div id="locale" role="group"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
 </div></header>
 <main>
 <section id="design">
-<div class="tag" data-i18n>05 · Asynchronous I/O <i></i> Event loop and cancellation</div>
-<h1 data-i18n>Where does a task live while it waits?</h1>
-<p class="answer" data-i18n>Three tasks start I/O. Each has one step left. <strong>How many threads must stay with them?</strong></p>
+<div class="tag" data-i18n>05 · Asynchronous I/O <i></i> Event loop</div>
+<h1 data-i18n>Must a thread wait for data?</h1>
+<p class="answer"><strong data-i18n>Save the next step as a callback. Queue it when the data arrives.</strong></p>
 <figure id="pattern">
-<div class="choiceBar"><span id="changeLabel" data-i18n>Data ready</span>
-<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>None</button><button data-i18n>B only</button><button data-i18n>All three</button></div></div>
-<div aria-live="polite">
+<div class="choiceBar"><span id="changeLabel" data-i18n>Other task</span>
+<div id="options" role="group" aria-labelledby="changeLabel"><button data-i18n>Short</button><button data-i18n>Long</button></div></div>
+<div aria-live="polite" aria-atomic="true">
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>One thread per task</h2><strong class="edit"></strong></div>
+<div class="flowTitle"><h2 data-i18n>Block the thread</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 <div class="comparison">
-<div class="flowTitle"><h2 data-i18n>Save each step, share one thread</h2><strong></strong></div>
+<div class="flowTitle"><h2 data-i18n>Use an event loop</h2><strong></strong></div>
 <div class="drawing"></div>
 </div>
 </div>
-<figcaption aria-live="polite"></figcaption>
 </figure>
-</section>
-<section id="principle">
-<h2 data-i18n>What exactly does a waiting task keep?</h2>
-<p class="lead" data-i18n><strong>Keep the next operation and the data it needs.</strong> A callback can hold both. Follow A from a pending read back to the thread, while B runs in between.</p>
-<figure id="views">
-<div class="viewBar" role="group" aria-label="Event loop stages" data-i18n="aria-label">
-<button data-i18n>1 · Yield</button><button data-i18n>2 · Run B</button><button data-i18n>3 · Wake A</button><button data-i18n>4 · Resume A</button>
-</div>
-<div id="viewGraph"></div>
-<figcaption id="viewText" aria-live="polite"></figcaption>
-</figure>
-<div id="scale" class="viewBar" role="group" aria-label="Waiting tasks" data-i18n="aria-label">
-<button data-i18n>1 waiting</button><button data-i18n>10 waiting</button><button data-i18n>100 waiting</button>
-</div>
-<div id="capacity" aria-live="polite"></div>
-<p class="hint" data-i18n>Count the threads needed to keep B running. The loop stores one callback per wait. If all wake together, they still run one at a time.</p>
-</section>
-<section id="mechanism">
-<h2 data-i18n>What if B is still running when the data arrives?</h2>
-<p class="lead" data-i18n>A’s data arrives at 4 ms. B runs one uninterrupted callback.</p>
-<div id="probe">
-<div class="viewBar" role="group" aria-label="B’s callback duration" data-i18n="aria-label">
-<button data-i18n>B runs for 2 ms</button><button data-i18n>B runs for 6 ms</button>
-</div>
-<div aria-live="polite"><div id="turn" class="drawing"></div><div id="timing"></div><p id="scopeText"></p></div>
-</div>
-<p class="hint" data-i18n>A callback runs until it returns. Split long computations into shorter steps or move them to a worker.</p>
-</section>
-<section id="experiment">
-<h2 data-i18n>When A is cancelled, which callbacks can still run?</h2>
-<p class="lead" data-i18n>A has two children. A1 is queued behind B. A2 is waiting for data. Cancel A, signal A2, then drain the queue.</p>
-<div id="lab">
-<div class="labBar">
-<button id="wake" data-i18n>Wake A2</button>
-<button id="cancel" data-i18n>Cancel A</button>
-<button id="run" data-i18n>Run next</button>
-<button id="reset" data-i18n>Reset</button>
-</div>
-<div aria-live="polite">
-<div class="lineup"><span data-i18n>Children of A</span><div id="children"></div></div>
-<div class="lineup"><span data-i18n>Ready queue</span><div id="queue"></div></div>
-<div class="lineup"><span data-i18n>Completed</span><div id="done"></div></div>
-<p id="reason"></p>
-</div>
-</div>
 </section>
 <section id="rule">
-<h2 data-i18n>Queue once, check again at execution</h2>
 <figure class="algorithm">
 <figcaption data-i18n><b>Algorithm 1</b> Event loop</figcaption>
 <ol lang="en">
-<li><b>state</b> ready ← Queue()</li>
+<li><b>function</b> WaitFor(start, resume)</li>
+<li class="condition input"><a href="#cpp-wake" data-check="wake"><span>wake ← Once(λ(). Post(λ(). RunIfActive(resume)))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition input"><a href="#cpp-start" data-check="start"><span>start(wake)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
+<li class="condition input"><a href="#cpp-cancel" data-check="cancel"><span><b>return</b> λ(). Cancel(resume)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li><b>function</b> Post(task)</li>
 <li class="condition input"><a href="#cpp-post" data-check="post"><span>ready.PushBack(task)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li><b>function</b> WaitFor(start, resume)</li>
-<li class="condition input"><a href="#cpp-wake" data-check="wake"><span>wake ← Once(λ(). EnqueueIfActive(resume))</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition input"><a href="#cpp-start" data-check="start"><span>start(wake)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="condition output"><a href="#cpp-cancel" data-check="cancel"><span><b>return</b> λ(). Cancel(resume)</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li><b>function</b> EnqueueIfActive(resume)</li>
-<li class="nested"><b>if</b> Active(resume) <b>then</b></li>
-<li class="deep">Post(λ(). RunIfActive(resume))</li>
-<li><b>function</b> CancelGroup(children)</li>
-<li class="condition input"><a href="#cpp-group" data-check="group"><span><b>for</b> cancel ∈ children <b>do</b> cancel()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 <li><b>function</b> RunOne()</li>
-<li class="nested"><b>if</b> ready.Empty() <b>then return</b> false</li>
+<li class="nested"><b>if</b> ready.Empty() <b>then return</b></li>
 <li class="nested">task ← ready.PopFront()</li>
 <li class="condition output"><a href="#cpp-run" data-check="run"><span>task()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
-<li class="nested"><b>return</b> true</li>
+<li><b>function</b> CancelGroup(children)</li>
+<li class="condition input"><a href="#cpp-group" data-check="group"><span><b>for</b> cancel ∈ children <b>do</b> cancel()</span><span class="toCode"><span data-i18n>Code</span><svg class="icon" aria-hidden="true"><use href="#jump"/></svg></span></a></li>
 </ol>
 </figure>
 </section>
 <section id="full-code">
 <h2 data-i18n>Reference implementation</h2>
-<p class="lead" data-i18n>Deliver events on the loop thread. Run one task per turn and wait for events when the queue is empty. Keep the loop alive until all callbacks return.</p>
-<p class="lead" data-i18n>Keep the cancellation handles returned by child waits. Cancelling the group skips pending callbacks. Running code must cooperate, and aborting the I/O requires driver support.</p>
+<p data-i18n>Run callbacks on the loop thread. Cancellation skips pending callbacks, even those already queued.</p>
 <div class="source">
 <div class="toolbar">
 <div id="langs" role="group" aria-label="Programming language" data-i18n="aria-label"><button id="cpp">C++</button><button id="python">Python</button><button id="typescript">TypeScript</button></div>
@@ -572,11 +419,6 @@ p+p{margin-top:9px}
 <pre lang="en" id="sourceView" tabindex="0" aria-label="Source code" data-i18n="aria-label"></pre>
 </div>
 </section>
-<aside id="references">
-<h2 data-i18n>Further reading</h2>
-<p><a href="https://nginx.org/en/docs/dev/development_guide.html#event_loop">NGINX · Event loop</a> · <span data-i18n>How a worker handles I/O, timers and posted events.</span></p>
-<p><a href="https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.call_soon">asyncio · call_soon</a> · <span data-i18n>Scheduling callbacks in registration order.</span></p>
-</aside>
 </main>
 <footer><a href="../tracing/index.html#design" data-i18n>← 04 · Distributed tracing</a><a href="#design" data-i18n>↑ Back to diagram</a></footer>
 <script>
@@ -597,7 +439,7 @@ const translate = (() => {
     "Play": "播放",
     "Pause": "暂停",
     "Replay": "重播",
-    "Resume": "继续",
+    "Resume": "原任务",
     "Reference implementation": "参考实现",
     "Programming language": "编程语言",
     "Copy": "复制",
@@ -605,101 +447,30 @@ const translate = (() => {
     "Use download": "请下载",
     "Download": "下载",
     "Source code": "源代码",
-    "Problem": "问题",
-    "Costs": "取舍",
-    "Test": "验证",
-    "Logic": "算法",
-    "Event loop stages": "事件循环的执行步骤",
-    "B’s callback duration": "B 的回调耗时",
-    "1 · Yield": "1 · 让出",
-    "2 · Run B": "2 · 执行 B",
-    "3 · Wake A": "3 · 唤醒 A",
-    "4 · Resume A": "4 · 恢复 A",
-    "What if B is still running when the data arrives?": "数据到了，B 还没做完呢？",
-    "A’s data arrives at 4 ms. B runs one uninterrupted callback.": "这次 A 的数据在第 4 毫秒到达。B 在一个回调里连续执行，中途不让出线程。",
-    "B runs for 2 ms": "B 执行 2 ms",
-    "B runs for 6 ms": "B 执行 6 ms",
-    "A callback runs until it returns. Split long computations into shorter steps or move them to a worker.": "事件循环无法抢占正在执行的回调。长计算可以拆成短步骤，或交给其他工作线程。",
-    "Run next": "执行下一项",
-    "Reset": "重来",
-    "Ready queue": "就绪队列",
-    "Completed": "已完成",
-    "<b>Algorithm 1<\/b> Event loop": "<b>算法 1<\/b> 事件循环",
-    "Deliver events on the loop thread. Run one task per turn and wait for events when the queue is empty. Keep the loop alive until all callbacks return.": "在事件循环所在的线程上投递事件。每轮执行一个任务，队列为空时等待事件。所有回调结束前，保持循环实例存活。",
-    "Further reading": "参考资料",
-    "How a worker handles I/O, timers and posted events.": "工作进程如何处理 I/O、定时器和排队的事件。",
-    "Scheduling callbacks in registration order.": "按登记顺序调度回调。",
     "↑ Back to diagram": "↑ 回到图解",
-    "Idle": "空闲",
-    "Run A": "A 收尾",
-    "Run B": "执行 B",
-    "Empty": "空",
-    "Waiting": "等待",
-    "Free": "已让出",
-    "Data ready": "数据到达",
-    "Resume A": "恢复 A",
-    "A starts I/O and registers a wake callback. The thread is free to take B.": "A 发起 I/O，登记唤醒回调后就返回。线程可以取出 B。",
-    "The loop takes B from the queue. A is still waiting for data and uses no thread time.": "事件循环取出 B 执行。A 还在等数据，但不占用线程。",
-    "B has finished. The I/O callback puts the rest of A at the back of the queue.": "B 已完成。数据到达，唤醒回调把 A 剩下的工作放到队尾。",
-    "The loop takes A from the queue and runs its remaining work on the same thread.": "轮到 A，事件循环取出它的后续步骤，仍由同一条线程执行。",
-    "I/O": "I/O",
-    "Thread": "线程",
-    "Save next step": "登记下一步",
-    "Take B": "取出 B",
-    "Enqueue A": "A 入队",
-    "Take A": "取出 A",
-    "Data arrives": "数据到达",
-    "A resumes": "A 恢复执行",
-    "Extra wait": "额外等待",
-    "B holds the thread until 6 ms. A waits another 2 ms even though the data is ready.": "B 到第 6 毫秒才交还线程。数据已经到了，A 还得多等 2 毫秒。",
-    "B finishes at 2 ms. The thread is free when A’s data arrives.": "B 在第 2 毫秒结束。数据到达时，线程已经空闲。",
     "← 04 · Distributed tracing": "← 04 · 分布式追踪",
-    "05 · Asynchronous I/O <i><\/i> Event loop and cancellation": "05 · 异步 I/O <i><\/i> 事件循环与取消",
-    "Cancel A": "取消 A",
-    "Event loop and cancellation · Architecture by Example": "事件循环与取消 · Architecture by Example",
-    "Queue once, check again at execution": "只入队一次，执行前再检查",
-    "1 waiting": "1 个任务等待",
-    "10 waiting": "10 个任务等待",
-    "100 waiting": "100 个任务等待",
-    "Count the threads needed to keep B running. The loop stores one callback per wait. If all wake together, they still run one at a time.": "把执行 B 的线程也算上。事件循环为每个等待保留一个回调。即使同时就绪，回调仍要逐个执行。",
-    "Waiting tasks": "等待任务数",
-    "When A is cancelled, which callbacks can still run?": "取消 A 后，谁还会执行？",
-    "A has two children. A1 is queued behind B. A2 is waiting for data. Cancel A, signal A2, then drain the queue.": "A 有两个子任务。A1 已排在 B 后面，A2 还在等数据。试着先取消 A，再通知 A2，最后执行队列。",
-    "Wake A2": "唤醒 A2",
-    "Children of A": "A 的子任务",
-    "One thread per wait": "每个等待各占一条线程",
-    "{0} threads": "{0} 条线程",
-    "{0} callbacks": "{0} 个等待回调",
-    "1 thread": "1 条线程",
-    "B is independent. Cancelling A must leave B alone.": "B 与 A 无关。取消 A 不应影响 B。",
-    "A2 joins the tail. Waking a child does not run it.": "A2 加入队尾。唤醒只负责入队。",
-    "Late data ignored. A2 has been cancelled.": "通知迟到了。A2 已取消，不再入队。",
-    "The notification was already handled. A2 cannot enter twice.": "通知已经处理过，A2 不会重复入队。",
-    "Skipped {0}. Its queue slot remained, but its callback never ran.": "跳过 {0}。队列项还在，但回调没有执行。",
-    "{0} ran. Cancellation cannot undo completed work.": "{0} 已执行。取消操作无法撤回已经完成的工作。",
-    "Queued": "已入队",
-    "Cancelled": "已取消",
-    "Done": "已完成",
-    "Queued children will be skipped. Waiting children ignore late events. B is unaffected.": "已入队的子任务会被跳过，仍在等待的子任务忽略迟到的通知。B 不受影响。",
-    "Keep the cancellation handles returned by child waits. Cancelling the group skips pending callbacks. Running code must cooperate, and aborting the I/O requires driver support.": "父任务保留每次等待返回的取消函数。整组取消会跳过未执行的回调。运行中的代码需要主动配合，中止底层 I/O 还需驱动支持。",
-    "Where does a task live while it waits?": "线程让出去了，任务还在吗？",
-    "None": "都在等",
-    "B only": "只有 B",
-    "All three": "同时到达",
-    "Three tasks start I/O. Each has one step left. <strong>How many threads must stay with them?<\/strong>": "三个任务都在等数据，各自还剩一步没做完。<strong>需要留下几条线程等它们？<\/strong>",
-    "One thread per task": "每个任务独占线程",
-    "Save each step, share one thread": "保存下一步，共用线程",
-    "Saved steps": "保存的下一步",
-    "Run {0}": "执行 {0}",
-    "{0} waits": "{0} 等待",
-    "3 threads": "3 条线程",
-    "The loop runs at most one callback at a time.": "循环一次最多执行一个回调。",
-    "Each thread keeps its own task’s place.": "各线程分别保留任务进度。",
-    "The shared thread is idle. All three tasks still exist. Wake B to see what it needs to continue.": "共用的线程已经空闲，三个任务却一个都没丢。只让 B 的数据到达，看看它怎样继续。",
-    "B resumes from its saved step. A and C keep their state without holding threads.": "B 从保存的位置继续。A、C 只需保留各自的进度，无须各占一条线程。",
-    "All three are ready. The loop runs A first. B and C can share the thread but must wait their turn.": "三个任务都已就绪。循环先执行 A，B、C 在队列里等。共用一条线程也意味着同一时刻只能执行一步。",
-    "What exactly does a waiting task keep?": "任务等待时，究竟需要保存什么？",
-    "<strong>Keep the next operation and the data it needs.<\/strong> A callback can hold both. Follow A from a pending read back to the thread, while B runs in between.": "<strong>保存下一步要执行的操作，以及它需要的数据。<\/strong>一个回调就能携带这两样东西。看 A 怎样让出线程，等 B 执行完再回来。"
+    "05 · Asynchronous I/O <i><\/i> Event loop": "05 · 异步 I/O <i><\/i> 事件循环",
+    "Event loop · Architecture by Example": "事件循环 · Architecture by Example",
+    "Must a thread wait for data?": "等数据时，线程也得等吗？",
+    "Save the next step as a callback. Queue it when the data arrives.": "把下一步存成回调，数据到达后再排队执行。",
+    "Other task": "其他任务",
+    "Short": "耗时短",
+    "Long": "耗时长",
+    "Block the thread": "阻塞等待",
+    "Use an event loop": "事件循环",
+    "<b>Algorithm 1<\/b> Event loop": "<b>算法 1<\/b> 事件循环",
+    "Run callbacks on the loop thread. Cancellation skips pending callbacks, even those already queued.": "在事件循环线程上执行回调。取消后，已入队但还没执行的回调也会跳过。",
+    "Wait": "等数据",
+    "Data ready": "数据到达",
+    "Other task waits": "其他任务也得等",
+    "Resume after task": "忙完再继续",
+    "Resume on arrival": "数据一到就继续",
+    "The thread waits for data and finishes this work before starting the other task.": "线程等到数据，完成当前任务后才能开始其他任务。",
+    "The data arrives during the other task. The callback waits in the queue.": "数据到达时线程还在忙，回调排队等候。",
+    "The other task finishes before the data arrives. The callback can run immediately.": "数据到达时线程已空闲，回调可以立即执行。",
+    "Idle": "空闲",
+    "Callback queued": "回调入队",
+    "Saved step": "保存回调"
   }
 };
   const key = 'architecture-by-example.locale';
@@ -811,197 +582,87 @@ function sketchBox(index, x, y, w, h, stroke, fill, hatch, focused) {
  const files=[{"name": "loop.hpp", "code": "#pragma once\n#include <vector>\n#include <deque>\n#include <functional>\n#include <memory>\n#include <utility>\n\nnamespace event_loop {\n// ############ io.hpp\nusing Task = std::function<void()>;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nusing Start = std::function<void(Task wake)>;\n\n// ############ loop.hpp\nclass Loop {\npublic:\n    using Task = event_loop::Task;\n    using Start = event_loop::Start;\n\n    void post(Task task) {\n        ready.push_back(std::move(task));\n    }\n\n    Task wait_for(Start start, Task resume) {\n        auto pending = std::make_shared<Task>(std::move(resume));\n        auto queued = std::make_shared<bool>(false);\n        start([this, pending, queued] {\n            if (!*pending || std::exchange(*queued, true)) return;\n            post([pending] {\n                auto task = std::exchange(*pending, Task{});\n                if (task) task();\n            });\n        });\n        return [pending] { *pending = {}; };\n    }\n\n    bool run_one() {\n        if (ready.empty()) return false;\n        auto task = std::move(ready.front());\n        ready.pop_front();\n        task();\n        return true;\n    }\n\nprivate:\n    std::deque<Task> ready;\n};\n\n// ############ parent.hpp\ninline void cancel_group(const std::vector<Task>& children) {\n    for (const auto& cancel : children) cancel();\n}\n}\n", "checks": {"50": "group", "20": "post", "26": "start", "28": "wake", "33": "cancel", "40": "run"}}, {"name": "loop.py", "code": "from collections import deque\nfrom collections.abc import Callable\n\n############ io.py\nTask = Callable[[], None]\n# @to_implement Start I/O without blocking. Deliver wake on the loop thread.\nStart = Callable[[Task], None]\n\n############ loop.py\nclass Loop:\n    def __init__(self):\n        self._ready = deque()\n\n    def post(self, task: Task):\n        self._ready.append(task)\n\n    def wait_for(self, start: Start, resume: Task) -> Task:\n        pending: Task | None = resume\n        queued = False\n\n        def cancel():\n            nonlocal pending\n            pending = None\n\n        def run():\n            callback = pending\n            cancel()\n            if callback is not None:\n                callback()\n\n        def wake():\n            nonlocal queued\n            if not queued and pending is not None:\n                queued = True\n                self.post(run)\n\n        start(wake)\n        return cancel\n\n    def run_one(self) -> bool:\n        if not self._ready:\n            return False\n        task = self._ready.popleft()\n        task()\n        return True\n\n\n############ parent.py\ndef cancel_group(children: list[Task]):\n    for cancel in children:\n        cancel()\n", "checks": {"49": "group", "14": "post", "36": "start", "34": "wake", "37": "cancel", "43": "run"}}, {"name": "loop.ts", "code": "// ############ io.ts\ntype Task = () => void;\n// @to_implement Start I/O without blocking. Deliver wake on the loop thread.\ntype Start = (wake: Task) => void;\n\n// ############ loop.ts\nexport class Loop {\n  private readonly ready: Task[] = [];\n\n  post(task: Task) {\n    this.ready.push(task);\n  }\n\n  waitFor(start: Start, resume: Task) {\n    let pending: Task | undefined = resume;\n    let queued = false;\n    start(() => {\n      if (!pending || queued) return;\n      queued = true;\n      this.post(() => {\n        const task = pending;\n        pending = undefined;\n        task?.();\n      });\n    });\n    return () => { pending = undefined; };\n  }\n\n  runOne(): boolean {\n    const task = this.ready.shift();\n    if (!task) return false;\n    task();\n    return true;\n  }\n}\n\n// ############ parent.ts\nexport function cancelGroup(children: Task[]) {\n  for (const cancel of children) cancel();\n}\n", "checks": {"38": "group", "10": "post", "16": "start", "19": "wake", "25": "cancel", "31": "run"}}];
 ;(()=>{
   const T=translate, narrow=matchMedia('(max-width:760px)');
-  const ink='#294d43',gray='#61766e',green='#126651',rust='#ab4214';
-  const paper='#fffefa',mint='#ddf2e5',peach='#ffdfc2';
-  const choose=(group,i)=>$$(group+' button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-  const bind=(group,fn)=>$$(group+' button').forEach((b,i)=>b.onclick=()=>fn(i));
+/* diagram.js */
+  const ink='#294d43', gray='#61766e', green='#126651', rust='#ab4214';
+  const paper='#fffefa', mint='#ddf2e5', peach='#ffdfc2';
   const text=(x,y,v,c=ink,cls='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="${c}" class="${cls}">${v}</text>`;
-  let wait=0,stage=0,longTask=1;
 
-  // A issues I/O and B becomes ready at time zero.
+  function canvas(slot){
+    const small=narrow.matches,w=small?460:960;
+    let svg='',id=slot*20;
+    function box(x,y,bw,label,c=ink,note='',step=0,h=note?76:50){
+      const lit=c===green||c===rust;
+      svg+=`<g class="wave" style="--delay:${step*145}ms">`+
+        sketchBox(++id,x,y,bw,h,c,c===green?mint:c===rust?peach:paper,lit,lit)+
+        text(x,note?y-14:y,label,c)+(note?text(x,y+14,note,c,'label'):'')+'</g>';
+    }
+    function arrow(x,y,end,to=y,c=gray,step=0){
+      const mid=(x+end)/2;
+      svg+=`<g fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path pathLength="1" class="dispatch" style="--delay:${step*145}ms" d="M${x} ${y} C${mid} ${y-2} ${mid} ${to+1} ${end} ${to}"/>
+        <path d="M${end-8} ${to-5}l8 5-8 5"/></g>`;
+    }
+    function draw(el,description){
+      el.innerHTML=`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} 180">${svg}</svg>`;
+    }
+    return {small,w,box,arrow,draw,add:s=>svg+=s};
+  }
+
+  function comparison(render){
+    const buttons=$$('#options button');
+    let selected=0;
+    function update(){
+      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selected)));
+      $$('.comparison').forEach((panel,row)=>{
+        const graph=canvas(row);
+        const [result,description,warn]=render(graph,row===1,selected);
+        const outcome=panel.querySelector('strong');
+        outcome.textContent=result;
+        outcome.classList.toggle('edit',!!warn);
+        graph.draw(panel.querySelector('.drawing'),description);
+      });
+    }
+    buttons.forEach((button,i)=>button.onclick=()=>{selected=i;update()});
+    narrow.addEventListener('change',update);
+    document.addEventListener('localechange',update);
+    update();
+  }
+/* END diagram.js */
+  // One thread. Both the I/O and the independent task start out ready to issue.
   function schedule(io,b,blocking){
     const finishA=2;
     const bStart=blocking?io+finishA:0;
     const aStart=blocking?io:Math.max(io,b);
     return {bStart,bEnd:bStart+b,aStart,aEnd:aStart+finishA};
   }
-
-  function story(){
-    choose('#options',wait);
-    const tasks=['A','B','C'],ready=[[],['B'],tasks][wait];
-    const small=narrow.matches,w=small?460:960;
-    const x=w/6,y=w/2,z=w-x,bw=small?122:228;
-    const thread=T('Thread'),queued=T('Ready queue'),saved=T('Saved steps');
-    $$('.comparison').forEach((row,j)=>{
-      let svg='';
-      function cell(id,cx,label,note,c){
-        const lit=c===green||c===rust;
-        svg+=`<g class="wave" style="--delay:${(id%3)*110}ms">`+
-          sketchBox(10*j+id,cx,84,bw,86,c,c===green?mint:c===rust?peach:paper,lit,lit)+
-          text(cx,68,label,c)+text(cx,101,note,c,'label')+'</g>';
-      }
-      function link(a,b,lit){
-        const left=a+bw/2+4,right=b-bw/2-4;
-        svg+=`<path d="M${left} 84H${right}l-6 -5m6 5 -6 5" stroke="${lit?green:gray}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
-      }
-      if(!j){
-        tasks.forEach((task,k)=>{
-          const active=ready.includes(task);
-          cell(k,[x,y,z][k],thread+' '+(k+1),active?T('Run {0}',task):T('{0} waits',task),active?green:rust);
-        });
-      }else{
-        const idle=T('Idle'),empty=T('Empty');
-        const waiting=tasks.filter(t=>!ready.includes(t));
-        cell(0,x,saved,waiting.join(' · ')||empty,waiting.length?ink:gray);
-        cell(1,y,queued,ready.slice(1).join(' → ')||empty,ready.length>1?green:gray);
-        cell(2,z,thread+' 1',ready.length?T('Run {0}',ready[0]):idle,ready.length?green:gray);
-        link(x,y,ready.length);link(y,z,ready.length);
-      }
-      const title=j?T('1 thread'):T('3 threads');
-      const desc=j?T('The loop runs at most one callback at a time.'):T('Each thread keeps its own task’s place.');
-      row.querySelector('strong').textContent=title;
-      row.querySelector('.drawing').innerHTML=`<svg role="img" aria-label="${desc} ${title}" viewBox="0 0 ${w} 166">${svg}</svg>`;
-    });
-    $('#pattern figcaption').textContent=[
-      T('The shared thread is idle. All three tasks still exist. Wake B to see what it needs to continue.'),
-      T('B resumes from its saved step. A and C keep their state without holding threads.'),
-      T('All three are ready. The loop runs A first. B and C can share the thread but must wait their turn.')
-    ][wait];
-  }
-
-  function views(){
-    choose('#views',stage);
-    const small=narrow.matches,w=small?432:870,h=190;
-    const mid=w/2,gap=small?145:295,bw=small?127:211;
-    const xs=[mid-gap,mid,mid+gap],y=97;
-    const idle=T('Idle'),empty=T('Empty');
-    const states=[
-      [T('Waiting'),'B',T('Free')],
-      [T('Waiting'),empty,T('Run B')],
-      [T('Data ready'),T('Resume A'),idle],
-      [T('Data ready'),empty,T('Run A')]
-    ];
-    const detail=[
-      T('A starts I/O and registers a wake callback. The thread is free to take B.'),
-      T('The loop takes B from the queue. A is still waiting for data and uses no thread time.'),
-      T('B has finished. The I/O callback puts the rest of A at the back of the queue.'),
-      T('The loop takes A from the queue and runs its remaining work on the same thread.')
-    ][stage];
-    let svg='';
-    const from=[-1,1,0,1][stage],dest=from+1;
-    [T('I/O'),T('Ready queue'),T('Thread')].forEach((name,i)=>{
-      const active=i===dest, c=active?green:gray;
-      svg+=text(xs[i],32,name,ink)+sketchBox(30+i,xs[i],y,bw,67,c,active?mint:paper,active)
-        +text(xs[i],y,states[stage][i],c);
-    });
-    if(stage===0)svg+=text(xs[0],157,T('Save next step'),green,'label');
-    if(from>=0){
-      const start=xs[from]+bw/2+3,end=xs[dest]-bw/2-3;
-      svg+=`<path d="M${start} ${y}H${end}l-6 -5m6 5 -6 5" class="dispatch" pathLength="1" stroke="${green}" fill="none" stroke-width="2.4" stroke-linecap="round"/>`;
-      svg+=text((xs[from]+xs[dest])/2,157,[null,T('Take B'),T('Enqueue A'),T('Take A')][stage],green,'label');
+  comparison(({box,w,small,add},loop,long)=>{
+    const io=4,work=long?6:2;
+    const {aStart,aEnd,bStart,bEnd}=schedule(io,work,!loop);
+    const end=io+work+2,pad=small?10:36;
+    const x=t=>pad+(w-2*pad)*t/end;
+    function block(from,to,name,color,step){
+      box((x(from)+x(to))/2,100,x(to)-x(from)-8,T(name),color,'',step,56);
     }
-    $('#viewGraph').innerHTML=`<svg role="img" aria-label="${detail}" viewBox="0 0 ${w} ${h}">${svg}</svg>`;
-    $('#viewText').textContent=detail;
-  }
-
-  function probe(){
-    choose('#probe',longTask);
-    const io=4,b=[2,6][longTask];
-    const {aStart,aEnd}=schedule(io,b,false);
-    const small=narrow.matches,w=small?460:900;
-    const x=t=>28+t*(w-56)/8;
-    let drawing='';
-    for(let t=0;t<=8;t+=2){
-      drawing+=`<path d="M${x(t)} 40V107" stroke="#bdcfc6" stroke-dasharray="4 4"/>`+
-        text(x(t),121,t===8?'8 ms':t,gray,'label');
+    if(!loop)block(0,io,'Wait',rust,0);
+    block(bStart,bEnd,'Other task',loop?green:ink,loop?0:2);
+    block(aStart,aEnd,'Resume',ink,1);
+    if(loop&&bEnd<io){
+      add(`<rect x="${x(bEnd)+4}" y="72" width="${x(io)-x(bEnd)-8}" height="56" rx="7"
+        fill="none" stroke="#a6b8ae" stroke-width="2" stroke-dasharray="5 6"/>`);
+      add(text((x(bEnd)+x(io))/2,100,T('Idle'),gray,'label'));
     }
-    function block(id,start,end,label,c,fill){
-      const cx=(x(start)+x(end))/2;
-      drawing+=sketchBox(50+id,cx,74,x(end)-x(start)-6,48,c,fill,c!==gray)+text(cx,74,label,c);
+    add(text(x(io),28,T('Data ready'),gray,'label'));
+    if(loop){
+      add(text(x(0)+(small?49:66),158,T('Saved step'),gray,'label'));
+      add(text((x(io)+x(aStart))/2,158,T('Callback queued'),green,'label'));
     }
-    block(0,0,b,T('Run B'),longTask?rust:ink,longTask?peach:paper);
-    if(b<io)block(1,b,io,T('Idle'),gray,paper);
-    block(2,aStart,aEnd,T('Run A'),green,mint);
-    drawing+=text(x(io),17,T('Data arrives'),ink,'label')+
-      `<path d="M${x(io)} 32v15l-5 -6m5 6 5 -6" stroke="${ink}" stroke-width="2" fill="none"/>`;
-    $('#turn').innerHTML=`<svg viewBox="0 0 ${w} 140" aria-hidden="true">${drawing}</svg>`;
-
-    const values=[io,aStart,aStart-io];
-    $('#timing').innerHTML=[T('Data arrives'),T('A resumes'),T('Extra wait')].map((label,i)=>
-      `<div class="${i===2&&longTask?'delay':''}">${label}<strong>${values[i]} ms</strong></div>`).join('');
-    $('#scopeText').textContent=longTask?
-      T('B holds the thread until 6 ms. A waits another 2 ms even though the data is ready.'):
-      T('B finishes at 2 ms. The thread is free when A’s data arrives.');
-  }
-
-  let count=2;
-  function capacity(){
-    choose('#scale',count);
-    const n=[1,10,100][count];
-    const rows=[
-      [T('One thread per wait'),T('{0} threads',n+1)],
-      [T('{0} callbacks',n),T('1 thread')]
-    ];
-    $('#capacity').innerHTML=rows.map(([label,v])=>'<div>'+label+'<strong>'+v+'</strong></div>').join('');
-  }
-
-  let ready,done,children,message;
-  function reset(){
-    ready=['B','A1'];
-    done=[];
-    children={A1:'queued',A2:'waiting'};
-    message=()=>T('B is independent. Cancelling A must leave B alone.');
-    lab();
-  }
-  function wake(){
-    if(children.A2==='waiting'){
-      ready.push('A2');
-      children.A2='queued';
-      message=()=>T('A2 joins the tail. Waking a child does not run it.');
-    }else message=children.A2==='cancelled'?
-      ()=>T('Late data ignored. A2 has been cancelled.'):
-      ()=>T('The notification was already handled. A2 cannot enter twice.');
-    lab();
-  }
-  function runOne(){
-    const task=ready.shift();
-    if(!task)return;
-    if(children[task]==='cancelled'){
-      message=()=>T('Skipped {0}. Its queue slot remained, but its callback never ran.',task);
-    }else{
-      done.push(task);
-      if(task!=='B')children[task]='done';
-      message=()=>T('{0} ran. Cancellation cannot undo completed work.',task);
+    add(`<path stroke="${gray}" stroke-width="2" fill="none" d="M${x(io)} 43v22l-5 -7m5 7 5 -7"/>`);
+    if(loop&&long){
+      add(`<path stroke="${gray}" stroke-width="1.8" fill="none" d="M${x(io)} 135v6H${x(aStart)}v-6"/>`);
     }
-    lab();
-  }
-  function lab(){
-    const list=tasks=>tasks.length?tasks.map(id=>'<b>'+id+'</b>').join(' → '):T('Empty');
-    const labels={waiting:T('Waiting'),queued:T('Queued'),cancelled:T('Cancelled'),done:T('Done')};
-    $('#children').innerHTML=Object.entries(children).map(([id,status])=>'<b>'+id+' · '+labels[status]+'</b>').join('');
-    $('#queue').innerHTML=list(ready.map(t=>children[t]==='cancelled'?t+' ×':t));
-    $('#cancel').disabled=Object.values(children).every(s=>s==='done'||s==='cancelled');
-    $('#done').innerHTML=list(done);
-    $('#run').disabled=!ready.length;
-    $('#reason').textContent=message();
-  }
-  bind('#options',i=>{wait=i;story()});
-  bind('#views',i=>{stage=i;views()});
-  bind('#probe',i=>{longTask=i;probe()});
-  bind('#scale',i=>{count=i;capacity()});
-  $('#wake').onclick=wake;
-  $('#cancel').onclick=()=>{
-    for(const id in children)if(children[id]!=='done')children[id]='cancelled';
-    message=()=>T('Queued children will be skipped. Waiting children ignore late events. B is unaffected.');
-    lab();
-  };
-  $('#run').onclick=runOne;
-  $('#reset').onclick=reset;
-  function render(){story();views();capacity();probe();lab()}
-  narrow.addEventListener('change',render);
-  document.addEventListener('localechange',render);
-  reset();
-  render();
+    return [T(!loop?'Other task waits':long?'Resume after task':'Resume on arrival'),
+      T(!loop?'The thread waits for data and finishes this work before starting the other task.':long?'The data arrives during the other task. The callback waits in the queue.':'The other task finishes before the data arrives. The callback can run immediately.'),!loop];
+  });
 })();
 /* source.js */
 ;(()=>{
